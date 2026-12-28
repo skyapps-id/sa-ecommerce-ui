@@ -3,8 +3,9 @@
 	import SunIcon from '@lucide/svelte/icons/sun';
 	import { mode, toggleMode } from 'mode-watcher';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { t } from '#lib/i18n/locale.svelte.js';
 
-	const label = $derived(mode.current === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
+	const label = $derived(mode.current === 'dark' ? t().layout.toLight : t().layout.toDark);
 </script>
 
 <Button variant="ghost" size="icon" onclick={toggleMode} aria-label={label} title={label}>

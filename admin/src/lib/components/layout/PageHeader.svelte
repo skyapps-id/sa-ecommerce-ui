@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {
 		title: string;
@@ -11,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} | SA Store Admin</title>
+	<title>{title} | {t().layout.appName}</title>
 </svelte:head>
 
 <div class="flex flex-wrap items-end justify-between gap-3">

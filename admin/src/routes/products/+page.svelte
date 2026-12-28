@@ -14,7 +14,10 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime, formatPriceRange } from '#lib/format.js';
-	import { STATUS_LABEL } from '#lib/products.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+
+	const m = $derived(t());
+	const mp = $derived(m.products);
 
 	const LIMIT = 20;
 
@@ -44,26 +47,26 @@
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
 
-	const statusFilters: { value: ProductStatus | ''; label: string }[] = [
-		{ value: '', label: 'Semua' },
-		{ value: 'active', label: STATUS_LABEL.active },
-		{ value: 'draft', label: STATUS_LABEL.draft },
-		{ value: 'archived', label: STATUS_LABEL.archived }
-	];
+	const statusFilters = $derived<{ value: ProductStatus | ''; label: string }[]>([
+		{ value: '', label: m.common.all },
+		{ value: 'active', label: mp.status.active },
+		{ value: 'draft', label: mp.status.draft },
+		{ value: 'archived', label: mp.status.archived }
+	]);
 </script>
 
-<PageHeader title="Produk" description="Kelola produk, varian, harga, dan stok.">
+<PageHeader title={mp.title} description={mp.description}>
 	{#snippet actions()}
 		<Button href="/products/new">
 			<PlusIcon aria-hidden="true" />
-			Tambah produk
+			{mp.add}
 		</Button>
 	{/snippet}
 </PageHeader>
 
 <div class="flex flex-wrap items-center gap-3">
 	<div class="relative w-full max-w-sm">
-		<label for="product-search" class="sr-only">Cari produk</label>
+		<label for="product-search" class="sr-only">{mp.searchLabel}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
 			aria-hidden="true"
@@ -72,11 +75,11 @@
 			id="product-search"
 			type="search"
 			bind:value={searchInput}
-			placeholder="Cari nama produk"
+			placeholder={mp.searchPlaceholder}
 			class="pl-8"
 		/>
 	</div>
-	<div class="flex gap-1" role="radiogroup" aria-label="Filter status">
+	<div class="flex gap-1" role="radiogroup" aria-label={mp.statusFilter}>
 		{#each statusFilters as f (f.value)}
 			<Button
 				variant={status === f.value ? 'secondary' : 'ghost'}
@@ -98,13 +101,13 @@
 	<Table.Root>
 		<Table.Header>
 			<Table.Row>
-				<Table.Head class="w-14"><span class="sr-only">Gambar</span></Table.Head>
-				<Table.Head>Nama</Table.Head>
-				<Table.Head>Kategori</Table.Head>
-				<Table.Head class="text-right">Harga</Table.Head>
-				<Table.Head class="text-right">Stok</Table.Head>
-				<Table.Head>Status</Table.Head>
-				<Table.Head>Diubah</Table.Head>
+				<Table.Head class="w-14"><span class="sr-only">{mp.image}</span></Table.Head>
+				<Table.Head>{m.common.name}</Table.Head>
+				<Table.Head>{mp.category}</Table.Head>
+				<Table.Head class="text-right">{mp.price}</Table.Head>
+				<Table.Head class="text-right">{mp.stock}</Table.Head>
+				<Table.Head>{m.common.status}</Table.Head>
+				<Table.Head>{m.common.updated}</Table.Head>
 			</Table.Row>
 		</Table.Header>
 		<Table.Body>
@@ -119,14 +122,14 @@
 					<Table.Cell colspan={7} class="py-10 text-center">
 						<p class="text-destructive">{errorMessage(listQ.error)}</p>
 						<Button variant="outline" size="sm" class="mt-3" onclick={() => listQ.refetch()}>
-							Coba lagi
+							{m.common.retry}
 						</Button>
 					</Table.Cell>
 				</Table.Row>
 			{:else if rows.length === 0}
 				<Table.Row>
 					<Table.Cell colspan={7} class="py-10 text-center text-muted-foreground">
-						{search || status ? 'Tidak ada produk yang cocok.' : 'Belum ada produk.'}
+						{search || status ? mp.noMatch : mp.none}
 					</Table.Cell>
 				</Table.Row>
 			{:else}
@@ -151,7 +154,7 @@
 							>
 								{p.name}
 							</a>
-							<p class="text-xs text-muted-foreground">{p.variant_count} varian</p>
+							<p class="text-xs text-muted-foreground">{mp.variantCount(p.variant_count)}</p>
 						</Table.Cell>
 						<Table.Cell class="text-muted-foreground">{p.category.name}</Table.Cell>
 						<Table.Cell class="text-right font-mono whitespace-nowrap">
@@ -162,12 +165,14 @@
 						</Table.Cell>
 						<Table.Cell>
 							{#if p.status === 'active'}
-								<Badge class="bg-success text-success-foreground">{STATUS_LABEL.active}</Badge>
+								<Badge class="bg-success text-success-foreground">{mp.status.active}</Badge>
 							{:else}
-								<Badge variant="secondary">{STATUS_LABEL[p.status]}</Badge>
+								<Badge variant="secondary">{mp.status[p.status]}</Badge>
 							{/if}
 						</Table.Cell>
-						<Table.Cell class="text-muted-foreground">{formatDateTime(p.updated_at)}</Table.Cell>
+						<Table.Cell class="text-muted-foreground">
+							{formatDateTime(p.updated_at, locale.current)}
+						</Table.Cell>
 					</Table.Row>
 				{/each}
 			{/if}
@@ -175,14 +180,14 @@
 	</Table.Root>
 </div>
 
-<nav aria-label="Halaman" class="flex items-center justify-end gap-2">
-	<span class="text-muted-foreground">Halaman {page}</span>
+<nav aria-label={m.common.pagination} class="flex items-center justify-end gap-2">
+	<span class="text-muted-foreground">{m.common.page(page)}</span>
 	<Button
 		variant="outline"
 		size="icon-sm"
 		disabled={page === 1}
 		onclick={() => (page -= 1)}
-		aria-label="Halaman sebelumnya"
+		aria-label={m.common.previousPage}
 	>
 		<ChevronLeftIcon aria-hidden="true" />
 	</Button>
@@ -191,7 +196,7 @@
 		size="icon-sm"
 		disabled={!hasMore}
 		onclick={() => (page += 1)}
-		aria-label="Halaman berikutnya"
+		aria-label={m.common.nextPage}
 	>
 		<ChevronRightIcon aria-hidden="true" />
 	</Button>

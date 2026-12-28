@@ -6,27 +6,29 @@
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import { t } from '#lib/i18n/locale.svelte.js';
 
+	const m = $derived(t());
 	// Metrics stay empty until the order and product modules exist: no made-up numbers.
-	const metrics = [
-		{ label: 'Penjualan hari ini', icon: WalletIcon },
-		{ label: 'Pesanan baru', icon: ShoppingBagIcon },
-		{ label: 'Produk aktif', icon: PackageIcon }
-	];
+	const metrics = $derived([
+		{ label: m.dashboard.salesToday, icon: WalletIcon },
+		{ label: m.dashboard.newOrders, icon: ShoppingBagIcon },
+		{ label: m.dashboard.activeProducts, icon: PackageIcon }
+	]);
 </script>
 
-<PageHeader title="Dashboard" description="Ringkasan toko Anda." />
+<PageHeader title={m.nav.dashboard} description={m.dashboard.description} />
 
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-	{#each metrics as m (m.label)}
+	{#each metrics as metric (metric.label)}
 		<Card.Root>
 			<Card.Header class="flex flex-row items-center justify-between">
-				<Card.Description>{m.label}</Card.Description>
-				<m.icon class="size-4 text-muted-foreground" aria-hidden="true" />
+				<Card.Description>{metric.label}</Card.Description>
+				<metric.icon class="size-4 text-muted-foreground" aria-hidden="true" />
 			</Card.Header>
 			<Card.Content>
 				<p class="font-mono text-2xl font-semibold text-muted-foreground">-</p>
-				<p class="mt-1 text-xs text-muted-foreground">Tersedia setelah modul pesanan dibuat</p>
+				<p class="mt-1 text-xs text-muted-foreground">{m.dashboard.availableLater}</p>
 			</Card.Content>
 		</Card.Root>
 	{/each}
@@ -34,13 +36,13 @@
 
 <Card.Root>
 	<Card.Header>
-		<Card.Title>Mulai dari katalog</Card.Title>
-		<Card.Description>Susun kategori dulu sebelum menambahkan produk.</Card.Description>
+		<Card.Title>{m.dashboard.startTitle}</Card.Title>
+		<Card.Description>{m.dashboard.startText}</Card.Description>
 	</Card.Header>
 	<Card.Content>
 		<Button href="/categories">
 			<FolderTreeIcon aria-hidden="true" />
-			Kelola kategori
+			{m.dashboard.manageCategories}
 		</Button>
 	</Card.Content>
 </Card.Root>

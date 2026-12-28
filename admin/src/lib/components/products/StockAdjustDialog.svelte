@@ -7,6 +7,7 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { api, errorMessage } from '#lib/api.js';
 	import type { StockTarget } from '#lib/products.js';
+	import { t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {
 		open: boolean;
@@ -16,6 +17,8 @@
 	let { open = $bindable(), variant }: Props = $props();
 
 	const queryClient = useQueryClient();
+	const m = $derived(t());
+	const ms = $derived(m.stock);
 
 	let mode = $state<'add' | 'remove'>('add');
 	let amount = $state('');
@@ -37,7 +40,7 @@
 		mutationFn: () => api.admin.products.adjustStock(variant!.id, { delta, note: note.trim() }),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['products'] });
-			toast.success('Stok diperbarui.');
+			toast.success(ms.updated);
 			open = false;
 		},
 		onError: (e) => toast.error(errorMessage(e))
@@ -53,14 +56,17 @@
 	<Dialog.Content class="sm:max-w-sm">
 		<form onsubmit={submit} class="space-y-4" novalidate>
 			<Dialog.Header>
-				<Dialog.Title>Atur stok</Dialog.Title>
+				<Dialog.Title>{ms.title}</Dialog.Title>
 				<Dialog.Description>
-					{variant?.label || 'Varian'}: stok {variant?.stockOnHand ?? 0}, dipesan
-					{variant?.stockReserved ?? 0}.
+					{ms.summary(
+						variant?.label || m.productForm.variant,
+						variant?.stockOnHand ?? 0,
+						variant?.stockReserved ?? 0
+					)}
 				</Dialog.Description>
 			</Dialog.Header>
 
-			<div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Jenis perubahan">
+			<div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label={ms.kind}>
 				<Button
 					type="button"
 					variant={mode === 'add' ? 'default' : 'outline'}
@@ -68,7 +74,7 @@
 					aria-checked={mode === 'add'}
 					onclick={() => (mode = 'add')}
 				>
-					Tambah
+					{ms.add}
 				</Button>
 				<Button
 					type="button"
@@ -77,12 +83,12 @@
 					aria-checked={mode === 'remove'}
 					onclick={() => (mode = 'remove')}
 				>
-					Kurangi
+					{ms.remove}
 				</Button>
 			</div>
 
 			<div class="space-y-1.5">
-				<Label for="stock-amount">Jumlah</Label>
+				<Label for="stock-amount">{ms.amount}</Label>
 				<Input
 					id="stock-amount"
 					type="number"
@@ -95,27 +101,24 @@
 				/>
 				<p id="stock-after" class="text-xs {tooLow ? 'text-destructive' : 'text-muted-foreground'}">
 					{#if tooLow}
-						Stok tidak boleh kurang dari yang sedang dipesan ({variant?.stockReserved}).
+						{ms.tooLow(variant?.stockReserved ?? 0)}
 					{:else}
-						Stok menjadi <span class="font-mono">{after}</span>.
+						{ms.after} <span class="font-mono">{after}</span>.
 					{/if}
 				</p>
 			</div>
 
 			<div class="space-y-1.5">
-				<Label for="stock-note">Catatan</Label>
-				<Input
-					id="stock-note"
-					bind:value={note}
-					maxlength={200}
-					placeholder="Mis. barang masuk, rusak, stock opname"
-				/>
+				<Label for="stock-note">{ms.note}</Label>
+				<Input id="stock-note" bind:value={note} maxlength={200} placeholder={ms.notePlaceholder} />
 			</div>
 
 			<Dialog.Footer>
-				<Button type="button" variant="outline" onclick={() => (open = false)}>Batal</Button>
+				<Button type="button" variant="outline" onclick={() => (open = false)}>
+					{m.common.cancel}
+				</Button>
 				<Button type="submit" disabled={qty < 1 || tooLow || save.isPending}>
-					{save.isPending ? 'Menyimpan…' : 'Simpan'}
+					{save.isPending ? m.common.saving : m.common.save}
 				</Button>
 			</Dialog.Footer>
 		</form>

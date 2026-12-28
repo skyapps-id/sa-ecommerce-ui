@@ -15,9 +15,9 @@
 	import StockAdjustDialog from './StockAdjustDialog.svelte';
 	import { api, errorMessage, fieldErrors as serverFieldErrors } from '#lib/api.js';
 	import { categoryOptions } from '#lib/categories.js';
+	import { t } from '#lib/i18n/locale.svelte.js';
 	import {
 		MAX_OPTIONS,
-		STATUS_LABEL,
 		emptyForm,
 		fieldText,
 		formFromProduct,
@@ -36,6 +36,8 @@
 	let { product, onSaved }: Props = $props();
 
 	const queryClient = useQueryClient();
+	const m = $derived(t());
+	const mf = $derived(m.productForm);
 
 	let form = $state<ProductForm>(emptyForm());
 	let errors = $state<Record<string, string>>({});
@@ -75,7 +77,7 @@
 	}
 
 	function addOption() {
-		form.options = [...form.options, { name: '', values: '' }];
+		form.options = [...form.options, { name: '', nameEn: '', values: '' }];
 	}
 
 	function removeOption(i: number) {
@@ -91,7 +93,7 @@
 		return Object.values(options).join(' / ');
 	}
 
-	const rowLabel = (options: Record<string, string>) => variantLabel(options) || 'Varian';
+	const rowLabel = (options: Record<string, string>) => variantLabel(options) || mf.variant;
 
 	let stockOpen = $state(false);
 	let stockTarget = $state<StockTarget | null>(null);
@@ -113,12 +115,12 @@
 			product ? api.admin.products.update(product.id, input) : api.admin.products.create(input),
 		onSuccess: (saved) => {
 			queryClient.invalidateQueries({ queryKey: ['products'] });
-			toast.success(product ? 'Produk diperbarui.' : 'Produk ditambahkan.');
+			toast.success(product ? mf.updated : mf.added);
 			onSaved(saved, !product);
 		},
 		onError: (e) => {
 			errors = Object.fromEntries(
-				Object.entries(serverFieldErrors(e)).map(([k, v]) => [k, fieldText(k, v)])
+				Object.entries(serverFieldErrors(e)).map(([k, v]) => [k, fieldText(k, v, m.fields)])
 			);
 			toast.error(errorMessage(e));
 		}
@@ -128,8 +130,8 @@
 		event.preventDefault();
 		errors = {};
 		if (!form.categoryId) {
-			errors = { category_id: fieldText('category_id', '') };
-			toast.error('Pilih kategori produk.');
+			errors = { category_id: fieldText('category_id', '', m.fields) };
+			toast.error(mf.chooseCategoryToast);
 			return;
 		}
 		save.mutate(toProductInput(form));
@@ -144,11 +146,11 @@
 	<div class="min-w-0 space-y-4">
 		<Card.Root>
 			<Card.Header>
-				<Card.Title>Informasi produk</Card.Title>
+				<Card.Title>{mf.info}</Card.Title>
 			</Card.Header>
 			<Card.Content class="space-y-4">
 				<div class="space-y-1.5">
-					<Label for="p-name">Nama</Label>
+					<Label for="p-name">{m.common.name}</Label>
 					<Input
 						id="p-name"
 						bind:value={form.name}
@@ -164,7 +166,7 @@
 
 				<div class="grid gap-4 sm:grid-cols-2">
 					<div class="space-y-1.5">
-						<Label for="p-category">Kategori</Label>
+						<Label for="p-category">{m.products.category}</Label>
 						<select
 							id="p-category"
 							bind:value={form.categoryId}
@@ -172,9 +174,9 @@
 							aria-describedby={err('category_id') ? 'p-category-error' : undefined}
 							class="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
 						>
-							<option value="" disabled>Pilih kategori</option>
+							<option value="" disabled>{mf.chooseCategory}</option>
 							{#each categories as c (c.id)}
-								<option value={c.id}>{c.label}{c.isActive ? '' : ' (nonaktif)'}</option>
+								<option value={c.id}>{c.label}{c.isActive ? '' : mf.inactiveSuffix}</option>
 							{/each}
 						</select>
 						{#if err('category_id')}<p id="p-category-error" class="text-xs text-destructive">
@@ -182,17 +184,17 @@
 							</p>{/if}
 					</div>
 					<div class="space-y-1.5">
-						<Label for="p-slug">Slug</Label>
+						<Label for="p-slug">{m.common.slug}</Label>
 						<Input
 							id="p-slug"
 							bind:value={form.slug}
 							maxlength={160}
 							class="font-mono"
-							placeholder="otomatis dari nama"
+							placeholder={m.common.slugAuto}
 							aria-invalid={!!err('slug')}
 							aria-describedby="p-slug-help{err('slug') ? ' p-slug-error' : ''}"
 						/>
-						<p id="p-slug-help" class="text-xs text-muted-foreground">URL: /products/slug</p>
+						<p id="p-slug-help" class="text-xs text-muted-foreground">{mf.slugHelp}</p>
 						{#if err('slug')}<p id="p-slug-error" class="text-xs text-destructive">
 								{err('slug')}
 							</p>{/if}
@@ -200,7 +202,7 @@
 				</div>
 
 				<div class="space-y-1.5">
-					<Label for="p-description">Deskripsi</Label>
+					<Label for="p-description">{mf.description}</Label>
 					<Textarea
 						id="p-description"
 						bind:value={form.description}
@@ -210,7 +212,7 @@
 						aria-describedby="p-description-help"
 					/>
 					<p id="p-description-help" class="text-xs text-muted-foreground">
-						Teks biasa; baris baru tetap tampil di toko. {form.description.length}/5000
+						{mf.descriptionHelp(form.description.length)}
 					</p>
 				</div>
 			</Card.Content>
@@ -218,7 +220,82 @@
 
 		<Card.Root>
 			<Card.Header>
-				<Card.Title>Gambar</Card.Title>
+				<Card.Title>{m.common.english}</Card.Title>
+				<Card.Description>{m.common.englishHelp}</Card.Description>
+			</Card.Header>
+			<Card.Content class="space-y-4">
+				<div class="grid gap-4 sm:grid-cols-2">
+					<div class="space-y-1.5">
+						<Label for="p-name-en">{m.common.name}</Label>
+						<Input
+							id="p-name-en"
+							lang="en"
+							bind:value={form.en.name}
+							maxlength={150}
+							aria-invalid={!!err('translations.en.name')}
+						/>
+						{#if err('translations.en.name')}<p class="text-xs text-destructive">
+								{err('translations.en.name')}
+							</p>{/if}
+					</div>
+					<div class="space-y-1.5">
+						<Label for="p-slug-en">{m.common.slug}</Label>
+						<Input
+							id="p-slug-en"
+							lang="en"
+							bind:value={form.en.slug}
+							maxlength={160}
+							class="font-mono"
+							placeholder={m.common.slugAuto}
+							aria-invalid={!!err('translations.en.slug')}
+							aria-describedby="p-slug-en-help"
+						/>
+						<p id="p-slug-en-help" class="text-xs text-muted-foreground">{mf.slugHelpEn}</p>
+						{#if err('translations.en.slug')}<p class="text-xs text-destructive">
+								{err('translations.en.slug')}
+							</p>{/if}
+					</div>
+				</div>
+				<div class="space-y-1.5">
+					<Label for="p-description-en">{mf.description}</Label>
+					<Textarea
+						id="p-description-en"
+						lang="en"
+						bind:value={form.en.description}
+						maxlength={5000}
+						rows={4}
+						aria-invalid={!!err('translations.en.description')}
+					/>
+				</div>
+				{#if form.options.some((o) => o.name.trim())}
+					<fieldset class="space-y-2">
+						<legend class="text-sm font-medium">{mf.optionNamesEn}</legend>
+						{#each form.options as opt, i (i)}
+							{#if opt.name.trim()}
+								<div class="grid grid-cols-[8rem_1fr] items-center gap-2">
+									<span class="truncate text-sm text-muted-foreground">{opt.name}</span>
+									<Input
+										lang="en"
+										bind:value={opt.nameEn}
+										maxlength={30}
+										placeholder={opt.name}
+										aria-label={mf.optionNameEnOf(opt.name)}
+										aria-invalid={!!err(`translations.en.option_names[${i}]`)}
+									/>
+								</div>
+							{/if}
+						{/each}
+						{#if err('translations.en.option_names')}<p class="text-xs text-destructive">
+								{err('translations.en.option_names')}
+							</p>{/if}
+					</fieldset>
+				{/if}
+			</Card.Content>
+		</Card.Root>
+
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>{mf.images}</Card.Title>
 			</Card.Header>
 			<Card.Content>
 				<ImageManager bind:images={form.images} />
@@ -227,33 +304,30 @@
 
 		<Card.Root>
 			<Card.Header>
-				<Card.Title>Opsi & varian</Card.Title>
-				<Card.Description>
-					Tambahkan opsi seperti Ukuran atau Warna. Setiap kombinasi menjadi satu varian dengan
-					harga, berat, dan stok sendiri.
-				</Card.Description>
+				<Card.Title>{mf.optionsTitle}</Card.Title>
+				<Card.Description>{mf.optionsText}</Card.Description>
 			</Card.Header>
 			<Card.Content class="space-y-4">
 				{#each form.options as opt, i (i)}
 					<div class="grid gap-2 sm:grid-cols-[10rem_1fr_auto] sm:items-start">
 						<div class="space-y-1">
-							<Label for="opt-name-{i}" class="sr-only">Nama opsi {i + 1}</Label>
+							<Label for="opt-name-{i}" class="sr-only">{mf.optionName(i + 1)}</Label>
 							<Input
 								id="opt-name-{i}"
 								bind:value={opt.name}
 								onchange={resync}
 								maxlength={30}
-								placeholder="Nama opsi, mis. Ukuran"
+								placeholder={mf.optionNamePlaceholder}
 								aria-invalid={!!err(`option_names[${i}]`)}
 							/>
 						</div>
 						<div class="space-y-1">
-							<Label for="opt-values-{i}" class="sr-only">Nilai opsi {i + 1}</Label>
+							<Label for="opt-values-{i}" class="sr-only">{mf.optionValues(i + 1)}</Label>
 							<Input
 								id="opt-values-{i}"
 								bind:value={opt.values}
 								onchange={resync}
-								placeholder="Pisahkan dengan koma, mis. S, M, L"
+								placeholder={mf.optionValuesPlaceholder}
 								aria-describedby="opt-help"
 							/>
 						</div>
@@ -263,7 +337,7 @@
 							size="icon-sm"
 							class="text-destructive hover:text-destructive"
 							onclick={() => removeOption(i)}
-							aria-label="Hapus opsi {opt.name || i + 1}"
+							aria-label={mf.removeOption(opt.name || String(i + 1))}
 						>
 							<Trash2Icon aria-hidden="true" />
 						</Button>
@@ -276,11 +350,11 @@
 					{#if form.options.length < MAX_OPTIONS}
 						<Button type="button" variant="outline" size="sm" onclick={addOption}>
 							<PlusIcon aria-hidden="true" />
-							Tambah opsi
+							{mf.addOption}
 						</Button>
 					{/if}
 					<p id="opt-help" class="text-xs text-muted-foreground">
-						Varian diperbarui saat Anda selesai mengetik (keluar dari kolom).
+						{mf.optionsHelp}
 					</p>
 				</div>
 				{#if err('option_names')}<p class="text-xs text-destructive">
@@ -292,15 +366,15 @@
 					<table class="w-full min-w-[52rem] text-sm">
 						<thead class="bg-muted/50 text-left text-xs text-muted-foreground">
 							<tr>
-								{#if hasOptions}<th class="px-3 py-2 font-medium">Varian</th>{/if}
-								<th class="px-3 py-2 font-medium">SKU</th>
-								<th class="px-3 py-2 font-medium">Harga (Rp)</th>
-								<th class="px-3 py-2 font-medium">Harga coret</th>
-								<th class="px-3 py-2 font-medium">Berat (g)</th>
-								<th class="px-3 py-2 font-medium">Stok</th>
-								<th class="px-3 py-2 font-medium">Aktif</th>
+								{#if hasOptions}<th class="px-3 py-2 font-medium">{mf.variant}</th>{/if}
+								<th class="px-3 py-2 font-medium">{mf.sku}</th>
+								<th class="px-3 py-2 font-medium">{mf.priceRp}</th>
+								<th class="px-3 py-2 font-medium">{mf.compareAt}</th>
+								<th class="px-3 py-2 font-medium">{mf.weightG}</th>
+								<th class="px-3 py-2 font-medium">{mf.stock}</th>
+								<th class="px-3 py-2 font-medium">{m.common.active}</th>
 								{#if hasOptions}<th class="w-10 px-3 py-2">
-										<span class="sr-only">Hapus</span>
+										<span class="sr-only">{m.common.delete}</span>
 									</th>{/if}
 							</tr>
 						</thead>
@@ -322,7 +396,7 @@
 											bind:value={v.sku}
 											maxlength={64}
 											class="h-8 min-w-32 font-mono text-xs"
-											aria-label="SKU {rowLabel(v.options)}"
+											aria-label={mf.skuOf(rowLabel(v.options))}
 											aria-invalid={!!variantErr(i, 'sku')}
 										/>
 										{#if variantErr(i, 'sku')}
@@ -334,7 +408,7 @@
 											bind:value={v.price}
 											inputmode="numeric"
 											class="h-8 min-w-28 font-mono"
-											aria-label="Harga {rowLabel(v.options)}"
+											aria-label={mf.priceOf(rowLabel(v.options))}
 											aria-invalid={!!variantErr(i, 'price')}
 										/>
 										{#if variantErr(i, 'price')}
@@ -347,7 +421,7 @@
 											inputmode="numeric"
 											placeholder="-"
 											class="h-8 min-w-28 font-mono"
-											aria-label="Harga coret {rowLabel(v.options)}"
+											aria-label={mf.compareAtOf(rowLabel(v.options))}
 											aria-invalid={!!variantErr(i, 'compare_at_price')}
 										/>
 										{#if variantErr(i, 'compare_at_price')}
@@ -361,7 +435,7 @@
 											bind:value={v.weightGram}
 											inputmode="numeric"
 											class="h-8 w-24 font-mono"
-											aria-label="Berat {rowLabel(v.options)} dalam gram"
+											aria-label={mf.weightOf(rowLabel(v.options))}
 											aria-invalid={!!variantErr(i, 'weight_gram')}
 										/>
 										{#if variantErr(i, 'weight_gram')}
@@ -374,7 +448,7 @@
 												<span class="font-mono">{v.stockOnHand ?? 0}</span>
 												{#if v.stockReserved}
 													<span class="text-xs text-muted-foreground">
-														({v.stockReserved} dipesan)
+														{mf.reserved(v.stockReserved)}
 													</span>
 												{/if}
 												<Button
@@ -384,7 +458,7 @@
 													class="h-8"
 													onclick={() => openStock(i)}
 												>
-													Atur
+													{mf.adjust}
 												</Button>
 											</div>
 										{:else}
@@ -392,7 +466,7 @@
 												bind:value={v.initialStock}
 												inputmode="numeric"
 												class="h-8 w-24 font-mono"
-												aria-label="Stok awal {rowLabel(v.options)}"
+												aria-label={mf.initialStockOf(rowLabel(v.options))}
 												aria-invalid={!!variantErr(i, 'initial_stock')}
 											/>
 											{#if variantErr(i, 'initial_stock')}
@@ -405,7 +479,7 @@
 									<td class="px-3 py-2">
 										<Switch
 											bind:checked={v.isActive}
-											aria-label="Varian {rowLabel(v.options)} aktif"
+											aria-label={mf.activeOf(rowLabel(v.options))}
 										/>
 									</td>
 									{#if hasOptions}
@@ -417,7 +491,7 @@
 												class="text-destructive hover:text-destructive"
 												disabled={form.variants.length === 1}
 												onclick={() => removeVariant(i)}
-												aria-label="Hapus varian {rowLabel(v.options)}"
+												aria-label={mf.removeVariant(rowLabel(v.options))}
 											>
 												<Trash2Icon aria-hidden="true" />
 											</Button>
@@ -430,8 +504,7 @@
 				</div>
 				{#if product}
 					<p class="text-xs text-muted-foreground">
-						Stok varian yang sudah tersimpan diubah lewat tombol Atur agar tercatat di riwayat stok.
-						Varian yang dihapus dari daftar akan dihapus saat disimpan.
+						{mf.savedStockNote}
 					</p>
 				{/if}
 			</Card.Content>
@@ -441,24 +514,20 @@
 	<div class="space-y-4 lg:sticky lg:top-4 lg:self-start">
 		<Card.Root>
 			<Card.Header>
-				<Card.Title>Status</Card.Title>
+				<Card.Title>{m.common.status}</Card.Title>
 			</Card.Header>
 			<Card.Content class="space-y-3">
 				<fieldset class="space-y-2">
-					<legend class="sr-only">Status produk</legend>
+					<legend class="sr-only">{mf.statusLegend}</legend>
 					{#each statuses as s (s)}
 						<label
 							class="flex cursor-pointer items-start gap-2 rounded-md border p-2.5 has-checked:border-primary"
 						>
 							<input type="radio" bind:group={form.status} value={s} class="mt-1 accent-primary" />
 							<span>
-								<span class="font-medium">{STATUS_LABEL[s]}</span>
+								<span class="font-medium">{m.products.status[s]}</span>
 								<span class="block text-xs text-muted-foreground">
-									{s === 'draft'
-										? 'Belum tampil di toko.'
-										: s === 'active'
-											? 'Tampil dan bisa dibeli.'
-											: 'Disembunyikan, histori tetap ada.'}
+									{m.products.statusHelp[s]}
 								</span>
 							</span>
 						</label>
@@ -466,7 +535,7 @@
 				</fieldset>
 				{#if err('status')}<p class="text-xs text-destructive">{err('status')}</p>{/if}
 				<Button type="submit" class="w-full" disabled={save.isPending}>
-					{save.isPending ? 'Menyimpan…' : product ? 'Simpan perubahan' : 'Simpan produk'}
+					{save.isPending ? m.common.saving : product ? mf.saveChanges : mf.saveProduct}
 				</Button>
 			</Card.Content>
 		</Card.Root>

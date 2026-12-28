@@ -2,6 +2,9 @@
 	import { page } from '$app/state';
 	import { cn } from '#lib/utils.js';
 	import { isActive, navGroups } from '#lib/nav.js';
+	import { t } from '#lib/i18n/locale.svelte.js';
+
+	const m = $derived(t());
 </script>
 
 <aside
@@ -12,11 +15,11 @@
 			SA Store <span class="text-muted-foreground">Admin</span>
 		</a>
 	</div>
-	<nav aria-label="Menu utama" class="flex-1 space-y-5 p-3">
+	<nav aria-label={m.layout.mainMenu} class="flex-1 space-y-5 p-3">
 		{#each navGroups as group (group.label)}
 			<div>
 				<p class="px-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-					{group.label}
+					{m.nav[group.label]}
 				</p>
 				<ul class="space-y-0.5">
 					{#each group.items as item (item.href)}
@@ -27,8 +30,10 @@
 									aria-disabled="true"
 								>
 									<item.icon class="size-4" aria-hidden="true" />
-									{item.label}
-									<span class="ml-auto rounded bg-muted px-1.5 py-0.5 text-[11px]">Segera</span>
+									{m.nav[item.label]}
+									<span class="ml-auto rounded bg-muted px-1.5 py-0.5 text-[11px]">
+										{m.common.soon}
+									</span>
 								</span>
 							{:else}
 								<a
@@ -41,7 +46,7 @@
 									)}
 								>
 									<item.icon class="size-4" aria-hidden="true" />
-									{item.label}
+									{m.nav[item.label]}
 								</a>
 							{/if}
 						</li>

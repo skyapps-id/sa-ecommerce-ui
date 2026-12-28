@@ -23,6 +23,10 @@
 	import CategoryFormDialog from '#lib/components/categories/CategoryFormDialog.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime } from '#lib/format.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+
+	const m = $derived(t());
+	const mc = $derived(m.categories);
 
 	const LIMIT = 20;
 	const queryClient = useQueryClient();
@@ -72,24 +76,24 @@
 		mutationFn: (id: string) => api.admin.categories.remove(id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['categories'] });
-			toast.success('Kategori dihapus.');
+			toast.success(mc.deleted);
 			deleting = null;
 		},
 		onError: (e) => toast.error(errorMessage(e))
 	}));
 </script>
 
-<PageHeader title="Kategori" description="Kelompokkan produk agar mudah ditemukan pembeli.">
+<PageHeader title={mc.title} description={mc.description}>
 	{#snippet actions()}
 		<Button onclick={openCreate}>
 			<PlusIcon aria-hidden="true" />
-			Tambah kategori
+			{mc.add}
 		</Button>
 	{/snippet}
 </PageHeader>
 
 <div class="relative max-w-sm">
-	<label for="category-search" class="sr-only">Cari kategori</label>
+	<label for="category-search" class="sr-only">{mc.searchLabel}</label>
 	<SearchIcon
 		class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
 		aria-hidden="true"
@@ -98,7 +102,7 @@
 		id="category-search"
 		type="search"
 		bind:value={searchInput}
-		placeholder="Cari nama kategori"
+		placeholder={mc.searchPlaceholder}
 		class="pl-8"
 	/>
 </div>
@@ -107,13 +111,13 @@
 	<Table.Root>
 		<Table.Header>
 			<Table.Row>
-				<Table.Head>Nama</Table.Head>
-				<Table.Head>Slug</Table.Head>
-				<Table.Head>Induk</Table.Head>
-				<Table.Head class="text-right">Urutan</Table.Head>
-				<Table.Head>Status</Table.Head>
-				<Table.Head>Diubah</Table.Head>
-				<Table.Head class="w-24"><span class="sr-only">Aksi</span></Table.Head>
+				<Table.Head>{m.common.name}</Table.Head>
+				<Table.Head>{m.common.slug}</Table.Head>
+				<Table.Head>{mc.parent}</Table.Head>
+				<Table.Head class="text-right">{mc.sortOrder}</Table.Head>
+				<Table.Head>{m.common.status}</Table.Head>
+				<Table.Head>{m.common.updated}</Table.Head>
+				<Table.Head class="w-24"><span class="sr-only">{m.common.actions}</span></Table.Head>
 			</Table.Row>
 		</Table.Header>
 		<Table.Body>
@@ -128,40 +132,49 @@
 					<Table.Cell colspan={7} class="py-10 text-center">
 						<p class="text-destructive">{errorMessage(listQ.error)}</p>
 						<Button variant="outline" size="sm" class="mt-3" onclick={() => listQ.refetch()}>
-							Coba lagi
+							{m.common.retry}
 						</Button>
 					</Table.Cell>
 				</Table.Row>
 			{:else if rows.length === 0}
 				<Table.Row>
 					<Table.Cell colspan={7} class="py-10 text-center text-muted-foreground">
-						{search ? `Tidak ada kategori dengan nama "${search}".` : 'Belum ada kategori.'}
+						{search ? mc.noneFor(search) : mc.none}
 					</Table.Cell>
 				</Table.Row>
 			{:else}
 				{#each rows as c (c.id)}
 					<Table.Row>
-						<Table.Cell class="font-medium">{c.name}</Table.Cell>
+						<Table.Cell class="font-medium">
+							{c.name}
+							{#if c.translations.en?.name}
+								<span class="block text-xs font-normal text-muted-foreground" lang="en">
+									{c.translations.en.name}
+								</span>
+							{/if}
+						</Table.Cell>
 						<Table.Cell class="font-mono text-xs text-muted-foreground">{c.slug}</Table.Cell>
 						<Table.Cell class="text-muted-foreground">
-							{c.parent_id ? (nameById.get(c.parent_id) ?? 'Kategori lain') : '-'}
+							{c.parent_id ? (nameById.get(c.parent_id) ?? mc.otherCategory) : '-'}
 						</Table.Cell>
 						<Table.Cell class="text-right font-mono">{c.sort_order}</Table.Cell>
 						<Table.Cell>
 							{#if c.is_active}
-								<Badge class="bg-success text-success-foreground">Aktif</Badge>
+								<Badge class="bg-success text-success-foreground">{m.common.active}</Badge>
 							{:else}
-								<Badge variant="secondary">Nonaktif</Badge>
+								<Badge variant="secondary">{m.common.inactive}</Badge>
 							{/if}
 						</Table.Cell>
-						<Table.Cell class="text-muted-foreground">{formatDateTime(c.updated_at)}</Table.Cell>
+						<Table.Cell class="text-muted-foreground">
+							{formatDateTime(c.updated_at, locale.current)}
+						</Table.Cell>
 						<Table.Cell>
 							<div class="flex justify-end gap-1">
 								<Button
 									variant="ghost"
 									size="icon-sm"
 									onclick={() => openEdit(c)}
-									aria-label="Ubah {c.name}"
+									aria-label={mc.edit(c.name)}
 								>
 									<PencilIcon aria-hidden="true" />
 								</Button>
@@ -170,7 +183,7 @@
 									size="icon-sm"
 									class="text-destructive hover:text-destructive"
 									onclick={() => (deleting = c)}
-									aria-label="Hapus {c.name}"
+									aria-label={mc.remove(c.name)}
 								>
 									<Trash2Icon aria-hidden="true" />
 								</Button>
@@ -183,14 +196,14 @@
 	</Table.Root>
 </div>
 
-<nav aria-label="Halaman" class="flex items-center justify-end gap-2">
-	<span class="text-muted-foreground">Halaman {page}</span>
+<nav aria-label={m.common.pagination} class="flex items-center justify-end gap-2">
+	<span class="text-muted-foreground">{m.common.page(page)}</span>
 	<Button
 		variant="outline"
 		size="icon-sm"
 		disabled={page === 1}
 		onclick={() => (page -= 1)}
-		aria-label="Halaman sebelumnya"
+		aria-label={m.common.previousPage}
 	>
 		<ChevronLeftIcon aria-hidden="true" />
 	</Button>
@@ -199,7 +212,7 @@
 		size="icon-sm"
 		disabled={!hasMore}
 		onclick={() => (page += 1)}
-		aria-label="Halaman berikutnya"
+		aria-label={m.common.nextPage}
 	>
 		<ChevronRightIcon aria-hidden="true" />
 	</Button>
@@ -210,20 +223,17 @@
 <AlertDialog.Root open={deleting !== null} onOpenChange={(o) => !o && (deleting = null)}>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
-			<AlertDialog.Title>Hapus kategori "{deleting?.name}"?</AlertDialog.Title>
-			<AlertDialog.Description>
-				Tindakan ini tidak bisa dibatalkan. Kategori yang masih punya sub-kategori tidak bisa
-				dihapus.
-			</AlertDialog.Description>
+			<AlertDialog.Title>{mc.deleteTitle(deleting?.name ?? '')}</AlertDialog.Title>
+			<AlertDialog.Description>{mc.deleteText}</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
-			<AlertDialog.Cancel>Batal</AlertDialog.Cancel>
+			<AlertDialog.Cancel>{m.common.cancel}</AlertDialog.Cancel>
 			<AlertDialog.Action
 				variant="destructive"
 				disabled={remove.isPending}
 				onclick={() => deleting && remove.mutate(deleting.id)}
 			>
-				{remove.isPending ? 'Menghapus…' : 'Hapus'}
+				{remove.isPending ? m.common.deleting : m.common.delete}
 			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>

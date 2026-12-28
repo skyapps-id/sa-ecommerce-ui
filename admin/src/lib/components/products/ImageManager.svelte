@@ -7,6 +7,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { api, errorMessage } from '#lib/api.js';
+	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const MAX_IMAGES = 10;
 	const MAX_BYTES = 5 * 1024 * 1024;
@@ -18,6 +19,8 @@
 
 	let { images = $bindable() }: Props = $props();
 
+	const m = $derived(t().images);
+
 	let uploading = $state(0);
 	let fileInput: HTMLInputElement | undefined = $state();
 
@@ -27,12 +30,12 @@
 		input.value = '';
 
 		const room = MAX_IMAGES - images.length;
-		if (files.length > room) toast.warning(`Maksimal ${MAX_IMAGES} gambar per produk.`);
+		if (files.length > room) toast.warning(m.max(MAX_IMAGES));
 
 		for (const file of files.slice(0, Math.max(room, 0))) {
 			// Checked here for a quick answer; the server checks the bytes again.
 			if (!TYPES.includes(file.type) || file.size > MAX_BYTES) {
-				toast.error(`${file.name}: harus JPEG, PNG, atau WebP, maksimal 5 MB.`);
+				toast.error(m.invalid(file.name));
 				continue;
 			}
 			uploading += 1;
@@ -68,15 +71,15 @@
 						<span
 							class="absolute top-1.5 left-1.5 rounded bg-primary px-1.5 py-0.5 text-xs text-primary-foreground"
 						>
-							Utama
+							{m.main}
 						</span>
 					{/if}
 				</div>
 				<Input
 					bind:value={img.alt}
 					maxlength={150}
-					placeholder="Teks alternatif"
-					aria-label="Teks alternatif gambar {i + 1}"
+					placeholder={m.alt}
+					aria-label={m.altOf(i + 1)}
 					class="h-8 text-xs"
 				/>
 				<div class="flex justify-between">
@@ -87,7 +90,7 @@
 							size="icon-sm"
 							disabled={i === 0}
 							onclick={() => move(i, -1)}
-							aria-label="Geser gambar {i + 1} ke kiri"
+							aria-label={m.left(i + 1)}
 						>
 							<ArrowLeftIcon aria-hidden="true" />
 						</Button>
@@ -97,7 +100,7 @@
 							size="icon-sm"
 							disabled={i === images.length - 1}
 							onclick={() => move(i, 1)}
-							aria-label="Geser gambar {i + 1} ke kanan"
+							aria-label={m.right(i + 1)}
 						>
 							<ArrowRightIcon aria-hidden="true" />
 						</Button>
@@ -108,7 +111,7 @@
 						size="icon-sm"
 						class="text-destructive hover:text-destructive"
 						onclick={() => remove(i)}
-						aria-label="Hapus gambar {i + 1}"
+						aria-label={m.remove(i + 1)}
 					>
 						<XIcon aria-hidden="true" />
 					</Button>
@@ -124,7 +127,7 @@
 					disabled={uploading > 0}
 				>
 					<ImagePlusIcon class="size-6" aria-hidden="true" />
-					<span class="text-xs">{uploading > 0 ? 'Mengunggah…' : 'Tambah gambar'}</span>
+					<span class="text-xs">{uploading > 0 ? m.uploading : m.add}</span>
 				</button>
 			</li>
 		{/if}
@@ -138,6 +141,6 @@
 		onchange={onFiles}
 	/>
 	<p class="text-xs text-muted-foreground">
-		JPEG, PNG, atau WebP, maksimal 5 MB. Gambar pertama jadi gambar utama di toko.
+		{m.help}
 	</p>
 </div>

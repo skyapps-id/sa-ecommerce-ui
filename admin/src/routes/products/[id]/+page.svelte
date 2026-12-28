@@ -13,8 +13,12 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import ProductForm from '#lib/components/products/ProductForm.svelte';
 	import { api, errorMessage } from '#lib/api.js';
-	import { STATUS_LABEL } from '#lib/products.js';
 	import { formatDateTime } from '#lib/format.js';
+	import { storeProductPath } from '#lib/store-url.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+
+	const m = $derived(t());
+	const mp = $derived(m.products);
 
 	const id = $derived(page.params.id ?? '');
 	const queryClient = useQueryClient();
@@ -31,7 +35,7 @@
 		mutationFn: () => api.admin.products.remove(id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['products'] });
-			toast.success('Produk dihapus.');
+			toast.success(mp.deleted);
 			goto('/products', { replace: true });
 		},
 		onError: (e) => {
@@ -43,7 +47,7 @@
 
 <Button href="/products" variant="ghost" size="sm" class="-ml-2 w-fit">
 	<ArrowLeftIcon aria-hidden="true" />
-	Produk
+	{mp.title}
 </Button>
 
 {#if productQ.isPending}
@@ -52,23 +56,26 @@
 {:else if productQ.isError}
 	<div class="rounded-lg border py-10 text-center">
 		<p class="text-destructive">{errorMessage(productQ.error)}</p>
-		<Button variant="outline" size="sm" class="mt-3" href="/products">Kembali ke daftar</Button>
+		<Button variant="outline" size="sm" class="mt-3" href="/products">{mp.backToList}</Button>
 	</div>
 {:else if product}
 	<PageHeader
 		title={product.name}
-		description="{STATUS_LABEL[product.status]} · diubah {formatDateTime(product.updated_at)}"
+		description={mp.subtitle(
+			mp.status[product.status],
+			formatDateTime(product.updated_at, locale.current)
+		)}
 	>
 		{#snippet actions()}
 			{#if product.status === 'active'}
 				<Button
 					variant="outline"
-					href="{PUBLIC_FRONT_URL}/products/{product.slug}"
+					href="{PUBLIC_FRONT_URL}{storeProductPath(product, locale.current)}"
 					target="_blank"
 					rel="noopener"
 				>
 					<ExternalLinkIcon aria-hidden="true" />
-					Lihat di toko
+					{mp.viewInStore}
 				</Button>
 			{/if}
 			<Button
@@ -77,7 +84,7 @@
 				onclick={() => (deleteOpen = true)}
 			>
 				<Trash2Icon aria-hidden="true" />
-				Hapus
+				{m.common.delete}
 			</Button>
 		{/snippet}
 	</PageHeader>
@@ -90,20 +97,17 @@
 	<AlertDialog.Root bind:open={deleteOpen}>
 		<AlertDialog.Content>
 			<AlertDialog.Header>
-				<AlertDialog.Title>Hapus produk "{product.name}"?</AlertDialog.Title>
-				<AlertDialog.Description>
-					Semua varian, stok, dan gambarnya ikut terhapus. Produk yang sudah pernah dipesan tidak
-					bisa dihapus; ubah statusnya menjadi Diarsipkan.
-				</AlertDialog.Description>
+				<AlertDialog.Title>{mp.deleteTitle(product.name)}</AlertDialog.Title>
+				<AlertDialog.Description>{mp.deleteText}</AlertDialog.Description>
 			</AlertDialog.Header>
 			<AlertDialog.Footer>
-				<AlertDialog.Cancel>Batal</AlertDialog.Cancel>
+				<AlertDialog.Cancel>{m.common.cancel}</AlertDialog.Cancel>
 				<AlertDialog.Action
 					variant="destructive"
 					disabled={remove.isPending}
 					onclick={() => remove.mutate()}
 				>
-					{remove.isPending ? 'Menghapus…' : 'Hapus'}
+					{remove.isPending ? m.common.deleting : m.common.delete}
 				</AlertDialog.Action>
 			</AlertDialog.Footer>
 		</AlertDialog.Content>

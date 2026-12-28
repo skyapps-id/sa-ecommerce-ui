@@ -4,29 +4,33 @@ import FolderTreeIcon from '@lucide/svelte/icons/folder-tree';
 import PackageIcon from '@lucide/svelte/icons/package';
 import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
 import UsersIcon from '@lucide/svelte/icons/users';
+import type { Messages } from './i18n/index';
+
+type NavKey = keyof Messages['nav'];
 
 export interface NavItem {
 	href: string;
-	label: string;
+	/** Key into the nav messages. */
+	label: NavKey;
 	icon: Component;
 	/** Not built yet: shown so the menu structure is visible, but not clickable. */
 	soon?: boolean;
 }
 
-export const navGroups: { label: string; items: NavItem[] }[] = [
-	{ label: 'Ringkasan', items: [{ href: '/', label: 'Dashboard', icon: LayoutDashboardIcon }] },
+export const navGroups: { label: NavKey; items: NavItem[] }[] = [
+	{ label: 'overview', items: [{ href: '/', label: 'dashboard', icon: LayoutDashboardIcon }] },
 	{
-		label: 'Katalog',
+		label: 'catalog',
 		items: [
-			{ href: '/categories', label: 'Kategori', icon: FolderTreeIcon },
-			{ href: '/products', label: 'Produk', icon: PackageIcon }
+			{ href: '/categories', label: 'categories', icon: FolderTreeIcon },
+			{ href: '/products', label: 'products', icon: PackageIcon }
 		]
 	},
 	{
-		label: 'Penjualan',
+		label: 'sales',
 		items: [
-			{ href: '/orders', label: 'Pesanan', icon: ShoppingBagIcon, soon: true },
-			{ href: '/customers', label: 'Pelanggan', icon: UsersIcon, soon: true }
+			{ href: '/orders', label: 'orders', icon: ShoppingBagIcon, soon: true },
+			{ href: '/customers', label: 'customers', icon: UsersIcon, soon: true }
 		]
 	}
 ];

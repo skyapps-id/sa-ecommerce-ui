@@ -7,9 +7,15 @@
 	import AppSidebar from '#lib/components/layout/AppSidebar.svelte';
 	import ModeToggle from '#lib/components/layout/ModeToggle.svelte';
 	import MobileNav from '#lib/components/layout/MobileNav.svelte';
+	import LanguageToggle from '#lib/components/layout/LanguageToggle.svelte';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	$effect(() => {
+		document.documentElement.lang = locale.current;
+	});
 
 	const queryClient = new QueryClient({
 		defaultOptions: {
@@ -32,8 +38,8 @@
 				class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur"
 			>
 				<div class="lg:hidden"><MobileNav /></div>
-				<span class="font-semibold lg:hidden">SA Store Admin</span>
-				<div class="ml-auto"><ModeToggle /></div>
+				<span class="font-semibold lg:hidden">{t().layout.appName}</span>
+				<div class="ml-auto flex items-center gap-1"><LanguageToggle /><ModeToggle /></div>
 			</header>
 			<main class="flex-1 space-y-6 p-4 lg:p-6">
 				{@render children()}

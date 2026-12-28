@@ -12,6 +12,10 @@ import {
 	toProductInput,
 	type VariantRow
 } from './products';
+import { messages } from './i18n/index';
+
+const idFields = messages('id').fields;
+const enFields = messages('en').fields;
 
 const row = (options: Record<string, string>, extra: Partial<VariantRow> = {}): VariantRow => ({
 	options,
@@ -62,7 +66,7 @@ describe('suggestSku', () => {
 describe('syncVariants', () => {
 	it('keeps typed rows and their ids, adds new combinations from the first row', () => {
 		const rows = [row({ Ukuran: 'S' }, { id: 'v1', price: '70000', sku: 'K-S' })];
-		const out = syncVariants([{ name: 'Ukuran', values: 'S, M' }], rows, 'K');
+		const out = syncVariants([{ name: 'Ukuran', nameEn: '', values: 'S, M' }], rows, 'K');
 
 		expect(out).toHaveLength(2);
 		expect(out[0]).toMatchObject({ id: 'v1', sku: 'K-S', price: '70000' });
@@ -72,7 +76,7 @@ describe('syncVariants', () => {
 
 	it('drops combinations whose value was removed', () => {
 		const rows = [row({ Ukuran: 'S' }), row({ Ukuran: 'M' })];
-		expect(syncVariants([{ name: 'Ukuran', values: 'M' }], rows, 'K')).toHaveLength(1);
+		expect(syncVariants([{ name: 'Ukuran', nameEn: '', values: 'M' }], rows, 'K')).toHaveLength(1);
 	});
 
 	it('keeps the single row when options are cleared', () => {
@@ -87,8 +91,8 @@ describe('toProductInput', () => {
 		f.name = ' Kaos ';
 		f.categoryId = 'c1';
 		f.options = [
-			{ name: 'Ukuran', values: 'S, M' },
-			{ name: ' ', values: 'x' }
+			{ name: 'Ukuran', nameEn: '', values: 'S, M' },
+			{ name: ' ', nameEn: '', values: 'x' }
 		];
 		f.variants = [
 			row({ Ukuran: 'S' }, { id: 'v1', price: '75.000', initialStock: '9' }),
@@ -104,6 +108,19 @@ describe('toProductInput', () => {
 		expect(input.variants[0].compare_at_price).toBeNull();
 		expect(input.variants[1]).toMatchObject({ compare_at_price: '100000', initial_stock: 5 });
 	});
+
+	it('always sends the English translation, with option names only when given', () => {
+		const f = emptyForm();
+		f.options = [{ name: 'Ukuran', nameEn: ' Size ', values: 'S' }];
+		f.en = { name: ' Plain Tee ', slug: '', description: 'Soft.' };
+		expect(toProductInput(f).translations).toEqual({
+			en: { name: 'Plain Tee', slug: '', description: 'Soft.', option_names: ['Size'] }
+		});
+
+		f.options[0].nameEn = '';
+		f.en = { name: '', slug: '', description: '' };
+		expect(toProductInput(f).translations?.en?.option_names).toEqual([]);
+	});
 });
 
 describe('formFromProduct', () => {
@@ -115,6 +132,7 @@ describe('formFromProduct', () => {
 			description: '',
 			status: 'active',
 			option_names: ['Ukuran'],
+			translations: { en: { name: 'Tee', slug: 'tee', description: '', option_names: ['Size'] } },
 			images: [],
 			variants: [
 				{ id: 'a', options: { Ukuran: 'S' }, sku: 'K-S', price: '1', compare_at_price: null },
@@ -124,19 +142,29 @@ describe('formFromProduct', () => {
 
 		const f = formFromProduct(product);
 
-		expect(f.options).toEqual([{ name: 'Ukuran', values: 'S, M' }]);
+		expect(f.options).toEqual([{ name: 'Ukuran', nameEn: 'Size', values: 'S, M' }]);
+		expect(f.en).toEqual({ name: 'Tee', slug: 'tee', description: '' });
 		expect(f.variants[1]).toMatchObject({ id: 'b', price: '2', compareAtPrice: '3' });
 	});
 });
 
 describe('fieldText', () => {
 	it('picks text by the field at the end of the server path', () => {
-		expect(fieldText('variants[2].price', 'must be between 1 and 1000000000000')).toBe(
+		const text = (key: string, reason: string) => fieldText(key, reason, idFields);
+		expect(text('variants[2].price', 'must be between 1 and 1000000000000')).toBe(
 			'Isi harga rupiah tanpa sen, minimal Rp 1.'
 		);
-		expect(fieldText('option_names[1]', 'duplicate option')).toMatch(/Nama opsi/);
-		expect(fieldText('variants[0].sku', 'taken')).toBe('SKU sudah dipakai varian lain.');
-		expect(fieldText('slug', 'taken')).toBe('Sudah dipakai produk lain.');
-		expect(fieldText('unknown', 'x')).toBe('Belum benar.');
+		expect(text('option_names[1]', 'duplicate option')).toMatch(/Nama opsi/);
+		expect(text('variants[0].sku', 'taken')).toBe('SKU sudah dipakai varian lain.');
+		expect(text('slug', 'taken')).toBe('Sudah dipakai produk lain.');
+		expect(text('unknown', 'x')).toBe('Belum benar.');
+	});
+
+	it('handles translation paths and English', () => {
+		expect(fieldText('translations.en.name', 'required', idFields)).toBe(idFields.name);
+		expect(fieldText('translations.en.slug', 'taken', enFields)).toBe(
+			'Already used by another product.'
+		);
+		expect(fieldText('translations.en.option_names[0]', 'x', enFields)).toBe(enFields.option_names);
 	});
 });

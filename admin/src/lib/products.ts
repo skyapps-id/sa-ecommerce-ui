@@ -4,12 +4,15 @@ import {
 	type ProductInput,
 	type ProductStatus
 } from '@sa-ecommerce/api';
+import type { Messages } from './i18n/index';
 
 /** At most 3 options per product (server RFC 0004 §1). */
 export const MAX_OPTIONS = 3;
 
 export interface OptionField {
 	name: string;
+	/** English name of the option; empty shows the Indonesian name in /en. */
+	nameEn: string;
 	/** Comma-separated values as typed: "S, M, L". */
 	values: string;
 }
@@ -30,10 +33,18 @@ export interface VariantRow {
 	stockReserved?: number;
 }
 
+/** English content of the product (server RFC 0005); empty fields fall back to Indonesian. */
+export interface EnglishFields {
+	name: string;
+	slug: string;
+	description: string;
+}
+
 export interface ProductForm {
 	name: string;
 	slug: string;
 	description: string;
+	en: EnglishFields;
 	categoryId: string;
 	status: ProductStatus;
 	options: OptionField[];
@@ -56,9 +67,11 @@ export function parseValues(text: string): string[] {
 }
 
 /** Options that have a name and at least one value, in order. */
-export function usableOptions(options: OptionField[]): { name: string; values: string[] }[] {
+export function usableOptions(
+	options: OptionField[]
+): { name: string; nameEn: string; values: string[] }[] {
 	return options
-		.map((o) => ({ name: o.name.trim(), values: parseValues(o.values) }))
+		.map((o) => ({ name: o.name.trim(), nameEn: o.nameEn.trim(), values: parseValues(o.values) }))
 		.filter((o) => o.name && o.values.length > 0);
 }
 
@@ -127,6 +140,7 @@ export function emptyForm(): ProductForm {
 		name: '',
 		slug: '',
 		description: '',
+		en: { name: '', slug: '', description: '' },
 		categoryId: '',
 		status: 'draft',
 		options: [],
@@ -146,14 +160,17 @@ export function emptyForm(): ProductForm {
 }
 
 export function formFromProduct(p: Product): ProductForm {
+	const en = p.translations.en;
 	return {
 		name: p.name,
 		slug: p.slug,
 		description: p.description,
+		en: { name: en?.name ?? '', slug: en?.slug ?? '', description: en?.description ?? '' },
 		categoryId: p.category_id,
 		status: p.status,
-		options: p.option_names.map((name) => ({
+		options: p.option_names.map((name, i) => ({
 			name,
+			nameEn: en?.option_names[i] ?? '',
 			values: [...new Set(p.variants.map((v) => v.options[name]).filter(Boolean))].join(', ')
 		})),
 		variants: p.variants.map((v) => ({
@@ -179,13 +196,24 @@ function toInt(s: string): number {
 }
 
 export function toProductInput(f: ProductForm): ProductInput {
+	const options = usableOptions(f.options);
+	const optionNamesEn = options.map((o) => o.nameEn);
 	return {
 		category_id: f.categoryId,
 		name: f.name.trim(),
 		slug: f.slug.trim() || undefined,
 		description: f.description,
 		status: f.status,
-		option_names: usableOptions(f.options).map((o) => o.name),
+		option_names: options.map((o) => o.name),
+		// Sent whole every time: an emptied field removes the translation.
+		translations: {
+			en: {
+				name: f.en.name.trim(),
+				slug: f.en.slug.trim(),
+				description: f.en.description,
+				option_names: optionNamesEn.some(Boolean) ? optionNamesEn : []
+			}
+		},
 		variants: f.variants.map((v) => ({
 			id: v.id,
 			sku: v.sku.trim(),
@@ -200,12 +228,6 @@ export function toProductInput(f: ProductForm): ProductInput {
 	};
 }
 
-export const STATUS_LABEL: Record<ProductStatus, string> = {
-	draft: 'Draf',
-	active: 'Aktif',
-	archived: 'Diarsipkan'
-};
-
 export interface StockTarget {
 	id: string;
 	label: string;
@@ -214,32 +236,13 @@ export interface StockTarget {
 }
 
 /**
- * Indonesian text for a server field error. Keys are server paths such as
- * "variants[2].price"; the server's English reason is only used to tell a
- * conflict ("taken") from a validation failure.
+ * Text for a server field error in the admin's language. Keys are server paths
+ * such as "variants[2].price" or "translations.en.name"; the server's English
+ * reason is only used to tell a conflict ("taken") from a validation failure.
  */
-export function fieldText(key: string, reason: string): string {
+export function fieldText(key: string, reason: string, m: Messages['fields']): string {
 	const field = key.replace(/^.*\./, '').replace(/\[\d+\]$/, '');
-	if (reason === 'taken') {
-		return field === 'sku' ? 'SKU sudah dipakai varian lain.' : 'Sudah dipakai produk lain.';
-	}
-	const text: Record<string, string> = {
-		name: 'Wajib diisi, maksimal 150 karakter.',
-		slug: 'Gunakan huruf atau angka, maksimal 160 karakter.',
-		category_id: 'Pilih kategori.',
-		description: 'Maksimal 5.000 karakter.',
-		status: 'Produk aktif butuh minimal satu varian aktif.',
-		option_names: 'Nama opsi wajib diisi, tidak boleh sama, maksimal 3 opsi.',
-		variants: 'Periksa lagi daftar varian.',
-		sku: 'Huruf, angka, titik, garis bawah, atau strip; tidak boleh sama.',
-		options: 'Isi semua opsi; dua varian tidak boleh sama.',
-		price: 'Isi harga rupiah tanpa sen, minimal Rp 1.',
-		compare_at_price: 'Harga coret harus rupiah tanpa sen dan lebih besar dari harga.',
-		weight_gram: 'Berat minimal 1 gram.',
-		initial_stock: 'Stok awal 0 sampai 1.000.000.',
-		images: 'Maksimal 10 gambar.',
-		url: 'Alamat gambar tidak valid.',
-		alt: 'Maksimal 150 karakter.'
-	};
-	return text[field] ?? 'Belum benar.';
+	if (reason === 'taken') return field === 'sku' ? m.skuTaken : m.productTaken;
+	const text = m[field as keyof Messages['fields']];
+	return text ?? m.fallback;
 }

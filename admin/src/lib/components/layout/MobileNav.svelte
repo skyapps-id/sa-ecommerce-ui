@@ -4,13 +4,16 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { isActive, navGroups } from '#lib/nav.js';
+	import { t } from '#lib/i18n/locale.svelte.js';
+
+	const m = $derived(t());
 </script>
 
 <!-- Below lg the sidebar is hidden; this menu carries the same items. -->
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger
 		class={buttonVariants({ variant: 'ghost', size: 'icon' })}
-		aria-label="Buka menu"
+		aria-label={m.layout.openMenu}
 	>
 		<MenuIcon aria-hidden="true" />
 	</DropdownMenu.Trigger>
@@ -18,13 +21,13 @@
 		{#each navGroups as group, i (group.label)}
 			{#if i > 0}<DropdownMenu.Separator />{/if}
 			<DropdownMenu.Group>
-				<DropdownMenu.Label>{group.label}</DropdownMenu.Label>
+				<DropdownMenu.Label>{m.nav[group.label]}</DropdownMenu.Label>
 				{#each group.items as item (item.href)}
 					{#if item.soon}
 						<DropdownMenu.Item disabled>
 							<item.icon aria-hidden="true" />
-							{item.label}
-							<span class="ml-auto text-xs">Segera</span>
+							{m.nav[item.label]}
+							<span class="ml-auto text-xs">{m.common.soon}</span>
 						</DropdownMenu.Item>
 					{:else}
 						<DropdownMenu.Item>
@@ -35,7 +38,7 @@
 									{...props}
 								>
 									<item.icon aria-hidden="true" />
-									{item.label}
+									{m.nav[item.label]}
 								</a>
 							{/snippet}
 						</DropdownMenu.Item>
