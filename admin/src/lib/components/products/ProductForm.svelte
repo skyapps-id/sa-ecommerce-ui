@@ -172,7 +172,7 @@
 							bind:value={form.categoryId}
 							aria-invalid={!!err('category_id')}
 							aria-describedby={err('category_id') ? 'p-category-error' : undefined}
-							class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30"
+							class="h-10 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30"
 						>
 							<option value="" disabled>{mf.chooseCategory}</option>
 							{#each categories as c (c.id)}
@@ -395,7 +395,7 @@
 										<Input
 											bind:value={v.sku}
 											maxlength={64}
-											class="h-8 min-w-32 font-mono text-xs"
+											class="h-10 min-w-32 font-mono text-xs"
 											aria-label={mf.skuOf(rowLabel(v.options))}
 											aria-invalid={!!variantErr(i, 'sku')}
 										/>
@@ -407,7 +407,7 @@
 										<Input
 											bind:value={v.price}
 											inputmode="numeric"
-											class="h-8 min-w-28 font-mono"
+											class="h-10 min-w-28 font-mono"
 											aria-label={mf.priceOf(rowLabel(v.options))}
 											aria-invalid={!!variantErr(i, 'price')}
 										/>
@@ -420,7 +420,7 @@
 											bind:value={v.compareAtPrice}
 											inputmode="numeric"
 											placeholder="-"
-											class="h-8 min-w-28 font-mono"
+											class="h-10 min-w-28 font-mono"
 											aria-label={mf.compareAtOf(rowLabel(v.options))}
 											aria-invalid={!!variantErr(i, 'compare_at_price')}
 										/>
@@ -434,7 +434,7 @@
 										<Input
 											bind:value={v.weightGram}
 											inputmode="numeric"
-											class="h-8 w-24 font-mono"
+											class="h-10 w-24 font-mono"
 											aria-label={mf.weightOf(rowLabel(v.options))}
 											aria-invalid={!!variantErr(i, 'weight_gram')}
 										/>
@@ -455,7 +455,7 @@
 													type="button"
 													variant="outline"
 													size="sm"
-													class="h-8"
+													class="h-10"
 													onclick={() => openStock(i)}
 												>
 													{mf.adjust}
@@ -465,7 +465,7 @@
 											<Input
 												bind:value={v.initialStock}
 												inputmode="numeric"
-												class="h-8 w-24 font-mono"
+												class="h-10 w-24 font-mono"
 												aria-label={mf.initialStockOf(rowLabel(v.options))}
 												aria-invalid={!!variantErr(i, 'initial_stock')}
 											/>

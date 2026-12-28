@@ -80,7 +80,7 @@
 					maxlength={150}
 					placeholder={m.alt}
 					aria-label={m.altOf(i + 1)}
-					class="h-8 text-xs"
+					class="h-10 text-xs"
 				/>
 				<div class="flex justify-between">
 					<div class="flex gap-1">
