@@ -4,2143 +4,2447 @@
  */
 
 export interface paths {
-	'/health': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Liveness probe
-		 * @description Does not touch the database.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['MessageData'];
-						};
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/account': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** Signed-in customer */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['CustomerResponse'];
-						};
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		/** Update profile */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			/** @description Profile */
-			requestBody: {
-				content: {
-					'application/json': components['schemas']['ProfileRequest'];
-				};
-			};
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['CustomerResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/account/addresses': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List saved addresses
-		 * @description The default address comes first.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['AddressListResponse'];
-						};
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		put?: never;
-		/**
-		 * Add an address
-		 * @description The first address becomes the default. At most 20 addresses. Region names and, when empty, the postal code come from region_code.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody: components['requestBodies']['AddressRequest'];
-			responses: {
-				/** @description Created */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['AddressResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description ADDRESS_LIMIT_REACHED */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/account/addresses/{id}': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		/** Update an address */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Address ID */
-					id: string;
-				};
-				cookie?: never;
-			};
-			requestBody: components['requestBodies']['AddressRequest'];
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['AddressResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description ADDRESS_NOT_FOUND */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		post?: never;
-		/**
-		 * Delete an address
-		 * @description Deleting the default makes the newest remaining address the default.
-		 */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Address ID */
-					id: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['MessageData'];
-						};
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description ADDRESS_NOT_FOUND */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/account/password': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		/**
-		 * Change password
-		 * @description Signs out every other device of this account.
-		 */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			/** @description Passwords */
-			requestBody: {
-				content: {
-					'application/json': components['schemas']['ChangePasswordRequest'];
-				};
-			};
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['MessageData'];
-						};
-					};
-				};
-				/** @description VALIDATION_FAILED; details.current_password = incorrect */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/admin/auth/login': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Admin sign in
-		 * @description Sets the httpOnly cookie sa_admin_session (path /v1/admin); call
-		 *     admin endpoints with credentials included.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody: components['requestBodies']['LoginRequest'];
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['AdminResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description INVALID_CREDENTIALS */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description TOO_MANY_ATTEMPTS, see Retry-After */
-				429: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/admin/auth/logout': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Admin sign out
-		 * @description Ends the session in the cookie, if any, and clears the cookie.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['MessageData'];
-						};
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/admin/auth/me': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** Signed-in admin */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['AdminResponse'];
-						};
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/admin/categories': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** List categories (admin) */
-		get: {
-			parameters: {
-				query?: {
-					/** @description Name contains */
-					search?: string;
-					/** @description Children of this category */
-					parent_id?: string;
-					/** @description Only categories without a parent */
-					top_level?: boolean;
-					/** @description Filter by active flag */
-					is_active?: boolean;
-					/** @description Page (default 1) */
-					page?: number;
-					/** @description Rows per page (default 20, max 100) */
-					limit?: number;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['CategoryListResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		put?: never;
-		/** Create category */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody: components['requestBodies']['CategoryRequest'];
-			responses: {
-				/** @description Created */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['CategoryResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Conflict */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/admin/categories/{id}': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** Get category (admin) */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Category ID */
-					id: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['CategoryResponse'];
-						};
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		/** Update category */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Category ID */
-					id: string;
-				};
-				cookie?: never;
-			};
-			requestBody: components['requestBodies']['CategoryRequest'];
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['CategoryResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Conflict */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		post?: never;
-		/**
-		 * Delete category
-		 * @description Categories with sub-categories cannot be deleted.
-		 */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Category ID */
-					id: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['MessageData'];
-						};
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Conflict */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/admin/products': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** List products (admin) */
-		get: {
-			parameters: {
-				query?: {
-					/** @description Name contains */
-					search?: string;
-					/** @description Category, including its sub-categories */
-					category_id?: string;
-					/** @description draft, active or archived */
-					status?: string;
-					/** @description newest (default), price_asc or price_desc */
-					sort?: string;
-					/** @description Page (default 1) */
-					page?: number;
-					/** @description Rows per page (default 20, max 100) */
-					limit?: number;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['ProductListResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		put?: never;
-		/**
-		 * Create product
-		 * @description Saves the product with its variants and images in one request.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody: components['requestBodies']['ProductRequest'];
-			responses: {
-				/** @description Created */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['ProductResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Conflict */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/admin/products/{id}': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** Get product (admin) */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Product ID */
-					id: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['ProductResponse'];
-						};
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		/**
-		 * Update product
-		 * @description Variants with an id are updated, new ones created, missing ones deleted.
-		 *     Stock is not changed here: use stock adjustments.
-		 */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Product ID */
-					id: string;
-				};
-				cookie?: never;
-			};
-			requestBody: components['requestBodies']['ProductRequest'];
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['ProductResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Conflict */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		post?: never;
-		/**
-		 * Delete product
-		 * @description Products that were ordered cannot be deleted; archive them instead.
-		 */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Product ID */
-					id: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['MessageData'];
-						};
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Conflict */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/admin/uploads/images': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Upload product image
-		 * @description JPEG, PNG or WebP, at most 5 MB. Put the returned url in a product's images.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody: {
-				content: {
-					'multipart/form-data': {
-						/**
-						 * Format: binary
-						 * @description Image
-						 */
-						file: string;
-					};
-				};
-			};
-			responses: {
-				/** @description Created */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['ImageUploadResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/admin/variants/{id}/stock-adjustments': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Adjust variant stock
-		 * @description Adds delta to stock on hand and records it in the stock ledger.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/** @description Variant ID */
-					id: string;
-				};
-				cookie?: never;
-			};
-			/** @description Adjustment */
-			requestBody: {
-				content: {
-					'application/json': components['schemas']['StockAdjustmentRequest'];
-				};
-			};
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['ProductVariantResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Conflict */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/auth/login': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/** Customer sign in */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody: components['requestBodies']['LoginRequest'];
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['CustomerSessionResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description INVALID_CREDENTIALS */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description TOO_MANY_ATTEMPTS, see Retry-After */
-				429: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/auth/logout': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Customer sign out
-		 * @description Ends the bearer token's session; an unknown token is not an error.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['MessageData'];
-						};
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/auth/register': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/**
-		 * Customer sign up
-		 * @description Creates the account and signs it in. The front server keeps the
-		 *     token in its own httpOnly cookie.
-		 */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			/** @description Account */
-			requestBody: {
-				content: {
-					'application/json': components['schemas']['RegisterRequest'];
-				};
-			};
-			responses: {
-				/** @description Created */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['CustomerSessionResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description EMAIL_TAKEN */
-				409: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description TOO_MANY_ATTEMPTS, see Retry-After */
-				429: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/categories': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** List active categories */
-		get: {
-			parameters: {
-				query?: {
-					/** @description id (default) or en */
-					locale?: 'id' | 'en';
-					/** @description Name contains, in any language */
-					search?: string;
-					/** @description Children of this category */
-					parent_id?: string;
-					/** @description Only categories without a parent */
-					top_level?: boolean;
-					/** @description Page (default 1) */
-					page?: number;
-					/** @description Rows per page (default 20, max 100) */
-					limit?: number;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['PublicCategoryListResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/categories/slug/{slug}': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get active category by slug
-		 * @description The slug may be in any language; compare it with slugs to redirect.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/** @description id (default) or en */
-					locale?: 'id' | 'en';
-				};
-				header?: never;
-				path: {
-					/** @description Category slug */
-					slug: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['PublicCategoryResponse'];
-						};
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/products': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List products
-		 * @description Active products of active categories with at least one active variant.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/** @description Category slug in any language, including its sub-categories */
-					category?: string;
-					/** @description id (default) or en */
-					locale?: 'id' | 'en';
-					/** @description Name contains, in any language */
-					q?: string;
-					/** @description newest (default), price_asc or price_desc */
-					sort?: string;
-					/** @description Page (default 1) */
-					page?: number;
-					/** @description Rows per page (default 20, max 100) */
-					limit?: number;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['PublicProductListResponse'];
-						};
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/products/slug/{slug}': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Get product by slug
-		 * @description The slug may be in any language; compare it with slugs to redirect.
-		 */
-		get: {
-			parameters: {
-				query?: {
-					/** @description id (default) or en */
-					locale?: 'id' | 'en';
-				};
-				header?: never;
-				path: {
-					/** @description Product slug */
-					slug: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['PublicProductResponse'];
-						};
-					};
-				};
-				/** @description Not Found */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/regions': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** List provinces */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['RegionListResponse'];
-						};
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/regions/{code}/children': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * List the regions under a region
-		 * @description Cities under a province, districts under a city, villages under a district. Villages carry their postal code.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					/**
-					 * @description Region code
-					 * @example 31.71.01
-					 */
-					code: string;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['RegionListResponse'];
-						};
-					};
-				};
-				/** @description REGION_NOT_FOUND */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liveness probe
+         * @description Does not touch the database.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MessageData"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Signed-in customer */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CustomerResponse"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Update profile */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Profile */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProfileRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CustomerResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List saved addresses
+         * @description The default address comes first.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AddressListResponse"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Add an address
+         * @description The first address becomes the default. At most 20 addresses. Region names and, when empty, the postal code come from region_code.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["AddressRequest"];
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AddressResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ADDRESS_LIMIT_REACHED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/addresses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update an address */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Address ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["AddressRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AddressResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ADDRESS_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Delete an address
+         * @description Deleting the default makes the newest remaining address the default.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Address ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MessageData"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ADDRESS_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change password
+         * @description Signs out every other device of this account.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Passwords */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangePasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MessageData"];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED; details.current_password = incorrect */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admin sign in
+         * @description Sets the httpOnly cookie sa_admin_session (path /v1/admin); call
+         *     admin endpoints with credentials included.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["LoginRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description INVALID_CREDENTIALS */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description TOO_MANY_ATTEMPTS, see Retry-After */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admin sign out
+         * @description Ends the session in the cookie, if any, and clears the cookie.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MessageData"];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Signed-in admin */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminResponse"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List categories (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Name contains */
+                    search?: string;
+                    /** @description Children of this category */
+                    parent_id?: string;
+                    /** @description Only categories without a parent */
+                    top_level?: boolean;
+                    /** @description Filter by active flag */
+                    is_active?: boolean;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CategoryListResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create category */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["CategoryRequest"];
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CategoryResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get category (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Category ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CategoryResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Update category */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Category ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["CategoryRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CategoryResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Delete category
+         * @description Categories with sub-categories cannot be deleted.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Category ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MessageData"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List products (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Name contains */
+                    search?: string;
+                    /** @description Category, including its sub-categories */
+                    category_id?: string;
+                    /** @description draft, active or archived */
+                    status?: string;
+                    /** @description newest (default), price_asc or price_desc */
+                    sort?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ProductListResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create product
+         * @description Saves the product with its variants and images in one request.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["ProductRequest"];
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ProductResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get product (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Product ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ProductResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /**
+         * Update product
+         * @description Variants with an id are updated, new ones created, missing ones deleted.
+         *     Stock is not changed here: use stock adjustments.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Product ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["ProductRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ProductResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Delete product
+         * @description Products that were ordered cannot be deleted; archive them instead.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Product ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MessageData"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/uploads/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload product image
+         * @description JPEG, PNG or WebP, at most 5 MB. Put the returned url in a product's images.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /**
+                         * Format: binary
+                         * @description Image
+                         */
+                        file: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ImageUploadResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/variants/{id}/stock-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adjust variant stock
+         * @description Adds delta to stock on hand and records it in the stock ledger.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Variant ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Adjustment */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StockAdjustmentRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ProductVariantResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Customer sign in */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["LoginRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CustomerSessionResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description INVALID_CREDENTIALS */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description TOO_MANY_ATTEMPTS, see Retry-After */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Customer sign out
+         * @description Ends the bearer token's session; an unknown token is not an error.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MessageData"];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Customer sign up
+         * @description Creates the account and signs it in. The front server keeps the
+         *     token in its own httpOnly cookie.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Account */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RegisterRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CustomerSessionResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description EMAIL_TAKEN */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description TOO_MANY_ATTEMPTS, see Retry-After */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/carts/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current cart
+         * @description Never creates a cart. Prices and stock are read now; lines that cannot be bought carry a problem. With both a bearer token and X-Cart-Token, the guest cart is merged into the account's.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                };
+                header?: {
+                    /** @description Guest cart token */
+                    "X-Cart-Token"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CartResponse"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/carts/current/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add to cart
+         * @description Adds to what the cart holds of the variant. Without a cart, a guest cart is created and its token returned once.
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                };
+                header?: {
+                    /** @description Guest cart token */
+                    "X-Cart-Token"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Variant and quantity */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CartAddRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CartResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description VARIANT_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description OUT_OF_STOCK (details: available, in_cart) or CART_FULL */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/carts/current/items/{variant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set a cart item's quantity
+         * @description 0 removes the item. Lowering is always allowed; raising is checked against stock.
+         */
+        put: {
+            parameters: {
+                query?: {
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                };
+                header?: {
+                    /** @description Guest cart token */
+                    "X-Cart-Token"?: string;
+                };
+                path: {
+                    /** @description Variant ID */
+                    variant_id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Quantity */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CartSetRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CartResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description VARIANT_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description OUT_OF_STOCK or CART_FULL */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Remove a cart item */
+        delete: {
+            parameters: {
+                query?: {
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                };
+                header?: {
+                    /** @description Guest cart token */
+                    "X-Cart-Token"?: string;
+                };
+                path: {
+                    /** @description Variant ID */
+                    variant_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CartResponse"];
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active categories */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                    /** @description Name contains, in any language */
+                    search?: string;
+                    /** @description Children of this category */
+                    parent_id?: string;
+                    /** @description Only categories without a parent */
+                    top_level?: boolean;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["PublicCategoryListResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/categories/slug/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get active category by slug
+         * @description The slug may be in any language; compare it with slugs to redirect.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                };
+                header?: never;
+                path: {
+                    /** @description Category slug */
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["PublicCategoryResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List products
+         * @description Active products of active categories with at least one active variant.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Category slug in any language, including its sub-categories */
+                    category?: string;
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                    /** @description Name contains, in any language */
+                    q?: string;
+                    /** @description newest (default), price_asc or price_desc */
+                    sort?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["PublicProductListResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/slug/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get product by slug
+         * @description The slug may be in any language; compare it with slugs to redirect.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                };
+                header?: never;
+                path: {
+                    /** @description Product slug */
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["PublicProductResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List provinces */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["RegionListResponse"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/regions/{code}/children": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the regions under a region
+         * @description Cities under a province, districts under a city, villages under a district. Villages carry their postal code.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /**
+                     * @description Region code
+                     * @example 31.71.01
+                     */
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["RegionListResponse"];
+                        };
+                    };
+                };
+                /** @description REGION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-	schemas: {
-		AddressListResponse: {
-			list?: components['schemas']['AddressResponse'][];
-		};
-		AddressRequest: {
-			address_line: string;
-			/**
-			 * @description IsDefault makes this the default address; the default cannot be unset
-			 *     directly, only replaced.
-			 */
-			is_default?: boolean;
-			label: string;
-			/** @description Latitude and Longitude are the optional map pin: send both or neither. */
-			latitude?: number;
-			longitude?: number;
-			note?: string;
-			phone: string;
-			/** @description PostalCode defaults to the village's postal code when empty. */
-			postal_code?: string;
-			recipient_name: string;
-			/**
-			 * @description RegionCode is the village (kelurahan/desa) from /v1/regions; the server
-			 *     fills in the province, city, district and village names.
-			 * @example 31.71.01.1001
-			 */
-			region_code: string;
-		};
-		AddressResponse: {
-			address_line?: string;
-			city?: string;
-			district?: string;
-			id?: string;
-			is_default?: boolean;
-			label?: string;
-			latitude?: number;
-			longitude?: number;
-			note?: string;
-			phone?: string;
-			postal_code?: string;
-			province?: string;
-			recipient_name?: string;
-			/** @description RegionCode is empty only on addresses saved before regions existed. */
-			region_code?: string;
-			updated_at?: string;
-			village?: string;
-		};
-		AdminResponse: {
-			email?: string;
-			id?: string;
-			last_login_at?: string;
-			name?: string;
-		};
-		CategoryListResponse: {
-			list?: components['schemas']['CategoryResponse'][];
-			pagination?: components['schemas']['HasMorePaginationMeta'];
-		};
-		CategoryRefResponse: {
-			id?: string;
-			name?: string;
-			slug?: string;
-		};
-		CategoryRequest: {
-			/** @description IsActive defaults to true. */
-			is_active?: boolean;
-			name: string;
-			parent_id?: string;
-			/** @description Slug is generated from the name when empty. */
-			slug?: string;
-			sort_order?: number;
-			/**
-			 * @description Translations by language other than id, e.g. {"en": {...}}; an empty
-			 *     name removes the translation.
-			 */
-			translations?: {
-				[key: string]: components['schemas']['CategoryTranslationRequest'];
-			};
-		};
-		CategoryResponse: {
-			created_at?: string;
-			id?: string;
-			is_active?: boolean;
-			name?: string;
-			parent_id?: string;
-			slug?: string;
-			sort_order?: number;
-			/** @description Translations always has an object; missing languages fall back to id. */
-			translations?: {
-				[key: string]: components['schemas']['CategoryTranslationResponse'];
-			};
-			updated_at?: string;
-		};
-		CategoryTranslationRequest: {
-			name?: string;
-			/** @description Slug is generated from the name when empty. */
-			slug?: string;
-		};
-		CategoryTranslationResponse: {
-			name?: string;
-			slug?: string;
-		};
-		ChangePasswordRequest: {
-			/** @description CurrentPassword is ignored for accounts without a password (Google). */
-			current_password?: string;
-			new_password: string;
-		};
-		CustomerResponse: {
-			avatar_url?: string;
-			created_at?: string;
-			email?: string;
-			email_verified?: boolean;
-			/**
-			 * @description HasPassword is false for accounts that only sign in with Google; they
-			 *     set a password without confirming the current one.
-			 */
-			has_password?: boolean;
-			id?: string;
-			name?: string;
-			phone?: string;
-		};
-		CustomerSessionResponse: {
-			customer?: components['schemas']['CustomerResponse'];
-			expires_at?: string;
-			token?: string;
-		};
-		ErrorBody: {
-			code?: string;
-			details?: {
-				[key: string]: string;
-			};
-			message?: string;
-		};
-		ErrorResponse: {
-			error?: components['schemas']['ErrorBody'];
-		};
-		HasMorePaginationMeta: {
-			has_more?: boolean;
-			limit?: number;
-			page?: number;
-		};
-		ImageUploadResponse: {
-			url?: string;
-		};
-		LoginRequest: {
-			email: string;
-			password: string;
-		};
-		MessageData: {
-			message?: string;
-		};
-		ProductImageRequest: {
-			alt?: string;
-			url: string;
-		};
-		ProductImageResponse: {
-			alt?: string;
-			url?: string;
-		};
-		ProductListResponse: {
-			list?: components['schemas']['ProductSummaryResponse'][];
-			pagination?: components['schemas']['HasMorePaginationMeta'];
-		};
-		ProductRequest: {
-			category_id: string;
-			description?: string;
-			images?: components['schemas']['ProductImageRequest'][];
-			name: string;
-			/** @description OptionNames such as ["Ukuran","Warna"]; empty for a product with one variant. */
-			option_names?: string[];
-			/** @description Slug is generated from the name when empty. */
-			slug?: string;
-			/**
-			 * @description Status defaults to draft.
-			 * @enum {string}
-			 */
-			status?: 'draft' | 'active' | 'archived';
-			/**
-			 * @description Translations by language other than id, e.g. {"en": {...}}; an empty
-			 *     translation is dropped.
-			 */
-			translations?: {
-				[key: string]: components['schemas']['ProductTranslationRequest'];
-			};
-			variants: components['schemas']['ProductVariantRequest'][];
-		};
-		ProductResponse: {
-			category?: components['schemas']['CategoryRefResponse'];
-			category_id?: string;
-			created_at?: string;
-			description?: string;
-			id?: string;
-			images?: components['schemas']['ProductImageResponse'][];
-			name?: string;
-			option_names?: string[];
-			slug?: string;
-			/** @enum {string} */
-			status?: 'draft' | 'active' | 'archived';
-			/** @description Translations always has an object; missing languages fall back to id. */
-			translations?: {
-				[key: string]: components['schemas']['ProductTranslationResponse'];
-			};
-			updated_at?: string;
-			variants?: components['schemas']['ProductVariantResponse'][];
-		};
-		ProductSummaryResponse: {
-			available?: number;
-			category?: components['schemas']['CategoryRefResponse'];
-			/** @example 99000 */
-			compare_at_price?: string;
-			created_at?: string;
-			id?: string;
-			image_url?: string;
-			name?: string;
-			/** @example 85000 */
-			price_max?: string;
-			/** @example 75000 */
-			price_min?: string;
-			slug?: string;
-			/** @enum {string} */
-			status?: 'draft' | 'active' | 'archived';
-			updated_at?: string;
-			variant_count?: number;
-		};
-		ProductTranslationRequest: {
-			description?: string;
-			name?: string;
-			/** @description OptionNames translate option_names by position; empty keeps them. */
-			option_names?: string[];
-			/** @description Slug is generated from the name when empty. */
-			slug?: string;
-		};
-		ProductTranslationResponse: {
-			description?: string;
-			name?: string;
-			option_names?: string[];
-			slug?: string;
-		};
-		ProductVariantRequest: {
-			/**
-			 * @description CompareAtPrice is the struck-through price; null or greater than price.
-			 * @example 99000
-			 */
-			compare_at_price?: string;
-			/** @description ID of an existing variant to update; empty creates a variant. */
-			id?: string;
-			/** @description InitialStock applies to new variants only; use stock adjustments later. */
-			initial_stock?: number;
-			/** @description IsActive defaults to true. */
-			is_active?: boolean;
-			/** @description Options maps every option name to a value, e.g. {"Ukuran":"M"}. */
-			options?: {
-				[key: string]: string;
-			};
-			/**
-			 * @description Price in rupiah as a decimal string, e.g. "75000".
-			 * @example 75000
-			 */
-			price: string;
-			sku: string;
-			weight_gram: number;
-		};
-		ProductVariantResponse: {
-			available?: number;
-			/** @example 99000 */
-			compare_at_price?: string;
-			id?: string;
-			is_active?: boolean;
-			label?: string;
-			options?: {
-				[key: string]: string;
-			};
-			/** @example 75000 */
-			price?: string;
-			sku?: string;
-			stock_on_hand?: number;
-			stock_reserved?: number;
-			weight_gram?: number;
-		};
-		ProfileRequest: {
-			name: string;
-			/** @description Phone is optional; empty removes it. */
-			phone?: string;
-		};
-		PublicCategoryListResponse: {
-			list?: components['schemas']['PublicCategoryResponse'][];
-			pagination?: components['schemas']['HasMorePaginationMeta'];
-		};
-		PublicCategoryResponse: {
-			id?: string;
-			name?: string;
-			parent_id?: string;
-			slug?: string;
-			slugs?: {
-				[key: string]: string;
-			};
-			sort_order?: number;
-			updated_at?: string;
-		};
-		PublicProductListResponse: {
-			list?: components['schemas']['PublicProductSummaryResponse'][];
-			pagination?: components['schemas']['HasMorePaginationMeta'];
-		};
-		PublicProductResponse: {
-			category?: components['schemas']['CategoryRefResponse'];
-			description?: string;
-			id?: string;
-			images?: components['schemas']['ProductImageResponse'][];
-			name?: string;
-			option_names?: string[];
-			slug?: string;
-			/** @description Slugs maps every language to the slug, for language links and hreflang. */
-			slugs?: {
-				[key: string]: string;
-			};
-			updated_at?: string;
-			variants?: components['schemas']['PublicProductVariantResponse'][];
-		};
-		PublicProductSummaryResponse: {
-			category?: components['schemas']['CategoryRefResponse'];
-			/** @example 99000 */
-			compare_at_price?: string;
-			id?: string;
-			image_url?: string;
-			in_stock?: boolean;
-			name?: string;
-			/** @example 85000 */
-			price_max?: string;
-			/** @example 75000 */
-			price_min?: string;
-			slug?: string;
-			slugs?: {
-				[key: string]: string;
-			};
-		};
-		PublicProductVariantResponse: {
-			/** @example 99000 */
-			compare_at_price?: string;
-			id?: string;
-			in_stock?: boolean;
-			label?: string;
-			/** @description LowStock means only a few are left ("sisa sedikit"). */
-			low_stock?: boolean;
-			options?: {
-				[key: string]: string;
-			};
-			/** @example 75000 */
-			price?: string;
-			sku?: string;
-			weight_gram?: number;
-		};
-		RegionListResponse: {
-			list?: components['schemas']['RegionResponse'][];
-		};
-		RegionResponse: {
-			/** @example 31.71.01.1001 */
-			code?: string;
-			/** @description Latitude and Longitude are the centre of a province or city (levels 1, 2). */
-			latitude?: number;
-			/**
-			 * @example 4
-			 * @enum {integer}
-			 */
-			level?: 1 | 2 | 3 | 4;
-			longitude?: number;
-			/** @example Gambir */
-			name?: string;
-			/**
-			 * @description PostalCode is set on villages (level 4).
-			 * @example 10110
-			 */
-			postal_code?: string;
-		};
-		RegisterRequest: {
-			email: string;
-			name: string;
-			password: string;
-			phone?: string;
-		};
-		StockAdjustmentRequest: {
-			/** @description Delta is added to stock on hand; negative reduces it. */
-			delta: number;
-			note?: string;
-		};
-		SuccessResponse: {
-			data?: unknown;
-		};
-	};
-	responses: never;
-	parameters: never;
-	requestBodies: {
-		/** @description Address */
-		AddressRequest: {
-			content: {
-				'application/json': components['schemas']['AddressRequest'];
-			};
-		};
-		/** @description Category */
-		CategoryRequest: {
-			content: {
-				'application/json': components['schemas']['CategoryRequest'];
-			};
-		};
-		/** @description Product */
-		ProductRequest: {
-			content: {
-				'application/json': components['schemas']['ProductRequest'];
-			};
-		};
-		/** @description Credentials */
-		LoginRequest: {
-			content: {
-				'application/json': components['schemas']['LoginRequest'];
-			};
-		};
-	};
-	headers: never;
-	pathItems: never;
+    schemas: {
+        AddressListResponse: {
+            list?: components["schemas"]["AddressResponse"][];
+        };
+        AddressRequest: {
+            address_line: string;
+            /**
+             * @description IsDefault makes this the default address; the default cannot be unset
+             *     directly, only replaced.
+             */
+            is_default?: boolean;
+            label: string;
+            /** @description Latitude and Longitude are the optional map pin: send both or neither. */
+            latitude?: number;
+            longitude?: number;
+            note?: string;
+            phone: string;
+            /** @description PostalCode defaults to the village's postal code when empty. */
+            postal_code?: string;
+            recipient_name: string;
+            /**
+             * @description RegionCode is the village (kelurahan/desa) from /v1/regions; the server
+             *     fills in the province, city, district and village names.
+             * @example 31.71.01.1001
+             */
+            region_code: string;
+        };
+        AddressResponse: {
+            address_line?: string;
+            city?: string;
+            district?: string;
+            id?: string;
+            is_default?: boolean;
+            label?: string;
+            latitude?: number;
+            longitude?: number;
+            note?: string;
+            phone?: string;
+            postal_code?: string;
+            province?: string;
+            recipient_name?: string;
+            /** @description RegionCode is empty only on addresses saved before regions existed. */
+            region_code?: string;
+            updated_at?: string;
+            village?: string;
+        };
+        AdminResponse: {
+            email?: string;
+            id?: string;
+            last_login_at?: string;
+            name?: string;
+        };
+        CartAddRequest: {
+            /** @example 1 */
+            quantity?: number;
+            variant_id: string;
+        };
+        CartItemResponse: {
+            /** @example 99000 */
+            compare_at_price?: string;
+            image_url?: string;
+            /** @example 150000 */
+            line_total?: string;
+            /** @description MaxQuantity is the most this line may hold now (stock, at most 99); 0 when it cannot be bought. */
+            max_quantity?: number;
+            options?: {
+                [key: string]: string;
+            };
+            /** @example 75000 */
+            price?: string;
+            /**
+             * @description Problem is empty when the line can be bought as it stands.
+             * @enum {string}
+             */
+            problem?: "" | "unavailable" | "out_of_stock" | "insufficient_stock";
+            product_id?: string;
+            product_name?: string;
+            product_slug?: string;
+            quantity?: number;
+            sku?: string;
+            variant_id?: string;
+            /** @example M / Merah */
+            variant_label?: string;
+        };
+        CartResponse: {
+            has_problems?: boolean;
+            /** @description ItemCount counts pieces, problem lines included (for the cart badge). */
+            item_count?: number;
+            items?: components["schemas"]["CartItemResponse"][];
+            /**
+             * @description Subtotal and WeightGram count only lines without a problem.
+             * @example 150000
+             */
+            subtotal?: string;
+            /**
+             * @description Token is present only when this call created a guest cart: send it back
+             *     as X-Cart-Token from now on.
+             */
+            token?: string;
+            weight_gram?: number;
+        };
+        CartSetRequest: {
+            /**
+             * @description Quantity 0 removes the item.
+             * @example 2
+             */
+            quantity?: number;
+        };
+        CategoryListResponse: {
+            list?: components["schemas"]["CategoryResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        CategoryRefResponse: {
+            id?: string;
+            name?: string;
+            slug?: string;
+        };
+        CategoryRequest: {
+            /** @description IsActive defaults to true. */
+            is_active?: boolean;
+            name: string;
+            parent_id?: string;
+            /** @description Slug is generated from the name when empty. */
+            slug?: string;
+            sort_order?: number;
+            /**
+             * @description Translations by language other than id, e.g. {"en": {...}}; an empty
+             *     name removes the translation.
+             */
+            translations?: {
+                [key: string]: components["schemas"]["CategoryTranslationRequest"];
+            };
+        };
+        CategoryResponse: {
+            created_at?: string;
+            id?: string;
+            is_active?: boolean;
+            name?: string;
+            parent_id?: string;
+            slug?: string;
+            sort_order?: number;
+            /** @description Translations always has an object; missing languages fall back to id. */
+            translations?: {
+                [key: string]: components["schemas"]["CategoryTranslationResponse"];
+            };
+            updated_at?: string;
+        };
+        CategoryTranslationRequest: {
+            name?: string;
+            /** @description Slug is generated from the name when empty. */
+            slug?: string;
+        };
+        CategoryTranslationResponse: {
+            name?: string;
+            slug?: string;
+        };
+        ChangePasswordRequest: {
+            /** @description CurrentPassword is ignored for accounts without a password (Google). */
+            current_password?: string;
+            new_password: string;
+        };
+        CustomerResponse: {
+            avatar_url?: string;
+            created_at?: string;
+            email?: string;
+            email_verified?: boolean;
+            /**
+             * @description HasPassword is false for accounts that only sign in with Google; they
+             *     set a password without confirming the current one.
+             */
+            has_password?: boolean;
+            id?: string;
+            name?: string;
+            phone?: string;
+        };
+        CustomerSessionResponse: {
+            customer?: components["schemas"]["CustomerResponse"];
+            expires_at?: string;
+            token?: string;
+        };
+        ErrorBody: {
+            code?: string;
+            details?: {
+                [key: string]: string;
+            };
+            message?: string;
+        };
+        ErrorResponse: {
+            error?: components["schemas"]["ErrorBody"];
+        };
+        HasMorePaginationMeta: {
+            has_more?: boolean;
+            limit?: number;
+            page?: number;
+        };
+        ImageUploadResponse: {
+            url?: string;
+        };
+        LoginRequest: {
+            email: string;
+            password: string;
+        };
+        MessageData: {
+            message?: string;
+        };
+        ProductImageRequest: {
+            alt?: string;
+            url: string;
+        };
+        ProductImageResponse: {
+            alt?: string;
+            url?: string;
+        };
+        ProductListResponse: {
+            list?: components["schemas"]["ProductSummaryResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        ProductRequest: {
+            category_id: string;
+            description?: string;
+            images?: components["schemas"]["ProductImageRequest"][];
+            name: string;
+            /** @description OptionNames such as ["Ukuran","Warna"]; empty for a product with one variant. */
+            option_names?: string[];
+            /** @description Slug is generated from the name when empty. */
+            slug?: string;
+            /**
+             * @description Status defaults to draft.
+             * @enum {string}
+             */
+            status?: "draft" | "active" | "archived";
+            /**
+             * @description Translations by language other than id, e.g. {"en": {...}}; an empty
+             *     translation is dropped.
+             */
+            translations?: {
+                [key: string]: components["schemas"]["ProductTranslationRequest"];
+            };
+            variants: components["schemas"]["ProductVariantRequest"][];
+        };
+        ProductResponse: {
+            category?: components["schemas"]["CategoryRefResponse"];
+            category_id?: string;
+            created_at?: string;
+            description?: string;
+            id?: string;
+            images?: components["schemas"]["ProductImageResponse"][];
+            name?: string;
+            option_names?: string[];
+            slug?: string;
+            /** @enum {string} */
+            status?: "draft" | "active" | "archived";
+            /** @description Translations always has an object; missing languages fall back to id. */
+            translations?: {
+                [key: string]: components["schemas"]["ProductTranslationResponse"];
+            };
+            updated_at?: string;
+            variants?: components["schemas"]["ProductVariantResponse"][];
+        };
+        ProductSummaryResponse: {
+            available?: number;
+            category?: components["schemas"]["CategoryRefResponse"];
+            /** @example 99000 */
+            compare_at_price?: string;
+            created_at?: string;
+            id?: string;
+            image_url?: string;
+            name?: string;
+            /** @example 85000 */
+            price_max?: string;
+            /** @example 75000 */
+            price_min?: string;
+            slug?: string;
+            /** @enum {string} */
+            status?: "draft" | "active" | "archived";
+            updated_at?: string;
+            variant_count?: number;
+        };
+        ProductTranslationRequest: {
+            description?: string;
+            name?: string;
+            /** @description OptionNames translate option_names by position; empty keeps them. */
+            option_names?: string[];
+            /** @description Slug is generated from the name when empty. */
+            slug?: string;
+        };
+        ProductTranslationResponse: {
+            description?: string;
+            name?: string;
+            option_names?: string[];
+            slug?: string;
+        };
+        ProductVariantRequest: {
+            /**
+             * @description CompareAtPrice is the struck-through price; null or greater than price.
+             * @example 99000
+             */
+            compare_at_price?: string;
+            /** @description ID of an existing variant to update; empty creates a variant. */
+            id?: string;
+            /** @description InitialStock applies to new variants only; use stock adjustments later. */
+            initial_stock?: number;
+            /** @description IsActive defaults to true. */
+            is_active?: boolean;
+            /** @description Options maps every option name to a value, e.g. {"Ukuran":"M"}. */
+            options?: {
+                [key: string]: string;
+            };
+            /**
+             * @description Price in rupiah as a decimal string, e.g. "75000".
+             * @example 75000
+             */
+            price: string;
+            sku: string;
+            weight_gram: number;
+        };
+        ProductVariantResponse: {
+            available?: number;
+            /** @example 99000 */
+            compare_at_price?: string;
+            id?: string;
+            is_active?: boolean;
+            label?: string;
+            options?: {
+                [key: string]: string;
+            };
+            /** @example 75000 */
+            price?: string;
+            sku?: string;
+            stock_on_hand?: number;
+            stock_reserved?: number;
+            weight_gram?: number;
+        };
+        ProfileRequest: {
+            name: string;
+            /** @description Phone is optional; empty removes it. */
+            phone?: string;
+        };
+        PublicCategoryListResponse: {
+            list?: components["schemas"]["PublicCategoryResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        PublicCategoryResponse: {
+            id?: string;
+            name?: string;
+            parent_id?: string;
+            slug?: string;
+            slugs?: {
+                [key: string]: string;
+            };
+            sort_order?: number;
+            updated_at?: string;
+        };
+        PublicProductListResponse: {
+            list?: components["schemas"]["PublicProductSummaryResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        PublicProductResponse: {
+            category?: components["schemas"]["CategoryRefResponse"];
+            description?: string;
+            id?: string;
+            images?: components["schemas"]["ProductImageResponse"][];
+            name?: string;
+            option_names?: string[];
+            slug?: string;
+            /** @description Slugs maps every language to the slug, for language links and hreflang. */
+            slugs?: {
+                [key: string]: string;
+            };
+            updated_at?: string;
+            variants?: components["schemas"]["PublicProductVariantResponse"][];
+        };
+        PublicProductSummaryResponse: {
+            category?: components["schemas"]["CategoryRefResponse"];
+            /** @example 99000 */
+            compare_at_price?: string;
+            id?: string;
+            image_url?: string;
+            in_stock?: boolean;
+            name?: string;
+            /** @example 85000 */
+            price_max?: string;
+            /** @example 75000 */
+            price_min?: string;
+            slug?: string;
+            slugs?: {
+                [key: string]: string;
+            };
+        };
+        PublicProductVariantResponse: {
+            /** @example 99000 */
+            compare_at_price?: string;
+            id?: string;
+            in_stock?: boolean;
+            label?: string;
+            /** @description LowStock means only a few are left ("sisa sedikit"). */
+            low_stock?: boolean;
+            options?: {
+                [key: string]: string;
+            };
+            /** @example 75000 */
+            price?: string;
+            sku?: string;
+            weight_gram?: number;
+        };
+        RegionListResponse: {
+            list?: components["schemas"]["RegionResponse"][];
+        };
+        RegionResponse: {
+            /** @example 31.71.01.1001 */
+            code?: string;
+            /** @description Latitude and Longitude are the centre of a province or city (levels 1, 2). */
+            latitude?: number;
+            /**
+             * @example 4
+             * @enum {integer}
+             */
+            level?: 1 | 2 | 3 | 4;
+            longitude?: number;
+            /** @example Gambir */
+            name?: string;
+            /**
+             * @description PostalCode is set on villages (level 4).
+             * @example 10110
+             */
+            postal_code?: string;
+        };
+        RegisterRequest: {
+            email: string;
+            name: string;
+            password: string;
+            phone?: string;
+        };
+        StockAdjustmentRequest: {
+            /** @description Delta is added to stock on hand; negative reduces it. */
+            delta: number;
+            note?: string;
+        };
+        SuccessResponse: {
+            data?: unknown;
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: {
+        /** @description Address */
+        AddressRequest: {
+            content: {
+                "application/json": components["schemas"]["AddressRequest"];
+            };
+        };
+        /** @description Category */
+        CategoryRequest: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        /** @description Product */
+        ProductRequest: {
+            content: {
+                "application/json": components["schemas"]["ProductRequest"];
+            };
+        };
+        /** @description Credentials */
+        LoginRequest: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+    };
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export type operations = Record<string, never>;

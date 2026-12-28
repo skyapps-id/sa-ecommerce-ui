@@ -3,6 +3,7 @@ import { sequence } from '@sveltejs/kit/hooks';
 import { ApiError } from '@sa-ecommerce/api';
 import { localeFromPath } from '#lib/i18n/index.js';
 import { customerApi } from '#lib/server/api.js';
+import { mayHaveCart } from '#lib/server/cart.js';
 import { clearSession, SESSION_COOKIE, setSession } from '#lib/server/session.js';
 
 /** Public data endpoints: no session lookup, and they stay publicly cacheable. */
@@ -30,9 +31,10 @@ const session: Handle = async ({ event, resolve }) => {
 	}
 
 	const response = await resolve(event);
-	// Catalog pages are publicly cacheable; a signed-in page is not.
+	// Catalog pages are publicly cacheable; a page with a shopper's name or
+	// cart count in its header is not.
 	response.headers.append('vary', 'cookie');
-	if (event.locals.sessionToken) response.headers.set('cache-control', 'private, no-cache');
+	if (mayHaveCart(event)) response.headers.set('cache-control', 'private, no-cache');
 	return response;
 };
 

@@ -1,4 +1,5 @@
 import { accountApi, adminAuthApi, authApi } from './auth';
+import { cartsApi } from './carts';
 import { adminCategoriesApi, categoriesApi } from './categories';
 import { createRequest, type ClientOptions } from './client';
 import { adminProductsApi, adminUploadsApi, productsApi } from './products';
@@ -19,6 +20,7 @@ export function createApi(opts: ClientOptions) {
 		auth: authApi(request),
 		account: accountApi(request),
 		regions: regionsApi(request),
+		carts: cartsApi(request),
 		admin: {
 			auth: adminAuthApi(request),
 			categories: adminCategoriesApi(request),

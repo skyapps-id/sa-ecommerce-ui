@@ -13,6 +13,7 @@ export const id = {
 		searchPlaceholder: 'Cari produk, kategori, atau merek',
 		accountAndCart: 'Akun dan keranjang',
 		cart: 'Keranjang belanja',
+		cartCount: (n: number) => `Keranjang belanja, ${n} barang`,
 		account: 'Akun saya',
 		signIn: 'Masuk',
 		language: 'Bahasa'
@@ -191,12 +192,48 @@ export const id = {
 		lowStock: 'Sisa sedikit, segera pesan',
 		inStock: 'Stok tersedia',
 		weight: (gram: number) => `Berat ${gram} g`,
-		cartSoon: 'Keranjang segera hadir',
+		quantity: 'Jumlah',
+		decrease: 'Kurangi jumlah',
+		increase: 'Tambah jumlah',
+		addToCart: 'Masukkan Keranjang',
+		buyNow: 'Beli Sekarang',
+		adding: 'Menambahkan…',
+		added: 'Berhasil ditambahkan ke keranjang',
+		viewCart: 'Lihat keranjang',
+		stockLeft: (available: number, inCart: number) =>
+			available === 0
+				? 'Stok habis.'
+				: inCart > 0
+					? `Stok tersisa ${available}, dan ${inCart} sudah ada di keranjangmu.`
+					: `Stok tersisa ${available}.`,
 		description: 'Deskripsi',
 		images: 'Gambar produk',
 		showImage: (n: number) => `Tampilkan gambar ${n}`,
 		unavailable: '(habis)',
 		metaFallback: (name: string, site: string) => `Beli ${name} di ${site}.`
+	},
+	cart: {
+		title: 'Keranjang',
+		items: (n: number) => `${n} barang`,
+		empty: 'Keranjang kamu masih kosong',
+		emptyHelp: 'Yuk, cari produk yang kamu suka dan masukkan ke keranjang.',
+		startShopping: 'Mulai belanja',
+		continueShopping: 'Lanjut belanja',
+		remove: 'Hapus',
+		removeItem: (name: string) => `Hapus ${name} dari keranjang`,
+		quantityOf: (name: string) => `Jumlah ${name}`,
+		summary: 'Ringkasan belanja',
+		subtotal: (n: number) => `Subtotal (${n} barang)`,
+		total: 'Total',
+		shippingNote: 'Ongkir dihitung saat checkout.',
+		checkout: 'Checkout',
+		checkoutSoon: 'Checkout segera hadir. Keranjangmu tetap tersimpan.',
+		problems: 'Ada produk yang perlu disesuaikan. Produk tersebut tidak ikut dihitung.',
+		unavailable: 'Tidak dijual lagi',
+		outOfStock: 'Stok habis',
+		onlyLeft: (n: number) => `Stok tersisa ${n}`,
+		fixTo: (n: number) => `Ubah jadi ${n}`,
+		removed: 'Produk dihapus dari keranjang.'
 	},
 	error: {
 		notFoundTitle: 'Halaman tidak ditemukan',

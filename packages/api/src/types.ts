@@ -174,3 +174,17 @@ export type Region = Strict<
 	latitude?: number;
 	longitude?: number;
 };
+
+// Cart (server RFC 0004 §3)
+
+export type CartProblem = '' | 'unavailable' | 'out_of_stock' | 'insufficient_stock';
+export type CartItem = Omit<
+	Strict<Schemas['CartItemResponse'], 'compare_at_price' | 'image_url'>,
+	'problem'
+> & { problem: CartProblem };
+/** token is present only when the call created a guest cart. */
+export type Cart = Omit<Strict<Schemas['CartResponse']>, 'items' | 'token'> & {
+	items: CartItem[];
+	token?: string;
+};
+export type CartAddInput = Strict<Schemas['CartAddRequest']>;

@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { localeFromParam } from '#lib/i18n/index.js';
 import { afterSignIn, failureOf, secret, text } from '#lib/forms.js';
 import { customerApi } from '#lib/server/api.js';
+import { forgetCartCount } from '#lib/server/cart.js';
 import { setSession } from '#lib/server/session.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -26,6 +27,8 @@ export const actions: Actions = {
 				password: secret(data, 'password')
 			});
 			setSession(event.cookies, session.token);
+			// Recount on the next page, which merges the guest cart into the account.
+			forgetCartCount(event.cookies);
 		} catch (e) {
 			return fail(400, { values, ...failureOf(e) });
 		}

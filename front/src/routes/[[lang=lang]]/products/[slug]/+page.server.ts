@@ -1,8 +1,10 @@
-import { error, redirect } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import { ApiError, type PublicProduct } from '@sa-ecommerce/api';
 import { serverApi } from '#lib/server/api.js';
-import { alternatesFromSlugs, localeFromParam } from '#lib/i18n/index.js';
-import type { PageServerLoad } from './$types';
+import { cartApi } from '#lib/server/cart.js';
+import { text } from '#lib/forms.js';
+import { alternatesFromSlugs, localeFromParam, localizePath } from '#lib/i18n/index.js';
+import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
 	const locale = localeFromParam(params.lang);
@@ -21,4 +23,26 @@ export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
 	// Short cache: stock changes, but a minute of staleness is fine for crawlers.
 	setHeaders({ 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
 	return { product, alternates };
+};
+
+export const actions: Actions = {
+	/** Add to cart; "Beli Sekarang" (buy) goes on to the cart. */
+	add: async (event) => {
+		const data = await event.request.formData();
+		const variantId = text(data, 'variant_id');
+		const quantity = Number(text(data, 'quantity')) || 1;
+		const locale = localeFromParam(event.params.lang);
+		try {
+			await cartApi(event, locale).add(variantId, quantity);
+		} catch (e) {
+			if (!(e instanceof ApiError)) throw e;
+			return fail(e.status >= 400 && e.status < 500 ? e.status : 503, {
+				variantId,
+				code: e.code,
+				details: e.details ?? {}
+			});
+		}
+		if (data.has('buy')) redirect(303, localizePath('/cart', locale));
+		return { added: { variantId, quantity, at: Date.now() } };
+	}
 };

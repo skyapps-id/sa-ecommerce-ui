@@ -1,7 +1,13 @@
 <script lang="ts">
 	import { PUBLIC_SITE_URL } from '$app/env/public';
+	import { enhance } from '$app/forms';
+	import { codeMessage } from '@sa-ecommerce/api';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import ImageIcon from '@lucide/svelte/icons/image';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
+	import XIcon from '@lucide/svelte/icons/x';
+	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { SITE } from '#lib/config.js';
@@ -18,7 +24,7 @@
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	const m = $derived(t());
 
@@ -44,6 +50,31 @@
 	const anyInStock = $derived(p.variants.some((v) => v.in_stock));
 	const image = $derived(p.images[imageIndex] ?? p.images[0]);
 	const url = $derived(`${PUBLIC_SITE_URL}${href(`/products/${p.slug}`)}`);
+
+	// Add to cart
+	let quantity = $state(1);
+	let busy = $state<'add' | 'buy' | null>(null);
+	let toastAt = $state(0);
+	const failure = $derived(form && 'code' in form && form.variantId === variant.id ? form : null);
+	const failureText = $derived.by(() => {
+		if (!failure) return '';
+		if (failure.code === 'OUT_OF_STOCK') {
+			return m.product.stockLeft(
+				Number(failure.details.available ?? 0),
+				Number(failure.details.in_cart ?? 0)
+			);
+		}
+		return codeMessage(failure.code, currentLocale());
+	});
+
+	// The "added" note shows for a few seconds after each add.
+	$effect(() => {
+		const at = form && 'added' in form ? (form.added?.at ?? 0) : 0;
+		if (!at) return;
+		toastAt = at;
+		const timer = setTimeout(() => (toastAt = 0), 5000);
+		return () => clearTimeout(timer);
+	});
 
 	const jsonLd = $derived([
 		{
@@ -102,7 +133,7 @@
 	{jsonLd}
 />
 
-<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+<div class="mx-auto max-w-7xl px-4 py-8 max-md:pb-28 sm:px-6">
 	<nav aria-label={m.nav.breadcrumb} class="text-sm text-muted-foreground">
 		<ol class="flex flex-wrap items-center gap-1.5">
 			<li><a href={href('/')} class="hover:text-foreground hover:underline">{m.nav.home}</a></li>
@@ -217,11 +248,80 @@
 				<span class="text-muted-foreground">· {m.product.weight(variant.weight_gram)}</span>
 			</p>
 
-			<!-- Cart arrives in ROADMAP M3. -->
-			<Button size="lg" class="mt-4 w-full sm:w-auto" disabled>
-				<ShoppingCartIcon aria-hidden="true" />
-				{variant.in_stock ? m.product.cartSoon : m.product.soldOut}
-			</Button>
+			<form
+				method="post"
+				action="?/add"
+				class="mt-6"
+				{@attach enhance(({ submitter }) => {
+					busy = submitter?.getAttribute('name') === 'buy' ? 'buy' : 'add';
+					return async ({ update }) => {
+						await update({ reset: false });
+						busy = null;
+					};
+				})}
+			>
+				<input type="hidden" name="variant_id" value={variant.id} />
+				{#if variant.in_stock}
+					<div class="flex items-center gap-4">
+						<label for="product-qty" class="font-semibold">{m.product.quantity}</label>
+						<QuantityStepper
+							id="product-qty"
+							name="quantity"
+							bind:value={quantity}
+							max={99}
+							label={m.product.quantity}
+						/>
+					</div>
+				{/if}
+				{#if failureText}
+					<p
+						role="alert"
+						class="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+					>
+						{failureText}
+					</p>
+				{/if}
+
+				<!-- On phones the buttons stay at the bottom of the screen, as in marketplace apps. -->
+				<div
+					class="mt-5 flex gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:mt-0 max-md:border-t max-md:bg-background/95 max-md:px-4 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:backdrop-blur"
+				>
+					{#if variant.in_stock}
+						<Button
+							type="submit"
+							size="lg"
+							variant="outline"
+							class="min-w-0 flex-1 basis-0 border-primary text-primary hover:bg-secondary hover:text-primary max-md:px-3 md:flex-none md:basis-auto"
+							disabled={!!busy}
+						>
+							{#if busy === 'add'}
+								<LoaderCircle class="animate-spin" aria-hidden="true" />{m.product.adding}
+							{:else}
+								<ShoppingCartIcon class="max-sm:hidden" aria-hidden="true" />{m.product.addToCart}
+							{/if}
+						</Button>
+						<Button
+							type="submit"
+							name="buy"
+							value="1"
+							size="lg"
+							class="min-w-0 flex-1 basis-0 max-md:px-3 md:flex-none md:basis-auto"
+							disabled={!!busy}
+						>
+							{#if busy === 'buy'}<LoaderCircle class="animate-spin" aria-hidden="true" />{/if}
+							{m.product.buyNow}
+						</Button>
+					{:else}
+						<Button
+							size="lg"
+							class="min-w-0 flex-1 basis-0 max-md:px-3 md:flex-none md:basis-auto"
+							disabled
+						>
+							{m.product.soldOut}
+						</Button>
+					{/if}
+				</div>
+			</form>
 
 			{#if p.description}
 				<section class="mt-10">
@@ -232,3 +332,27 @@
 		</div>
 	</div>
 </div>
+
+{#if toastAt}
+	<div
+		role="status"
+		class="fixed inset-x-4 top-20 z-50 flex animate-in items-center gap-3 rounded-xl border bg-background p-3 shadow-lg fade-in slide-in-from-top-2 md:right-6 md:left-auto md:w-96"
+	>
+		<span class="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-primary">
+			<CircleCheck class="size-5" aria-hidden="true" />
+		</span>
+		<div class="min-w-0 flex-1">
+			<p class="text-sm font-semibold">{m.product.added}</p>
+			<p class="truncate text-sm text-muted-foreground">{p.name}</p>
+		</div>
+		<Button href={href('/cart')} size="sm">{m.product.viewCart}</Button>
+		<button
+			type="button"
+			class="-mr-1 grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-muted"
+			aria-label={m.cart.continueShopping}
+			onclick={() => (toastAt = 0)}
+		>
+			<XIcon class="size-4" aria-hidden="true" />
+		</button>
+	</div>
+{/if}

@@ -15,6 +15,7 @@ export const en: Messages = {
 		searchPlaceholder: 'Search products, categories or brands',
 		accountAndCart: 'Account and cart',
 		cart: 'Shopping cart',
+		cartCount: (n: number) => `Shopping cart, ${n} items`,
 		account: 'My account',
 		signIn: 'Sign in',
 		language: 'Language'
@@ -193,12 +194,48 @@ export const en: Messages = {
 		lowStock: 'Only a few left',
 		inStock: 'In stock',
 		weight: (gram: number) => `Weight ${gram} g`,
-		cartSoon: 'Cart coming soon',
+		quantity: 'Quantity',
+		decrease: 'Decrease quantity',
+		increase: 'Increase quantity',
+		addToCart: 'Add to cart',
+		buyNow: 'Buy now',
+		adding: 'Adding…',
+		added: 'Added to your cart',
+		viewCart: 'View cart',
+		stockLeft: (available: number, inCart: number) =>
+			available === 0
+				? 'Out of stock.'
+				: inCart > 0
+					? `Only ${available} left, and ${inCart} are already in your cart.`
+					: `Only ${available} left.`,
 		description: 'Description',
 		images: 'Product images',
 		showImage: (n: number) => `Show image ${n}`,
 		unavailable: '(sold out)',
 		metaFallback: (name: string, site: string) => `Buy ${name} at ${site}.`
+	},
+	cart: {
+		title: 'Cart',
+		items: (n: number) => `${n} ${n === 1 ? 'item' : 'items'}`,
+		empty: 'Your cart is empty',
+		emptyHelp: 'Find something you like and add it to your cart.',
+		startShopping: 'Start shopping',
+		continueShopping: 'Continue shopping',
+		remove: 'Remove',
+		removeItem: (name: string) => `Remove ${name} from the cart`,
+		quantityOf: (name: string) => `Quantity of ${name}`,
+		summary: 'Order summary',
+		subtotal: (n: number) => `Subtotal (${n} ${n === 1 ? 'item' : 'items'})`,
+		total: 'Total',
+		shippingNote: 'Shipping is calculated at checkout.',
+		checkout: 'Checkout',
+		checkoutSoon: 'Checkout is coming soon. Your cart stays saved.',
+		problems: 'Some products need your attention. They are left out of the total.',
+		unavailable: 'No longer sold',
+		outOfStock: 'Out of stock',
+		onlyLeft: (n: number) => `Only ${n} left`,
+		fixTo: (n: number) => `Change to ${n}`,
+		removed: 'Removed from your cart.'
 	},
 	error: {
 		notFoundTitle: 'Page not found',

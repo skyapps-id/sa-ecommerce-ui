@@ -37,6 +37,21 @@ describe('createApi', () => {
 		expect(err.details).toEqual({ slug: 'taken' });
 	});
 
+	it('sends the cart token only on cart calls that have one', async () => {
+		const sent: (Headers | Record<string, string>)[] = [];
+		const capture = (async (_: RequestInfo | URL, init?: RequestInit) => {
+			sent.push(init?.headers as Record<string, string>);
+			return new Response(JSON.stringify({ data: { items: [] } }), { status: 200 });
+		}) as typeof fetch;
+		const api = createApi({ baseUrl: 'http://api', fetch: capture, getToken: () => 'sess' });
+
+		await api.carts.current('cart-token', 'en');
+		await api.carts.current(null);
+
+		expect(sent[0]).toMatchObject({ 'X-Cart-Token': 'cart-token', Authorization: 'Bearer sess' });
+		expect(sent[1]).not.toHaveProperty('X-Cart-Token');
+	});
+
 	it('reports a network failure as NETWORK_ERROR', async () => {
 		const failing = (async () => {
 			throw new TypeError('fetch failed');

@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { localizePath, localeFromParam } from '#lib/i18n/index.js';
 import { failureOf, secret, text } from '#lib/forms.js';
 import { customerApi } from '#lib/server/api.js';
+import { forgetCartCount } from '#lib/server/cart.js';
 import { clearSession } from '#lib/server/session.js';
 import type { Actions } from './$types';
 
@@ -37,6 +38,8 @@ export const actions: Actions = {
 			// The cookie goes either way; an orphaned session expires by itself.
 		}
 		clearSession(event.cookies);
+		// The account's cart stays with the account.
+		forgetCartCount(event.cookies);
 		redirect(303, localizePath('/', localeFromParam(event.params.lang)));
 	}
 };

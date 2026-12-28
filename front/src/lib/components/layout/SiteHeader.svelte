@@ -15,7 +15,9 @@
 	const locale = $derived(currentLocale());
 	// The same page in the other language; the query (search, sort) carries over.
 	const other = $derived(LOCALES.find((l) => l !== locale) ?? locale);
-	const customer = $derived((page.data as { customer?: { name: string } | null }).customer ?? null);
+	const data = $derived(page.data as { customer?: { name: string } | null; cartCount?: number });
+	const customer = $derived(data.customer ?? null);
+	const cartCount = $derived(data.cartCount ?? 0);
 	const otherHref = $derived(`${currentAlternates()[other]}${page.url.search}`);
 </script>
 
@@ -64,8 +66,22 @@
 			>
 				<SearchIcon aria-hidden="true" />
 			</Button>
-			<Button href={href('/cart')} variant="ghost" size="icon" aria-label={m.cart}>
+			<Button
+				href={href('/cart')}
+				variant="ghost"
+				size="icon"
+				class="relative"
+				aria-label={cartCount > 0 ? m.cartCount(cartCount) : m.cart}
+			>
 				<ShoppingCartIcon aria-hidden="true" />
+				{#if cartCount > 0}
+					<span
+						class="absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-promo px-1 text-[0.6875rem] leading-none font-bold text-promo-foreground tabular-nums ring-2 ring-background"
+						aria-hidden="true"
+					>
+						{cartCount > 99 ? '99+' : cartCount}
+					</span>
+				{/if}
 			</Button>
 			{#if customer}
 				<Button href={href('/account')} variant="ghost" class="h-11 gap-1.5 px-3">

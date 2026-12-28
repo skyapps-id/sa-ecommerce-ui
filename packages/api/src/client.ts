@@ -19,6 +19,8 @@ export interface RequestInit {
 	method?: string;
 	body?: unknown;
 	query?: object;
+	/** Headers for this call only, e.g. X-Cart-Token. */
+	headers?: Record<string, string>;
 }
 
 export type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
@@ -40,7 +42,11 @@ export function createRequest(opts: ClientOptions): Request {
 	const timeoutMs = opts.timeoutMs ?? 15_000;
 
 	return async function request<T>(path: string, init?: RequestInit): Promise<T> {
-		const headers: Record<string, string> = { ...opts.headers, Accept: 'application/json' };
+		const headers: Record<string, string> = {
+			...opts.headers,
+			...init?.headers,
+			Accept: 'application/json'
+		};
 		// FormData sets its own multipart Content-Type with the boundary.
 		const isForm = init?.body instanceof FormData;
 		if (init?.body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
