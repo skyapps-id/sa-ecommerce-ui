@@ -134,3 +134,24 @@ export interface PublicProductListQuery {
 	page?: number;
 	limit?: number;
 }
+
+// Auth & account (server RFC 0006)
+
+export type Admin = Strict<Schemas['AdminResponse'], 'last_login_at'>;
+export type Customer = Strict<Schemas['CustomerResponse'], 'phone' | 'avatar_url'>;
+/** The token is for the front server's httpOnly cookie, never for the browser. */
+export type CustomerSession = Omit<Strict<Schemas['CustomerSessionResponse']>, 'customer'> & {
+	customer: Customer;
+};
+export type LoginInput = Required<Schemas['LoginRequest']>;
+export type RegisterInput = Schemas['RegisterRequest'] &
+	Required<Pick<Schemas['RegisterRequest'], 'name' | 'email' | 'password'>>;
+export type ProfileInput = Schemas['ProfileRequest'] &
+	Required<Pick<Schemas['ProfileRequest'], 'name'>>;
+export type ChangePasswordInput = Schemas['ChangePasswordRequest'] &
+	Required<Pick<Schemas['ChangePasswordRequest'], 'new_password'>>;
+export type Address = Strict<Schemas['AddressResponse']>;
+export type AddressInput = Omit<Required<Schemas['AddressRequest']>, 'note' | 'is_default'> & {
+	note?: string;
+	is_default?: boolean;
+};

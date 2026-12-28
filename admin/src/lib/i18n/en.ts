@@ -34,6 +34,19 @@ export const en: Messages = {
 		toDark: 'Switch to dark theme',
 		language: 'Language'
 	},
+	auth: {
+		title: 'Sign in to the admin',
+		subtitle: 'Use your store admin account.',
+		email: 'Email',
+		password: 'Password',
+		submit: 'Sign in',
+		submitting: 'Checking…',
+		signOut: 'Sign out',
+		signedOut: 'You have signed out.',
+		account: 'Account',
+		checking: 'Checking your session…',
+		loadFailed: 'Could not check your session.'
+	},
 	nav: {
 		overview: 'Overview',
 		dashboard: 'Dashboard',

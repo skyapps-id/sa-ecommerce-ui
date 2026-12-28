@@ -27,7 +27,13 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		VARIANT_SKU_TAKEN: 'SKU sudah dipakai varian lain.',
 		VARIANT_IN_USE: 'Varian sudah pernah dipesan. Nonaktifkan saja, jangan dihapus.',
 		STOCK_BELOW_RESERVED: 'Stok tidak boleh kurang dari jumlah yang sedang dipesan.',
-		IMAGE_INVALID: 'Gambar harus JPEG, PNG, atau WebP, maksimal 5 MB.'
+		IMAGE_INVALID: 'Gambar harus JPEG, PNG, atau WebP, maksimal 5 MB.',
+
+		INVALID_CREDENTIALS: 'Email atau password salah.',
+		EMAIL_TAKEN: 'Email ini sudah terdaftar. Silakan masuk.',
+		TOO_MANY_ATTEMPTS: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.',
+		ADDRESS_NOT_FOUND: 'Alamat tidak ditemukan.',
+		ADDRESS_LIMIT_REACHED: 'Maksimal 10 alamat. Hapus salah satu dulu.'
 	},
 	en: {
 		INVALID_REQUEST: 'Invalid request.',
@@ -50,7 +56,13 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		VARIANT_SKU_TAKEN: 'This SKU is used by another variant.',
 		VARIANT_IN_USE: 'This variant has been ordered. Deactivate it instead of deleting it.',
 		STOCK_BELOW_RESERVED: 'Stock cannot go below the quantity already reserved.',
-		IMAGE_INVALID: 'Images must be JPEG, PNG or WebP, up to 5 MB.'
+		IMAGE_INVALID: 'Images must be JPEG, PNG or WebP, up to 5 MB.',
+
+		INVALID_CREDENTIALS: 'Incorrect email or password.',
+		EMAIL_TAKEN: 'This email is already registered. Please sign in.',
+		TOO_MANY_ATTEMPTS: 'Too many attempts. Please try again in a few minutes.',
+		ADDRESS_NOT_FOUND: 'Address not found.',
+		ADDRESS_LIMIT_REACHED: 'You can save up to 10 addresses. Delete one first.'
 	}
 };
 
@@ -70,9 +82,14 @@ export class ApiError extends Error {
 
 /** User-facing text in locale for any error thrown by the client. */
 export function errorMessage(e: unknown, locale: Locale = 'id'): string {
+	if (!(e instanceof ApiError)) return ERROR_MESSAGES[locale].UNKNOWN;
+	return codeMessage(e.code, locale);
+}
+
+/** User-facing text for an error code, e.g. one a form action passed to its page. */
+export function codeMessage(code: string, locale: Locale = 'id'): string {
 	const messages = ERROR_MESSAGES[locale];
-	if (!(e instanceof ApiError)) return messages.UNKNOWN;
-	return messages[e.code] ?? messages.INTERNAL_ERROR;
+	return messages[code] ?? messages.INTERNAL_ERROR;
 }
 
 /**

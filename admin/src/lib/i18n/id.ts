@@ -32,6 +32,19 @@ export const id = {
 		toDark: 'Ganti ke tema gelap',
 		language: 'Bahasa'
 	},
+	auth: {
+		title: 'Masuk ke admin',
+		subtitle: 'Gunakan akun admin toko Anda.',
+		email: 'Email',
+		password: 'Password',
+		submit: 'Masuk',
+		submitting: 'Memeriksa…',
+		signOut: 'Keluar',
+		signedOut: 'Anda sudah keluar.',
+		account: 'Akun',
+		checking: 'Memeriksa sesi…',
+		loadFailed: 'Tidak bisa memeriksa sesi.'
+	},
 	nav: {
 		overview: 'Ringkasan',
 		dashboard: 'Dashboard',

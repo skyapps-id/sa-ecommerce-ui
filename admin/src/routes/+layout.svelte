@@ -8,13 +8,61 @@
 	import ModeToggle from '#lib/components/layout/ModeToggle.svelte';
 	import MobileNav from '#lib/components/layout/MobileNav.svelte';
 	import LanguageToggle from '#lib/components/layout/LanguageToggle.svelte';
+	import AccountMenu from '#lib/components/layout/AccountMenu.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import { api, ApiError, errorMessage } from '#lib/api.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { LOGIN_PATH, safeRedirect } from '#lib/redirect.js';
+	import { session } from '#lib/session.svelte.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
 	$effect(() => {
 		document.documentElement.lang = locale.current;
+	});
+
+	const onLogin = $derived(page.url.pathname === LOGIN_PATH);
+
+	// Ask the API who we are once per page while signed out: other pages need
+	// the session (a 401 sends us to the login page, lib/api.ts); the login
+	// page checks quietly so an admin who is still signed in moves on.
+	let checking = $state(false);
+	let checkError = $state('');
+	let checkedFor = $state<string | null>(null);
+
+	async function checkSession() {
+		checking = true;
+		checkError = '';
+		try {
+			session.admin = await api.admin.auth.me();
+		} catch (e) {
+			if (!(e instanceof ApiError && e.code === 'UNAUTHORIZED')) checkError = errorMessage(e);
+		} finally {
+			checking = false;
+		}
+	}
+
+	$effect(() => {
+		const path = page.url.pathname;
+		if (session.admin || checking || checkError || checkedFor === path) return;
+		checkedFor = path;
+		void checkSession();
+	});
+
+	function retry() {
+		checkError = '';
+		checkedFor = null;
+	}
+
+	// Signed in on the login page (just now, or already): go where the login
+	// URL asked, or home.
+	$effect(() => {
+		if (onLogin && session.admin) {
+			void goto(safeRedirect(page.url.searchParams.get('redirect')), { replaceState: true });
+		}
 	});
 
 	const queryClient = new QueryClient({
@@ -31,21 +79,42 @@
 <ModeWatcher defaultMode="light" />
 
 <QueryClientProvider client={queryClient}>
-	<div class="flex min-h-svh">
-		<AppSidebar />
-		<div class="flex min-w-0 flex-1 flex-col">
-			<header
-				class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur"
-			>
-				<div class="lg:hidden"><MobileNav /></div>
-				<span class="font-semibold lg:hidden">{t().layout.appName}</span>
-				<div class="ml-auto flex items-center gap-1"><LanguageToggle /><ModeToggle /></div>
-			</header>
-			<main class="flex-1 space-y-6 p-4 lg:p-6">
-				{@render children()}
-			</main>
+	{#if onLogin}
+		<main class="flex min-h-svh flex-col items-center justify-center gap-6 p-4">
+			<div class="flex items-center gap-1 self-end"><LanguageToggle /><ModeToggle /></div>
+			<div class="flex w-full flex-1 items-center justify-center">{@render children()}</div>
+		</main>
+	{:else if !session.admin}
+		<main
+			class="flex min-h-svh flex-col items-center justify-center gap-3 p-4"
+			aria-busy={!checkError}
+		>
+			{#if checkError}
+				<p role="alert" class="text-sm text-destructive">{t().auth.loadFailed} {checkError}</p>
+				<Button variant="outline" onclick={retry}>{t().common.retry}</Button>
+			{:else}
+				<p class="text-sm text-muted-foreground" role="status">{t().auth.checking}</p>
+			{/if}
+		</main>
+	{:else}
+		<div class="flex min-h-svh">
+			<AppSidebar />
+			<div class="flex min-w-0 flex-1 flex-col">
+				<header
+					class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur"
+				>
+					<div class="lg:hidden"><MobileNav /></div>
+					<span class="font-semibold lg:hidden">{t().layout.appName}</span>
+					<div class="ml-auto flex items-center gap-1">
+						<LanguageToggle /><ModeToggle /><AccountMenu />
+					</div>
+				</header>
+				<main class="flex-1 space-y-6 p-4 lg:p-6">
+					{@render children()}
+				</main>
+			</div>
 		</div>
-	</div>
+	{/if}
 </QueryClientProvider>
 
 <Toaster richColors position="top-right" closeButton />

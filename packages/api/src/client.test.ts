@@ -101,4 +101,42 @@ describe('createApi', () => {
 		expect(fieldErrors(err)['variants[0].sku']).toBe('taken');
 		expect(fieldErrors(new Error('x'))).toEqual({});
 	});
+
+	it('sends cookies and extra headers, and reports UNAUTHORIZED', async () => {
+		let init: RequestInit | undefined;
+		const capturing = (async (_url: string, i: RequestInit) => {
+			init = i;
+			return new Response(JSON.stringify({ error: { code: 'UNAUTHORIZED', message: 'x' } }), {
+				status: 401
+			});
+		}) as unknown as typeof fetch;
+		let signedOut = 0;
+		const api = createApi({
+			baseUrl: 'http://api',
+			fetch: capturing,
+			credentials: 'include',
+			headers: { 'X-Forwarded-For': '203.0.113.7' },
+			onUnauthorized: () => signedOut++
+		});
+
+		const err = await api.admin.auth.me().catch((e) => e);
+
+		expect(init?.credentials).toBe('include');
+		expect((init?.headers as Record<string, string>)['X-Forwarded-For']).toBe('203.0.113.7');
+		expect(err.code).toBe('UNAUTHORIZED');
+		expect(signedOut).toBe(1);
+	});
+
+	it('passes the customer token as a bearer token', async () => {
+		let init: RequestInit | undefined;
+		const capturing = (async (_url: string, i: RequestInit) => {
+			init = i;
+			return new Response(JSON.stringify({ data: { list: [] } }), { status: 200 });
+		}) as unknown as typeof fetch;
+		const api = createApi({ baseUrl: 'http://api', fetch: capturing, getToken: () => 'tok' });
+
+		await api.account.addresses.list();
+
+		expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer tok');
+	});
 });

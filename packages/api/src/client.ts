@@ -6,6 +6,12 @@ export interface ClientOptions {
 	fetch?: typeof fetch;
 	/** Bearer token for authenticated requests. */
 	getToken?: () => string | null | undefined;
+	/** 'include' sends cookies cross-origin: the admin session (server RFC 0006 S3). */
+	credentials?: RequestCredentials;
+	/** Extra headers on every request, e.g. X-Forwarded-For from the front server. */
+	headers?: Record<string, string>;
+	/** Called on 401 UNAUTHORIZED before the error is thrown, e.g. to show the login page. */
+	onUnauthorized?: () => void;
 	timeoutMs?: number;
 }
 
@@ -34,7 +40,7 @@ export function createRequest(opts: ClientOptions): Request {
 	const timeoutMs = opts.timeoutMs ?? 15_000;
 
 	return async function request<T>(path: string, init?: RequestInit): Promise<T> {
-		const headers: Record<string, string> = { Accept: 'application/json' };
+		const headers: Record<string, string> = { ...opts.headers, Accept: 'application/json' };
 		// FormData sets its own multipart Content-Type with the boundary.
 		const isForm = init?.body instanceof FormData;
 		if (init?.body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
@@ -51,6 +57,7 @@ export function createRequest(opts: ClientOptions): Request {
 					: init?.body !== undefined
 						? JSON.stringify(init.body)
 						: undefined,
+				credentials: opts.credentials,
 				signal: AbortSignal.timeout(timeoutMs)
 			});
 		} catch {
@@ -69,6 +76,7 @@ export function createRequest(opts: ClientOptions): Request {
 				(json as { error?: { code?: string; message?: string; details?: Record<string, string> } })
 					?.error ?? {};
 			const code = e.code ?? 'INTERNAL_ERROR';
+			if (code === 'UNAUTHORIZED') opts.onUnauthorized?.();
 			// message is the server's English text, for logs; show errorMessage(e, locale).
 			throw new ApiError(res.status, code, e.message ?? code, e.details);
 		}
