@@ -172,7 +172,7 @@
 							bind:value={form.categoryId}
 							aria-invalid={!!err('category_id')}
 							aria-describedby={err('category_id') ? 'p-category-error' : undefined}
-							class="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+							class="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30"
 						>
 							<option value="" disabled>{mf.chooseCategory}</option>
 							{#each categories as c (c.id)}
