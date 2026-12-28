@@ -176,3 +176,27 @@ select:not([multiple]):not([size]) {
 	padding-right: 2.25rem;
 	text-overflow: ellipsis;
 }
+
+/* Store map pin (MapLibre marker, server RFC 0007): a teardrop in the brand colour.
+   The wrap is as tall as the turned teardrop, so anchor "bottom" is its tip. */
+.map-pin-wrap {
+	display: block;
+	width: 28px;
+	height: 36px;
+	padding-top: 2px;
+	cursor: grab;
+}
+.map-pin-wrap:active {
+	cursor: grabbing;
+}
+.map-pin {
+	display: block;
+	width: 28px;
+	height: 28px;
+	border-radius: 50% 50% 50% 0;
+	background: var(--primary);
+	border: 3px solid #ffffff;
+	box-shadow: 0 2px 6px rgb(15 23 42 / 0.4);
+	transform: rotate(-45deg);
+	transform-origin: center;
+}

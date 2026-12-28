@@ -105,7 +105,18 @@
 	}
 }
 
-/* Address map pin (Leaflet divIcon, RFC 0007): a teardrop in the brand colour. */
+/* Address map pin (MapLibre marker, RFC 0007): a teardrop in the brand colour.
+   The wrap is as tall as the turned teardrop, so anchor "bottom" is its tip. */
+.map-pin-wrap {
+	display: block;
+	width: 28px;
+	height: 36px;
+	padding-top: 2px;
+	cursor: grab;
+}
+.map-pin-wrap:active {
+	cursor: grabbing;
+}
 .map-pin {
 	display: block;
 	width: 28px;

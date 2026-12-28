@@ -32,6 +32,7 @@
 		addressLines,
 		isPinned,
 		labelKind,
+		needsPin,
 		needsRegion,
 		valuesOf,
 		type LabelKind
@@ -166,6 +167,10 @@
 							<Badge variant="outline" class="border-promo text-promo">
 								<TriangleAlert aria-hidden="true" />{m.needsRegion}
 							</Badge>
+						{:else if needsPin(a)}
+							<Badge variant="outline" class="border-promo text-promo">
+								<TriangleAlert aria-hidden="true" />{m.needsPin}
+							</Badge>
 						{:else if isPinned(a)}
 							<Badge variant="secondary"><MapPin aria-hidden="true" />{m.pinSet}</Badge>
 						{/if}
@@ -189,6 +194,10 @@
 						<p class="mt-3 rounded-md bg-promo/10 px-3 py-2 text-sm text-promo">
 							{m.needsRegionHelp}
 						</p>
+					{:else if needsPin(a)}
+						<p class="mt-3 rounded-md bg-promo/10 px-3 py-2 text-sm text-promo">
+							{m.needsPinHelp}
+						</p>
 					{/if}
 				</div>
 			</div>
@@ -198,7 +207,7 @@
 					<Pencil aria-hidden="true" />{m.edit}
 					<span class="sr-only">{a.label}</span>
 				</Button>
-				{#if !a.is_default && !needsRegion(a)}
+				{#if !a.is_default && !needsRegion(a) && !needsPin(a)}
 					<form method="post" action="?/makeDefault" {@attach enhance()}>
 						<input type="hidden" name="id" value={a.id} />
 						<Button type="submit" variant="ghost">

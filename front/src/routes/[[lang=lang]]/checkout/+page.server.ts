@@ -6,7 +6,7 @@ import {
 	type PickupInfo,
 	type PlaceOrderInput
 } from '@sa-ecommerce/api';
-import { needsRegion } from '#lib/address.js';
+import { needsPin, needsRegion } from '#lib/address.js';
 import { failureOf, text } from '#lib/forms.js';
 import { localeFromParam, localizePath } from '#lib/i18n/index.js';
 import { customerApi } from '#lib/server/api.js';
@@ -27,10 +27,21 @@ const FIELDS = [
 	'region_code',
 	'postal_code',
 	'address_note',
+	'latitude',
+	'longitude',
 	'option',
 	'note'
 ] as const;
 export type CheckoutValues = Partial<Record<(typeof FIELDS)[number], string>>;
+
+/** Both or neither: a half pin is no pin. */
+function coordinates(lat = '', lng = '') {
+	const a = Number(lat);
+	const b = Number(lng);
+	return lat && lng && Number.isFinite(a) && Number.isFinite(b)
+		? { latitude: a, longitude: b }
+		: { latitude: null, longitude: null };
+}
 
 const KEY = /^[A-Za-z0-9-]{16,64}$/;
 
@@ -59,7 +70,9 @@ export const load: PageServerLoad = async (event) => {
 			if (!(e instanceof ApiError)) throw e;
 		}
 	}
-	const first = addresses.find((a) => a.is_default) ?? addresses[0];
+	// Unpinned addresses are listed but cannot be shipped to (RFC 0007 W10).
+	const usable = addresses.filter((a) => !needsPin(a));
+	const first = usable.find((a) => a.is_default) ?? usable[0];
 
 	// The first quote: the shopper's main address, or pick-up only for a guest.
 	let quote: (CheckoutQuote & { pickup: PickupInfo | null }) | null = null;
@@ -122,6 +135,7 @@ export const actions: Actions = {
 				address_line: values.address_line ?? '',
 				region_code: values.region_code ?? '',
 				postal_code: values.postal_code || undefined,
+				...coordinates(values.latitude, values.longitude),
 				note: values.address_note
 			};
 		}

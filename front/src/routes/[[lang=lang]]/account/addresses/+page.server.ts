@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { failureOf, text } from '#lib/forms.js';
-import { addressInput, addressValues, inputOf, needsRegion } from '#lib/address.js';
+import { addressInput, addressValues, inputOf, needsPin, needsRegion } from '#lib/address.js';
 import { customerApi } from '#lib/server/api.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -39,8 +39,8 @@ export const actions: Actions = {
 			const { list } = await api.list();
 			const a = list.find((x) => x.id === id);
 			if (!a) return fail(404, { action: 'makeDefault' as const, code: 'ADDRESS_NOT_FOUND' });
-			// An address from before regions cannot be saved until it has one.
-			if (needsRegion(a))
+			// An address from before regions or pins cannot be saved until it has them.
+			if (needsRegion(a) || needsPin(a))
 				return fail(400, { action: 'makeDefault' as const, code: 'VALIDATION_FAILED' });
 			await api.update(id, { ...inputOf(a), is_default: true });
 		} catch (e) {

@@ -296,6 +296,17 @@ export const en: Messages = {
 		addressLine: 'Street address',
 		region: 'Area',
 		postalCode: 'Postal code',
+		pin: 'Store map pin',
+		pinHint: 'Required once a region is chosen. Instant couriers collect parcels here.',
+		pinAdd: 'Pin on the map',
+		pinChange: 'Move the pin',
+		pinDragHint: 'Drag the marker or click the map at the store.',
+		pinSet: 'Location pinned',
+		pinUseMine: 'Use my location',
+		pinLocateFailed: 'Could not read the device location.',
+		pinMap: 'Store location map',
+		pinLoading: 'Loading map…',
+		pinLoadFailed: 'The map did not load. Check the connection and try again.',
 		couriersTitle: 'Carrier couriers',
 		couriersHelp: (provider: string) =>
 			`Couriers from ${provider} offered at checkout. With none ticked, no carrier courier is offered.`,
@@ -335,6 +346,7 @@ export const en: Messages = {
 			weight: 'A number from 0 to 1,000,000.',
 			zones: 'Add at least one area.',
 			pickupAddress: 'Required when store pick-up is on.',
+			pin: 'Pin the store on the map, inside Indonesia.',
 			tooLong: 'Too long.'
 		}
 	},

@@ -7,6 +7,7 @@ import {
 	inputOf,
 	isPinned,
 	labelKind,
+	needsPin,
 	needsRegion
 } from './address';
 
@@ -70,6 +71,8 @@ describe('address helpers', () => {
 		expect(needsRegion({ ...saved, region_code: '' })).toBe(true);
 		expect(isPinned(saved)).toBe(true);
 		expect(isPinned({ latitude: null, longitude: null })).toBe(false);
+		expect(needsPin(saved)).toBe(false);
+		expect(needsPin({ ...saved, longitude: null })).toBe(true);
 	});
 
 	it('formats the card lines', () => {

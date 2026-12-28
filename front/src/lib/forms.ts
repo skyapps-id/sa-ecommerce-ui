@@ -27,6 +27,8 @@ export function fieldText(field: string, reason: string, m: Messages['auth']['er
 	if (reason === 'taken') return m.emailTaken;
 	if (reason === 'incorrect') return m.incorrect;
 	if (field === 'region_code') return m.region;
+	if ((field === 'latitude' || field === 'longitude') && reason.startsWith('required'))
+		return m.pinRequired;
 	if (reason.includes("'required'") || reason === 'required') return m.required;
 	if (field === 'email') return m.email;
 	if (field === 'password' || field === 'new_password') return m.password;

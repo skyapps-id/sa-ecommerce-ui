@@ -297,6 +297,17 @@ export const id = {
 		addressLine: 'Alamat lengkap',
 		region: 'Wilayah',
 		postalCode: 'Kode pos',
+		pin: 'Titik lokasi toko',
+		pinHint: 'Wajib setelah wilayah dipilih. Kurir instan menjemput paket di titik ini.',
+		pinAdd: 'Tandai di peta',
+		pinChange: 'Ubah titik di peta',
+		pinDragHint: 'Geser penanda atau klik peta di lokasi toko.',
+		pinSet: 'Lokasi ditandai',
+		pinUseMine: 'Gunakan lokasi saya',
+		pinLocateFailed: 'Lokasi perangkat tidak bisa dibaca.',
+		pinMap: 'Peta titik lokasi toko',
+		pinLoading: 'Memuat peta…',
+		pinLoadFailed: 'Peta gagal dimuat. Periksa koneksi lalu coba lagi.',
 		couriersTitle: 'Kurir ekspedisi',
 		couriersHelp: (provider: string) =>
 			`Kurir dari penyedia ${provider} yang ditawarkan di checkout. Tanpa centang, tidak ada kurir ekspedisi.`,
@@ -336,6 +347,7 @@ export const id = {
 			weight: 'Angka 0 sampai 1.000.000.',
 			zones: 'Tambahkan minimal satu area.',
 			pickupAddress: 'Wajib diisi kalau ambil di toko aktif.',
+			pin: 'Tandai lokasi toko di peta, di wilayah Indonesia.',
 			tooLong: 'Terlalu panjang.'
 		}
 	},

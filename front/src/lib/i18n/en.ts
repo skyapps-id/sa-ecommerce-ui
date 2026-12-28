@@ -53,6 +53,7 @@ export const en: Messages = {
 			postalCode: 'Postal code must be 5 digits.',
 			region: 'Choose a region down to the village.',
 			pin: 'The pin must be in Indonesia.',
+			pinRequired: 'Pin the address on the map.',
 			tooLong: 'Too long.',
 			invalid: 'Please check this field.'
 		}
@@ -134,6 +135,13 @@ export const en: Messages = {
 		pinSet: 'Location pinned',
 		pinLocateFailed: 'Could not read the device location.',
 		pinMap: 'Map pin',
+		pinChange: 'Move the pin',
+		pinHintRequired: 'Required, so the courier knows exactly where to deliver.',
+		pinLoading: 'Loading map…',
+		pinLoadFailed: 'The map did not load. Check the connection and try again.',
+		needsPin: 'No map pin yet',
+		needsPinHelp: 'Pin this address on the map before shipping to it.',
+		completePin: 'Add the map pin',
 		needsRegion: 'Complete the region',
 		needsRegionHelp: 'This address predates the region list. Edit it and choose its region.'
 	},

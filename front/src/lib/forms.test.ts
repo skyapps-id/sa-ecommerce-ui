@@ -8,6 +8,8 @@ const m = messages('id').auth.errors;
 describe('fieldText', () => {
 	it('picks text by reason, then by field', () => {
 		expect(fieldText('email', 'taken', m)).toBe(m.emailTaken);
+		expect(fieldText('latitude', 'required: pin the address on the map', m)).toBe(m.pinRequired);
+		expect(fieldText('latitude', 'outside Indonesia', m)).toBe(m.pin);
 		expect(fieldText('current_password', 'incorrect', m)).toBe(m.incorrect);
 		expect(fieldText('name', "validation failed on 'required'", m)).toBe(m.required);
 		expect(fieldText('email', "validation failed on 'email'", m)).toBe(m.email);

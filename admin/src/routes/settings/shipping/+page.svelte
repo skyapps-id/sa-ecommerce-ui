@@ -17,6 +17,7 @@
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import MapPicker from '#lib/components/settings/MapPicker.svelte';
 	import RegionSelect from '#lib/components/settings/RegionSelect.svelte';
 	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
@@ -48,6 +49,8 @@
 			form = formOf(s);
 		}
 	});
+
+	let originCenter = $state<[number, number] | null>(null);
 
 	let errors = $state<Record<string, string>>({});
 	const err = (key: string) => (errors[key] ? errorText(key, errors[key], ms.errors) : undefined);
@@ -122,6 +125,7 @@
 					<RegionSelect
 						id="origin-region"
 						bind:value={form.origin.region_code}
+						bind:center={originCenter}
 						village
 						invalid={!!err('origin.region_code')}
 						describedby={err('origin.region_code') ? 'origin-region-error' : undefined}
@@ -152,6 +156,16 @@
 						aria-invalid={!!err('origin.postal_code')}
 					/>
 					{@render fieldError('origin-postal', 'origin.postal_code')}
+				</div>
+				<div class="sm:col-span-2">
+					<MapPicker
+						id="origin-pin"
+						bind:latitude={form.origin.latitude}
+						bind:longitude={form.origin.longitude}
+						center={originCenter}
+						required={!!form.origin.region_code}
+						error={err('origin.latitude') ?? err('origin.longitude')}
+					/>
 				</div>
 			</div>
 		</section>

@@ -67,6 +67,11 @@ export function needsRegion(a: Address): boolean {
 	return !a.region_code;
 }
 
+/** Saved before pins were required: must be pinned before shipping to it. */
+export function needsPin(a: Pick<Address, 'latitude' | 'longitude'>): boolean {
+	return !isPinned(a);
+}
+
 export function isPinned(a: Pick<Address, 'latitude' | 'longitude'>): boolean {
 	return a.latitude != null && a.longitude != null;
 }

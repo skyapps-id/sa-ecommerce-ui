@@ -47,6 +47,7 @@
 	},
 	"dependencies": {
 		"@sa-ecommerce/api": "workspace:*",
-		"@tanstack/svelte-query": "^6.4.13"
+		"@tanstack/svelte-query": "^6.4.13",
+		"maplibre-gl": "^6.23.1"
 	}
 }

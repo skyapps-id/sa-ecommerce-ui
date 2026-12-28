@@ -37,6 +37,8 @@
 		describedby?: string;
 		/** A village was picked, e.g. to fill in its postal code. */
 		onvillage?: (village: Region) => void;
+		/** Out: the chosen city's centre as [lat, lng], e.g. to aim a map. */
+		center?: [number, number] | null;
 	}
 
 	let {
@@ -45,7 +47,8 @@
 		village = false,
 		invalid,
 		describedby,
-		onvillage
+		onvillage,
+		center = $bindable(null)
 	}: Props = $props();
 
 	const m = $derived(t().shipping);
@@ -71,6 +74,16 @@
 				})
 				.catch(() => {});
 		}
+	});
+
+	// Province and city rows carry their centre; prefer the city's.
+	$effect(() => {
+		const city = lists[1]?.find((r) => r.code === codes[1]);
+		const province = lists[0]?.find((r) => r.code === codes[0]);
+		const r = city ?? province;
+		const next: [number, number] | null =
+			r?.latitude != null && r?.longitude != null ? [r.latitude, r.longitude] : null;
+		if (next?.join() !== center?.join()) center = next;
 	});
 
 	function choose(level: number, code: string) {

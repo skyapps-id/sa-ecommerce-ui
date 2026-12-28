@@ -81,6 +81,7 @@ export function errorText(key: string, reason: string, m: Messages['shipping']['
 	if (key === 'origin.phone') return m.phone;
 	if (key === 'origin.region_code') return m.region;
 	if (key === 'origin.postal_code') return m.postalCode;
+	if (key === 'origin.latitude' || key === 'origin.longitude') return m.pin;
 	if (key === 'store_courier.max_weight_gram') return m.weight;
 	if (key === 'store_courier.zones') return m.zones;
 	if (key === 'pickup.address') return m.pickupAddress;

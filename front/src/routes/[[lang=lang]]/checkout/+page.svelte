@@ -20,11 +20,12 @@
 	import Truck from '@lucide/svelte/icons/truck';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import Seo from '#lib/components/Seo.svelte';
+	import MapPicker from '#lib/components/address/MapPicker.svelte';
 	import RegionPicker from '#lib/components/address/RegionPicker.svelte';
 	import FormAlert from '#lib/components/form/FormAlert.svelte';
 	import FormField from '#lib/components/form/FormField.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { addressLines } from '#lib/address.js';
+	import { addressLines, needsPin } from '#lib/address.js';
 	import { fieldText, loginHref } from '#lib/forms.js';
 	import { formatRupiah } from '#lib/format.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
@@ -53,6 +54,9 @@
 	let sameRecipient = $state(!start.recipient_name);
 	let regionCode = $state(start.region_code ?? '');
 	let postalCode = $state(start.postal_code ?? '');
+	let latitude = $state(start.latitude ?? '');
+	let longitude = $state(start.longitude ?? '');
+	let mapCenter = $state<[number, number] | null>(null);
 	let option = $state(start.option ?? '');
 
 	const mode = $derived(
@@ -75,7 +79,7 @@
 		if (receive === 'pickup') return 'pickup';
 		if (addressChoice !== 'new') return `saved:${addressChoice}`;
 		if (!isVillage(regionCode)) return '';
-		return `new:${regionCode}:${/^\d{5}$/.test(postalCode) ? postalCode : ''}`;
+		return `new:${regionCode}:${/^\d{5}$/.test(postalCode) ? postalCode : ''}:${latitude},${longitude}`;
 	});
 
 	let seq = 0;
@@ -91,7 +95,9 @@
 						phone: contactPhone,
 						address_line: '-',
 						region_code: regionCode,
-						postal_code: /^\d{5}$/.test(postalCode) ? postalCode : undefined
+						postal_code: /^\d{5}$/.test(postalCode) ? postalCode : undefined,
+						latitude: latitude && longitude ? Number(latitude) : null,
+						longitude: latitude && longitude ? Number(longitude) : null
 					}
 				};
 		try {
@@ -303,33 +309,65 @@
 					{#if data.addresses.length > 0}
 						<div class="mt-3 space-y-2" role="radiogroup" aria-label={m.addressTitle}>
 							{#each data.addresses as a (a.id)}
-								<label
-									class="flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-secondary/50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
-								>
-									<input
-										type="radio"
-										name="address_choice"
-										value={a.id}
-										bind:group={addressChoice}
-										class="mt-1 size-4 shrink-0 accent-primary"
-									/>
-									<span class="min-w-0 text-sm">
-										<span class="flex flex-wrap items-center gap-2">
-											<span class="font-semibold">{a.label}</span>
-											{#if a.is_default}
-												<span
-													class="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary"
+								{#if needsPin(a)}
+									<div class="flex gap-3 rounded-lg border border-dashed p-3">
+										<input
+											type="radio"
+											name="address_choice"
+											value={a.id}
+											disabled
+											aria-describedby="pin-{a.id}"
+											class="mt-1 size-4 shrink-0 accent-primary"
+										/>
+										<span class="min-w-0 text-sm">
+											<span class="font-semibold text-muted-foreground">{a.label}</span>
+											<span class="mt-0.5 block text-muted-foreground">
+												{addressLines(a).join(', ')}
+											</span>
+											<span
+												id="pin-{a.id}"
+												class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-promo"
+											>
+												<TriangleAlert class="size-4 shrink-0" aria-hidden="true" />
+												{am.needsPin}
+												<a
+													href="{href('/account/addresses')}?edit={a.id}"
+													class="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline sm:min-h-0"
 												>
-													{am.default}
-												</span>
-											{/if}
+													{am.completePin}
+												</a>
+											</span>
 										</span>
-										<span class="mt-0.5 block">{a.recipient_name} · {a.phone}</span>
-										<span class="mt-0.5 block text-muted-foreground">
-											{addressLines(a).join(', ')}
+									</div>
+								{:else}
+									<label
+										class="flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-secondary/50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+									>
+										<input
+											type="radio"
+											name="address_choice"
+											value={a.id}
+											bind:group={addressChoice}
+											class="mt-1 size-4 shrink-0 accent-primary"
+										/>
+										<span class="min-w-0 text-sm">
+											<span class="flex flex-wrap items-center gap-2">
+												<span class="font-semibold">{a.label}</span>
+												{#if a.is_default}
+													<span
+														class="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary"
+													>
+														{am.default}
+													</span>
+												{/if}
+											</span>
+											<span class="mt-0.5 block">{a.recipient_name} · {a.phone}</span>
+											<span class="mt-0.5 block text-muted-foreground">
+												{addressLines(a).join(', ')}
+											</span>
 										</span>
-									</span>
-								</label>
+									</label>
+								{/if}
 							{/each}
 							<label
 								class="flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-secondary/50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
@@ -587,8 +625,10 @@
 				id="co-region"
 				bind:value={regionCode}
 				error={err('region_code')}
-				onselect={(v, _c, picked) => {
+				onselect={(v, city, picked) => {
 					if (picked) postalCode = v.postal_code ?? '';
+					if (city?.latitude != null && city.longitude != null)
+						mapCenter = [city.latitude, city.longitude];
 				}}
 			/>
 		</div>
@@ -624,6 +664,15 @@
 			maxlength={200}
 			optional
 		/>
+		<div class="sm:col-span-2">
+			<MapPicker
+				id="co-pin"
+				bind:latitude
+				bind:longitude
+				center={mapCenter}
+				error={err('latitude') ?? err('longitude')}
+			/>
+		</div>
 	</div>
 {/snippet}
 

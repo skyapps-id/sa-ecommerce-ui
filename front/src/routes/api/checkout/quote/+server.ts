@@ -18,7 +18,11 @@ function destinationOf(body: unknown): CheckoutDestination {
 			phone: str(a.phone, 20) || '-',
 			address_line: str(a.address_line, 200) || '-',
 			region_code: str(a.region_code, 13),
-			postal_code: str(a.postal_code, 5) || undefined
+			postal_code: str(a.postal_code, 5) || undefined,
+			latitude:
+				typeof a.latitude === 'number' && typeof a.longitude === 'number' ? a.latitude : null,
+			longitude:
+				typeof a.latitude === 'number' && typeof a.longitude === 'number' ? a.longitude : null
 		}
 	};
 }

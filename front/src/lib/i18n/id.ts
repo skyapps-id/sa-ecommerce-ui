@@ -51,6 +51,7 @@ export const id = {
 			postalCode: 'Kode pos harus 5 angka.',
 			region: 'Pilih wilayah sampai kelurahan/desa.',
 			pin: 'Titik lokasi harus di Indonesia.',
+			pinRequired: 'Tandai lokasi alamat di peta.',
 			tooLong: 'Terlalu panjang.',
 			invalid: 'Isian belum benar.'
 		}
@@ -132,6 +133,13 @@ export const id = {
 		pinSet: 'Lokasi ditandai',
 		pinLocateFailed: 'Lokasi perangkat tidak bisa dibaca.',
 		pinMap: 'Peta titik lokasi',
+		pinChange: 'Ubah titik di peta',
+		pinHintRequired: 'Wajib, agar kurir tahu persis lokasi kirim.',
+		pinLoading: 'Memuat peta…',
+		pinLoadFailed: 'Peta gagal dimuat. Periksa koneksi lalu coba lagi.',
+		needsPin: 'Belum ada titik lokasi',
+		needsPinHelp: 'Tandai lokasi alamat ini di peta sebelum dipakai untuk pengiriman.',
+		completePin: 'Lengkapi titik lokasi',
 		needsRegion: 'Lengkapi wilayah',
 		needsRegionHelp: 'Alamat ini dibuat sebelum ada pilihan wilayah. Ubah dan pilih wilayahnya.'
 	},

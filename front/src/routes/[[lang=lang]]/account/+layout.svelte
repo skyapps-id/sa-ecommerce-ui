@@ -22,7 +22,7 @@
 
 <div class="bg-muted/40">
 	<div
-		class="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 md:grid-cols-[13rem_minmax(0,1fr)] md:py-8"
+		class="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-6 md:grid-cols-[13rem_minmax(0,1fr)] md:py-8"
 	>
 		<aside>
 			<!-- Who is signed in -->
