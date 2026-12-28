@@ -1,7 +1,8 @@
-import { categoriesApi } from './categories';
+import { adminCategoriesApi, categoriesApi } from './categories';
 import { createRequest, type ClientOptions } from './client';
+import { adminProductsApi, adminUploadsApi, productsApi } from './products';
 
-export { ApiError, ERROR_MESSAGES, errorMessage } from './errors';
+export { ApiError, ERROR_MESSAGES, errorMessage, fieldErrors } from './errors';
 export { qs, type ClientOptions } from './client';
 export type * from './types';
 
@@ -9,7 +10,13 @@ export type * from './types';
 export function createApi(opts: ClientOptions) {
 	const request = createRequest(opts);
 	return {
-		categories: categoriesApi(request)
+		categories: categoriesApi(request),
+		products: productsApi(request),
+		admin: {
+			categories: adminCategoriesApi(request),
+			products: adminProductsApi(request),
+			uploads: adminUploadsApi(request)
+		}
 	};
 }
 

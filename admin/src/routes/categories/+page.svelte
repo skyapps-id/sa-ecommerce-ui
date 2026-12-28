@@ -45,7 +45,7 @@
 
 	const listQ = createQuery(() => ({
 		queryKey: ['categories', 'list', { search, page }],
-		queryFn: () => api.categories.list({ search, page, limit: LIMIT }),
+		queryFn: () => api.admin.categories.list({ search, page, limit: LIMIT }),
 		placeholderData: keepPreviousData
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
@@ -69,7 +69,7 @@
 	}
 
 	const remove = createMutation(() => ({
-		mutationFn: (id: string) => api.categories.remove(id),
+		mutationFn: (id: string) => api.admin.categories.remove(id),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['categories'] });
 			toast.success('Kategori dihapus.');

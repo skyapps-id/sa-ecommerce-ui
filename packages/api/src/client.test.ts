@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, createApi } from './index';
+import { ApiError, createApi, fieldErrors } from './index';
 
 function fakeFetch(status: number, body: unknown, seen?: string[]): typeof fetch {
 	return (async (input: RequestInfo | URL) => {
@@ -26,7 +26,7 @@ describe('createApi', () => {
 		};
 		const api = createApi({ baseUrl: 'http://api', fetch: fakeFetch(409, body) });
 
-		const err = await api.categories.create({ name: 'Baju' }).catch((e) => e);
+		const err = await api.admin.categories.create({ name: 'Baju' }).catch((e) => e);
 
 		expect(err).toBeInstanceOf(ApiError);
 		expect(err.status).toBe(409);
@@ -41,9 +41,43 @@ describe('createApi', () => {
 		}) as typeof fetch;
 		const api = createApi({ baseUrl: 'http://api', fetch: failing });
 
-		const err = await api.categories.get('x').catch((e) => e);
+		const err = await api.products.getBySlug('x').catch((e) => e);
 
 		expect(err.code).toBe('NETWORK_ERROR');
 		expect(err.status).toBe(0);
+	});
+
+	it('sends uploads as multipart without a JSON content type', async () => {
+		let seen: RequestInit | undefined;
+		const capture = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+			seen = init;
+			return new Response(JSON.stringify({ data: { url: 'http://cdn/a.png' } }), { status: 201 });
+		}) as typeof fetch;
+		const api = createApi({ baseUrl: 'http://api', fetch: capture });
+
+		const out = await api.admin.uploads.image(new Blob(['x'], { type: 'image/png' }));
+
+		expect(out.url).toBe('http://cdn/a.png');
+		expect(seen?.body).toBeInstanceOf(FormData);
+		expect((seen?.headers as Record<string, string>)['Content-Type']).toBeUndefined();
+	});
+
+	it('routes admin calls under /v1/admin', async () => {
+		const seen: string[] = [];
+		const api = createApi({ baseUrl: 'http://api', fetch: fakeFetch(200, { data: {} }, seen) });
+
+		await api.admin.products.adjustStock('v1', { delta: 2 });
+		await api.products.list({ category: 'kaos', sort: 'price_asc' });
+
+		expect(seen).toEqual([
+			'http://api/v1/admin/variants/v1/stock-adjustments',
+			'http://api/v1/products?category=kaos&sort=price_asc'
+		]);
+	});
+
+	it('exposes field errors by server path', () => {
+		const err = new ApiError(400, 'VALIDATION_FAILED', 'x', { 'variants[0].sku': 'taken' });
+		expect(fieldErrors(err)['variants[0].sku']).toBe('taken');
+		expect(fieldErrors(new Error('x'))).toEqual({});
 	});
 });

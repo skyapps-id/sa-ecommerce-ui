@@ -13,7 +13,16 @@ export const ERROR_MESSAGES: Record<string, string> = {
 
 	CATEGORY_NOT_FOUND: 'Kategori tidak ditemukan.',
 	CATEGORY_SLUG_TAKEN: 'Slug kategori sudah dipakai.',
-	CATEGORY_IN_USE: 'Kategori masih punya sub-kategori atau produk, jadi tidak bisa dihapus.'
+	CATEGORY_IN_USE: 'Kategori masih punya sub-kategori atau produk, jadi tidak bisa dihapus.',
+
+	PRODUCT_NOT_FOUND: 'Produk tidak ditemukan.',
+	PRODUCT_SLUG_TAKEN: 'Slug produk sudah dipakai.',
+	PRODUCT_IN_USE: 'Produk sudah pernah dipesan. Arsipkan saja, jangan dihapus.',
+	VARIANT_NOT_FOUND: 'Varian tidak ditemukan.',
+	VARIANT_SKU_TAKEN: 'SKU sudah dipakai varian lain.',
+	VARIANT_IN_USE: 'Varian sudah pernah dipesan. Nonaktifkan saja, jangan dihapus.',
+	STOCK_BELOW_RESERVED: 'Stok tidak boleh kurang dari jumlah yang sedang dipesan.',
+	IMAGE_INVALID: 'Gambar harus JPEG, PNG, atau WebP, maksimal 5 MB.'
 };
 
 export class ApiError extends Error {
@@ -33,4 +42,12 @@ export class ApiError extends Error {
 /** User-facing text for any error thrown by the client. */
 export function errorMessage(e: unknown, fallback = 'Terjadi kesalahan.'): string {
 	return e instanceof ApiError ? e.message : fallback;
+}
+
+/**
+ * Field errors from a VALIDATION_FAILED or conflict answer, keyed by the
+ * server's field path such as "name" or "variants[1].sku".
+ */
+export function fieldErrors(e: unknown): Record<string, string> {
+	return e instanceof ApiError && e.details ? e.details : {};
 }

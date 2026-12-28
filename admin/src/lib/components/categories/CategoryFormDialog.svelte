@@ -40,7 +40,7 @@
 	// Parent choices: top-level categories, minus the one being edited.
 	const parentsQ = createQuery(() => ({
 		queryKey: ['categories', 'parents'],
-		queryFn: () => api.categories.list({ top_level: true, limit: 100 }),
+		queryFn: () => api.admin.categories.list({ top_level: true, limit: 100 }),
 		enabled: open
 	}));
 	const parents = $derived((parentsQ.data?.list ?? []).filter((c) => c.id !== category?.id));
@@ -52,7 +52,9 @@
 
 	const save = createMutation(() => ({
 		mutationFn: (input: CategoryInput) =>
-			category ? api.categories.update(category.id, input) : api.categories.create(input),
+			category
+				? api.admin.categories.update(category.id, input)
+				: api.admin.categories.create(input),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['categories'] });
 			toast.success(category ? 'Kategori diperbarui.' : 'Kategori ditambahkan.');

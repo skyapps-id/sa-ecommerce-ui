@@ -5,6 +5,7 @@
 	import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
 	import { PUBLIC_SITE_URL } from '$app/env/public';
 	import Seo from '#lib/components/Seo.svelte';
+	import ProductGrid from '#lib/components/product/ProductGrid.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { SITE } from '#lib/config.js';
 	import type { PageProps } from './$types';
@@ -102,3 +103,15 @@
 		</ul>
 	{/if}
 </section>
+
+{#if !data.apiDown}
+	<section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+		<div class="flex items-end justify-between gap-3">
+			<h2 class="text-2xl font-bold">Produk terbaru</h2>
+			<a href="/cari" class="text-sm font-semibold text-primary hover:underline">Lihat semua</a>
+		</div>
+		<div class="mt-6">
+			<ProductGrid products={data.products} />
+		</div>
+	</section>
+{/if}

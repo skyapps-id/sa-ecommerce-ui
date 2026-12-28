@@ -19,7 +19,7 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
 		label: 'Katalog',
 		items: [
 			{ href: '/categories', label: 'Kategori', icon: FolderTreeIcon },
-			{ href: '/products', label: 'Produk', icon: PackageIcon, soon: true }
+			{ href: '/products', label: 'Produk', icon: PackageIcon }
 		]
 	},
 	{

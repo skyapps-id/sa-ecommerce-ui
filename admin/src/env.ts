@@ -7,5 +7,11 @@ export const variables = defineEnvVars({
 		static: true,
 		description: 'Server API base URL, called from the browser.',
 		schema: (v) => (v || 'http://localhost:8080').replace(/\/+$/, '')
+	},
+	PUBLIC_FRONT_URL: {
+		public: true,
+		static: true,
+		description: 'Public origin of the shop, for "Lihat di toko" links.',
+		schema: (v) => (v || 'http://localhost:5173').replace(/\/+$/, '')
 	}
 });

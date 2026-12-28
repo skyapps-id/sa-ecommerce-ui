@@ -1,0 +1,54 @@
+import type { Request } from './client';
+import type {
+	ListResult,
+	Product,
+	ProductInput,
+	ProductListQuery,
+	ProductSummary,
+	ProductVariant,
+	PublicProduct,
+	PublicProductListQuery,
+	PublicProductSummary,
+	StockAdjustmentInput
+} from './types';
+
+const enc = encodeURIComponent;
+
+/** Storefront: products the shop may show. */
+export function productsApi(request: Request) {
+	return {
+		list: (query?: PublicProductListQuery) =>
+			request<ListResult<PublicProductSummary>>('/v1/products', { query }),
+		getBySlug: (slug: string) => request<PublicProduct>(`/v1/products/slug/${enc(slug)}`)
+	};
+}
+
+export function adminProductsApi(request: Request) {
+	return {
+		list: (query?: ProductListQuery) =>
+			request<ListResult<ProductSummary>>('/v1/admin/products', { query }),
+		get: (id: string) => request<Product>(`/v1/admin/products/${enc(id)}`),
+		create: (input: ProductInput) =>
+			request<Product>('/v1/admin/products', { method: 'POST', body: input }),
+		update: (id: string, input: ProductInput) =>
+			request<Product>(`/v1/admin/products/${enc(id)}`, { method: 'PUT', body: input }),
+		remove: (id: string) =>
+			request<{ message: string }>(`/v1/admin/products/${enc(id)}`, { method: 'DELETE' }),
+		adjustStock: (variantId: string, input: StockAdjustmentInput) =>
+			request<ProductVariant>(`/v1/admin/variants/${enc(variantId)}/stock-adjustments`, {
+				method: 'POST',
+				body: input
+			})
+	};
+}
+
+export function adminUploadsApi(request: Request) {
+	return {
+		/** JPEG, PNG or WebP up to 5 MB; returns the public URL. */
+		image: (file: Blob) => {
+			const body = new FormData();
+			body.append('file', file);
+			return request<{ url: string }>('/v1/admin/uploads/images', { method: 'POST', body });
+		}
+	};
+}

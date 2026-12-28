@@ -35,7 +35,9 @@ export function createRequest(opts: ClientOptions): Request {
 
 	return async function request<T>(path: string, init?: RequestInit): Promise<T> {
 		const headers: Record<string, string> = { Accept: 'application/json' };
-		if (init?.body !== undefined) headers['Content-Type'] = 'application/json';
+		// FormData sets its own multipart Content-Type with the boundary.
+		const isForm = init?.body instanceof FormData;
+		if (init?.body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
 		const token = opts.getToken?.();
 		if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -44,7 +46,11 @@ export function createRequest(opts: ClientOptions): Request {
 			res = await doFetch(`${baseUrl}${path}${qs(init?.query)}`, {
 				method: init?.method ?? 'GET',
 				headers,
-				body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
+				body: isForm
+					? (init.body as FormData)
+					: init?.body !== undefined
+						? JSON.stringify(init.body)
+						: undefined,
 				signal: AbortSignal.timeout(timeoutMs)
 			});
 		} catch {

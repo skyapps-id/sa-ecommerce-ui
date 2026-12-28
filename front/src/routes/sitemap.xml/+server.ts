@@ -1,38 +1,39 @@
 import { PUBLIC_SITE_URL } from '$app/env/public';
-import { ApiError, type Category } from '@sa-ecommerce/api';
+import { ApiError, type ListResult } from '@sa-ecommerce/api';
 import { serverApi } from '#lib/server/api.js';
 import type { RequestHandler } from './$types';
 
 const escapeXml = (s: string) =>
 	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-async function activeCategories(fetch: typeof globalThis.fetch): Promise<Category[]> {
-	const api = serverApi(fetch);
-	const out: Category[] = [];
-	// Cap the walk so a runaway list can never hang the sitemap.
+/** Walks every page of a list; capped so a runaway list can never hang the sitemap. */
+async function all<T>(fetchPage: (page: number) => Promise<ListResult<T>>): Promise<T[]> {
+	const out: T[] = [];
 	for (let page = 1; page <= 50; page++) {
-		const res = await api.categories.list({ is_active: true, page, limit: 100 });
+		const res = await fetchPage(page);
 		out.push(...res.list);
 		if (!res.pagination.has_more) break;
 	}
 	return out;
 }
 
+const entry = (path: string, lastmod?: string) =>
+	`<url><loc>${escapeXml(`${PUBLIC_SITE_URL}${path}`)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`;
+
 export const GET: RequestHandler = async ({ fetch }) => {
-	let categories: Category[] = [];
+	const api = serverApi(fetch);
+	const urls = [entry('/')];
 	try {
-		categories = await activeCategories(fetch);
+		const [categories, products] = await Promise.all([
+			all((page) => api.categories.list({ page, limit: 100 })),
+			all((page) => api.products.list({ page, limit: 100 }))
+		]);
+		urls.push(...categories.map((c) => entry(`/kategori/${c.slug}`, c.updated_at)));
+		urls.push(...products.map((p) => entry(`/produk/${p.slug}`)));
 	} catch (e) {
 		if (!(e instanceof ApiError)) throw e;
 	}
 
-	const urls = [
-		`<url><loc>${PUBLIC_SITE_URL}/</loc></url>`,
-		...categories.map(
-			(c) =>
-				`<url><loc>${escapeXml(`${PUBLIC_SITE_URL}/kategori/${c.slug}`)}</loc><lastmod>${c.updated_at}</lastmod></url>`
-		)
-	];
 	const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 
 	return new Response(body, {

@@ -1,0 +1,73 @@
+<script lang="ts">
+	import ImageIcon from '@lucide/svelte/icons/image';
+	import type { PublicProductSummary } from '@sa-ecommerce/api';
+	import { discountPercent, formatRupiah } from '#lib/format.js';
+
+	interface Props {
+		product: PublicProductSummary;
+		/** Above-the-fold cards load eagerly to help LCP. */
+		eager?: boolean;
+	}
+
+	let { product, eager = false }: Props = $props();
+
+	const discount = $derived(
+		product.compare_at_price ? discountPercent(product.price_min, product.compare_at_price) : 0
+	);
+</script>
+
+<article class="group relative flex h-full flex-col overflow-hidden rounded-xl border bg-card">
+	<div class="relative aspect-square bg-muted">
+		{#if product.image_url}
+			<img
+				src={product.image_url}
+				alt=""
+				width="400"
+				height="400"
+				loading={eager ? 'eager' : 'lazy'}
+				class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+			/>
+		{:else}
+			<div class="flex size-full items-center justify-center" aria-hidden="true">
+				<ImageIcon class="size-10 text-muted-foreground/50" />
+			</div>
+		{/if}
+		{#if discount > 0}
+			<span
+				class="absolute top-2 left-2 rounded-md bg-promo px-2 py-0.5 text-xs font-semibold text-promo-foreground"
+			>
+				-{discount}%
+			</span>
+		{/if}
+		{#if !product.in_stock}
+			<span
+				class="absolute inset-x-0 bottom-0 bg-foreground/80 py-1 text-center text-xs font-medium text-background"
+			>
+				Stok habis
+			</span>
+		{/if}
+	</div>
+	<div class="flex flex-1 flex-col gap-1 p-3">
+		<p class="text-xs text-muted-foreground">{product.category.name}</p>
+		<h3 class="line-clamp-2 font-medium">
+			<!-- The link covers the card, so the whole card is one target. -->
+			<a
+				href="/produk/{product.slug}"
+				class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+			>
+				{product.name}
+			</a>
+		</h3>
+		<p class="mt-auto pt-1">
+			<span class="font-semibold">
+				{product.price_min === product.price_max ? '' : 'Mulai '}{formatRupiah(product.price_min)}
+			</span>
+			{#if product.compare_at_price && discount > 0}
+				<span class="ml-1 text-xs text-muted-foreground line-through">
+					<span class="sr-only">Harga sebelum diskon</span>
+					{formatRupiah(product.compare_at_price)}
+				</span>
+			{/if}
+		</p>
+	</div>
+</article>
