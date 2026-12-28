@@ -1,4 +1,9 @@
-import type { PublicProduct, PublicProductVariant } from '@sa-ecommerce/api';
+import {
+	moneyRange,
+	type Money,
+	type PublicProduct,
+	type PublicProductVariant
+} from '@sa-ecommerce/api';
 
 export type Selection = Record<string, string>;
 
@@ -58,9 +63,8 @@ export function choose(
 }
 
 /** Lowest and highest variant price. */
-export function priceRange(product: PublicProduct): { min: number; max: number } {
-	const prices = product.variants.map((v) => v.price);
-	return { min: Math.min(...prices), max: Math.max(...prices) };
+export function priceRange(product: PublicProduct): { min: Money; max: Money } {
+	return moneyRange(product.variants.map((v) => v.price));
 }
 
 /** Meta description from product text: one line, at most 160 characters. */

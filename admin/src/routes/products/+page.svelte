@@ -5,7 +5,7 @@
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-	import type { ProductStatus } from '@sa-ecommerce/api';
+	import { isPositiveMoney, type ProductStatus } from '@sa-ecommerce/api';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -155,7 +155,7 @@
 						</Table.Cell>
 						<Table.Cell class="text-muted-foreground">{p.category.name}</Table.Cell>
 						<Table.Cell class="text-right font-mono whitespace-nowrap">
-							{p.price_min ? formatPriceRange(p.price_min, p.price_max) : '-'}
+							{isPositiveMoney(p.price_min) ? formatPriceRange(p.price_min, p.price_max) : '-'}
 						</Table.Cell>
 						<Table.Cell class="text-right font-mono {p.available === 0 ? 'text-destructive' : ''}">
 							{p.available}

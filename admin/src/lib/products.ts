@@ -1,4 +1,9 @@
-import type { Product, ProductInput, ProductStatus } from '@sa-ecommerce/api';
+import {
+	parseRupiahInput,
+	type Product,
+	type ProductInput,
+	type ProductStatus
+} from '@sa-ecommerce/api';
 
 /** At most 3 options per product (server RFC 0004 §1). */
 export const MAX_OPTIONS = 3;
@@ -155,8 +160,8 @@ export function formFromProduct(p: Product): ProductForm {
 			id: v.id,
 			options: { ...v.options },
 			sku: v.sku,
-			price: String(v.price),
-			compareAtPrice: v.compare_at_price ? String(v.compare_at_price) : '',
+			price: v.price,
+			compareAtPrice: v.compare_at_price ?? '',
 			weightGram: String(v.weight_gram),
 			initialStock: '0',
 			isActive: v.is_active,
@@ -167,7 +172,7 @@ export function formFromProduct(p: Product): ProductForm {
 	};
 }
 
-/** Whole rupiah or grams typed by the user; blank or invalid becomes 0 for the server to reject. */
+/** Grams or stock typed by the user; blank or invalid becomes 0 for the server to reject. */
 function toInt(s: string): number {
 	const n = Number(s.replace(/[.\s]/g, ''));
 	return Number.isFinite(n) ? Math.trunc(n) : 0;
@@ -185,8 +190,8 @@ export function toProductInput(f: ProductForm): ProductInput {
 			id: v.id,
 			sku: v.sku.trim(),
 			options: v.options,
-			price: toInt(v.price),
-			compare_at_price: v.compareAtPrice.trim() ? toInt(v.compareAtPrice) : null,
+			price: parseRupiahInput(v.price),
+			compare_at_price: v.compareAtPrice.trim() ? parseRupiahInput(v.compareAtPrice) : null,
 			weight_gram: toInt(v.weightGram),
 			is_active: v.isActive,
 			initial_stock: v.id ? 0 : toInt(v.initialStock)
@@ -228,8 +233,8 @@ export function fieldText(key: string, reason: string): string {
 		variants: 'Periksa lagi daftar varian.',
 		sku: 'Huruf, angka, titik, garis bawah, atau strip; tidak boleh sama.',
 		options: 'Isi semua opsi; dua varian tidak boleh sama.',
-		price: 'Harga minimal Rp 1.',
-		compare_at_price: 'Harga coret harus lebih besar dari harga.',
+		price: 'Isi harga rupiah tanpa sen, minimal Rp 1.',
+		compare_at_price: 'Harga coret harus rupiah tanpa sen dan lebih besar dari harga.',
 		weight_gram: 'Berat minimal 1 gram.',
 		initial_stock: 'Stok awal 0 sampai 1.000.000.',
 		images: 'Maksimal 10 gambar.',

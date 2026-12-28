@@ -1002,13 +1002,16 @@ export interface components {
         ProductSummaryResponse: {
             available?: number;
             category?: components["schemas"]["CategoryRefResponse"];
-            compare_at_price?: number;
+            /** @example 99000 */
+            compare_at_price?: string;
             created_at?: string;
             id?: string;
             image_url?: string;
             name?: string;
-            price_max?: number;
-            price_min?: number;
+            /** @example 85000 */
+            price_max?: string;
+            /** @example 75000 */
+            price_min?: string;
             slug?: string;
             /** @enum {string} */
             status?: "draft" | "active" | "archived";
@@ -1016,7 +1019,11 @@ export interface components {
             variant_count?: number;
         };
         ProductVariantRequest: {
-            compare_at_price?: number;
+            /**
+             * @description CompareAtPrice is the struck-through price; null or greater than price.
+             * @example 99000
+             */
+            compare_at_price?: string;
             /** @description ID of an existing variant to update; empty creates a variant. */
             id?: string;
             /** @description InitialStock applies to new variants only; use stock adjustments later. */
@@ -1027,20 +1034,26 @@ export interface components {
             options?: {
                 [key: string]: string;
             };
-            price: number;
+            /**
+             * @description Price in rupiah as a decimal string, e.g. "75000".
+             * @example 75000
+             */
+            price: string;
             sku: string;
             weight_gram: number;
         };
         ProductVariantResponse: {
             available?: number;
-            compare_at_price?: number;
+            /** @example 99000 */
+            compare_at_price?: string;
             id?: string;
             is_active?: boolean;
             label?: string;
             options?: {
                 [key: string]: string;
             };
-            price?: number;
+            /** @example 75000 */
+            price?: string;
             sku?: string;
             stock_on_hand?: number;
             stock_reserved?: number;
@@ -1063,17 +1076,21 @@ export interface components {
         };
         PublicProductSummaryResponse: {
             category?: components["schemas"]["CategoryRefResponse"];
-            compare_at_price?: number;
+            /** @example 99000 */
+            compare_at_price?: string;
             id?: string;
             image_url?: string;
             in_stock?: boolean;
             name?: string;
-            price_max?: number;
-            price_min?: number;
+            /** @example 85000 */
+            price_max?: string;
+            /** @example 75000 */
+            price_min?: string;
             slug?: string;
         };
         PublicProductVariantResponse: {
-            compare_at_price?: number;
+            /** @example 99000 */
+            compare_at_price?: string;
             id?: string;
             in_stock?: boolean;
             label?: string;
@@ -1082,7 +1099,8 @@ export interface components {
             options?: {
                 [key: string]: string;
             };
-            price?: number;
+            /** @example 75000 */
+            price?: string;
             sku?: string;
             weight_gram?: number;
         };

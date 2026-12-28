@@ -12,7 +12,7 @@ import {
 
 const variant = (
 	options: Record<string, string>,
-	price: number,
+	price: string,
 	in_stock = true
 ): PublicProductVariant =>
 	({ id: Object.values(options).join('-'), options, price, in_stock }) as PublicProductVariant;
@@ -21,10 +21,10 @@ const variant = (
 const product = {
 	option_names: ['Ukuran', 'Warna'],
 	variants: [
-		variant({ Ukuran: 'S', Warna: 'Hitam' }, 75000, false),
-		variant({ Ukuran: 'M', Warna: 'Hitam' }, 80000),
-		variant({ Ukuran: 'M', Warna: 'Putih' }, 80000),
-		variant({ Ukuran: 'L', Warna: 'Putih' }, 85000)
+		variant({ Ukuran: 'S', Warna: 'Hitam' }, '75000', false),
+		variant({ Ukuran: 'M', Warna: 'Hitam' }, '80000'),
+		variant({ Ukuran: 'M', Warna: 'Putih' }, '80000'),
+		variant({ Ukuran: 'L', Warna: 'Putih' }, '85000')
 	]
 } as PublicProduct;
 
@@ -43,13 +43,16 @@ describe('initialSelection', () => {
 
 describe('findVariant', () => {
 	it('matches every option', () => {
-		expect(findVariant(product, { Ukuran: 'L', Warna: 'Putih' })?.price).toBe(85000);
+		expect(findVariant(product, { Ukuran: 'L', Warna: 'Putih' })?.price).toBe('85000');
 		expect(findVariant(product, { Ukuran: 'L', Warna: 'Hitam' })).toBeUndefined();
 	});
 
 	it('finds the single variant of a product without options', () => {
-		const single = { option_names: [], variants: [variant({}, 50000)] } as unknown as PublicProduct;
-		expect(findVariant(single, {})?.price).toBe(50000);
+		const single = {
+			option_names: [],
+			variants: [variant({}, '50000')]
+		} as unknown as PublicProduct;
+		expect(findVariant(single, {})?.price).toBe('50000');
 	});
 });
 
@@ -80,7 +83,7 @@ describe('choose', () => {
 
 describe('priceRange', () => {
 	it('spans all variants', () => {
-		expect(priceRange(product)).toEqual({ min: 75000, max: 85000 });
+		expect(priceRange(product)).toEqual({ min: '75000', max: '85000' });
 	});
 });
 

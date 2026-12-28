@@ -33,7 +33,7 @@ export interface CategoryListQuery {
 	limit?: number;
 }
 
-// Products: prices are whole rupiah (server RFC 0004 A2).
+// Products: prices are Money, decimal strings of whole rupiah (see money.ts).
 
 export type ProductStatus = 'draft' | 'active' | 'archived';
 export type ProductSort = 'newest' | 'price_asc' | 'price_desc';
@@ -65,7 +65,7 @@ export type ProductInput = Omit<Schemas['ProductRequest'], 'status' | 'variants'
 	images?: Schemas['ProductImageRequest'][];
 };
 export type ProductVariantInput = Omit<Schemas['ProductVariantRequest'], 'compare_at_price'> & {
-	compare_at_price?: number | null;
+	compare_at_price?: string | null;
 };
 export type StockAdjustmentInput = Schemas['StockAdjustmentRequest'];
 

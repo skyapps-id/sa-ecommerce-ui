@@ -100,9 +100,9 @@ describe('toProductInput', () => {
 		expect(input.name).toBe('Kaos');
 		expect(input.slug).toBeUndefined();
 		expect(input.option_names).toEqual(['Ukuran']);
-		expect(input.variants[0]).toMatchObject({ id: 'v1', price: 75000, initial_stock: 0 });
+		expect(input.variants[0]).toMatchObject({ id: 'v1', price: '75000', initial_stock: 0 });
 		expect(input.variants[0].compare_at_price).toBeNull();
-		expect(input.variants[1]).toMatchObject({ compare_at_price: 100000, initial_stock: 5 });
+		expect(input.variants[1]).toMatchObject({ compare_at_price: '100000', initial_stock: 5 });
 	});
 });
 
@@ -117,8 +117,8 @@ describe('formFromProduct', () => {
 			option_names: ['Ukuran'],
 			images: [],
 			variants: [
-				{ id: 'a', options: { Ukuran: 'S' }, sku: 'K-S', price: 1, compare_at_price: null },
-				{ id: 'b', options: { Ukuran: 'M' }, sku: 'K-M', price: 2, compare_at_price: 3 }
+				{ id: 'a', options: { Ukuran: 'S' }, sku: 'K-S', price: '1', compare_at_price: null },
+				{ id: 'b', options: { Ukuran: 'M' }, sku: 'K-M', price: '2', compare_at_price: '3' }
 			]
 		} as unknown as Product;
 
@@ -132,7 +132,7 @@ describe('formFromProduct', () => {
 describe('fieldText', () => {
 	it('picks text by the field at the end of the server path', () => {
 		expect(fieldText('variants[2].price', 'must be between 1 and 1000000000000')).toBe(
-			'Harga minimal Rp 1.'
+			'Isi harga rupiah tanpa sen, minimal Rp 1.'
 		);
 		expect(fieldText('option_names[1]', 'duplicate option')).toMatch(/Nama opsi/);
 		expect(fieldText('variants[0].sku', 'taken')).toBe('SKU sudah dipakai varian lain.');
