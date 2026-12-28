@@ -194,7 +194,7 @@
 		</div>
 
 		<!-- Items: the whole card opens the order. -->
-		<a href={href(`/orders/${o.order_no}`)} class="block hover:bg-muted/30">
+		<a href={href(`/account/orders/${o.order_no}`)} class="block hover:bg-muted/30">
 			<ul class="divide-y px-4 sm:px-6">
 				{#each o.items as item (item.variant_id)}
 					<li class="flex gap-3 py-3">
@@ -231,11 +231,11 @@
 			<div class="mt-3 flex flex-wrap justify-end gap-2">
 				{#if tab === 'to_pay'}
 					<!-- Straight to the payment page; works without JavaScript too. -->
-					<form method="post" action="{href(`/orders/${o.order_no}`)}?/pay">
+					<form method="post" action="{href(`/account/orders/${o.order_no}`)}?/pay">
 						<Button type="submit" class="min-w-36">{m.pay}</Button>
 					</form>
 				{/if}
-				<Button href={href(`/orders/${o.order_no}`)} variant="outline" class="min-w-36">
+				<Button href={href(`/account/orders/${o.order_no}`)} variant="outline" class="min-w-36">
 					{m.detail}
 				</Button>
 			</div>

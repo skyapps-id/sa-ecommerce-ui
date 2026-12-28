@@ -396,7 +396,62 @@ export const en: Messages = {
 		emptyHelp: 'Orders you place will show up here.',
 		more: 'Load more',
 		moreItems: (n: number) => `+${n} more ${n === 1 ? 'item' : 'items'}`,
-		detail: 'View details'
+		detail: 'View details',
+		back: 'Back',
+		backToOrders: 'Back to My Orders',
+		orderNo: 'Order no.',
+		headline: {
+			PENDING_PAYMENT: 'Waiting for payment',
+			PAID: 'Order paid',
+			PROCESSING: 'Your order is being packed',
+			SHIPPED: 'Your order is on the way',
+			DELIVERED: 'Your order has arrived',
+			COMPLETED: 'Order completed',
+			EXPIRED: 'Order expired',
+			CANCELLED: 'Order cancelled'
+		},
+		progress: 'Order progress',
+		steps: {
+			placed: 'Order Placed',
+			paid: (total: string) => `Order Paid (${total})`,
+			shipped: 'Order Shipped',
+			received: 'Order Received',
+			completed: 'Order Completed',
+			prepared: 'Order Prepared',
+			pickedUp: 'Order Picked Up'
+		},
+		stepDone: 'done',
+		stepNext: 'next',
+		etdText: (etd: string) =>
+			`Expected to arrive ${/^\d+(-\d+)?$/.test(etd) ? `in ${etd} ${etd === '1' ? 'day' : 'days'}` : etd.toLowerCase()} after it ships.`,
+		pickupText: 'You collect this order at the store, with no shipping fee.',
+		closedOn: (date: string) => `Closed ${date}`,
+		addressTitle: 'Delivery Address',
+		pickupTitle: 'Pick-up Location',
+		historyTitle: 'Order history',
+		trackingSoon: 'The tracking number shows here once the order ships.',
+		events: {
+			PENDING_PAYMENT: { title: 'Order placed', text: 'The order was placed and awaits payment.' },
+			PAID: { title: 'Payment received', text: 'We have received your payment.' },
+			PROCESSING: { title: 'Being packed', text: 'The seller is preparing your order.' },
+			SHIPPED: { title: 'In transit', text: 'The parcel was handed to the courier.' },
+			DELIVERED: { title: 'Arrived', text: 'The order has arrived.' },
+			COMPLETED: { title: 'Completed', text: 'Thank you for shopping with us.' },
+			EXPIRED: { title: 'Order expired', text: 'The time to pay has passed.' },
+			CANCELLED: { title: 'Order cancelled', text: 'The order will not go ahead.' }
+		},
+		shop: 'SA Store',
+		itemSubtotal: 'Merchandise Subtotal',
+		shippingFee: 'Shipping Fee',
+		discount: 'Discount',
+		grandTotal: 'Order Total',
+		paymentMethod: 'Payment Method',
+		notPaid: 'Not paid yet',
+		methods: {
+			SANDBOX_VA: 'Virtual Account (sandbox)',
+			SANDBOX_QRIS: 'QRIS (sandbox)'
+		} as Record<string, string>,
+		contactTitle: 'Contact'
 	},
 	error: {
 		notFoundTitle: 'Page not found',

@@ -264,14 +264,23 @@ export type OrderPayment = Omit<
 	Strict<Schemas['PaymentResponse'], 'method' | 'redirect_url' | 'paid_at'>,
 	'status'
 > & { status: PaymentStatus };
+/** One status change of an order. */
+export interface OrderHistoryEntry {
+	status: OrderStatus;
+	at: string;
+}
 export type Order = Omit<
 	Strict<Schemas['OrderResponse'], 'address' | 'paid_at' | 'cancelled_at' | 'payment'>,
-	'status' | 'items' | 'address' | 'payment'
+	'status' | 'items' | 'address' | 'payment' | 'history' | 'pickup'
 > & {
 	status: OrderStatus;
 	items: OrderItem[];
 	address: OrderAddress | null;
 	payment: OrderPayment | null;
+	/** Every status the order has had, oldest first. */
+	history: OrderHistoryEntry[];
+	/** Where to collect a pick-up order; only on the order page. */
+	pickup?: PickupInfo | null;
 };
 export type OrderTab = 'to_pay' | 'to_ship' | 'to_receive' | 'completed' | 'cancelled';
 /** A page of the shopper's orders, with how many orders sit under every tab. */

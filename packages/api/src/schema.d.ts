@@ -3178,6 +3178,11 @@ export interface components {
             recipient_name?: string;
             village?: string;
         };
+        OrderHistoryResponse: {
+            at?: string;
+            /** @enum {string} */
+            status?: "PENDING_PAYMENT" | "PAID" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
+        };
         OrderItemResponse: {
             image_url?: string;
             /** @example 150000 */
@@ -3210,6 +3215,8 @@ export interface components {
             discount?: string;
             email?: string;
             expires_at?: string;
+            /** @description History is every status the order has had, oldest first. */
+            history?: components["schemas"]["OrderHistoryResponse"][];
             /** @description IsPickup: the shopper collects the order at the store. */
             is_pickup?: boolean;
             items?: components["schemas"]["OrderItemResponse"][];
@@ -3220,6 +3227,8 @@ export interface components {
             /** @description Payment is the latest attempt, if any. */
             payment?: components["schemas"]["PaymentResponse"];
             phone?: string;
+            /** @description Pickup is where to collect a pick-up order (the store's current details); only on the order page. */
+            pickup?: components["schemas"]["PickupResponse"];
             service_code?: string;
             service_name?: string;
             shipping_cost?: string;

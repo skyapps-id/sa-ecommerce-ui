@@ -392,7 +392,62 @@ export const id = {
 		emptyHelp: 'Pesanan yang kamu buat akan muncul di sini.',
 		more: 'Muat lebih banyak',
 		moreItems: (n: number) => `+${n} produk lain`,
-		detail: 'Lihat detail'
+		detail: 'Lihat detail',
+		back: 'Kembali',
+		backToOrders: 'Kembali ke Pesanan Saya',
+		orderNo: 'No. Pesanan',
+		headline: {
+			PENDING_PAYMENT: 'Menunggu pembayaran',
+			PAID: 'Pesanan dibayar',
+			PROCESSING: 'Pesanan sedang dikemas',
+			SHIPPED: 'Pesanan sedang dikirim',
+			DELIVERED: 'Pesanan telah tiba',
+			COMPLETED: 'Pesanan selesai',
+			EXPIRED: 'Pesanan kedaluwarsa',
+			CANCELLED: 'Pesanan dibatalkan'
+		},
+		progress: 'Progres pesanan',
+		steps: {
+			placed: 'Pesanan Dibuat',
+			paid: (total: string) => `Pesanan Dibayar (${total})`,
+			shipped: 'Pesanan Dikirim',
+			received: 'Pesanan Diterima',
+			completed: 'Pesanan Selesai',
+			prepared: 'Pesanan Disiapkan',
+			pickedUp: 'Pesanan Diambil'
+		},
+		stepDone: 'selesai',
+		stepNext: 'berikutnya',
+		etdText: (etd: string) =>
+			`Estimasi sampai ${/^\d+(-\d+)?$/.test(etd) ? `${etd} hari` : etd.toLowerCase()} setelah pesanan dikirim.`,
+		pickupText: 'Pesanan diambil sendiri di toko, tanpa ongkir.',
+		closedOn: (date: string) => `Ditutup ${date}`,
+		addressTitle: 'Alamat Pengiriman',
+		pickupTitle: 'Lokasi Pengambilan',
+		historyTitle: 'Riwayat pesanan',
+		trackingSoon: 'No. resi muncul di sini setelah pesanan dikirim.',
+		events: {
+			PENDING_PAYMENT: { title: 'Pesanan dibuat', text: 'Pesanan dibuat dan menunggu pembayaran.' },
+			PAID: { title: 'Pembayaran diterima', text: 'Pembayaran sudah kami terima.' },
+			PROCESSING: { title: 'Pesanan dikemas', text: 'Penjual sedang menyiapkan pesananmu.' },
+			SHIPPED: { title: 'Dalam pengiriman', text: 'Pesanan sudah diserahkan ke kurir.' },
+			DELIVERED: { title: 'Pesanan tiba', text: 'Pesanan sudah sampai.' },
+			COMPLETED: { title: 'Pesanan selesai', text: 'Terima kasih sudah berbelanja.' },
+			EXPIRED: { title: 'Pesanan kedaluwarsa', text: 'Batas waktu bayar sudah lewat.' },
+			CANCELLED: { title: 'Pesanan dibatalkan', text: 'Pesanan tidak dilanjutkan.' }
+		},
+		shop: 'SA Store',
+		itemSubtotal: 'Subtotal Produk',
+		shippingFee: 'Ongkos Kirim',
+		discount: 'Diskon',
+		grandTotal: 'Total Pesanan',
+		paymentMethod: 'Metode Pembayaran',
+		notPaid: 'Belum dibayar',
+		methods: {
+			SANDBOX_VA: 'Virtual Account (sandbox)',
+			SANDBOX_QRIS: 'QRIS (sandbox)'
+		} as Record<string, string>,
+		contactTitle: 'Kontak pemesan'
 	},
 	error: {
 		notFoundTitle: 'Halaman tidak ditemukan',
