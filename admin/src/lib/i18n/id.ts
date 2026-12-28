@@ -53,7 +53,9 @@ export const id = {
 		products: 'Produk',
 		sales: 'Penjualan',
 		orders: 'Pesanan',
-		customers: 'Pelanggan'
+		customers: 'Pelanggan',
+		storefront: 'Tampilan toko',
+		banners: 'Banner'
 	},
 	dashboard: {
 		description: 'Ini ringkasan toko Anda hari ini.',
@@ -220,6 +222,65 @@ export const id = {
 		note: 'Catatan',
 		notePlaceholder: 'Mis. barang masuk, rusak, stock opname',
 		updated: 'Stok diperbarui.'
+	},
+	banners: {
+		title: 'Banner',
+		description: 'Slide di bagian atas beranda toko. Urutan di sini sama dengan urutan di toko.',
+		add: 'Tambah banner',
+		addTitle: 'Tambah banner',
+		editTitle: 'Ubah banner',
+		formDescription: 'Gambar sebaiknya sudah berisi teks promonya. Judul dibacakan pembaca layar.',
+		none: 'Belum ada banner',
+		noneText:
+			'Tambahkan banner promo agar beranda tidak kosong. Tanpa banner, toko menampilkan sambutan biasa.',
+		liveCount: (n: number, max: number) =>
+			`${n} tayang sekarang (toko menampilkan maksimal ${max})`,
+		live: 'Tayang',
+		scheduled: 'Terjadwal',
+		ended: 'Berakhir',
+		inactive: 'Nonaktif',
+		always: 'Tanpa jadwal',
+		from: (d: string) => `Mulai ${d}`,
+		until: (d: string) => `Sampai ${d}`,
+		range: (a: string, b: string) => `${a} – ${b}`,
+		noLink: 'Tanpa link',
+		bannerTitle: 'Judul',
+		titleHelp: 'Juga dipakai sebagai teks alternatif gambar. Tulis isi pesan di gambar.',
+		image: 'Gambar desktop',
+		imageHelp: 'Rasio 3:1, misalnya 1500 × 500 px. JPEG, PNG, atau WebP, maks. 5 MB.',
+		mobileImage: 'Gambar HP (opsional)',
+		mobileImageHelp:
+			'Rasio 2:1, misalnya 1000 × 500 px. Kosong: gambar desktop dipotong kiri-kanan di HP.',
+		upload: 'Unggah gambar',
+		replace: 'Ganti',
+		removeImage: 'Hapus gambar',
+		uploading: 'Mengunggah…',
+		invalidImage: 'Gambar harus JPEG, PNG, atau WebP, maks. 5 MB.',
+		link: 'Link (opsional)',
+		linkHelp:
+			'Halaman toko seperti /categories/sepatu-pria, atau alamat https://. Kosong: banner tidak bisa diklik.',
+		schedule: 'Jadwal tayang',
+		scheduleHelp:
+			'Kosongkan untuk tayang tanpa batas waktu. Waktu mengikuti zona waktu komputer ini.',
+		endsAfterStart: 'Waktu selesai harus setelah waktu mulai.',
+		imageRequired: 'Unggah gambar desktop dulu.',
+		startsAt: 'Mulai',
+		endsAt: 'Selesai',
+		activeHelp: 'Banner nonaktif tidak tampil, walaupun masih dalam jadwal.',
+		englishImageHelp:
+			'Isi bila gambar berisi teks Indonesia. Kosong: toko /en memakai gambar Indonesia.',
+		added: 'Banner ditambahkan.',
+		updated: 'Banner disimpan.',
+		deleted: 'Banner dihapus.',
+		reordered: 'Urutan disimpan.',
+		moveUp: (title: string) => `Naikkan ${title}`,
+		moveDown: (title: string) => `Turunkan ${title}`,
+		edit: (title: string) => `Ubah ${title}`,
+		remove: (title: string) => `Hapus ${title}`,
+		deleteTitle: (title: string) => `Hapus banner “${title}”?`,
+		deleteText: 'Banner langsung hilang dari toko. Gambarnya tidak bisa dikembalikan dari sini.',
+		position: (n: number) => `Urutan ${n}`,
+		preview: 'Lihat di toko'
 	},
 	/** Server field errors by the last part of the field path. */
 	fields: {

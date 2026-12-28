@@ -1,12 +1,12 @@
 <script lang="ts">
 	import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
-	import PackageIcon from '@lucide/svelte/icons/package';
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 	import TruckIcon from '@lucide/svelte/icons/truck';
 	import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
 	import { PUBLIC_SITE_URL } from '$app/env/public';
 	import Seo from '#lib/components/Seo.svelte';
 	import ProductGrid from '#lib/components/product/ProductGrid.svelte';
+	import HeroCarousel from '#lib/components/home/HeroCarousel.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { SITE } from '#lib/config.js';
 	import { categoryIcon } from '#lib/category-icon.js';
@@ -53,13 +53,17 @@
 	]}
 />
 
-<section class="bg-secondary">
-	<div
-		class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 md:items-center md:py-20"
-	>
-		<div>
+{#if data.banners.length > 0}
+	<h1 class="sr-only">{SITE.name}: {m.site.tagline}</h1>
+	<div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6">
+		<HeroCarousel banners={data.banners} />
+	</div>
+{:else}
+	<!-- No live banners: a plain welcome. -->
+	<section class="bg-secondary">
+		<div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-20">
 			<p class="text-sm font-semibold text-promo">{home.promo}</p>
-			<h1 class="mt-2 text-4xl font-bold text-secondary-foreground sm:text-5xl">
+			<h1 class="mt-2 max-w-3xl text-4xl font-bold text-secondary-foreground sm:text-5xl">
 				{m.site.tagline}
 			</h1>
 			<p class="mt-4 max-w-prose text-lg text-muted-foreground">{m.site.description}</p>
@@ -68,15 +72,8 @@
 				<Button href={href('/promo')} size="lg" variant="outline">{home.seePromo}</Button>
 			</div>
 		</div>
-		<!-- Reserved space for the hero banner image: no layout shift once it lands. -->
-		<div
-			class="hidden aspect-4/3 items-center justify-center rounded-2xl bg-background/60 md:flex"
-			aria-hidden="true"
-		>
-			<PackageIcon class="size-24 text-primary/40" />
-		</div>
-	</div>
-</section>
+	</section>
+{/if}
 
 <section aria-label={home.benefitsLabel} class="border-b">
 	<ul class="mx-auto grid max-w-7xl gap-4 px-4 py-6 sm:grid-cols-3 sm:px-6">

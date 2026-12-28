@@ -4,6 +4,7 @@ import FolderTreeIcon from '@lucide/svelte/icons/folder-tree';
 import PackageIcon from '@lucide/svelte/icons/package';
 import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
 import UsersIcon from '@lucide/svelte/icons/users';
+import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
 import type { Messages } from './i18n/index';
 
 type NavKey = keyof Messages['nav'];
@@ -25,6 +26,10 @@ export const navGroups: { label: NavKey; items: NavItem[] }[] = [
 			{ href: '/categories', label: 'categories', icon: FolderTreeIcon },
 			{ href: '/products', label: 'products', icon: PackageIcon }
 		]
+	},
+	{
+		label: 'storefront',
+		items: [{ href: '/banners', label: 'banners', icon: GalleryHorizontalIcon }]
 	},
 	{
 		label: 'sales',

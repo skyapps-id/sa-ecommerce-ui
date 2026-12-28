@@ -1,4 +1,5 @@
 import { accountApi, adminAuthApi, authApi } from './auth';
+import { adminBannersApi, bannersApi } from './banners';
 import { cartsApi } from './carts';
 import { adminCategoriesApi, categoriesApi } from './categories';
 import { createRequest, type ClientOptions } from './client';
@@ -21,11 +22,13 @@ export function createApi(opts: ClientOptions) {
 		account: accountApi(request),
 		regions: regionsApi(request),
 		carts: cartsApi(request),
+		banners: bannersApi(request),
 		admin: {
 			auth: adminAuthApi(request),
 			categories: adminCategoriesApi(request),
 			products: adminProductsApi(request),
-			uploads: adminUploadsApi(request)
+			uploads: adminUploadsApi(request),
+			banners: adminBannersApi(request)
 		}
 	};
 }

@@ -36,7 +36,9 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		ADDRESS_LIMIT_REACHED: 'Maksimal 20 alamat. Hapus salah satu dulu.',
 		REGION_NOT_FOUND: 'Wilayah tidak ditemukan.',
 		OUT_OF_STOCK: 'Stok tidak cukup.',
-		CART_FULL: 'Keranjang penuh (maksimal 50 produk). Hapus beberapa dulu.'
+		CART_FULL: 'Keranjang penuh (maksimal 50 produk). Hapus beberapa dulu.',
+		BANNER_NOT_FOUND: 'Banner tidak ditemukan.',
+		BANNER_LIMIT_REACHED: 'Maksimal 30 banner. Hapus banner lama dulu.'
 	},
 	en: {
 		INVALID_REQUEST: 'Invalid request.',
@@ -68,7 +70,9 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		ADDRESS_LIMIT_REACHED: 'You can save up to 20 addresses. Delete one first.',
 		REGION_NOT_FOUND: 'Region not found.',
 		OUT_OF_STOCK: 'Not enough stock.',
-		CART_FULL: 'Your cart is full (up to 50 products). Remove some first.'
+		CART_FULL: 'Your cart is full (up to 50 products). Remove some first.',
+		BANNER_NOT_FOUND: 'Banner not found.',
+		BANNER_LIMIT_REACHED: 'Up to 30 banners. Delete an old one first.'
 	}
 };
 

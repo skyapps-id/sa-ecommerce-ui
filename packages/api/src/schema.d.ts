@@ -574,6 +574,269 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List banners (admin)
+         * @description Every banner, scheduled and inactive ones included, by sort order.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["BannerListResponse"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create banner
+         * @description The new banner goes last.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["BannerRequest"];
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["BannerResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/banners/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reorder banners */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Every banner id, in the new order */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BannerReorderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["BannerListResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/banners/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get banner (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Banner ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["BannerResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Update banner */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Banner ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["BannerRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["BannerResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Delete banner */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Banner ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MessageData"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/categories": {
         parameters: {
             query?: never;
@@ -1393,6 +1656,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/banners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List live banners
+         * @description Active banners inside their schedule, by sort order, at most 10.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["PublicBannerListResponse"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/carts/current": {
         parameters: {
             query?: never;
@@ -2025,6 +2332,61 @@ export interface components {
             last_login_at?: string;
             name?: string;
         };
+        BannerListResponse: {
+            list?: components["schemas"]["BannerResponse"][];
+        };
+        BannerReorderRequest: {
+            /** @description IDs lists every banner, in the new order. */
+            ids: string[];
+        };
+        BannerRequest: {
+            ends_at?: string;
+            image_url: string;
+            /** @description IsActive defaults to true. */
+            is_active?: boolean;
+            /** @description LinkURL is a store path such as /categories/sepatu, or an http(s) URL. */
+            link_url?: string;
+            mobile_image_url?: string;
+            /** @description StartsAt and EndsAt are RFC 3339 times; null leaves that side open. */
+            starts_at?: string;
+            /** @description Title is also the image's alt text. */
+            title: string;
+            /**
+             * @description Translations by language other than id, e.g. {"en": {...}}; empty
+             *     fields fall back to id.
+             */
+            translations?: {
+                [key: string]: components["schemas"]["BannerTranslationRequest"];
+            };
+        };
+        BannerResponse: {
+            created_at?: string;
+            ends_at?: string;
+            id?: string;
+            image_url?: string;
+            is_active?: boolean;
+            /** @description IsLive says whether the storefront shows it now: active and in schedule. */
+            is_live?: boolean;
+            link_url?: string;
+            mobile_image_url?: string;
+            sort_order?: number;
+            starts_at?: string;
+            title?: string;
+            translations?: {
+                [key: string]: components["schemas"]["BannerTranslationResponse"];
+            };
+            updated_at?: string;
+        };
+        BannerTranslationRequest: {
+            image_url?: string;
+            mobile_image_url?: string;
+            title?: string;
+        };
+        BannerTranslationResponse: {
+            image_url?: string;
+            mobile_image_url?: string;
+            title?: string;
+        };
         CartAddRequest: {
             /** @example 1 */
             quantity?: number;
@@ -2311,6 +2673,17 @@ export interface components {
             /** @description Phone is optional; empty removes it. */
             phone?: string;
         };
+        PublicBannerListResponse: {
+            list?: components["schemas"]["PublicBannerResponse"][];
+        };
+        PublicBannerResponse: {
+            id?: string;
+            image_url?: string;
+            link_url?: string;
+            /** @description MobileImageURL is null when the desktop image serves phones too. */
+            mobile_image_url?: string;
+            title?: string;
+        };
         PublicCategoryListResponse: {
             list?: components["schemas"]["PublicCategoryResponse"][];
             pagination?: components["schemas"]["HasMorePaginationMeta"];
@@ -2440,6 +2813,12 @@ export interface components {
         LoginRequest: {
             content: {
                 "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        /** @description Banner */
+        BannerRequest: {
+            content: {
+                "application/json": components["schemas"]["BannerRequest"];
             };
         };
     };

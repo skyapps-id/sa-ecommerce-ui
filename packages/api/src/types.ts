@@ -188,3 +188,24 @@ export type Cart = Omit<Strict<Schemas['CartResponse']>, 'items' | 'token'> & {
 	token?: string;
 };
 export type CartAddInput = Strict<Schemas['CartAddRequest']>;
+
+// Banners (server RFC 0008)
+
+export type BannerTranslation = Strict<Schemas['BannerTranslationResponse']>;
+export type Banner = Omit<
+	Strict<Schemas['BannerResponse'], 'mobile_image_url' | 'link_url' | 'starts_at' | 'ends_at'>,
+	'translations'
+> & { translations: Translations<BannerTranslation> };
+export type BannerInput = Omit<
+	Schemas['BannerRequest'],
+	'translations' | 'mobile_image_url' | 'link_url' | 'starts_at' | 'ends_at'
+> & {
+	mobile_image_url?: string | null;
+	link_url?: string | null;
+	/** RFC 3339; null leaves that side of the schedule open. */
+	starts_at?: string | null;
+	ends_at?: string | null;
+	translations?: Translations<Schemas['BannerTranslationRequest']>;
+};
+/** A live banner in the storefront language. */
+export type PublicBanner = Strict<Schemas['PublicBannerResponse'], 'mobile_image_url' | 'link_url'>;

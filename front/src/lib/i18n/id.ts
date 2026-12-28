@@ -140,6 +140,13 @@ export const id = {
 		rights: 'Semua hak dilindungi.'
 	},
 	home: {
+		bannersLabel: 'Promo pilihan',
+		slideOf: (n: number, total: number) => `${n} dari ${total}`,
+		previousSlide: 'Banner sebelumnya',
+		nextSlide: 'Banner berikutnya',
+		goToSlide: (n: number) => `Tampilkan banner ${n}`,
+		pauseSlides: 'Jeda putar otomatis',
+		playSlides: 'Putar otomatis',
 		promo: 'Promo akhir tahun',
 		shopNow: 'Mulai belanja',
 		seePromo: 'Lihat promo',

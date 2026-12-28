@@ -142,6 +142,13 @@ export const en: Messages = {
 		rights: 'All rights reserved.'
 	},
 	home: {
+		bannersLabel: 'Featured promos',
+		slideOf: (n: number, total: number) => `${n} of ${total}`,
+		previousSlide: 'Previous banner',
+		nextSlide: 'Next banner',
+		goToSlide: (n: number) => `Show banner ${n}`,
+		pauseSlides: 'Pause autoplay',
+		playSlides: 'Play autoplay',
 		promo: 'Year-end sale',
 		shopNow: 'Start shopping',
 		seePromo: 'See offers',
