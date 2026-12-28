@@ -57,7 +57,7 @@
 			required
 			error={err('password')}
 		/>
-		<Button type="submit" class="h-11 w-full" disabled={submitting}>
+		<Button type="submit" class="h-11 w-full md:h-10" disabled={submitting}>
 			{submitting ? m.submitting : m.loginSubmit}
 		</Button>
 	</form>

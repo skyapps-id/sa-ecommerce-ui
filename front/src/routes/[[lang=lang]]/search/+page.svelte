@@ -30,7 +30,7 @@
 				type="search"
 				value={data.q}
 				placeholder={m.placeholder}
-				class="h-11 pl-10"
+				class="h-11 pl-10 md:h-10"
 			/>
 		</div>
 		<Button type="submit">{m.submit}</Button>

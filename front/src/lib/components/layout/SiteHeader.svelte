@@ -42,7 +42,7 @@
 				name="q"
 				type="search"
 				placeholder={m.searchPlaceholder}
-				class="h-11 pl-10"
+				class="h-11 pl-10 md:h-10"
 			/>
 		</form>
 

@@ -52,7 +52,7 @@
 		{name}
 		{type}
 		bind:value
-		class="h-11"
+		class="h-11 md:h-9"
 		aria-invalid={error ? true : undefined}
 		aria-describedby={described}
 		{...rest}

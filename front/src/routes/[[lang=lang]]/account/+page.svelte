@@ -84,7 +84,7 @@
 					optional
 					error={err(profileForm, 'phone')}
 				/>
-				<Button type="submit" class="h-11" disabled={busy === 'profile'}>
+				<Button type="submit" class="h-11 md:h-9" disabled={busy === 'profile'}>
 					{busy === 'profile' ? m.saving : m.saveProfile}
 				</Button>
 			</form>
@@ -138,7 +138,7 @@
 					required
 					error={err(passwordForm, 'new_password')}
 				/>
-				<Button type="submit" class="h-11" disabled={busy === 'password'}>
+				<Button type="submit" class="h-11 md:h-9" disabled={busy === 'password'}>
 					{busy === 'password' ? m.saving : m.changePassword}
 				</Button>
 			</form>

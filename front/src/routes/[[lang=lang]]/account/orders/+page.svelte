@@ -107,7 +107,7 @@
 		value={data.q}
 		maxlength={100}
 		placeholder={m.searchPlaceholder}
-		class="h-12 rounded-lg border-transparent bg-card pl-12 shadow-none"
+		class="h-11 rounded-lg border-transparent bg-card pl-12 shadow-none md:h-10"
 	/>
 </form>
 
