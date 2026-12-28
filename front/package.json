@@ -29,6 +29,7 @@
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "^4.3.5",
+		"@types/leaflet": "^1.9.23",
 		"@types/node": "^24",
 		"bits-ui": "^2.24.3",
 		"cn": "^0.5.2",
@@ -46,6 +47,7 @@
 		"vitest": "^5.1.0"
 	},
 	"dependencies": {
-		"@sa-ecommerce/api": "workspace:*"
+		"@sa-ecommerce/api": "workspace:*",
+		"leaflet": "^1.9.4"
 	}
 }

@@ -33,7 +33,8 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		EMAIL_TAKEN: 'Email ini sudah terdaftar. Silakan masuk.',
 		TOO_MANY_ATTEMPTS: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.',
 		ADDRESS_NOT_FOUND: 'Alamat tidak ditemukan.',
-		ADDRESS_LIMIT_REACHED: 'Maksimal 10 alamat. Hapus salah satu dulu.'
+		ADDRESS_LIMIT_REACHED: 'Maksimal 20 alamat. Hapus salah satu dulu.',
+		REGION_NOT_FOUND: 'Wilayah tidak ditemukan.'
 	},
 	en: {
 		INVALID_REQUEST: 'Invalid request.',
@@ -62,7 +63,8 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		EMAIL_TAKEN: 'This email is already registered. Please sign in.',
 		TOO_MANY_ATTEMPTS: 'Too many attempts. Please try again in a few minutes.',
 		ADDRESS_NOT_FOUND: 'Address not found.',
-		ADDRESS_LIMIT_REACHED: 'You can save up to 10 addresses. Delete one first.'
+		ADDRESS_LIMIT_REACHED: 'You can save up to 20 addresses. Delete one first.',
+		REGION_NOT_FOUND: 'Region not found.'
 	}
 };
 

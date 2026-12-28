@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Address } from '@sa-ecommerce/api';
-import { addressInput, addressLines, addressValues, inputOf } from './address';
+import {
+	addressInput,
+	addressLines,
+	addressValues,
+	inputOf,
+	isPinned,
+	needsRegion
+} from './address';
 
 const saved: Address = {
 	id: '1',
@@ -8,10 +15,14 @@ const saved: Address = {
 	recipient_name: 'Budi',
 	phone: '081234567890',
 	address_line: 'Jl. Merdeka 1',
+	village: 'Gambir',
 	district: 'Gambir',
-	city: 'Jakarta Pusat',
+	city: 'Kota Administrasi Jakarta Pusat',
 	province: 'DKI Jakarta',
+	region_code: '31.71.01.1001',
 	postal_code: '10110',
+	latitude: -6.1754,
+	longitude: 106.8272,
 	note: '',
 	is_default: true,
 	updated_at: '2026-12-28T00:00:00Z'
@@ -21,25 +32,50 @@ describe('address helpers', () => {
 	it('reads the form and keeps the default flag apart', () => {
 		const d = new FormData();
 		d.set('label', ' Kantor ');
-		d.set('postal_code', '10220');
+		d.set('region_code', '31.71.01.1001');
+		d.set('postal_code', '');
 		const v = addressValues(d);
 		expect(v.label).toBe('Kantor');
-		expect(v.city).toBe('');
-		expect(addressInput(v, true).is_default).toBe(true);
+		const input = addressInput(v, true);
+		expect(input.is_default).toBe(true);
+		expect(input.region_code).toBe('31.71.01.1001');
+		expect(input.latitude).toBeNull();
+	});
+
+	it('sends a pin only when both coordinates are numbers', () => {
+		const d = new FormData();
+		d.set('latitude', '-6.2');
+		d.set('longitude', 'abc');
+		expect(addressInput(addressValues(d), false)).toMatchObject({
+			latitude: null,
+			longitude: null
+		});
+		d.set('longitude', '106.8');
+		expect(addressInput(addressValues(d), false)).toMatchObject({
+			latitude: -6.2,
+			longitude: 106.8
+		});
 	});
 
 	it('sends a saved address back without server-only fields', () => {
 		const input = inputOf(saved);
 		expect(input).not.toHaveProperty('id');
-		expect(input).not.toHaveProperty('updated_at');
-		expect(input.postal_code).toBe('10110');
+		expect(input).not.toHaveProperty('village');
+		expect(input).toMatchObject({ region_code: '31.71.01.1001', latitude: -6.1754 });
+	});
+
+	it('knows old addresses and pins', () => {
+		expect(needsRegion(saved)).toBe(false);
+		expect(needsRegion({ ...saved, region_code: '' })).toBe(true);
+		expect(isPinned(saved)).toBe(true);
+		expect(isPinned({ latitude: null, longitude: null })).toBe(false);
 	});
 
 	it('formats the card lines', () => {
 		expect(addressLines(saved)).toEqual([
 			'Jl. Merdeka 1',
-			'Gambir, Jakarta Pusat',
-			'DKI Jakarta 10110'
+			'Gambir, Gambir',
+			'Kota Administrasi Jakarta Pusat, DKI Jakarta 10110'
 		]);
 	});
 });

@@ -2,6 +2,7 @@ import { accountApi, adminAuthApi, authApi } from './auth';
 import { adminCategoriesApi, categoriesApi } from './categories';
 import { createRequest, type ClientOptions } from './client';
 import { adminProductsApi, adminUploadsApi, productsApi } from './products';
+import { regionsApi } from './regions';
 
 export { ApiError, codeMessage, ERROR_MESSAGES, errorMessage, fieldErrors } from './errors';
 export { qs, type ClientOptions } from './client';
@@ -17,6 +18,7 @@ export function createApi(opts: ClientOptions) {
 		products: productsApi(request),
 		auth: authApi(request),
 		account: accountApi(request),
+		regions: regionsApi(request),
 		admin: {
 			auth: adminAuthApi(request),
 			categories: adminCategoriesApi(request),

@@ -1,17 +1,17 @@
 import type { Address, AddressInput } from '@sa-ecommerce/api';
 import { text } from './forms';
 
-/** Form fields of an address, in display order. */
+/** Text fields of the address form. */
 export const ADDRESS_FIELDS = [
 	'label',
 	'recipient_name',
 	'phone',
 	'address_line',
-	'district',
-	'city',
-	'province',
+	'region_code',
 	'postal_code',
-	'note'
+	'note',
+	'latitude',
+	'longitude'
 ] as const;
 
 export type AddressValues = Record<(typeof ADDRESS_FIELDS)[number], string>;
@@ -20,41 +20,59 @@ export function addressValues(data: FormData): AddressValues {
 	return Object.fromEntries(ADDRESS_FIELDS.map((f) => [f, text(data, f)])) as AddressValues;
 }
 
+function coordinate(s: string): number | null {
+	if (!s) return null;
+	const n = Number(s);
+	return Number.isFinite(n) ? n : null;
+}
+
 export function addressInput(values: AddressValues, isDefault: boolean): AddressInput {
-	return { ...values, is_default: isDefault };
+	const { latitude, longitude, ...rest } = values;
+	const lat = coordinate(latitude);
+	const lng = coordinate(longitude);
+	const pinned = lat !== null && lng !== null;
+	return {
+		...rest,
+		latitude: pinned ? lat : null,
+		longitude: pinned ? lng : null,
+		is_default: isDefault
+	};
+}
+
+/** A saved address as form values, to edit it. */
+export function valuesOf(a: Address): AddressValues {
+	return {
+		label: a.label,
+		recipient_name: a.recipient_name,
+		phone: a.phone,
+		address_line: a.address_line,
+		region_code: a.region_code,
+		postal_code: a.postal_code,
+		note: a.note,
+		latitude: a.latitude == null ? '' : String(a.latitude),
+		longitude: a.longitude == null ? '' : String(a.longitude)
+	};
 }
 
 /** An address as the API needs it back, e.g. to make it the default. */
 export function inputOf(a: Address): AddressInput {
-	const {
-		label,
-		recipient_name,
-		phone,
-		address_line,
-		district,
-		city,
-		province,
-		postal_code,
-		note
-	} = a;
-	return {
-		label,
-		recipient_name,
-		phone,
-		address_line,
-		district,
-		city,
-		province,
-		postal_code,
-		note
-	};
+	return addressInput(valuesOf(a), a.is_default);
 }
 
-/** One line for a saved address card. */
+/** Saved before regions existed: must be completed before it can be updated. */
+export function needsRegion(a: Address): boolean {
+	return !a.region_code;
+}
+
+export function isPinned(a: Pick<Address, 'latitude' | 'longitude'>): boolean {
+	return a.latitude != null && a.longitude != null;
+}
+
+/** Lines for a saved address card. */
 export function addressLines(a: Address): string[] {
 	return [
 		a.address_line,
-		[a.district, a.city].filter(Boolean).join(', '),
-		[a.province, a.postal_code].filter(Boolean).join(' ')
-	];
+		[a.village, a.district].filter(Boolean).join(', '),
+		[[a.city, a.province].filter(Boolean).join(', '), a.postal_code].filter(Boolean).join(' ')
+	].filter(Boolean);
 }

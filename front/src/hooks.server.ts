@@ -5,9 +5,14 @@ import { localeFromPath } from '#lib/i18n/index.js';
 import { customerApi } from '#lib/server/api.js';
 import { clearSession, SESSION_COOKIE, setSession } from '#lib/server/session.js';
 
+/** Public data endpoints: no session lookup, and they stay publicly cacheable. */
+const PUBLIC_ENDPOINTS = ['/api/regions'];
+
 /** Who is signed in, from the session cookie (server RFC 0006 S4). */
 const session: Handle = async ({ event, resolve }) => {
 	event.locals.customer = null;
+	event.locals.sessionToken = null;
+	if (PUBLIC_ENDPOINTS.some((p) => event.url.pathname.startsWith(p))) return resolve(event);
 	event.locals.sessionToken = event.cookies.get(SESSION_COOKIE) ?? null;
 
 	if (event.locals.sessionToken) {

@@ -9,6 +9,7 @@
 		label: string;
 		type?: 'text' | 'email' | 'password' | 'tel';
 		value?: string | null;
+		placeholder?: string;
 		hint?: string;
 		/** Already translated error text. */
 		error?: string;
@@ -28,7 +29,7 @@
 		name,
 		label,
 		type = 'text',
-		value = '',
+		value = $bindable(''),
 		hint,
 		error,
 		optional = false,
@@ -50,7 +51,7 @@
 		{id}
 		{name}
 		{type}
-		value={value ?? ''}
+		bind:value
 		class="h-11"
 		aria-invalid={error ? true : undefined}
 		aria-describedby={described}

@@ -150,8 +150,27 @@ export type ProfileInput = Schemas['ProfileRequest'] &
 	Required<Pick<Schemas['ProfileRequest'], 'name'>>;
 export type ChangePasswordInput = Schemas['ChangePasswordRequest'] &
 	Required<Pick<Schemas['ChangePasswordRequest'], 'new_password'>>;
-export type Address = Strict<Schemas['AddressResponse']>;
-export type AddressInput = Omit<Required<Schemas['AddressRequest']>, 'note' | 'is_default'> & {
+export type Address = Strict<Schemas['AddressResponse'], 'latitude' | 'longitude'>;
+export type AddressInput = Omit<
+	Required<Schemas['AddressRequest']>,
+	'note' | 'is_default' | 'postal_code' | 'latitude' | 'longitude'
+> & {
 	note?: string;
 	is_default?: boolean;
+	/** Empty: the server uses the village's postal code. */
+	postal_code?: string;
+	/** Map pin: both or neither. */
+	latitude?: number | null;
+	longitude?: number | null;
+};
+
+/** Province (1), city (2), district (3) or village (4) — server RFC 0007. */
+export type Region = Strict<
+	Omit<Schemas['RegionResponse'], 'postal_code' | 'latitude' | 'longitude'>
+> & {
+	/** Villages only. */
+	postal_code?: string;
+	/** Provinces and cities only: their centre. */
+	latitude?: number;
+	longitude?: number;
 };
