@@ -180,7 +180,10 @@ export const en: Messages = {
 	},
 	categories: {
 		title: 'All categories',
-		description: 'Browse every product category and find what you need.'
+		description: 'Browse every product category and find what you need.',
+		allProducts: 'See all products',
+		allProductsTitle: 'All products',
+		allProductsText: 'Search and sort everything in the store'
 	},
 	category: {
 		title: (name: string, page: number) => (page > 1 ? `${name} - Page ${page}` : name),

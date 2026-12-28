@@ -178,7 +178,10 @@ export const id = {
 	},
 	categories: {
 		title: 'Semua kategori',
-		description: 'Jelajahi semua kategori produk dan temukan yang Anda cari.'
+		description: 'Jelajahi semua kategori produk dan temukan yang Anda cari.',
+		allProducts: 'Lihat semua produk',
+		allProductsTitle: 'Semua produk',
+		allProductsText: 'Cari dan urutkan semua produk toko'
 	},
 	category: {
 		title: (name: string, page: number) => (page > 1 ? `${name} - Halaman ${page}` : name),
