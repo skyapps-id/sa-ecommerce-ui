@@ -135,7 +135,7 @@
 		{id}
 		type="button"
 		class={cn(
-			'flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:min-h-9 md:py-1.5',
+			'flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:min-h-10',
 			shownError && 'border-destructive ring-3 ring-destructive/20'
 		)}
 		aria-labelledby="{id}-label {id}"

@@ -33,7 +33,7 @@
 		name="sort"
 		value={sort}
 		onchange={onChange}
-		class="h-11 rounded-md border border-input bg-background px-3 text-sm md:h-9"
+		class="h-11 rounded-md border border-input bg-background px-3 text-sm md:h-10"
 	>
 		{#each SORTS as s (s.value)}
 			<option value={s.value}>{s.label(m)}</option>
