@@ -153,6 +153,7 @@ export const en: Messages = {
 		returns: 'Easy returns',
 		returnsText: 'Within 7 days of delivery',
 		byCategory: 'Shop by category',
+		moreCategories: 'More',
 		categoriesDown: 'Categories could not be loaded. Please reload the page in a moment.',
 		noCategories: 'No categories yet.',
 		newest: 'New arrivals',
@@ -169,6 +170,10 @@ export const en: Messages = {
 		next: 'Next',
 		page: (n: number) => `Page ${n}`,
 		empty: 'No products yet.'
+	},
+	categories: {
+		title: 'All categories',
+		description: 'Browse every product category and find what you need.'
 	},
 	category: {
 		title: (name: string, page: number) => (page > 1 ? `${name} - Page ${page}` : name),

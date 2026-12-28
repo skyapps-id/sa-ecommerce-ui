@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
 	import PackageIcon from '@lucide/svelte/icons/package';
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 	import TruckIcon from '@lucide/svelte/icons/truck';
@@ -8,6 +9,8 @@
 	import ProductGrid from '#lib/components/product/ProductGrid.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { SITE } from '#lib/config.js';
+	import { categoryIcon } from '#lib/category-icon.js';
+	import { cn } from '#lib/utils.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
 	import type { PageProps } from './$types';
 
@@ -15,6 +18,17 @@
 
 	const m = $derived(t());
 	const home = $derived(m.home);
+	// One row of categories, the last tile leading to all of them: 3 + "more"
+	// on phones, 5 + 1 on tablets, 7 + 1 on desktop.
+	const categories = $derived(
+		data.categories.map((c) => ({ ...c, Icon: categoryIcon([c.slugs?.id, c.slug]) }))
+	);
+	const tileVisibility = (i: number) =>
+		i < 3 ? '' : i < 5 ? 'hidden sm:block' : i < 7 ? 'hidden lg:block' : 'hidden';
+	const tile =
+		'flex h-full flex-col items-center gap-2 rounded-xl p-2 text-center text-sm font-medium transition-colors duration-200 hover:bg-secondary sm:p-3';
+	const tileIcon =
+		'grid size-14 place-items-center rounded-2xl bg-secondary text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground sm:size-16';
 	const benefits = $derived([
 		{ icon: TruckIcon, title: home.freeShipping, text: home.freeShippingText },
 		{ icon: ShieldCheckIcon, title: home.securePayment, text: home.securePaymentText },
@@ -92,18 +106,23 @@
 			{home.noCategories}
 		</p>
 	{:else}
-		<ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-			{#each data.categories as c (c.id)}
-				<li>
-					<a
-						href={href(`/categories/${c.slug}`)}
-						class="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-4 text-center font-medium transition-colors duration-200 hover:border-primary hover:bg-secondary"
-					>
-						<PackageIcon class="size-6 text-primary" aria-hidden="true" />
-						{c.name}
+		<ul class="mt-6 grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3 lg:grid-cols-8">
+			{#each categories as c, i (c.id)}
+				<li class={tileVisibility(i)}>
+					<a href={href(`/categories/${c.slug}`)} class={cn('group', tile)}>
+						<span class={tileIcon}><c.Icon class="size-6 sm:size-7" aria-hidden="true" /></span>
+						<span class="line-clamp-2 leading-snug">{c.name}</span>
 					</a>
 				</li>
 			{/each}
+			<li>
+				<a href={href('/categories')} class={cn('group', tile)}>
+					<span class={tileIcon}>
+						<LayoutGridIcon class="size-6 sm:size-7" aria-hidden="true" />
+					</span>
+					<span class="line-clamp-2 leading-snug">{home.moreCategories}</span>
+				</a>
+			</li>
 		</ul>
 	{/if}
 </section>

@@ -151,6 +151,7 @@ export const id = {
 		returns: 'Bisa dikembalikan',
 		returnsText: '7 hari setelah barang diterima',
 		byCategory: 'Belanja per kategori',
+		moreCategories: 'Lainnya',
 		categoriesDown: 'Kategori belum bisa dimuat. Coba muat ulang halaman sebentar lagi.',
 		noCategories: 'Belum ada kategori.',
 		newest: 'Produk terbaru',
@@ -167,6 +168,10 @@ export const id = {
 		next: 'Berikutnya',
 		page: (n: number) => `Halaman ${n}`,
 		empty: 'Belum ada produk.'
+	},
+	categories: {
+		title: 'Semua kategori',
+		description: 'Jelajahi semua kategori produk dan temukan yang Anda cari.'
 	},
 	category: {
 		title: (name: string, page: number) => (page > 1 ? `${name} - Halaman ${page}` : name),
