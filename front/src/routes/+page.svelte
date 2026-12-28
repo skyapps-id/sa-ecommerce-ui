@@ -27,7 +27,7 @@
 			url: PUBLIC_SITE_URL,
 			potentialAction: {
 				'@type': 'SearchAction',
-				target: `${PUBLIC_SITE_URL}/cari?q={search_term_string}`,
+				target: `${PUBLIC_SITE_URL}/search?q={search_term_string}`,
 				'query-input': 'required name=search_term_string'
 			}
 		},
@@ -92,7 +92,7 @@
 			{#each data.categories as c (c.id)}
 				<li>
 					<a
-						href="/kategori/{c.slug}"
+						href="/categories/{c.slug}"
 						class="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-4 text-center font-medium transition-colors duration-200 hover:border-primary hover:bg-secondary"
 					>
 						<PackageIcon class="size-6 text-primary" aria-hidden="true" />
@@ -108,7 +108,7 @@
 	<section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
 		<div class="flex items-end justify-between gap-3">
 			<h2 class="text-2xl font-bold">Produk terbaru</h2>
-			<a href="/cari" class="text-sm font-semibold text-primary hover:underline">Lihat semua</a>
+			<a href="/search" class="text-sm font-semibold text-primary hover:underline">Lihat semua</a>
 		</div>
 		<div class="mt-6">
 			<ProductGrid products={data.products} />

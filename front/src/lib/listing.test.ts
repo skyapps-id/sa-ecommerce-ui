@@ -16,9 +16,9 @@ describe('parseListParams', () => {
 
 describe('pageHref', () => {
 	it('keeps other parameters and drops page 1', () => {
-		const url = new URL('http://x/cari?q=kaos&page=2');
-		expect(pageHref(url, 3)).toBe('/cari?q=kaos&page=3');
-		expect(pageHref(url, 1)).toBe('/cari?q=kaos');
-		expect(pageHref(new URL('http://x/kategori/a?page=2'), 1)).toBe('/kategori/a');
+		const url = new URL('http://x/search?q=kaos&page=2');
+		expect(pageHref(url, 3)).toBe('/search?q=kaos&page=3');
+		expect(pageHref(url, 1)).toBe('/search?q=kaos');
+		expect(pageHref(new URL('http://x/categories/a?page=2'), 1)).toBe('/categories/a');
 	});
 });

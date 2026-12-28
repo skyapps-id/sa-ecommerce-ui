@@ -52,7 +52,7 @@
 		<h3 class="line-clamp-2 font-medium">
 			<!-- The link covers the card, so the whole card is one target. -->
 			<a
-				href="/produk/{product.slug}"
+				href="/products/{product.slug}"
 				class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
 			>
 				{product.name}

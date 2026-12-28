@@ -63,7 +63,7 @@
 			{#if product.status === 'active'}
 				<Button
 					variant="outline"
-					href="{PUBLIC_FRONT_URL}/produk/{product.slug}"
+					href="{PUBLIC_FRONT_URL}/products/{product.slug}"
 					target="_blank"
 					rel="noopener"
 				>

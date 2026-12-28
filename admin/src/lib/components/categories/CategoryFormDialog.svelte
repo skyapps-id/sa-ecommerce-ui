@@ -118,7 +118,7 @@
 					aria-describedby="cat-slug-help{fieldErrors.slug ? ' cat-slug-error' : ''}"
 				/>
 				<p id="cat-slug-help" class="text-xs text-muted-foreground">
-					Dipakai di URL toko, misalnya /kategori/baju-pria.
+					Dipakai di URL toko, misalnya /categories/baju-pria.
 				</p>
 				{#if fieldErrors.slug}
 					<p id="cat-slug-error" class="text-xs text-destructive">{fieldErrors.slug}</p>

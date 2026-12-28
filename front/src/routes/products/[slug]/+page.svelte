@@ -40,7 +40,7 @@
 	);
 	const anyInStock = $derived(p.variants.some((v) => v.in_stock));
 	const image = $derived(p.images[imageIndex] ?? p.images[0]);
-	const url = $derived(`${PUBLIC_SITE_URL}/produk/${p.slug}`);
+	const url = $derived(`${PUBLIC_SITE_URL}/products/${p.slug}`);
 
 	const jsonLd = $derived([
 		{
@@ -77,7 +77,7 @@
 					'@type': 'ListItem',
 					position: 2,
 					name: p.category.name,
-					item: `${PUBLIC_SITE_URL}/kategori/${p.category.slug}`
+					item: `${PUBLIC_SITE_URL}/categories/${p.category.slug}`
 				},
 				{ '@type': 'ListItem', position: 3, name: p.name, item: url }
 			]
@@ -99,7 +99,7 @@
 			<li><a href="/" class="hover:text-foreground hover:underline">Beranda</a></li>
 			<li aria-hidden="true">/</li>
 			<li>
-				<a href="/kategori/{p.category.slug}" class="hover:text-foreground hover:underline">
+				<a href="/categories/{p.category.slug}" class="hover:text-foreground hover:underline">
 					{p.category.name}
 				</a>
 			</li>

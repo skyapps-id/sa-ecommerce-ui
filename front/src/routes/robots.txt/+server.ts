@@ -2,7 +2,7 @@ import { PUBLIC_SITE_URL } from '$app/env/public';
 import type { RequestHandler } from './$types';
 
 // Private and transactional pages carry no search value.
-const DISALLOW = ['/keranjang', '/checkout', '/akun', '/masuk', '/cari'];
+const DISALLOW = ['/cart', '/checkout', '/account', '/login', '/search'];
 
 export const GET: RequestHandler = () => {
 	const body = [

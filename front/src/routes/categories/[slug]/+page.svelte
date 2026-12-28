@@ -23,7 +23,7 @@
 					'@type': 'ListItem',
 					position: 2,
 					name: c.name,
-					item: `${PUBLIC_SITE_URL}/kategori/${c.slug}`
+					item: `${PUBLIC_SITE_URL}/categories/${c.slug}`
 				}
 			]
 		}
@@ -49,7 +49,7 @@
 			{#each data.children as child (child.id)}
 				<li>
 					<a
-						href="/kategori/{child.slug}"
+						href="/categories/{child.slug}"
 						class="inline-flex h-11 items-center rounded-full border px-4 font-medium transition-colors duration-200 hover:border-primary hover:bg-secondary"
 					>
 						{child.name}

@@ -28,8 +28,8 @@ export const GET: RequestHandler = async ({ fetch }) => {
 			all((page) => api.categories.list({ page, limit: 100 })),
 			all((page) => api.products.list({ page, limit: 100 }))
 		]);
-		urls.push(...categories.map((c) => entry(`/kategori/${c.slug}`, c.updated_at)));
-		urls.push(...products.map((p) => entry(`/produk/${p.slug}`)));
+		urls.push(...categories.map((c) => entry(`/categories/${c.slug}`, c.updated_at)));
+		urls.push(...products.map((p) => entry(`/products/${p.slug}`)));
 	} catch (e) {
 		if (!(e instanceof ApiError)) throw e;
 	}

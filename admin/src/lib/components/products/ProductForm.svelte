@@ -192,7 +192,7 @@
 							aria-invalid={!!err('slug')}
 							aria-describedby="p-slug-help{err('slug') ? ' p-slug-error' : ''}"
 						/>
-						<p id="p-slug-help" class="text-xs text-muted-foreground">URL: /produk/slug</p>
+						<p id="p-slug-help" class="text-xs text-muted-foreground">URL: /products/slug</p>
 						{#if err('slug')}<p id="p-slug-error" class="text-xs text-destructive">
 								{err('slug')}
 							</p>{/if}
