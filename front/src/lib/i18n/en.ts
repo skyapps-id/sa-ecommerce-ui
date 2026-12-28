@@ -184,6 +184,31 @@ export const en: Messages = {
 		onSale: 'On sale',
 		onSaleText: 'Marked-down prices, biggest discounts first'
 	},
+	flash: {
+		title: 'Flash Sale',
+		badge: 'Flash Sale',
+		endsIn: 'Ends in',
+		endsInSpoken: (h: number, m: number) => `Ends in ${h} hours ${m} minutes`,
+		startsAt: (time: string) => `Starts at ${time}`,
+		startsInSpoken: (h: number, m: number) => `Starts in ${h} hours ${m} minutes`,
+		seeAllPromo: 'More deals',
+		soldOut: 'Sold out',
+		almostGone: 'Almost gone',
+		soldPercent: (n: number) => `${n}% sold`,
+		comingSoon: 'Starting soon',
+		limit: (n: number) => `Max. ${n} per shopper`,
+		signInFor: 'Sign in to buy at this price',
+		cartEndsAt: (time: string) => `Flash price until ${time}`,
+		cartLimit: (n: number) =>
+			n > 0 ? `Flash price for up to ${n} items` : 'Your flash price quota is used up',
+		cartSignIn: 'Sign in to check out this flash sale item',
+		addLimit: (max: number, inCart: number) =>
+			max <= 0
+				? 'Your flash price quota is used up.'
+				: inCart > 0
+					? `Flash price for up to ${max}, and ${inCart} are already in your cart.`
+					: `Flash price for up to ${max} items.`
+	},
 	promo: {
 		title: (page: number) => (page > 1 ? `Deals & discounts - Page ${page}` : 'Deals & discounts'),
 		description:

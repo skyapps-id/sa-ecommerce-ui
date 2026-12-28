@@ -10,6 +10,7 @@
 	import ProductCard from '#lib/components/product/ProductCard.svelte';
 	import ProductGrid from '#lib/components/product/ProductGrid.svelte';
 	import HeroCarousel from '#lib/components/home/HeroCarousel.svelte';
+	import FlashSaleSection from '#lib/components/flash/FlashSaleSection.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { SITE } from '#lib/config.js';
 	import { categoryIcon } from '#lib/category-icon.js';
@@ -126,6 +127,10 @@
 		</ul>
 	{/if}
 </section>
+
+{#if data.flashSale}
+	<FlashSaleSection sale={data.flashSale} />
+{/if}
 
 {#if data.onSale.length > 0}
 	<!-- Swipeable row on phones and tablets; five cards in a row on desktop. -->

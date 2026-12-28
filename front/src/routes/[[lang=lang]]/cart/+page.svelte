@@ -8,6 +8,8 @@
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import ZapIcon from '@lucide/svelte/icons/zap';
+	import { formatHourMinute } from '#lib/countdown.js';
 	import Seo from '#lib/components/Seo.svelte';
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -38,6 +40,9 @@
 		if (f.code === 'OUT_OF_STOCK') {
 			return t().product.stockLeft(Number(f.details.available ?? 0), 0);
 		}
+		if (f.code === 'FLASH_SALE_LIMIT_EXCEEDED') {
+			return t().flash.addLimit(Number(f.details.max ?? 0), 0);
+		}
 		return codeMessage(f.code, currentLocale());
 	}
 
@@ -45,6 +50,7 @@
 		if (item.problem === 'unavailable') return m.unavailable;
 		if (item.problem === 'out_of_stock') return m.outOfStock;
 		if (item.problem === 'insufficient_stock') return m.onlyLeft(item.max_quantity);
+		if (item.problem === 'flash_limit') return t().flash.cartLimit(item.max_quantity);
 		return '';
 	}
 
@@ -166,6 +172,28 @@
 					{#if item.variant_label}
 						<p class="mt-0.5 text-sm text-muted-foreground">{item.variant_label}</p>
 					{/if}
+					{#if item.flash_sale}
+						<p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+							<span
+								class="inline-flex items-center gap-0.5 rounded bg-promo px-1.5 py-0.5 font-bold text-promo-foreground italic"
+							>
+								<ZapIcon class="size-3 fill-current" aria-hidden="true" />{t().flash.badge}
+							</span>
+							<span class="text-promo">
+								{t().flash.cartEndsAt(formatHourMinute(item.flash_sale.ends_at, currentLocale()))}
+							</span>
+						</p>
+						{#if item.flash_sale.per_customer_limit && !data.customer}
+							<p class="mt-1 text-xs text-muted-foreground">
+								<a
+									href={href(`/login?redirect=${encodeURIComponent(href('/cart'))}`)}
+									class="font-medium text-primary hover:underline"
+								>
+									{t().flash.cartSignIn}
+								</a>
+							</p>
+						{/if}
+					{/if}
 				</div>
 				<form method="post" action="?/remove" {@attach saving(item.variant_id)}>
 					<input type="hidden" name="variant_id" value={item.variant_id} />
@@ -186,7 +214,7 @@
 				<p
 					class={cn(
 						'mt-2 inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm font-medium',
-						item.problem === 'insufficient_stock'
+						item.problem === 'insufficient_stock' || item.problem === 'flash_limit'
 							? 'bg-promo/10 text-promo'
 							: 'bg-destructive/10 text-destructive'
 					)}
@@ -239,10 +267,12 @@
 			</div>
 
 			{#if !item.problem && item.quantity >= item.max_quantity}
-				<p class="mt-2 text-right text-xs text-muted-foreground">{m.onlyLeft(item.max_quantity)}</p>
+				<p class="mt-2 text-right text-xs text-muted-foreground">
+					{item.flash_sale ? t().flash.cartLimit(item.max_quantity) : m.onlyLeft(item.max_quantity)}
+				</p>
 			{/if}
 
-			{#if item.problem === 'insufficient_stock'}
+			{#if (item.problem === 'insufficient_stock' || item.problem === 'flash_limit') && item.max_quantity > 0}
 				<form method="post" action="?/quantity" class="mt-2" {@attach saving(item.variant_id)}>
 					<input type="hidden" name="variant_id" value={item.variant_id} />
 					<input type="hidden" name="quantity" value={item.max_quantity} />

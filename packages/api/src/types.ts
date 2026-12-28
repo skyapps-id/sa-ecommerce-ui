@@ -105,10 +105,13 @@ export interface ProductListQuery {
 
 // Storefront products: no stock counts, only in_stock / low_stock.
 
+/** A live flash price (server RFC 0009): price is then the flash price. */
+export type PublicFlashOffer = Strict<Schemas['PublicFlashOfferResponse'], 'per_customer_limit'>;
+
 export type PublicProductVariant = Omit<
 	Strict<Schemas['PublicProductVariantResponse'], 'compare_at_price'>,
-	'options'
-> & { options: Record<string, string> };
+	'options' | 'flash_sale'
+> & { options: Record<string, string>; flash_sale: PublicFlashOffer | null };
 
 export type PublicProduct = Omit<
 	Strict<Schemas['PublicProductResponse']>,
@@ -121,7 +124,10 @@ export type PublicProduct = Omit<
 };
 
 export type PublicProductSummary = Omit<
-	Strict<Schemas['PublicProductSummaryResponse'], 'compare_at_price' | 'image_url'>,
+	Strict<
+		Schemas['PublicProductSummaryResponse'],
+		'compare_at_price' | 'image_url' | 'flash_ends_at'
+	>,
 	'category' | 'slugs'
 > & { category: CategoryRef; slugs: Slugs };
 
@@ -179,11 +185,17 @@ export type Region = Strict<
 
 // Cart (server RFC 0004 §3)
 
-export type CartProblem = '' | 'unavailable' | 'out_of_stock' | 'insufficient_stock';
+export type CartProblem =
+	| ''
+	| 'unavailable'
+	| 'out_of_stock'
+	| 'insufficient_stock'
+	/** More than the flash sale allows: lower it to max_quantity. */
+	| 'flash_limit';
 export type CartItem = Omit<
 	Strict<Schemas['CartItemResponse'], 'compare_at_price' | 'image_url'>,
-	'problem'
-> & { problem: CartProblem };
+	'problem' | 'flash_sale'
+> & { problem: CartProblem; flash_sale: PublicFlashOffer | null };
 /** token is present only when the call created a guest cart. */
 export type Cart = Omit<Strict<Schemas['CartResponse']>, 'items' | 'token'> & {
 	items: CartItem[];
@@ -306,12 +318,7 @@ export interface OrderList extends ListResult<Order> {
 
 export type OrderActor = 'system' | 'customer' | 'admin';
 export type AdminOrderAction =
-	| 'process'
-	| 'ship'
-	| 'deliver'
-	| 'cancel'
-	| 'refund_done'
-	| 'edit_tracking';
+	'process' | 'ship' | 'deliver' | 'cancel' | 'refund_done' | 'edit_tracking';
 /** One history row with who made it and the staff note. */
 export interface AdminOrderHistoryEntry {
 	from_status: OrderStatus | null;
@@ -398,3 +405,45 @@ export interface ShippingSettingsInput {
 	};
 	pickup: { enabled: boolean; name: string; address: string; hours: string; instructions: string };
 }
+
+// Flash sales (server RFC 0009)
+
+export type FlashSaleStatus = 'scheduled' | 'live' | 'ended' | 'inactive';
+export type FlashSaleItem = Strict<
+	Schemas['FlashSaleItemResponse'],
+	'image_url' | 'per_customer_limit'
+>;
+export type FlashSale = Omit<Strict<Schemas['FlashSaleResponse']>, 'items' | 'status'> & {
+	status: FlashSaleStatus;
+	items: FlashSaleItem[];
+};
+export interface FlashSaleList {
+	list: FlashSale[];
+	server_time: string;
+}
+export interface FlashSaleInput {
+	title: string;
+	/** RFC 3339 times. */
+	starts_at: string;
+	ends_at: string;
+	is_active: boolean;
+	items: {
+		variant_id: string;
+		flash_price: string;
+		quota: number;
+		per_customer_limit: number | null;
+	}[];
+}
+export type FlashVariant = Omit<
+	Strict<Schemas['FlashVariantResponse'], 'image_url'>,
+	'product_status'
+> & {
+	product_status: ProductStatus;
+};
+export type PublicFlashSaleItem = Omit<
+	Strict<Schemas['PublicFlashSaleItemResponse'], 'image_url'>,
+	'slugs'
+> & { slugs: Slugs };
+export type PublicFlashSale = Omit<Strict<Schemas['PublicFlashSaleResponse']>, 'items'> & {
+	items: PublicFlashSaleItem[];
+};

@@ -51,7 +51,15 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		IDEMPOTENCY_CONFLICT: 'Pesanan ini sedang diproses. Tunggu sebentar.',
 		PAYMENT_UNAVAILABLE: 'Pembayaran sedang tidak bisa dibuka. Coba lagi sebentar lagi.',
 		PAYMENT_SIGNATURE_INVALID: 'Notifikasi pembayaran tidak sah.',
-		PAYMENT_AMOUNT_MISMATCH: 'Jumlah pembayaran tidak sesuai.'
+		PAYMENT_AMOUNT_MISMATCH: 'Jumlah pembayaran tidak sesuai.',
+
+		FLASH_SALE_NOT_FOUND: 'Flash sale tidak ditemukan.',
+		FLASH_SALE_OVERLAP: 'Jadwalnya bentrok dengan flash sale lain yang aktif.',
+		FLASH_SALE_LOCKED: 'Bagian ini tidak bisa diubah karena flash sale sudah berjalan.',
+		FLASH_SALE_IN_USE: 'Flash sale ini sudah punya pesanan. Nonaktifkan saja.',
+		FLASH_SALE_SOLD_OUT: 'Kuota harga flash sale baru saja habis. Cek keranjang lagi.',
+		FLASH_SALE_LIMIT_EXCEEDED: 'Jumlahnya melebihi batas harga flash sale.',
+		FLASH_SALE_LOGIN_REQUIRED: 'Masuk dulu untuk membeli produk flash sale ini.'
 	},
 	en: {
 		INVALID_REQUEST: 'Invalid request.',
@@ -98,7 +106,15 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		IDEMPOTENCY_CONFLICT: 'This order is still being placed. Please wait a moment.',
 		PAYMENT_UNAVAILABLE: 'Payment cannot be opened right now. Please try again shortly.',
 		PAYMENT_SIGNATURE_INVALID: 'The payment notification is not valid.',
-		PAYMENT_AMOUNT_MISMATCH: 'The payment amount does not match.'
+		PAYMENT_AMOUNT_MISMATCH: 'The payment amount does not match.',
+
+		FLASH_SALE_NOT_FOUND: 'Flash sale not found.',
+		FLASH_SALE_OVERLAP: 'The schedule clashes with another active flash sale.',
+		FLASH_SALE_LOCKED: 'This cannot change because the flash sale has started.',
+		FLASH_SALE_IN_USE: 'This flash sale has orders. Switch it off instead.',
+		FLASH_SALE_SOLD_OUT: 'The flash sale quota just ran out. Please check your cart.',
+		FLASH_SALE_LIMIT_EXCEEDED: 'That is more than the flash sale allows.',
+		FLASH_SALE_LOGIN_REQUIRED: 'Sign in to buy this flash sale item.'
 	}
 };
 

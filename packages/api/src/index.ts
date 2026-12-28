@@ -2,6 +2,7 @@ import { accountApi, adminAuthApi, authApi } from './auth';
 import { adminBannersApi, bannersApi } from './banners';
 import { cartsApi } from './carts';
 import { adminCategoriesApi, categoriesApi } from './categories';
+import { adminFlashSalesApi, flashSalesApi } from './flashsales';
 import { createRequest, type ClientOptions } from './client';
 import { adminOrdersApi, adminSettingsApi, checkoutApi, ordersApi } from './orders';
 import { adminProductsApi, adminUploadsApi, productsApi } from './products';
@@ -24,6 +25,7 @@ export function createApi(opts: ClientOptions) {
 		regions: regionsApi(request),
 		carts: cartsApi(request),
 		banners: bannersApi(request),
+		flashSales: flashSalesApi(request),
 		checkout: checkoutApi(request),
 		orders: ordersApi(request),
 		admin: {
@@ -33,7 +35,8 @@ export function createApi(opts: ClientOptions) {
 			uploads: adminUploadsApi(request),
 			banners: adminBannersApi(request),
 			settings: adminSettingsApi(request),
-			orders: adminOrdersApi(request)
+			orders: adminOrdersApi(request),
+			flashSales: adminFlashSalesApi(request)
 		}
 	};
 }

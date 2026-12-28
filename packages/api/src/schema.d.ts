@@ -1150,6 +1150,241 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/flash-sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List flash sales (admin)
+         * @description Recent sessions, latest start first, with items and status.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["FlashSaleListResponse"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create flash sale
+         * @description Saves the session with its items. Active sessions may not overlap (FLASH_SALE_OVERLAP).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["FlashSaleRequest"];
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["FlashSaleResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/flash-sales/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get flash sale (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Flash sale ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["FlashSaleResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /**
+         * Update flash sale
+         * @description Once started, the start, item prices and sold items are fixed and quota cannot drop below sold (FLASH_SALE_LOCKED); an ended session cannot change.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Flash sale ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["FlashSaleRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["FlashSaleResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Delete flash sale
+         * @description Only a session without orders (FLASH_SALE_IN_USE); switch it off instead.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Flash sale ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MessageData"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/orders": {
         parameters: {
             query?: never;
@@ -2094,6 +2329,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search variants (admin)
+         * @description Variants of products that are not archived, by product name or SKU, at most 20: for the flash sale form.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Product name or SKU */
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["FlashVariantListResponse"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/variants/{id}/stock-adjustments": {
         parameters: {
             query?: never;
@@ -2924,6 +3203,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/flash-sales/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current flash sale
+         * @description The running session, else the next one starting within 24 hours; flash_sale is null when neither. Sold amounts are percentages only.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["PublicFlashSaleEnvelope"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{order_no}": {
         parameters: {
             query?: never;
@@ -3661,6 +3984,11 @@ export interface components {
         CartItemResponse: {
             /** @example 99000 */
             compare_at_price?: string;
+            /**
+             * @description FlashSale is set while the line is priced at a flash price: price is
+             *     then the flash price, compare_at_price the normal one (RFC 0009 §4).
+             */
+            flash_sale?: components["schemas"]["PublicFlashOfferResponse"];
             image_url?: string;
             /** @example 150000 */
             line_total?: string;
@@ -3672,10 +4000,11 @@ export interface components {
             /** @example 75000 */
             price?: string;
             /**
-             * @description Problem is empty when the line can be bought as it stands.
+             * @description Problem is empty when the line can be bought as it stands. flash_limit:
+             *     more than the flash sale allows; lower it to max_quantity.
              * @enum {string}
              */
-            problem?: "" | "unavailable" | "out_of_stock" | "insufficient_stock";
+            problem?: "" | "unavailable" | "out_of_stock" | "insufficient_stock" | "flash_limit";
             product_id?: string;
             product_name?: string;
             product_slug?: string;
@@ -3820,6 +4149,96 @@ export interface components {
         };
         ErrorResponse: {
             error?: components["schemas"]["ErrorBody"];
+        };
+        FlashSaleItemRequest: {
+            /**
+             * @description FlashPrice in whole rupiah as a decimal string, below the normal price.
+             * @example 49000
+             */
+            flash_price: string;
+            /**
+             * @description PerCustomerLimit null means no limit; with one, only signed-in shoppers
+             *     get the flash price.
+             * @example 2
+             */
+            per_customer_limit?: number;
+            /** @example 50 */
+            quota?: number;
+            variant_id: string;
+        };
+        FlashSaleItemResponse: {
+            /** @description Available is the variant's stock that is not reserved. */
+            available?: number;
+            /** @example 49000 */
+            flash_price?: string;
+            /** @description ForSale is false when the product, variant or category is off sale. */
+            for_sale?: boolean;
+            id?: string;
+            image_url?: string;
+            per_customer_limit?: number;
+            /**
+             * @description Price is the variant's normal price now.
+             * @example 75000
+             */
+            price?: string;
+            product_id?: string;
+            product_name?: string;
+            quota?: number;
+            sku?: string;
+            sold?: number;
+            variant_id?: string;
+            variant_label?: string;
+        };
+        FlashSaleListResponse: {
+            list?: components["schemas"]["FlashSaleResponse"][];
+            /** @description ServerTime lets the admin compare schedules with the server's clock. */
+            server_time?: string;
+        };
+        FlashSaleRequest: {
+            ends_at: string;
+            /** @description IsActive defaults to true; false stops a running session at once. */
+            is_active?: boolean;
+            items: components["schemas"]["FlashSaleItemRequest"][];
+            /** @description StartsAt and EndsAt are RFC 3339 times. */
+            starts_at: string;
+            /** @description Title is for the admin only, e.g. "Flash sale 12.12 siang". */
+            title: string;
+        };
+        FlashSaleResponse: {
+            created_at?: string;
+            ends_at?: string;
+            id?: string;
+            is_active?: boolean;
+            item_count?: number;
+            items?: components["schemas"]["FlashSaleItemResponse"][];
+            quota?: number;
+            sold?: number;
+            starts_at?: string;
+            /**
+             * @description Status is computed at the server's time.
+             * @enum {string}
+             */
+            status?: "scheduled" | "live" | "ended" | "inactive";
+            title?: string;
+            updated_at?: string;
+        };
+        FlashVariantListResponse: {
+            list?: components["schemas"]["FlashVariantResponse"][];
+        };
+        FlashVariantResponse: {
+            available?: number;
+            /** @description ForSale is false when the product, variant or category is off sale. */
+            for_sale?: boolean;
+            image_url?: string;
+            /** @example 75000 */
+            price?: string;
+            product_id?: string;
+            product_name?: string;
+            /** @enum {string} */
+            product_status?: "draft" | "active" | "archived";
+            sku?: string;
+            variant_id?: string;
+            variant_label?: string;
         };
         HasMorePaginationMeta: {
             has_more?: boolean;
@@ -4119,6 +4538,45 @@ export interface components {
             sort_order?: number;
             updated_at?: string;
         };
+        PublicFlashOfferResponse: {
+            ends_at?: string;
+            /** @description PerCustomerLimit null means no limit; with one, the shopper must sign in. */
+            per_customer_limit?: number;
+            sold_percent?: number;
+        };
+        PublicFlashSaleEnvelope: {
+            flash_sale?: components["schemas"]["PublicFlashSaleResponse"];
+        };
+        PublicFlashSaleItemResponse: {
+            /** @example 49000 */
+            flash_price?: string;
+            image_url?: string;
+            /**
+             * @description Price is the struck-through price: the normal price, or the compare-at price when higher.
+             * @example 75000
+             */
+            price?: string;
+            product_id?: string;
+            product_name?: string;
+            product_slug?: string;
+            slugs?: {
+                [key: string]: string;
+            };
+            /** @description SoldOut: the quota is used up, or no stock is left. */
+            sold_out?: boolean;
+            sold_percent?: number;
+            variant_id?: string;
+            variant_label?: string;
+        };
+        PublicFlashSaleResponse: {
+            ends_at?: string;
+            items?: components["schemas"]["PublicFlashSaleItemResponse"][];
+            /** @description Live is false for the next session, shown before it starts. */
+            live?: boolean;
+            /** @description ServerTime drives the countdown, not the device clock. */
+            server_time?: string;
+            starts_at?: string;
+        };
         PublicProductListResponse: {
             list?: components["schemas"]["PublicProductSummaryResponse"][];
             pagination?: components["schemas"]["HasMorePaginationMeta"];
@@ -4142,6 +4600,8 @@ export interface components {
             category?: components["schemas"]["CategoryRefResponse"];
             /** @example 99000 */
             compare_at_price?: string;
+            /** @description FlashEndsAt is set while a variant sells at a flash price; prices already count it. */
+            flash_ends_at?: string;
             id?: string;
             image_url?: string;
             in_stock?: boolean;
@@ -4158,6 +4618,11 @@ export interface components {
         PublicProductVariantResponse: {
             /** @example 99000 */
             compare_at_price?: string;
+            /**
+             * @description FlashSale is set while a flash price applies: price is then the flash
+             *     price, and compare_at_price the normal one (RFC 0009).
+             */
+            flash_sale?: components["schemas"]["PublicFlashOfferResponse"];
             id?: string;
             in_stock?: boolean;
             label?: string;
@@ -4354,6 +4819,12 @@ export interface components {
         CategoryRequest: {
             content: {
                 "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        /** @description Flash sale */
+        FlashSaleRequest: {
+            content: {
+                "application/json": components["schemas"]["FlashSaleRequest"];
             };
         };
         /** @description Product */

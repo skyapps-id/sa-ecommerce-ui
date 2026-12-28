@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ImageIcon from '@lucide/svelte/icons/image';
+	import ZapIcon from '@lucide/svelte/icons/zap';
 	import type { PublicProductSummary } from '@sa-ecommerce/api';
 	import { discountPercent, formatRupiah } from '#lib/format.js';
 	import { href, t } from '#lib/i18n/page.js';
@@ -40,6 +41,13 @@
 				class="absolute top-2 left-2 rounded-md bg-promo px-2 py-0.5 text-xs font-semibold text-promo-foreground"
 			>
 				-{discount}%
+			</span>
+		{/if}
+		{#if product.flash_ends_at}
+			<span
+				class="absolute top-2 right-2 inline-flex items-center gap-0.5 rounded-md bg-foreground px-1.5 py-0.5 text-xs font-bold text-background italic"
+			>
+				<ZapIcon class="size-3 fill-current" aria-hidden="true" />{t().flash.badge}
 			</span>
 		{/if}
 		{#if !product.in_stock}

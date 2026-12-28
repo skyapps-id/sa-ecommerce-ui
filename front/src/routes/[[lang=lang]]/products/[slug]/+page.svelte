@@ -7,6 +7,8 @@
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
 	import XIcon from '@lucide/svelte/icons/x';
+	import ZapIcon from '@lucide/svelte/icons/zap';
+	import Countdown from '#lib/components/flash/Countdown.svelte';
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -22,6 +24,7 @@
 		priceRange
 	} from '#lib/product.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
+	import { cn } from '#lib/utils.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -48,6 +51,11 @@
 		variant.compare_at_price ? discountPercent(variant.price, variant.compare_at_price) : 0
 	);
 	const anyInStock = $derived(p.variants.some((v) => v.in_stock));
+	const flash = $derived(variant.flash_sale);
+	// A flash price is valid until its session ends (schema.org priceValidUntil).
+	const flashUntil = $derived(
+		range.min === range.max ? p.variants.find((v) => v.flash_sale)?.flash_sale?.ends_at : undefined
+	);
 	const image = $derived(p.images[imageIndex] ?? p.images[0]);
 	const url = $derived(`${PUBLIC_SITE_URL}${href(`/products/${p.slug}`)}`);
 
@@ -58,6 +66,12 @@
 	const failure = $derived(form && 'code' in form && form.variantId === variant.id ? form : null);
 	const failureText = $derived.by(() => {
 		if (!failure) return '';
+		if (failure.code === 'FLASH_SALE_LIMIT_EXCEEDED') {
+			return m.flash.addLimit(
+				Number(failure.details.max ?? 0),
+				Number(failure.details.in_cart ?? 0)
+			);
+		}
 		if (failure.code === 'OUT_OF_STOCK') {
 			return m.product.stockLeft(
 				Number(failure.details.available ?? 0),
@@ -92,6 +106,7 @@
 							url,
 							priceCurrency: 'IDR',
 							price: range.min,
+							...(flashUntil ? { priceValidUntil: flashUntil.slice(0, 10) } : {}),
 							availability: `https://schema.org/${anyInStock ? 'InStock' : 'OutOfStock'}`
 						}
 					: {
@@ -194,8 +209,36 @@
 		<div>
 			<h1 class="text-2xl font-bold sm:text-3xl">{p.name}</h1>
 
-			<div class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1" aria-live="polite">
-				<p class="text-3xl font-bold text-primary">{formatRupiah(variant.price)}</p>
+			{#if flash}
+				<div
+					class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-t-xl bg-gradient-to-r from-promo to-promo/80 px-4 py-2.5 text-promo-foreground"
+				>
+					<p class="flex items-center gap-1.5 text-lg font-extrabold tracking-tight italic">
+						<ZapIcon class="size-5 fill-current" aria-hidden="true" />{m.flash.title}
+					</p>
+					<p class="flex items-center gap-2 text-sm">
+						<span>{m.flash.endsIn}</span>
+						{#key flash.ends_at}
+							<Countdown
+								target={flash.ends_at}
+								label={m.flash.endsInSpoken}
+								boxClass="bg-background text-foreground"
+								onend={() => location.reload()}
+							/>
+						{/key}
+					</p>
+				</div>
+			{/if}
+			<div
+				class={cn(
+					'flex flex-wrap items-baseline gap-x-3 gap-y-1',
+					flash ? 'rounded-b-xl bg-promo/5 px-4 py-3' : 'mt-4'
+				)}
+				aria-live="polite"
+			>
+				<p class={cn('text-3xl font-bold', flash ? 'text-promo' : 'text-primary')}>
+					{formatRupiah(variant.price)}
+				</p>
 				{#if variant.compare_at_price && discount > 0}
 					<p class="text-muted-foreground line-through">
 						<span class="sr-only">{m.product.beforeDiscount}</span>
@@ -204,6 +247,26 @@
 					<span class="rounded-md bg-promo px-2 py-0.5 text-sm font-semibold text-promo-foreground">
 						{m.product.save(discount)}
 					</span>
+				{/if}
+				{#if flash}
+					<div class="mt-2 flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+						<span class="flex min-w-40 flex-1 items-center gap-2">
+							<span class="h-2 flex-1 overflow-hidden rounded-full bg-promo/15" aria-hidden="true">
+								<span
+									class="block h-full rounded-full bg-promo"
+									style:width="{Math.max(flash.sold_percent, 4)}%"
+								></span>
+							</span>
+							<span class="font-medium text-promo">{m.flash.soldPercent(flash.sold_percent)}</span>
+						</span>
+						{#if flash.per_customer_limit}
+							<span class="text-muted-foreground">
+								{m.flash.limit(flash.per_customer_limit)}{data.customer
+									? ''
+									: ` · ${m.flash.signInFor}`}
+							</span>
+						{/if}
+					</div>
 				{/if}
 			</div>
 

@@ -182,6 +182,31 @@ export const id = {
 		onSale: 'Lagi promo',
 		onSaleText: 'Harga coret, diskon terbesar duluan'
 	},
+	flash: {
+		title: 'Flash Sale',
+		badge: 'Flash Sale',
+		endsIn: 'Berakhir dalam',
+		endsInSpoken: (h: number, m: number) => `Berakhir dalam ${h} jam ${m} menit`,
+		startsAt: (time: string) => `Mulai pukul ${time}`,
+		startsInSpoken: (h: number, m: number) => `Mulai dalam ${h} jam ${m} menit`,
+		seeAllPromo: 'Promo lainnya',
+		soldOut: 'Habis',
+		almostGone: 'Segera habis',
+		soldPercent: (n: number) => `Terjual ${n}%`,
+		comingSoon: 'Segera dimulai',
+		limit: (n: number) => `Maks. ${n} per pembeli`,
+		signInFor: 'Masuk untuk membeli dengan harga ini',
+		cartEndsAt: (time: string) => `Harga flash sampai pukul ${time}`,
+		cartLimit: (n: number) =>
+			n > 0 ? `Harga flash maksimal ${n} barang` : 'Kuota harga flash sudah terpakai',
+		cartSignIn: 'Masuk untuk checkout produk flash sale ini',
+		addLimit: (max: number, inCart: number) =>
+			max <= 0
+				? 'Kuota harga flash untukmu sudah habis.'
+				: inCart > 0
+					? `Harga flash maksimal ${max}, dan ${inCart} sudah ada di keranjangmu.`
+					: `Harga flash maksimal ${max} barang.`
+	},
 	promo: {
 		title: (page: number) => (page > 1 ? `Promo & diskon - Halaman ${page}` : 'Promo & diskon'),
 		description:
