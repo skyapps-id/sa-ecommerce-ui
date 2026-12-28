@@ -15,6 +15,10 @@ export const id = {
 		cart: 'Keranjang belanja',
 		cartCount: (n: number) => `Keranjang belanja, ${n} barang`,
 		account: 'Akun saya',
+		myAccount: 'Akun Saya',
+		myOrders: 'Pesanan Saya',
+		signOut: 'Keluar',
+		accountMenu: (name: string) => `Menu akun ${name}`,
 		signIn: 'Masuk',
 		language: 'Bahasa'
 	},
@@ -52,6 +56,9 @@ export const id = {
 		}
 	},
 	account: {
+		myAccount: 'Akun Saya',
+		myOrders: 'Pesanan Saya',
+		editProfile: 'Ubah profil',
 		title: 'Akun saya',
 		greeting: (name: string) => `Halo, ${name}`,
 		menu: 'Menu akun',
@@ -309,6 +316,29 @@ export const id = {
 		secure: 'Pembayaran diproses aman oleh payment gateway.'
 	},
 	orders: {
+		tabs: {
+			all: 'Semua',
+			to_pay: 'Belum Bayar',
+			to_ship: 'Dikemas',
+			to_receive: 'Dikirim',
+			completed: 'Selesai',
+			cancelled: 'Dibatalkan'
+		},
+		tabsLabel: 'Status pesanan',
+		searchLabel: 'Cari pesanan',
+		searchPlaceholder: 'Cari nomor pesanan atau nama produk',
+		orderTotal: 'Total Pesanan:',
+		noResults: 'Tidak ada pesanan yang cocok',
+		noResultsHelp: 'Coba kata lain, atau lihat tab Semua.',
+		emptyTab: 'Belum ada pesanan di sini',
+		statusHint: {
+			to_pay: 'Selesaikan pembayaran sebelum batas waktu',
+			to_ship: 'Penjual sedang menyiapkan pesananmu',
+			to_receive: 'Pesanan sedang dalam perjalanan',
+			completed: 'Pesanan selesai',
+			cancelled: 'Pesanan tidak dilanjutkan'
+		},
+		pickupHint: 'Ambil di toko',
 		listTitle: 'Pesanan saya',
 		title: (no: string) => `Pesanan ${no}`,
 		status: {

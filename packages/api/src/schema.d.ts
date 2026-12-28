@@ -368,6 +368,10 @@ export interface paths {
                     page?: number;
                     /** @description Rows per page (default 20, max 50) */
                     limit?: number;
+                    /** @description to_pay, to_ship, to_receive, completed or cancelled; all when empty */
+                    tab?: string;
+                    /** @description Order number or product name */
+                    q?: string;
                 };
                 header?: never;
                 path?: never;
@@ -384,6 +388,15 @@ export interface paths {
                         "application/json": components["schemas"]["SuccessResponse"] & {
                             data?: components["schemas"]["OrderListResponse"];
                         };
+                    };
+                };
+                /** @description VALIDATION_FAILED: unknown tab */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -3171,6 +3184,10 @@ export interface components {
             variant_label?: string;
         };
         OrderListResponse: {
+            /** @description Counts has every tab (to_pay, to_ship, to_receive, completed, cancelled), whatever the filter. */
+            counts?: {
+                [key: string]: number;
+            };
             list?: components["schemas"]["OrderResponse"][];
             pagination?: components["schemas"]["HasMorePaginationMeta"];
         };

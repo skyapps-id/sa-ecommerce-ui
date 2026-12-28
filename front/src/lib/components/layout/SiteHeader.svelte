@@ -7,6 +7,7 @@
 	import { LOCALES } from '@sa-ecommerce/api';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import AccountMenu from './AccountMenu.svelte';
 	import { SITE } from '#lib/config.js';
 	import { LANGUAGE_NAME } from '#lib/i18n/index.js';
 	import { currentAlternates, currentLocale, href, t } from '#lib/i18n/page.js';
@@ -84,11 +85,7 @@
 				{/if}
 			</Button>
 			{#if customer}
-				<Button href={href('/account')} variant="ghost" class="h-11 gap-1.5 px-3">
-					<UserIcon aria-hidden="true" />
-					<span class="sr-only sm:not-sr-only sm:max-w-32 sm:truncate">{customer.name}</span>
-					<span class="sr-only">— {m.account}</span>
-				</Button>
+				<AccountMenu name={customer.name} />
 			{:else}
 				<Button href={href('/login')} variant="ghost" class="h-11 gap-1.5 px-3">
 					<UserIcon aria-hidden="true" />

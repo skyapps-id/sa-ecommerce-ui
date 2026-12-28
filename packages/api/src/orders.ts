@@ -3,8 +3,9 @@ import type { Locale } from './locale';
 import type {
 	CheckoutDestination,
 	CheckoutQuote,
-	ListResult,
 	Order,
+	OrderList,
+	OrderTab,
 	PickupInfo,
 	PlacedOrder,
 	PlaceOrderInput,
@@ -66,9 +67,16 @@ export function ordersApi(request: Request) {
 				headers: headers(orderToken),
 				query: { locale }
 			}),
-		/** The signed-in customer's orders, newest first. */
-		mine: (page = 1, limit = 20) =>
-			request<ListResult<Order>>('/v1/account/orders', { query: { page, limit } })
+		/** The signed-in customer's orders, newest first; q matches order number or product name. */
+		mine: (opts: { page?: number; limit?: number; tab?: OrderTab; q?: string } = {}) =>
+			request<OrderList>('/v1/account/orders', {
+				query: {
+					page: opts.page ?? 1,
+					limit: opts.limit ?? 20,
+					tab: opts.tab,
+					q: opts.q || undefined
+				}
+			})
 	};
 }
 

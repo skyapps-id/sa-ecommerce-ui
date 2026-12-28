@@ -273,6 +273,12 @@ export type Order = Omit<
 	address: OrderAddress | null;
 	payment: OrderPayment | null;
 };
+export type OrderTab = 'to_pay' | 'to_ship' | 'to_receive' | 'completed' | 'cancelled';
+/** A page of the shopper's orders, with how many orders sit under every tab. */
+export interface OrderList extends ListResult<Order> {
+	counts: Record<OrderTab, number>;
+}
+
 export interface PlacedOrder {
 	order: Order;
 	/** Opens the order without signing in (X-Order-Token): keep it. */

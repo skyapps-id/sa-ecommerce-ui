@@ -17,6 +17,10 @@ export const en: Messages = {
 		cart: 'Shopping cart',
 		cartCount: (n: number) => `Shopping cart, ${n} items`,
 		account: 'My account',
+		myAccount: 'My Account',
+		myOrders: 'My Purchases',
+		signOut: 'Sign out',
+		accountMenu: (name: string) => `Account menu for ${name}`,
 		signIn: 'Sign in',
 		language: 'Language'
 	},
@@ -54,6 +58,9 @@ export const en: Messages = {
 		}
 	},
 	account: {
+		myAccount: 'My Account',
+		myOrders: 'My Purchases',
+		editProfile: 'Edit profile',
 		title: 'My account',
 		greeting: (name: string) => `Hi, ${name}`,
 		menu: 'Account menu',
@@ -313,6 +320,29 @@ export const en: Messages = {
 		secure: 'Payment is handled securely by a payment gateway.'
 	},
 	orders: {
+		tabs: {
+			all: 'All',
+			to_pay: 'To Pay',
+			to_ship: 'To Ship',
+			to_receive: 'To Receive',
+			completed: 'Completed',
+			cancelled: 'Cancelled'
+		},
+		tabsLabel: 'Order status',
+		searchLabel: 'Search orders',
+		searchPlaceholder: 'Search by order number or product name',
+		orderTotal: 'Order total:',
+		noResults: 'No matching orders',
+		noResultsHelp: 'Try other words, or look under All.',
+		emptyTab: 'No orders here yet',
+		statusHint: {
+			to_pay: 'Complete the payment before the deadline',
+			to_ship: 'The seller is preparing your order',
+			to_receive: 'Your order is on its way',
+			completed: 'Order completed',
+			cancelled: 'This order did not go ahead'
+		},
+		pickupHint: 'Store pick-up',
 		listTitle: 'My orders',
 		title: (no: string) => `Order ${no}`,
 		status: {
