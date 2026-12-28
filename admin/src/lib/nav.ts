@@ -35,7 +35,7 @@ export const navGroups: { label: NavKey; items: NavItem[] }[] = [
 	{
 		label: 'sales',
 		items: [
-			{ href: '/orders', label: 'orders', icon: ShoppingBagIcon, soon: true },
+			{ href: '/orders', label: 'orders', icon: ShoppingBagIcon },
 			{ href: '/customers', label: 'customers', icon: UsersIcon, soon: true }
 		]
 	},

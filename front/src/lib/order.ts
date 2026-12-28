@@ -16,9 +16,29 @@ export interface OrderEvent {
 	at: string;
 }
 
-type OrderLike = Pick<Order, 'status' | 'is_pickup' | 'created_at' | 'paid_at'> & {
-	history?: { status: string; at: string }[] | null;
-};
+type OrderLike = Pick<Order, 'status' | 'is_pickup' | 'created_at' | 'paid_at'> &
+	Partial<Pick<Order, 'processing_at' | 'shipped_at' | 'delivered_at' | 'completed_at'>> & {
+		history?: { status: string; at: string }[] | null;
+	};
+
+/** When the order says it reached a status, for steps without a history row. */
+function stampOf(o: OrderLike, s: OrderStatus): string | null {
+	switch (s) {
+		case 'PAID':
+			return o.paid_at ?? null;
+		case 'PROCESSING':
+			return o.processing_at ?? null;
+		case 'SHIPPED':
+			return o.shipped_at ?? null;
+		case 'DELIVERED':
+			// Also set when the shopper confirmed receipt straight from SHIPPED.
+			return o.delivered_at ?? null;
+		case 'COMPLETED':
+			return o.completed_at ?? null;
+		default:
+			return null;
+	}
+}
 
 // How far along the happy path a status is; closed orders are off it.
 const RANK: Record<OrderStatus, number> = {
@@ -62,9 +82,7 @@ export function orderSteps(o: OrderLike): OrderStep[] {
 	const rank = RANK[o.status];
 	return (o.is_pickup ? PICKUP : DELIVERY).map(([key, status]) => {
 		const at =
-			status === 'PENDING_PAYMENT'
-				? o.created_at
-				: (reached(status) ?? (status === 'PAID' ? (o.paid_at ?? null) : null));
+			status === 'PENDING_PAYMENT' ? o.created_at : (reached(status) ?? stampOf(o, status));
 		// A closed order keeps the steps it really reached.
 		const done = rank < 0 ? status === 'PENDING_PAYMENT' || at !== null : rank >= RANK[status];
 		return { key, status, at, done };

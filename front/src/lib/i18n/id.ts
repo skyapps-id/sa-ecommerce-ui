@@ -406,6 +406,7 @@ export const id = {
 			EXPIRED: 'Pesanan kedaluwarsa',
 			CANCELLED: 'Pesanan dibatalkan'
 		},
+		pickupHeadline: { PROCESSING: 'Pesanan sedang disiapkan', DELIVERED: 'Pesanan sudah diambil' },
 		progress: 'Progres pesanan',
 		steps: {
 			placed: 'Pesanan Dibuat',
@@ -426,6 +427,30 @@ export const id = {
 		pickupTitle: 'Lokasi Pengambilan',
 		historyTitle: 'Riwayat pesanan',
 		trackingSoon: 'No. resi muncul di sini setelah pesanan dikirim.',
+		trackingNo: 'No. Resi',
+		copy: 'Salin no. resi',
+		copied: 'No. resi disalin.',
+		storeCourierNoTracking: 'Diantar kurir toko, tanpa no. resi.',
+		received: 'Pesanan Diterima',
+		receiving: 'Menyimpan…',
+		receivedTitle: 'Pesanan sudah kamu terima?',
+		receivedText:
+			'Pastikan semua barang sudah sampai dan sesuai. Setelah ini pesanan dinyatakan selesai.',
+		notYet: 'Belum',
+		receivedDone: 'Terima kasih! Pesanan selesai.',
+		preparingPickup: 'Pesanan sedang disiapkan. Datang ke toko sesuai jam buka.',
+		shippedText: 'Paket sedang dalam perjalanan. Tekan "Pesanan Diterima" setelah paket sampai.',
+		pickedUpText: 'Pesanan sudah diambil. Tekan "Pesanan Diterima" kalau semuanya sesuai.',
+		deliveredText: (date: string) =>
+			`Paket sudah sampai. Tekan "Pesanan Diterima", atau pesanan selesai otomatis ${date}.`,
+		completedText: 'Pesanan selesai. Terima kasih sudah berbelanja!',
+		pickupEvents: {
+			PROCESSING: {
+				title: 'Pesanan disiapkan',
+				text: 'Penjual sedang menyiapkan pesananmu untuk diambil.'
+			},
+			DELIVERED: { title: 'Pesanan diambil', text: 'Pesanan sudah diambil di toko.' }
+		},
 		events: {
 			PENDING_PAYMENT: { title: 'Pesanan dibuat', text: 'Pesanan dibuat dan menunggu pembayaran.' },
 			PAID: { title: 'Pembayaran diterima', text: 'Pembayaran sudah kami terima.' },

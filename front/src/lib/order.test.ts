@@ -35,6 +35,18 @@ describe('orderSteps', () => {
 		expect(s[1].at).toBe(base.paid_at);
 	});
 
+	it('takes the delivery time from the order when the shopper confirmed from shipped', () => {
+		const s = orderSteps({
+			...base,
+			status: 'COMPLETED',
+			delivered_at: '2026-12-29T08:00:00Z',
+			completed_at: '2026-12-29T08:00:00Z',
+			history: [...base.history, { status: 'COMPLETED', at: '2026-12-29T08:00:00Z' }]
+		});
+		expect(s.map((x) => x.done)).toEqual([true, true, true, true, true]);
+		expect(s[3].at).toBe('2026-12-29T08:00:00Z');
+	});
+
 	it('keeps only what a closed order reached', () => {
 		const s = orderSteps({
 			...base,

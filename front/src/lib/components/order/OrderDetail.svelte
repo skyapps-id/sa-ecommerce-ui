@@ -3,6 +3,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import { codeMessage, type Order, type OrderItem } from '@sa-ecommerce/api';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import Copy from '@lucide/svelte/icons/copy';
 	import CircleCheckBig from '@lucide/svelte/icons/circle-check-big';
 	import Clock from '@lucide/svelte/icons/clock';
 	import CreditCard from '@lucide/svelte/icons/credit-card';
@@ -27,8 +28,8 @@
 		order: Order;
 		/** Opened without an account: only this browser can open it again. */
 		guest: boolean;
-		/** The page's form result (pay or cancel). */
-		form: { code?: string; cancelled?: boolean } | null | undefined;
+		/** The page's form result (pay, cancel or complete). */
+		form: { code?: string; cancelled?: boolean; completed?: boolean } | null | undefined;
 		/** Where "back" goes; none on the guest page. */
 		backHref?: string;
 	}
@@ -54,6 +55,59 @@
 			? order.courier_name
 			: `${order.courier_name} ${order.service_name}`.trim()
 	);
+
+	const canReceive = $derived(order.status === 'SHIPPED' || order.status === 'DELIVERED');
+	/** A pick-up order is prepared and collected, not packed and delivered. */
+	function eventText(status: Order['status']) {
+		if (order.is_pickup && (status === 'PROCESSING' || status === 'DELIVERED')) {
+			return m.pickupEvents[status];
+		}
+		return m.events[status];
+	}
+	// The worker completes a delivered order three days later (server RFC 0004 §4).
+	const autoCompleteOn = $derived(
+		order.delivered_at
+			? formatDateTime(
+					new Date(new Date(order.delivered_at).getTime() + 3 * 86_400_000).toISOString(),
+					locale
+				)
+			: ''
+	);
+	const statusText = $derived.by(() => {
+		switch (order.status) {
+			case 'PROCESSING':
+				return order.is_pickup
+					? m.preparingPickup
+					: order.shipping_etd
+						? m.etdText(order.shipping_etd)
+						: courier;
+			case 'SHIPPED':
+				return m.shippedText;
+			case 'DELIVERED':
+				return order.is_pickup ? m.pickedUpText : m.deliveredText(autoCompleteOn);
+			case 'COMPLETED':
+				return m.completedText;
+			default:
+				return order.is_pickup
+					? `${m.pickupText} ${m.pickupReady}`
+					: order.shipping_etd
+						? m.etdText(order.shipping_etd)
+						: courier;
+		}
+	});
+
+	let confirmReceive = $state(false);
+	let receiving = $state(false);
+	let copied = $state(false);
+	async function copyTracking(no: string) {
+		try {
+			await navigator.clipboard.writeText(no);
+			copied = true;
+			setTimeout(() => (copied = false), 2000);
+		} catch {
+			// Clipboard refused: the number stays visible to copy by hand.
+		}
+	}
 
 	function stepLabel(key: StepKey): string {
 		return key === 'paid' ? m.steps.paid(formatRupiah(order.total)) : m.steps[key];
@@ -81,6 +135,9 @@
 
 {#if form?.cancelled}
 	<p role="status" class="sr-only">{m.cancelled}</p>
+{/if}
+{#if form?.completed}
+	<p role="status" class="sr-only">{m.receivedDone}</p>
 {/if}
 
 <div class="space-y-3">
@@ -113,7 +170,8 @@
 						pending ? 'text-promo' : closed ? 'text-muted-foreground' : 'text-primary'
 					)}
 				>
-					{m.headline[order.status]}
+					{(order.is_pickup && m.pickupHeadline[order.status as keyof typeof m.pickupHeadline]) ||
+						m.headline[order.status]}
 				</p>
 			</div>
 		</div>
@@ -257,24 +315,43 @@
 						<Info class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
 						<span>
 							{#if order.status === 'PAID'}<span class="block font-medium">{m.paidText}</span>{/if}
-							<span class="block text-muted-foreground">
-								{order.is_pickup
-									? `${m.pickupText} ${order.status === 'PAID' ? m.pickupReady : ''}`
-									: order.shipping_etd
-										? m.etdText(order.shipping_etd)
-										: courier}
+							<span
+								class={order.status === 'PAID'
+									? 'block text-muted-foreground'
+									: 'block font-medium'}
+							>
+								{statusText}
 							</span>
 						</span>
 					</p>
-					<Button
-						type="button"
-						variant="outline"
-						class="shrink-0 bg-card"
-						onclick={refresh}
-						disabled={refreshing}
-					>
-						<RefreshCw class={refreshing ? 'animate-spin' : ''} aria-hidden="true" />{m.refresh}
-					</Button>
+					<div class="flex shrink-0 flex-col gap-2 sm:w-56">
+						{#if canReceive}
+							<!-- Without JavaScript the form completes at once. -->
+							<form
+								method="post"
+								action="?/complete"
+								onsubmit={(e) => {
+									e.preventDefault();
+									confirmReceive = true;
+								}}
+							>
+								<Button type="submit" class="w-full">
+									<PackageCheck aria-hidden="true" />{m.received}
+								</Button>
+							</form>
+						{/if}
+						{#if order.status !== 'COMPLETED'}
+							<Button
+								type="button"
+								variant="outline"
+								class="w-full bg-card"
+								onclick={refresh}
+								disabled={refreshing}
+							>
+								<RefreshCw class={refreshing ? 'animate-spin' : ''} aria-hidden="true" />{m.refresh}
+							</Button>
+						{/if}
+					</div>
 				</div>
 			{/if}
 		</div>
@@ -328,7 +405,29 @@
 						{/if}
 					</p>
 				</div>
-				{#if !order.is_pickup && !closed}
+				{#if order.shipment?.tracking_no}
+					<div class="mt-2 flex items-center gap-1 text-sm">
+						<span class="text-muted-foreground">{m.trackingNo}</span>
+						<span class="font-mono font-semibold tracking-wide">{order.shipment.tracking_no}</span>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							class="size-9 text-muted-foreground"
+							aria-label={m.copy}
+							onclick={() => copyTracking(order.shipment!.tracking_no)}
+						>
+							{#if copied}
+								<CircleCheckBig class="text-primary" aria-hidden="true" />
+							{:else}
+								<Copy aria-hidden="true" />
+							{/if}
+						</Button>
+						<span class="sr-only" aria-live="polite">{copied ? m.copied : ''}</span>
+					</div>
+				{:else if order.shipment}
+					<p class="mt-1 text-xs text-muted-foreground">{m.storeCourierNoTracking}</p>
+				{:else if !order.is_pickup && !closed && order.status !== 'COMPLETED'}
 					<p class="mt-1 text-xs text-muted-foreground">{m.trackingSoon}</p>
 				{/if}
 				<ol class="mt-4">
@@ -351,14 +450,14 @@
 								</time>
 								<div class="min-w-0">
 									<p class={cn('font-medium', i === 0 && 'text-primary')}>
-										{m.events[e.status].title}
+										{eventText(e.status).title}
 									</p>
 									<p class={i === 0 ? 'text-primary/80' : 'text-muted-foreground'}>
 										{e.status === 'PAID' && method
 											? `${m.events.PAID.text} (${method})`
 											: e.status === 'SHIPPED' && !order.is_pickup
-												? `${m.events.SHIPPED.text} ${courier}`
-												: m.events[e.status].text}
+												? `${m.events.SHIPPED.text} ${courier}${order.shipment?.tracking_no ? ` · ${order.shipment.tracking_no}` : ''}`
+												: eventText(e.status).text}
 									</p>
 								</div>
 							</div>
@@ -515,6 +614,42 @@
 				>
 					{#if cancelling}<LoaderCircle class="animate-spin" aria-hidden="true" />{m.cancelling}
 					{:else}{m.cancel}{/if}
+				</Button>
+			</AlertDialog.Footer>
+		</form>
+	</AlertDialog.Content>
+</AlertDialog.Root>
+
+<AlertDialog.Root
+	bind:open={
+		() => confirmReceive,
+		(open) => {
+			if (!receiving) confirmReceive = open;
+		}
+	}
+>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>{m.receivedTitle}</AlertDialog.Title>
+			<AlertDialog.Description>{m.receivedText}</AlertDialog.Description>
+		</AlertDialog.Header>
+		<form
+			method="post"
+			action="?/complete"
+			{@attach enhance(() => {
+				receiving = true;
+				return async ({ update }) => {
+					await update();
+					receiving = false;
+					confirmReceive = false;
+				};
+			})}
+		>
+			<AlertDialog.Footer>
+				<AlertDialog.Cancel disabled={receiving}>{m.notYet}</AlertDialog.Cancel>
+				<Button type="submit" disabled={receiving}>
+					{#if receiving}<LoaderCircle class="animate-spin" aria-hidden="true" />{m.receiving}
+					{:else}{m.received}{/if}
 				</Button>
 			</AlertDialog.Footer>
 		</form>

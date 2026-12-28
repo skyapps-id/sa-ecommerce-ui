@@ -410,6 +410,10 @@ export const en: Messages = {
 			EXPIRED: 'Order expired',
 			CANCELLED: 'Order cancelled'
 		},
+		pickupHeadline: {
+			PROCESSING: 'Your order is being prepared',
+			DELIVERED: 'Your order was collected'
+		},
 		progress: 'Order progress',
 		steps: {
 			placed: 'Order Placed',
@@ -429,7 +433,30 @@ export const en: Messages = {
 		addressTitle: 'Delivery Address',
 		pickupTitle: 'Pick-up Location',
 		historyTitle: 'Order history',
-		trackingSoon: 'The tracking number shows here once the order ships.',
+		trackingSoon: 'The tracking number appears here once the order ships.',
+		trackingNo: 'Tracking No.',
+		copy: 'Copy tracking number',
+		copied: 'Tracking number copied.',
+		storeCourierNoTracking: 'Delivered by the store courier, no tracking number.',
+		received: 'Order Received',
+		receiving: 'Saving…',
+		receivedTitle: 'Have you received this order?',
+		receivedText: 'Make sure every item arrived as ordered. The order is then completed.',
+		notYet: 'Not yet',
+		receivedDone: 'Thank you! The order is completed.',
+		preparingPickup: 'Your order is being prepared. Come to the store during opening hours.',
+		shippedText: 'Your parcel is on its way. Press "Order Received" once it arrives.',
+		pickedUpText: 'You collected the order. Press "Order Received" if everything is right.',
+		deliveredText: (date: string) =>
+			`Your parcel has arrived. Press "Order Received", or the order completes by itself on ${date}.`,
+		completedText: 'Order completed. Thank you for shopping with us!',
+		pickupEvents: {
+			PROCESSING: {
+				title: 'Being prepared',
+				text: 'The seller is preparing your order for pick-up.'
+			},
+			DELIVERED: { title: 'Collected', text: 'The order was collected at the store.' }
+		},
 		events: {
 			PENDING_PAYMENT: { title: 'Order placed', text: 'The order was placed and awaits payment.' },
 			PAID: { title: 'Payment received', text: 'We have received your payment.' },

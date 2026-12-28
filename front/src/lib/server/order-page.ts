@@ -23,7 +23,7 @@ export async function loadOrder(event: OrderEvent) {
 	}
 }
 
-function failure(e: unknown, action: 'pay' | 'cancel') {
+function failure(e: unknown, action: 'pay' | 'cancel' | 'complete') {
 	if (!(e instanceof ApiError)) throw e;
 	return fail(e.status >= 400 && e.status < 500 ? e.status : 503, { action, code: e.code });
 }
@@ -51,5 +51,15 @@ export const orderActions = {
 			return failure(e, 'cancel');
 		}
 		return { action: 'cancel' as const, cancelled: true };
+	},
+	/** The shopper confirms the order arrived. */
+	complete: async (event: OrderEvent) => {
+		const { params, cookies } = event;
+		try {
+			await customerApi(event).orders.complete(params.no, orderToken(cookies, params.no));
+		} catch (e) {
+			return failure(e, 'complete');
+		}
+		return { action: 'complete' as const, completed: true };
 	}
 };

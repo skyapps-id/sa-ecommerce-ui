@@ -1150,6 +1150,537 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List orders (admin) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description One status */
+                    status?: "PENDING_PAYMENT" | "PAID" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
+                    /** @description Only orders waiting for a refund */
+                    needs_refund?: boolean;
+                    /** @description Order number, contact name, email, phone or tracking number */
+                    q?: string;
+                    /** @description Placed on or after this day (YYYY-MM-DD, WIB) */
+                    from?: string;
+                    /** @description Placed on or before this day (YYYY-MM-DD, WIB) */
+                    to?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminOrderListResponse"];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{order_no}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an order (admin) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminOrderResponse"];
+                        };
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{order_no}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an order (admin)
+         * @description Unpaid: the reservation is released. Paid or processing: the order is flagged for a refund, and the items go back on hand when restock is true.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            /** @description Reason */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminCancelOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminOrderResponse"];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED: reason */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{order_no}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark an order delivered
+         * @description SHIPPED → DELIVERED, or a pick-up order collected (PROCESSING → DELIVERED). It completes by itself after 3 days.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminOrderResponse"];
+                        };
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{order_no}/process": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start processing a paid order
+         * @description PAID → PROCESSING: the order is being packed (or prepared for pick-up).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminOrderResponse"];
+                        };
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{order_no}/refund-done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a refund done
+         * @description Clears the "needs refund" flag once the money went back to the shopper.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            /** @description How it was refunded */
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RefundDoneRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminOrderResponse"];
+                        };
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION: no refund pending */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{order_no}/ship": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ship an order
+         * @description PROCESSING → SHIPPED with the courier's tracking number (optional for the store's own courier). Not for pick-up orders.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            /** @description Tracking number */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ShipOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminOrderResponse"];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED: tracking_no */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{order_no}/shipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Correct the tracking number
+         * @description Only while the order is shipped.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            /** @description Tracking number */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTrackingRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminOrderResponse"];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED: tracking_no */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/products": {
         parameters: {
             query?: never;
@@ -2511,6 +3042,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{order_no}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm an order was received
+         * @description The shopper confirms a shipped or delivered order arrived; it is then completed.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The order's access token (guest) */
+                    "X-Order-Token"?: string;
+                };
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["OrderResponse"];
+                        };
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{order_no}/pay": {
         parameters: {
             query?: never;
@@ -2921,6 +3517,81 @@ export interface components {
             updated_at?: string;
             village?: string;
         };
+        AdminCancelOrderRequest: {
+            /** @example Stok rusak */
+            reason: string;
+            /** @description Restock puts a paid order's items back on hand. */
+            restock?: boolean;
+        };
+        AdminOrderHistoryResponse: {
+            /**
+             * @description Actor is system, customer or admin.
+             * @enum {string}
+             */
+            actor?: "system" | "customer" | "admin";
+            actor_id?: string;
+            created_at?: string;
+            from_status?: string;
+            note?: string;
+            to_status?: string;
+        };
+        AdminOrderListResponse: {
+            /** @description Counts has every status, whatever the filter. */
+            counts?: {
+                [key: string]: number;
+            };
+            list?: components["schemas"]["AdminOrderResponse"][];
+            /** @description NeedsRefund counts orders waiting for a refund. */
+            needs_refund?: number;
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        AdminOrderResponse: {
+            address?: components["schemas"]["OrderAddressResponse"];
+            admin_history?: components["schemas"]["AdminOrderHistoryResponse"][];
+            cancel_reason?: string;
+            cancelled_at?: string;
+            completed_at?: string;
+            contact_name?: string;
+            courier_code?: string;
+            courier_name?: string;
+            created_at?: string;
+            customer_id?: string;
+            /** @description DeliveredAt is also when a pick-up order was collected. */
+            delivered_at?: string;
+            discount?: string;
+            email?: string;
+            expires_at?: string;
+            /** @description History is every status the order has had, oldest first. */
+            history?: components["schemas"]["OrderHistoryResponse"][];
+            /** @description IsPickup: the shopper collects the order at the store. */
+            is_pickup?: boolean;
+            items?: components["schemas"]["OrderItemResponse"][];
+            /** @description NeedsRefund: money was received that must go back. */
+            needs_refund?: boolean;
+            /** @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking. */
+            next_actions?: string[];
+            note?: string;
+            /** @example SA-261228-7KQ2M */
+            order_no?: string;
+            paid_at?: string;
+            /** @description Payment is the latest attempt, if any. */
+            payment?: components["schemas"]["PaymentResponse"];
+            phone?: string;
+            /** @description Pickup is where to collect a pick-up order (the store's current details); only on the order page. */
+            pickup?: components["schemas"]["PickupResponse"];
+            processing_at?: string;
+            service_code?: string;
+            service_name?: string;
+            shipment?: components["schemas"]["ShipmentResponse"];
+            shipped_at?: string;
+            shipping_cost?: string;
+            shipping_etd?: string;
+            /** @enum {string} */
+            status?: "PENDING_PAYMENT" | "PAID" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
+            subtotal?: string;
+            total?: string;
+            total_weight_gram?: number;
+        };
         AdminResponse: {
             email?: string;
             id?: string;
@@ -3207,11 +3878,15 @@ export interface components {
         };
         OrderResponse: {
             address?: components["schemas"]["OrderAddressResponse"];
+            cancel_reason?: string;
             cancelled_at?: string;
+            completed_at?: string;
             contact_name?: string;
             courier_code?: string;
             courier_name?: string;
             created_at?: string;
+            /** @description DeliveredAt is also when a pick-up order was collected. */
+            delivered_at?: string;
             discount?: string;
             email?: string;
             expires_at?: string;
@@ -3229,8 +3904,11 @@ export interface components {
             phone?: string;
             /** @description Pickup is where to collect a pick-up order (the store's current details); only on the order page. */
             pickup?: components["schemas"]["PickupResponse"];
+            processing_at?: string;
             service_code?: string;
             service_name?: string;
+            shipment?: components["schemas"]["ShipmentResponse"];
+            shipped_at?: string;
             shipping_cost?: string;
             shipping_etd?: string;
             /** @enum {string} */
@@ -3493,6 +4171,10 @@ export interface components {
             sku?: string;
             weight_gram?: number;
         };
+        RefundDoneRequest: {
+            /** @example Transfer BCA 28/12 */
+            note?: string;
+        };
         RegionListResponse: {
             list?: components["schemas"]["RegionResponse"][];
         };
@@ -3520,6 +4202,24 @@ export interface components {
             name: string;
             password: string;
             phone?: string;
+        };
+        ShipOrderRequest: {
+            note?: string;
+            /**
+             * @description TrackingNo is required unless the store's own courier delivers.
+             * @example KLT2612280001
+             */
+            tracking_no?: string;
+        };
+        ShipmentResponse: {
+            courier_code?: string;
+            courier_name?: string;
+            service_name?: string;
+            /**
+             * @description TrackingNo may be empty for the store's own courier.
+             * @example KLT2612280001
+             */
+            tracking_no?: string;
         };
         ShippingOptionResponse: {
             /** @example kilat */
@@ -3636,6 +4336,9 @@ export interface components {
         };
         SuccessResponse: {
             data?: unknown;
+        };
+        UpdateTrackingRequest: {
+            tracking_no?: string;
         };
     };
     responses: never;

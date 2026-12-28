@@ -39,6 +39,12 @@
 		queryFn: () => api.admin.categories.list({ page: 1, limit: 1 })
 	}));
 
+	// Only the counts are needed: one row is enough.
+	const ordersQ = createQuery(() => ({
+		queryKey: ['orders', 'list', { counts: true }],
+		queryFn: () => api.admin.orders.list({ limit: 1 })
+	}));
+
 	const draftQ = createQuery(() => ({
 		queryKey: ['products', 'list', { status: 'draft', page: 1, limit: PAGE }],
 		queryFn: () => api.admin.products.list({ status: 'draft', page: 1, limit: PAGE })
@@ -96,9 +102,10 @@
 			label: md.newOrders,
 			icon: ShoppingBagIcon,
 			tone: 'bg-chart-3/10 text-chart-3',
-			value: null,
-			loading: false,
-			note: md.availableLater
+			value: ordersQ.data ? String(ordersQ.data.counts.PAID ?? 0) : null,
+			loading: ordersQ.isPending,
+			note: md.newOrdersNote,
+			href: '/orders?status=PAID'
 		}
 	]);
 

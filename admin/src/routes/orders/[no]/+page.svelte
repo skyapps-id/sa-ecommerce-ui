@@ -1,0 +1,506 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
+	import { toast } from 'svelte-sonner';
+	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
+	import BanIcon from '@lucide/svelte/icons/ban';
+	import CopyIcon from '@lucide/svelte/icons/copy';
+	import ImageIcon from '@lucide/svelte/icons/image';
+	import MapPinIcon from '@lucide/svelte/icons/map-pin';
+	import PackageCheckIcon from '@lucide/svelte/icons/package-check';
+	import PackageOpenIcon from '@lucide/svelte/icons/package-open';
+	import PencilIcon from '@lucide/svelte/icons/pencil';
+	import ReceiptIcon from '@lucide/svelte/icons/receipt';
+	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+	import TruckIcon from '@lucide/svelte/icons/truck';
+	import type { AdminOrder } from '@sa-ecommerce/api';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import CancelOrderDialog from '#lib/components/orders/CancelOrderDialog.svelte';
+	import RefundDialog from '#lib/components/orders/RefundDialog.svelte';
+	import TrackingDialog from '#lib/components/orders/TrackingDialog.svelte';
+	import { api, errorMessage } from '#lib/api.js';
+	import { formatDateTime, formatRupiah } from '#lib/format.js';
+	import { itemCount, statusVariant } from '#lib/orders.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+
+	const m = $derived(t());
+	const mo = $derived(m.orders);
+
+	const no = $derived(page.params.no ?? '');
+	const queryClient = useQueryClient();
+
+	const orderQ = createQuery(() => ({
+		queryKey: ['orders', 'detail', no],
+		queryFn: () => api.admin.orders.get(no)
+	}));
+	const order = $derived(orderQ.data);
+
+	function updated(o: AdminOrder) {
+		queryClient.setQueryData(['orders', 'detail', no], o);
+		queryClient.invalidateQueries({ queryKey: ['orders', 'list'] });
+	}
+
+	// Process, deliver and collect only need a yes: one confirm dialog serves them.
+	type Step = 'process' | 'deliver' | 'collect';
+	let confirmStep = $state<Step | null>(null);
+	let confirmOpen = $state(false);
+	let shipOpen = $state(false);
+	let trackingMode = $state<'ship' | 'edit'>('ship');
+	let cancelOpen = $state(false);
+	let refundOpen = $state(false);
+
+	const step = createMutation(() => ({
+		mutationFn: (s: Step) =>
+			s === 'process' ? api.admin.orders.process(no) : api.admin.orders.deliver(no),
+		onSuccess: (o, s) => {
+			toast.success(mo.done[s]);
+			confirmOpen = false;
+			updated(o);
+		},
+		onError: (e) => {
+			confirmOpen = false;
+			toast.error(errorMessage(e));
+			orderQ.refetch();
+		}
+	}));
+
+	function ask(s: Step) {
+		confirmStep = s;
+		confirmOpen = true;
+	}
+
+	const can = (o: AdminOrder, a: AdminOrder['next_actions'][number]) => o.next_actions.includes(a);
+
+	/** In the history a payment reads "paid", not "to process". */
+	const historyText = (o: AdminOrder, s: AdminOrder['status']) =>
+		s === 'PAID' ? mo.paidEvent : statusText(o, s);
+
+	const statusText = (o: Pick<AdminOrder, 'status' | 'is_pickup'>, s = o.status) =>
+		(o.is_pickup && mo.pickupStatus[s as keyof typeof mo.pickupStatus]) || mo.status[s];
+
+	const confirmText = $derived(
+		confirmStep === 'process'
+			? { title: mo.confirmProcess, text: mo.confirmProcessText }
+			: confirmStep === 'collect'
+				? { title: mo.confirmCollect, text: mo.confirmCollectText }
+				: { title: mo.confirmDeliver, text: mo.confirmDeliverText }
+	);
+
+	const nextStep = $derived.by(() => {
+		const o = order;
+		if (!o) return '';
+		switch (o.status) {
+			case 'PAID':
+			case 'SHIPPED':
+			case 'PENDING_PAYMENT':
+				return mo.nextStep[o.status];
+			case 'PROCESSING':
+				return o.is_pickup
+					? mo.nextStep.PROCESSING_PICKUP
+					: o.courier_code === 'store'
+						? mo.nextStep.PROCESSING_STORE
+						: mo.nextStep.PROCESSING;
+			case 'DELIVERED':
+				return mo.nextStep.DELIVERED(mo.completeAfterDays);
+			default:
+				return '';
+		}
+	});
+
+	// The server writes system notes as "kind: detail"; the kind is already the row's title.
+	// Notes the row's title already says are hidden; payment notes keep the invoice.
+	const SILENT_NOTES = new Set(['received', 'completed automatically', 'not paid in time']);
+	const noteText = (note: string) =>
+		SILENT_NOTES.has(note)
+			? ''
+			: note.replace(/^(tracking number|refund done|needs refund|paid|paid after expiry): ?/, '');
+
+	const history = $derived([...(order?.admin_history ?? [])].reverse());
+
+	const grams = (g: number) =>
+		g >= 1000
+			? `${new Intl.NumberFormat(locale.current === 'en' ? 'en-GB' : 'id-ID', { maximumFractionDigits: 2 }).format(g / 1000)} kg`
+			: `${g} g`;
+
+	async function copy(text: string) {
+		try {
+			await navigator.clipboard.writeText(text);
+			toast.success(mo.copied);
+		} catch {
+			toast.error(text);
+		}
+	}
+</script>
+
+<Button href="/orders" variant="ghost" size="sm" class="-ml-2 w-fit">
+	<ArrowLeftIcon aria-hidden="true" />
+	{mo.title}
+</Button>
+
+{#if orderQ.isPending}
+	<Skeleton class="h-8 w-64" />
+	<Skeleton class="h-96 w-full" />
+{:else if orderQ.isError}
+	<div class="rounded-lg border py-10 text-center">
+		<p class="text-destructive">{errorMessage(orderQ.error)}</p>
+		<Button variant="outline" size="sm" class="mt-3" href="/orders">{mo.backToList}</Button>
+	</div>
+{:else if order}
+	<PageHeader
+		title={order.order_no}
+		description={mo.subtitle(formatDateTime(order.created_at, locale.current))}
+	>
+		{#snippet actions()}
+			<div class="flex flex-wrap justify-end gap-2">
+				{#if can(order, 'cancel')}
+					<Button
+						variant="outline"
+						class="text-destructive hover:text-destructive"
+						onclick={() => (cancelOpen = true)}
+					>
+						<BanIcon aria-hidden="true" />
+						{mo.actions.cancel}
+					</Button>
+				{/if}
+				{#if can(order, 'edit_tracking')}
+					<Button
+						variant="outline"
+						onclick={() => {
+							trackingMode = 'edit';
+							shipOpen = true;
+						}}
+					>
+						<PencilIcon aria-hidden="true" />
+						{mo.actions.edit_tracking}
+					</Button>
+				{/if}
+				{#if can(order, 'refund_done')}
+					<Button variant="outline" onclick={() => (refundOpen = true)}>
+						<ReceiptIcon aria-hidden="true" />
+						{mo.actions.refund_done}
+					</Button>
+				{/if}
+				{#if can(order, 'process')}
+					<Button onclick={() => ask('process')}>
+						<PackageOpenIcon aria-hidden="true" />
+						{mo.actions.process}
+					</Button>
+				{/if}
+				{#if can(order, 'ship')}
+					<Button
+						onclick={() => {
+							trackingMode = 'ship';
+							shipOpen = true;
+						}}
+					>
+						<TruckIcon aria-hidden="true" />
+						{mo.actions.ship}
+					</Button>
+				{/if}
+				{#if can(order, 'deliver')}
+					<Button onclick={() => ask(order.is_pickup ? 'collect' : 'deliver')}>
+						<PackageCheckIcon aria-hidden="true" />
+						{order.is_pickup ? mo.actions.collect : mo.actions.deliver}
+					</Button>
+				{/if}
+			</div>
+		{/snippet}
+	</PageHeader>
+
+	<div class="flex flex-wrap items-center gap-2" aria-live="polite">
+		<Badge variant={statusVariant(order.status)}>{statusText(order)}</Badge>
+		{#if order.needs_refund}
+			<Badge variant="destructive">{mo.needsRefund}</Badge>
+		{/if}
+		{#if nextStep}
+			<span class="text-sm text-muted-foreground">{nextStep}</span>
+		{/if}
+	</div>
+
+	{#if order.needs_refund}
+		<div
+			class="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4"
+			role="status"
+		>
+			<TriangleAlertIcon class="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
+			<div>
+				<p class="font-medium text-destructive">{mo.refundBanner}</p>
+				<p class="mt-0.5 text-sm text-muted-foreground">{mo.refundBannerText}</p>
+			</div>
+		</div>
+	{/if}
+
+	<div class="grid gap-4 lg:grid-cols-3">
+		<div class="space-y-4 lg:col-span-2">
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>{mo.itemsTitle}</Card.Title>
+					<Card.Description>
+						{mo.itemCount(itemCount(order))} · {mo.weight(grams(order.total_weight_gram))}
+					</Card.Description>
+				</Card.Header>
+				<Card.Content>
+					<ul class="divide-y">
+						{#each order.items as it (it.variant_id)}
+							<li class="flex gap-3 py-3 first:pt-0">
+								<div
+									class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted"
+								>
+									{#if it.image_url}
+										<img
+											src={it.image_url}
+											alt=""
+											class="size-full bg-white object-cover"
+											loading="lazy"
+										/>
+									{:else}
+										<ImageIcon class="size-4 text-muted-foreground" aria-hidden="true" />
+									{/if}
+								</div>
+								<div class="min-w-0 flex-1">
+									<p class="font-medium">{it.product_name}</p>
+									<p class="text-xs text-muted-foreground">
+										{#if it.variant_label}{it.variant_label} ·
+										{/if}<span class="font-mono">{it.sku}</span>
+									</p>
+									<p class="mt-1 text-sm text-muted-foreground tabular-nums">
+										{it.quantity} × {formatRupiah(it.price)}
+									</p>
+								</div>
+								<p class="font-medium whitespace-nowrap tabular-nums">
+									{formatRupiah(it.line_total)}
+								</p>
+							</li>
+						{/each}
+					</ul>
+					<dl class="mt-2 space-y-1.5 border-t pt-3 text-sm">
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">{mo.subtotal}</dt>
+							<dd class="tabular-nums">{formatRupiah(order.subtotal)}</dd>
+						</div>
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">{mo.shippingCost}</dt>
+							<dd class="tabular-nums">{formatRupiah(order.shipping_cost)}</dd>
+						</div>
+						{#if Number(order.discount) > 0}
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted-foreground">{mo.discount}</dt>
+								<dd class="tabular-nums">-{formatRupiah(order.discount)}</dd>
+							</div>
+						{/if}
+						<div class="flex justify-between gap-4 border-t pt-2 text-base font-semibold">
+							<dt>{mo.grandTotal}</dt>
+							<dd class="tabular-nums">{formatRupiah(order.total)}</dd>
+						</div>
+					</dl>
+				</Card.Content>
+			</Card.Root>
+
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>{mo.historyTitle}</Card.Title>
+				</Card.Header>
+				<Card.Content>
+					<ol class="relative space-y-4 border-l pl-5">
+						{#each history as h, i (h.created_at + i)}
+							<li class="relative">
+								<span
+									class="absolute top-1.5 -left-[1.6rem] size-2.5 rounded-full ring-4 ring-card {i ===
+									0
+										? 'bg-primary'
+										: 'bg-muted-foreground/40'}"
+									aria-hidden="true"
+								></span>
+								<p class="text-sm font-medium">
+									{#if h.from_status === h.to_status}
+										{h.note.startsWith('needs refund')
+											? mo.historyNote.refund
+											: h.note.startsWith('tracking')
+												? mo.historyNote.tracking
+												: h.note.startsWith('refund done')
+													? mo.actions.refund_done
+													: historyText(order, h.to_status)}
+									{:else}
+										{historyText(order, h.to_status)}
+									{/if}
+								</p>
+								<p class="text-xs text-muted-foreground">
+									{formatDateTime(h.created_at, locale.current)} · {mo.actor[h.actor]}
+								</p>
+								{#if noteText(h.note)}
+									<p class="mt-1 text-sm break-words text-muted-foreground">{noteText(h.note)}</p>
+								{/if}
+							</li>
+						{/each}
+					</ol>
+				</Card.Content>
+			</Card.Root>
+		</div>
+
+		<div class="space-y-4">
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>{mo.buyerTitle}</Card.Title>
+					<Card.Description>{order.customer_id ? mo.member : mo.guest}</Card.Description>
+				</Card.Header>
+				<Card.Content class="text-sm leading-relaxed">
+					<p class="font-medium">{order.contact_name}</p>
+					<p><a href="mailto:{order.email}" class="break-all hover:underline">{order.email}</a></p>
+					<p><a href="tel:{order.phone}" class="hover:underline">{order.phone}</a></p>
+				</Card.Content>
+			</Card.Root>
+
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>{order.is_pickup ? mo.pickupTitle : mo.deliveryTitle}</Card.Title>
+				</Card.Header>
+				<Card.Content class="space-y-3 text-sm">
+					{#if order.is_pickup}
+						{#if order.pickup}
+							<div>
+								<p class="font-medium">{order.pickup.name}</p>
+								<p class="text-muted-foreground">{order.pickup.address}</p>
+								{#if order.pickup.hours}<p class="text-muted-foreground">
+										{order.pickup.hours}
+									</p>{/if}
+							</div>
+						{/if}
+					{:else}
+						{#if order.address}
+							<div>
+								<p class="font-medium">
+									{order.address.recipient_name}
+									<span class="font-normal text-muted-foreground">· {order.address.phone}</span>
+								</p>
+								<p class="text-muted-foreground">
+									{order.address.address_line}, {order.address.village}, {order.address.district},
+									{order.address.city}, {order.address.province}
+									{order.address.postal_code}
+								</p>
+								{#if order.address.note}
+									<p class="mt-1 text-muted-foreground italic">{order.address.note}</p>
+								{/if}
+								{#if order.address.latitude != null && order.address.longitude != null}
+									<a
+										class="mt-1 inline-flex items-center gap-1 text-primary hover:underline"
+										href="https://www.openstreetmap.org/?mlat={order.address.latitude}&mlon={order
+											.address.longitude}#map=18/{order.address.latitude}/{order.address.longitude}"
+										target="_blank"
+										rel="noopener"
+									>
+										<MapPinIcon class="size-3.5" aria-hidden="true" />
+										{mo.openMap}
+									</a>
+								{/if}
+							</div>
+						{/if}
+						<dl class="space-y-1.5 border-t pt-3">
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted-foreground">{mo.courier}</dt>
+								<dd class="text-right">{order.courier_name} · {order.service_name}</dd>
+							</div>
+							{#if order.shipping_etd}
+								<div class="flex justify-between gap-4">
+									<dt class="text-muted-foreground">{mo.etd}</dt>
+									<dd>{mo.etdDays(order.shipping_etd)}</dd>
+								</div>
+							{/if}
+							<div class="flex items-center justify-between gap-4">
+								<dt class="text-muted-foreground">{mo.trackingNo}</dt>
+								<dd class="flex items-center gap-1">
+									{#if order.shipment?.tracking_no}
+										<span class="font-mono">{order.shipment.tracking_no}</span>
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											aria-label={mo.copy}
+											onclick={() => copy(order.shipment!.tracking_no)}
+										>
+											<CopyIcon aria-hidden="true" />
+										</Button>
+									{:else}
+										<span class="text-muted-foreground">{mo.noTracking}</span>
+									{/if}
+								</dd>
+							</div>
+						</dl>
+					{/if}
+				</Card.Content>
+			</Card.Root>
+
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>{mo.paymentTitle}</Card.Title>
+				</Card.Header>
+				<Card.Content>
+					<dl class="space-y-1.5 text-sm">
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">{m.common.status}</dt>
+							<dd>{order.payment ? mo.payment[order.payment.status] : mo.notPaid}</dd>
+						</div>
+						{#if order.payment?.method}
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted-foreground">{mo.method}</dt>
+								<dd class="text-right">
+									{mo.methods[order.payment.method] ?? order.payment.method}
+								</dd>
+							</div>
+						{/if}
+						{#if order.paid_at}
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted-foreground">{mo.paidAt}</dt>
+								<dd>{formatDateTime(order.paid_at, locale.current)}</dd>
+							</div>
+						{/if}
+					</dl>
+				</Card.Content>
+			</Card.Root>
+
+			{#if order.note || order.cancel_reason}
+				<Card.Root>
+					<Card.Content class="space-y-3 text-sm">
+						{#if order.note}
+							<div>
+								<p class="font-medium">{mo.noteTitle}</p>
+								<p class="whitespace-pre-line text-muted-foreground">{order.note}</p>
+							</div>
+						{/if}
+						{#if order.cancel_reason}
+							<div>
+								<p class="font-medium">{mo.cancelReasonTitle}</p>
+								<p class="text-muted-foreground">{order.cancel_reason}</p>
+							</div>
+						{/if}
+					</Card.Content>
+				</Card.Root>
+			{/if}
+		</div>
+	</div>
+
+	<AlertDialog.Root bind:open={confirmOpen}>
+		<AlertDialog.Content>
+			<AlertDialog.Header>
+				<AlertDialog.Title>{confirmText.title}</AlertDialog.Title>
+				<AlertDialog.Description>{confirmText.text}</AlertDialog.Description>
+			</AlertDialog.Header>
+			<AlertDialog.Footer>
+				<AlertDialog.Cancel>{m.common.cancel}</AlertDialog.Cancel>
+				<AlertDialog.Action
+					disabled={step.isPending}
+					onclick={() => confirmStep && step.mutate(confirmStep)}
+				>
+					{step.isPending ? m.common.saving : mo.confirm}
+				</AlertDialog.Action>
+			</AlertDialog.Footer>
+		</AlertDialog.Content>
+	</AlertDialog.Root>
+
+	<TrackingDialog bind:open={shipOpen} {order} mode={trackingMode} onDone={updated} />
+	<CancelOrderDialog bind:open={cancelOpen} {order} onDone={updated} />
+	<RefundDialog bind:open={refundOpen} {order} onDone={updated} />
+{/if}

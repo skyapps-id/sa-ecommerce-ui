@@ -1,6 +1,10 @@
 import type { Request } from './client';
 import type { Locale } from './locale';
 import type {
+	AdminCancelOrderInput,
+	AdminOrder,
+	AdminOrderList,
+	AdminOrderListQuery,
 	CheckoutDestination,
 	CheckoutQuote,
 	Order,
@@ -9,6 +13,7 @@ import type {
 	PickupInfo,
 	PlacedOrder,
 	PlaceOrderInput,
+	ShipOrderInput,
 	ShippingSettings,
 	ShippingSettingsInput
 } from './types';
@@ -67,6 +72,12 @@ export function ordersApi(request: Request) {
 				headers: headers(orderToken),
 				query: { locale }
 			}),
+		/** The shopper confirms a shipped or delivered order arrived; it is completed. */
+		complete: (orderNo: string, orderToken?: string | null) =>
+			request<Order>(`/v1/orders/${enc(orderNo)}/complete`, {
+				method: 'POST',
+				headers: headers(orderToken)
+			}),
 		/** The signed-in customer's orders, newest first; q matches order number or product name. */
 		mine: (opts: { page?: number; limit?: number; tab?: OrderTab; q?: string } = {}) =>
 			request<OrderList>('/v1/account/orders', {
@@ -77,6 +88,36 @@ export function ordersApi(request: Request) {
 					q: opts.q || undefined
 				}
 			})
+	};
+}
+
+export function adminOrdersApi(request: Request) {
+	const path = (no: string, action = '') => `/v1/admin/orders/${enc(no)}${action}`;
+	const post = (no: string, action: string, body?: unknown) =>
+		request<AdminOrder>(path(no, action), { method: 'POST', body });
+	return {
+		list: (q: AdminOrderListQuery = {}) =>
+			request<AdminOrderList>('/v1/admin/orders', {
+				query: {
+					...q,
+					q: q.q || undefined,
+					needs_refund: q.needs_refund ? 'true' : undefined
+				}
+			}),
+		get: (orderNo: string) => request<AdminOrder>(path(orderNo)),
+		/** PAID → PROCESSING. */
+		process: (orderNo: string) => post(orderNo, '/process'),
+		/** PROCESSING → SHIPPED with the tracking number. */
+		ship: (orderNo: string, input: ShipOrderInput) => post(orderNo, '/ship', input),
+		updateTracking: (orderNo: string, trackingNo: string) =>
+			request<AdminOrder>(path(orderNo, '/shipment'), {
+				method: 'PUT',
+				body: { tracking_no: trackingNo }
+			}),
+		/** SHIPPED → DELIVERED, or a pick-up order collected. */
+		deliver: (orderNo: string) => post(orderNo, '/deliver'),
+		cancel: (orderNo: string, input: AdminCancelOrderInput) => post(orderNo, '/cancel', input),
+		refundDone: (orderNo: string, note?: string) => post(orderNo, '/refund-done', { note })
 	};
 }
 

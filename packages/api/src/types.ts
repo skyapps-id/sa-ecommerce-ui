@@ -269,14 +269,28 @@ export interface OrderHistoryEntry {
 	status: OrderStatus;
 	at: string;
 }
+/** The courier carrying the order; tracking_no may be empty for the store's own courier. */
+export type Shipment = Strict<Schemas['ShipmentResponse']>;
 export type Order = Omit<
-	Strict<Schemas['OrderResponse'], 'address' | 'paid_at' | 'cancelled_at' | 'payment'>,
-	'status' | 'items' | 'address' | 'payment' | 'history' | 'pickup'
+	Strict<
+		Schemas['OrderResponse'],
+		| 'address'
+		| 'paid_at'
+		| 'processing_at'
+		| 'shipped_at'
+		| 'delivered_at'
+		| 'completed_at'
+		| 'cancelled_at'
+		| 'payment'
+		| 'shipment'
+	>,
+	'status' | 'items' | 'address' | 'payment' | 'history' | 'pickup' | 'shipment'
 > & {
 	status: OrderStatus;
 	items: OrderItem[];
 	address: OrderAddress | null;
 	payment: OrderPayment | null;
+	shipment: Shipment | null;
 	/** Every status the order has had, oldest first. */
 	history: OrderHistoryEntry[];
 	/** Where to collect a pick-up order; only on the order page. */
@@ -286,6 +300,60 @@ export type OrderTab = 'to_pay' | 'to_ship' | 'to_receive' | 'completed' | 'canc
 /** A page of the shopper's orders, with how many orders sit under every tab. */
 export interface OrderList extends ListResult<Order> {
 	counts: Record<OrderTab, number>;
+}
+
+// Orders (admin)
+
+export type OrderActor = 'system' | 'customer' | 'admin';
+export type AdminOrderAction =
+	| 'process'
+	| 'ship'
+	| 'deliver'
+	| 'cancel'
+	| 'refund_done'
+	| 'edit_tracking';
+/** One history row with who made it and the staff note. */
+export interface AdminOrderHistoryEntry {
+	from_status: OrderStatus | null;
+	to_status: OrderStatus;
+	actor: OrderActor;
+	actor_id: string | null;
+	note: string;
+	created_at: string;
+}
+export type AdminOrder = Order & {
+	customer_id: string | null;
+	/** Money was received that must go back. */
+	needs_refund: boolean;
+	admin_history: AdminOrderHistoryEntry[];
+	/** What the admin may do now; the server decides. */
+	next_actions: AdminOrderAction[];
+};
+export interface AdminOrderListQuery {
+	status?: OrderStatus;
+	needs_refund?: boolean;
+	/** Order number, contact name, email, phone or tracking number. */
+	q?: string;
+	/** YYYY-MM-DD (WIB), inclusive. */
+	from?: string;
+	to?: string;
+	page?: number;
+	limit?: number;
+}
+export interface AdminOrderList extends ListResult<AdminOrder> {
+	/** Every status, whatever the filter. */
+	counts: Record<OrderStatus, number>;
+	needs_refund: number;
+}
+export interface ShipOrderInput {
+	/** Required unless the store's own courier delivers. */
+	tracking_no?: string;
+	note?: string;
+}
+export interface AdminCancelOrderInput {
+	reason: string;
+	/** Put a paid order's items back on hand. */
+	restock?: boolean;
 }
 
 export interface PlacedOrder {

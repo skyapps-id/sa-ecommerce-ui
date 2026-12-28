@@ -1,0 +1,103 @@
+<script lang="ts">
+	import { createMutation } from '@tanstack/svelte-query';
+	import { toast } from 'svelte-sonner';
+	import type { AdminOrder } from '@sa-ecommerce/api';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { api, errorMessage } from '#lib/api.js';
+	import { t } from '#lib/i18n/locale.svelte.js';
+
+	interface Props {
+		open: boolean;
+		order: AdminOrder;
+		onDone: (o: AdminOrder) => void;
+	}
+
+	let { open = $bindable(), order, onDone }: Props = $props();
+
+	const m = $derived(t());
+	const mo = $derived(m.orders);
+
+	let reason = $state('');
+	let restock = $state(true);
+	let touched = $state(false);
+
+	$effect(() => {
+		if (!open) return;
+		reason = '';
+		restock = true;
+		touched = false;
+	});
+
+	const paid = $derived(order.status !== 'PENDING_PAYMENT');
+	const missing = $derived(touched && !reason.trim());
+
+	const cancel = createMutation(() => ({
+		mutationFn: () =>
+			api.admin.orders.cancel(order.order_no, { reason: reason.trim(), restock: paid && restock }),
+		onSuccess: (o) => {
+			toast.success(mo.done.cancel);
+			open = false;
+			onDone(o);
+		},
+		onError: (e) => toast.error(errorMessage(e))
+	}));
+
+	function submit(event: SubmitEvent) {
+		event.preventDefault();
+		touched = true;
+		if (reason.trim()) cancel.mutate();
+	}
+</script>
+
+<Dialog.Root bind:open>
+	<Dialog.Content class="sm:max-w-md">
+		<form onsubmit={submit} class="space-y-4" novalidate>
+			<Dialog.Header>
+				<Dialog.Title>{mo.cancelTitle}</Dialog.Title>
+				<Dialog.Description>{paid ? mo.cancelPaid : mo.cancelUnpaid}</Dialog.Description>
+			</Dialog.Header>
+
+			<div class="space-y-1.5">
+				<Label for="cancel-reason">{mo.cancelReason}</Label>
+				<Textarea
+					id="cancel-reason"
+					bind:value={reason}
+					rows={3}
+					maxlength={300}
+					placeholder={mo.cancelReasonPlaceholder}
+					aria-invalid={missing}
+					aria-describedby={missing ? 'cancel-reason-error' : undefined}
+					onblur={() => (touched = true)}
+				/>
+				{#if missing}
+					<p id="cancel-reason-error" class="text-xs text-destructive">
+						{mo.cancelReasonRequired}
+					</p>
+				{/if}
+			</div>
+
+			{#if paid}
+				<div class="flex items-start justify-between gap-4 rounded-lg border p-3">
+					<div>
+						<Label for="cancel-restock">{mo.restock}</Label>
+						<p class="mt-0.5 text-xs text-muted-foreground">{mo.restockHelp}</p>
+					</div>
+					<Switch id="cancel-restock" bind:checked={restock} />
+				</div>
+			{/if}
+
+			<Dialog.Footer>
+				<Button type="button" variant="outline" onclick={() => (open = false)}>
+					{mo.keep}
+				</Button>
+				<Button type="submit" variant="destructive" disabled={cancel.isPending}>
+					{cancel.isPending ? m.common.saving : mo.cancelConfirm}
+				</Button>
+			</Dialog.Footer>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>

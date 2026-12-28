@@ -1,0 +1,59 @@
+import type { AdminOrder, OrderStatus } from '@sa-ecommerce/api';
+import type { BadgeVariant } from '#lib/components/ui/badge/badge.svelte';
+
+/** Filter chips in workflow order: what needs the admin first. */
+export const STATUS_FILTERS: OrderStatus[] = [
+	'PAID',
+	'PROCESSING',
+	'SHIPPED',
+	'DELIVERED',
+	'COMPLETED',
+	'PENDING_PAYMENT',
+	'CANCELLED',
+	'EXPIRED'
+];
+
+export function isOrderStatus(s: string | null): s is OrderStatus {
+	return s !== null && (STATUS_FILTERS as string[]).includes(s);
+}
+
+/** Badge colour: waiting on the admin stands out, closed orders recede. */
+export function statusVariant(s: OrderStatus): BadgeVariant {
+	switch (s) {
+		case 'PAID':
+			return 'warning';
+		case 'PROCESSING':
+		case 'SHIPPED':
+		case 'DELIVERED':
+			return 'secondary';
+		case 'COMPLETED':
+			return 'success';
+		case 'CANCELLED':
+			return 'destructive';
+		default:
+			return 'muted';
+	}
+}
+
+/** "Kaos Polos" or "Kaos Polos +2", for one line in a table. */
+export function itemsSummary(o: Pick<AdminOrder, 'items'>, more: (n: number) => string): string {
+	const [first, ...rest] = o.items;
+	if (!first) return '-';
+	const name = first.variant_label
+		? `${first.product_name} (${first.variant_label})`
+		: first.product_name;
+	return rest.length ? `${name} ${more(rest.length)}` : name;
+}
+
+export const itemCount = (o: Pick<AdminOrder, 'items'>) =>
+	o.items.reduce((n, it) => n + it.quantity, 0);
+
+/** Tracking numbers in the shape couriers use, as the server cleans them. */
+export function cleanTracking(s: string): string {
+	return s.replace(/\s+/g, '').toUpperCase();
+}
+
+export const TRACKING_PATTERN = /^[A-Z0-9\-/.]{1,50}$/;
+
+/** The store's own courier may ship without a tracking number. */
+export const needsTracking = (o: Pick<AdminOrder, 'courier_code'>) => o.courier_code !== 'store';
