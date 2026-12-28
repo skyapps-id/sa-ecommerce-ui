@@ -1,0 +1,7 @@
+packages:
+  - front
+  - admin
+  - packages/*
+
+allowBuilds:
+  esbuild: true

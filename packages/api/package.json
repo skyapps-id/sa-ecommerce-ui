@@ -1,0 +1,23 @@
+{
+	"name": "@sa-ecommerce/api",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"gen": "swagger2openapi ../../../server/docs/swagger.json -o openapi.json && openapi-typescript openapi.json -o src/schema.d.ts && rm openapi.json",
+		"check": "tsc --noEmit",
+		"test": "vitest --run",
+		"lint": "prettier --check .",
+		"format": "prettier --write ."
+	},
+	"devDependencies": {
+		"openapi-typescript": "^7.13.0",
+		"prettier": "^3.10.3",
+		"swagger2openapi": "^7.0.8",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
+	}
+}
