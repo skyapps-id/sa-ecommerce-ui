@@ -1,25 +1,19 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import GlobeIcon from '@lucide/svelte/icons/globe';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
 	import UserIcon from '@lucide/svelte/icons/user';
-	import { LOCALES } from '@sa-ecommerce/api';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import AccountMenu from './AccountMenu.svelte';
+	import LanguageMenu from './LanguageMenu.svelte';
 	import { SITE } from '#lib/config.js';
-	import { LANGUAGE_NAME } from '#lib/i18n/index.js';
-	import { currentAlternates, currentLocale, href, t } from '#lib/i18n/page.js';
+	import { href, t } from '#lib/i18n/page.js';
 
 	const m = $derived(t().nav);
-	const locale = $derived(currentLocale());
-	// The same page in the other language; the query (search, sort) carries over.
-	const other = $derived(LOCALES.find((l) => l !== locale) ?? locale);
 	const data = $derived(page.data as { customer?: { name: string } | null; cartCount?: number });
 	const customer = $derived(data.customer ?? null);
 	const cartCount = $derived(data.cartCount ?? 0);
-	const otherHref = $derived(`${currentAlternates()[other]}${page.url.search}`);
 </script>
 
 <header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
@@ -47,17 +41,7 @@
 		</form>
 
 		<nav aria-label={m.accountAndCart} class="ml-auto flex items-center gap-1">
-			<Button
-				href={otherHref}
-				variant="ghost"
-				class="h-11 gap-1.5 px-3"
-				hreflang={other}
-				lang={other}
-			>
-				<GlobeIcon aria-hidden="true" />
-				<span class="sr-only">{LANGUAGE_NAME[other]}</span>
-				<span aria-hidden="true" class="text-sm font-semibold uppercase">{other}</span>
-			</Button>
+			<LanguageMenu />
 			<Button
 				href={href('/search')}
 				variant="ghost"
