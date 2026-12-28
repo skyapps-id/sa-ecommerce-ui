@@ -21,6 +21,7 @@
 	import RegionSelect from '#lib/components/settings/RegionSelect.svelte';
 	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
+	import { cn } from '#lib/utils.js';
 	import {
 		errorText,
 		formOf,
@@ -86,8 +87,23 @@
 	/** Field keys of zone i, as the server names them. */
 	const zone = (i: number) => `store_courier.zones[${i}]`;
 
+	// Compared as the server would receive it, so row keys don't count.
+	const savedInput = $derived(
+		settingsQ.data ? JSON.stringify(inputOf(formOf(settingsQ.data))) : ''
+	);
+	const dirty = $derived(!!form && JSON.stringify(inputOf(form)) !== savedInput);
+
+	function discard() {
+		if (!settingsQ.data) return;
+		form = formOf(settingsQ.data);
+		errors = {};
+	}
+
 	const providerName = $derived(settingsQ.data?.provider ?? '');
 	const isSandbox = $derived(providerName === 'sandbox');
+
+	const card = 'overflow-hidden rounded-xl border bg-card';
+	const body = 'p-5 sm:p-6';
 </script>
 
 <PageHeader title={ms.title} description={ms.description} />
@@ -107,7 +123,7 @@
 	</div>
 {:else if form}
 	<form
-		class="mt-6 space-y-6 pb-24"
+		class="mt-6 space-y-6"
 		onsubmit={(e) => {
 			e.preventDefault();
 			if (form) save.mutate(form);
@@ -115,12 +131,34 @@
 		novalidate
 	>
 		<!-- Ship-from address -->
-		<section class="rounded-xl border bg-card p-5 sm:p-6" aria-labelledby="sec-origin">
+		<section class={card} aria-labelledby="sec-origin">
 			{@render heading('sec-origin', MapPinIcon, ms.originTitle, ms.originHelp)}
-			<div class="mt-5 grid gap-4 sm:grid-cols-2">
-				{@render field('origin-contact', ms.contactName, 'origin.contact_name')}
-				{@render field('origin-phone', ms.phone, 'origin.phone')}
-				<div class="space-y-1.5 sm:col-span-2">
+			<div class="{body} grid gap-x-4 gap-y-5 sm:grid-cols-4">
+				<div class="space-y-2 sm:col-span-2">
+					<Label for="origin-contact">{ms.contactName}</Label>
+					<Input
+						id="origin-contact"
+						bind:value={form.origin.contact_name}
+						maxlength={100}
+						autocomplete="name"
+						aria-invalid={!!err('origin.contact_name')}
+					/>
+					{@render fieldError('origin-contact', 'origin.contact_name')}
+				</div>
+				<div class="space-y-2 sm:col-span-2">
+					<Label for="origin-phone">{ms.phone}</Label>
+					<Input
+						id="origin-phone"
+						bind:value={form.origin.phone}
+						type="tel"
+						inputmode="tel"
+						maxlength={20}
+						autocomplete="tel"
+						aria-invalid={!!err('origin.phone')}
+					/>
+					{@render fieldError('origin-phone', 'origin.phone')}
+				</div>
+				<div class="space-y-2 sm:col-span-4">
 					<Label for="origin-region">{ms.region}</Label>
 					<RegionSelect
 						id="origin-region"
@@ -135,29 +173,31 @@
 					/>
 					{@render fieldError('origin-region', 'origin.region_code')}
 				</div>
-				<div class="space-y-1.5 sm:col-span-2">
+				<div class="space-y-2 sm:col-span-3">
 					<Label for="origin-line">{ms.addressLine}</Label>
 					<Input
 						id="origin-line"
 						bind:value={form.origin.address_line}
 						maxlength={200}
+						autocomplete="street-address"
 						aria-invalid={!!err('origin.address_line')}
 					/>
 					{@render fieldError('origin-line', 'origin.address_line')}
 				</div>
-				<div class="space-y-1.5">
+				<div class="space-y-2">
 					<Label for="origin-postal">{ms.postalCode}</Label>
 					<Input
 						id="origin-postal"
 						bind:value={form.origin.postal_code}
 						inputmode="numeric"
 						maxlength={5}
-						class="font-mono"
+						autocomplete="postal-code"
+						class="tabular-nums"
 						aria-invalid={!!err('origin.postal_code')}
 					/>
 					{@render fieldError('origin-postal', 'origin.postal_code')}
 				</div>
-				<div class="sm:col-span-2">
+				<div class="sm:col-span-4">
 					<MapPicker
 						id="origin-pin"
 						bind:latitude={form.origin.latitude}
@@ -171,162 +211,186 @@
 		</section>
 
 		<!-- Carrier couriers -->
-		<section class="rounded-xl border bg-card p-5 sm:p-6" aria-labelledby="sec-couriers">
+		<section class={card} aria-labelledby="sec-couriers">
 			{@render heading('sec-couriers', TruckIcon, ms.couriersTitle, ms.couriersHelp(providerName))}
-			{#if isSandbox}
-				<p
-					class="mt-4 flex items-start gap-2 rounded-md bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300"
-				>
-					<FlaskConicalIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-					<span><strong>{ms.sandbox}.</strong> {ms.sandboxHelp}</span>
-				</p>
-			{/if}
-			<div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-				{#each settingsQ.data?.couriers ?? [] as c (c.code)}
-					<label
-						class="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-primary/5"
+			<div class="{body} space-y-4">
+				{#if isSandbox}
+					<p
+						class="flex items-start gap-2 rounded-md bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300"
 					>
-						<input
-							type="checkbox"
-							class="size-4 accent-primary"
-							checked={form.enabled_couriers.includes(c.code)}
-							onchange={(e) => toggleCourier(c.code, e.currentTarget.checked)}
-						/>
-						<span class="font-medium">{c.name}</span>
-						<span class="ml-auto font-mono text-xs text-muted-foreground">{c.code}</span>
-					</label>
-				{/each}
+						<FlaskConicalIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+						<span><strong>{ms.sandbox}.</strong> {ms.sandboxHelp}</span>
+					</p>
+				{/if}
+				<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+					{#each settingsQ.data?.couriers ?? [] as c (c.code)}
+						<label
+							class="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-primary/5"
+						>
+							<input
+								type="checkbox"
+								class="size-4 shrink-0 accent-primary"
+								checked={form.enabled_couriers.includes(c.code)}
+								onchange={(e) => toggleCourier(c.code, e.currentTarget.checked)}
+							/>
+							<span class="min-w-0 truncate font-medium">{c.name}</span>
+							<span class="ml-auto font-mono text-xs text-muted-foreground">{c.code}</span>
+						</label>
+					{/each}
+				</div>
 			</div>
 		</section>
 
 		<!-- Store courier -->
-		<section class="rounded-xl border bg-card p-5 sm:p-6" aria-labelledby="sec-store">
-			<div class="flex items-start justify-between gap-4">
-				{@render heading('sec-store', BikeIcon, ms.storeTitle, ms.storeHelp)}
-				<div class="flex shrink-0 items-center gap-2">
-					<Label for="store-enabled" class="text-sm">{ms.enabled}</Label>
-					<Switch id="store-enabled" bind:checked={form.store.enabled} />
+		<section class={card} aria-labelledby="sec-store">
+			{@render heading('sec-store', BikeIcon, ms.storeTitle, ms.storeHelp, 'store')}
+			<div class="{body} space-y-6">
+				<div class="grid gap-x-4 gap-y-5 sm:grid-cols-4">
+					<div class="space-y-2 sm:col-span-2">
+						<Label for="store-name">{ms.storeName}</Label>
+						<Input
+							id="store-name"
+							bind:value={form.store.name}
+							maxlength={100}
+							aria-invalid={!!err('store_courier.name')}
+						/>
+						{@render fieldError('store-name', 'store_courier.name')}
+					</div>
+					<div class="space-y-2 sm:col-span-2">
+						<Label for="store-weight">{ms.maxWeight}</Label>
+						<div class="relative">
+							<Input
+								id="store-weight"
+								bind:value={form.store.max_weight_gram}
+								inputmode="numeric"
+								class="pr-16 tabular-nums"
+								aria-describedby="store-weight-help"
+								aria-invalid={!!err('store_courier.max_weight_gram')}
+							/>
+							<span
+								class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground"
+								aria-hidden="true"
+							>
+								{ms.gram}
+							</span>
+						</div>
+						<p id="store-weight-help" class="text-xs text-muted-foreground">{ms.maxWeightHelp}</p>
+						{@render fieldError('store-weight', 'store_courier.max_weight_gram')}
+					</div>
 				</div>
-			</div>
-			<div class="mt-5 grid gap-4 sm:grid-cols-2">
-				<div class="space-y-1.5">
-					<Label for="store-name">{ms.storeName}</Label>
-					<Input
-						id="store-name"
-						bind:value={form.store.name}
-						maxlength={100}
-						aria-invalid={!!err('store_courier.name')}
-					/>
-					{@render fieldError('store-name', 'store_courier.name')}
-				</div>
-				<div class="space-y-1.5">
-					<Label for="store-weight">{ms.maxWeight}</Label>
-					<Input
-						id="store-weight"
-						bind:value={form.store.max_weight_gram}
-						inputmode="numeric"
-						class="font-mono"
-						aria-describedby="store-weight-help"
-						aria-invalid={!!err('store_courier.max_weight_gram')}
-					/>
-					<p id="store-weight-help" class="text-xs text-muted-foreground">{ms.maxWeightHelp}</p>
-					{@render fieldError('store-weight', 'store_courier.max_weight_gram')}
-				</div>
-			</div>
 
-			<div class="mt-6 flex flex-wrap items-end justify-between gap-2">
-				<div>
-					<h3 class="text-sm font-semibold">{ms.zones}</h3>
-					<p class="text-xs text-muted-foreground">{ms.zonesHelp}</p>
-				</div>
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					disabled={form.store.zones.length >= MAX_ZONES}
-					onclick={() => form?.store.zones.push(newZone())}
-				>
-					<PlusIcon aria-hidden="true" />{ms.addZone}
-				</Button>
-			</div>
-			{@render fieldError('store-zones', 'store_courier.zones')}
-
-			{#if form.store.zones.length === 0}
-				<p
-					class="mt-3 rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground"
-				>
-					{ms.noZones}
-				</p>
-			{:else}
-				<ol class="mt-3 space-y-3">
-					{#each form.store.zones as z, i (z.key)}
-						<li class="rounded-lg border bg-muted/20 p-3">
-							<div class="flex items-center justify-between gap-2">
-								<span class="text-xs font-medium text-muted-foreground">
-									{ms.zoneArea}
-									{i + 1}
+				<div class="border-t pt-5">
+					<div class="flex flex-wrap items-start justify-between gap-3">
+						<div class="min-w-0 flex-1 basis-60">
+							<h3 class="text-sm font-semibold">
+								{ms.zones}
+								<span class="ml-1 font-normal text-muted-foreground tabular-nums">
+									({form.store.zones.length})
 								</span>
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
-									class="size-8 text-muted-foreground hover:text-destructive"
-									aria-label={ms.removeZone(i + 1)}
-									onclick={() => form?.store.zones.splice(i, 1)}
-								>
-									<Trash2Icon aria-hidden="true" />
-								</Button>
-							</div>
-							<div class="mt-1">
-								<RegionSelect
-									id="zone-{z.key}"
-									bind:value={z.region_code}
-									invalid={!!err(`${zone(i)}.region_code`)}
-								/>
-								{@render fieldError(`zone-${z.key}-region`, `${zone(i)}.region_code`)}
-							</div>
-							<div class="mt-3 grid grid-cols-2 gap-3 sm:max-w-md">
-								<div class="space-y-1.5">
-									<Label for="zone-{z.key}-price" class="text-xs">{ms.zonePrice}</Label>
-									<Input
-										id="zone-{z.key}-price"
-										bind:value={z.price}
-										inputmode="numeric"
-										placeholder="0"
-										class="font-mono"
-										aria-invalid={!!err(`${zone(i)}.price`)}
+							</h3>
+							<p class="mt-0.5 text-xs text-muted-foreground">{ms.zonesHelp}</p>
+						</div>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							class="max-sm:w-full"
+							disabled={form.store.zones.length >= MAX_ZONES}
+							onclick={() => form?.store.zones.push(newZone())}
+						>
+							<PlusIcon aria-hidden="true" />{ms.addZone}
+						</Button>
+					</div>
+					{@render fieldError('store-zones', 'store_courier.zones')}
+
+					{#if form.store.zones.length === 0}
+						<p
+							class="mt-4 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+						>
+							{ms.noZones}
+						</p>
+					{:else}
+						<ol class="mt-4 space-y-3">
+							{#each form.store.zones as z, i (z.key)}
+								<li class="rounded-lg border bg-muted/30 p-3 sm:p-4">
+									<div class="mb-3 flex items-center justify-between gap-2">
+										<span
+											class="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+										>
+											<span
+												class="grid size-6 place-items-center rounded-full bg-primary/10 text-primary tabular-nums"
+											>
+												{i + 1}
+											</span>
+											{ms.zoneArea}
+										</span>
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon"
+											class="-my-1 size-8 text-muted-foreground hover:text-destructive"
+											aria-label={ms.removeZone(i + 1)}
+											onclick={() => form?.store.zones.splice(i, 1)}
+										>
+											<Trash2Icon aria-hidden="true" />
+										</Button>
+									</div>
+									<RegionSelect
+										id="zone-{z.key}"
+										bind:value={z.region_code}
+										invalid={!!err(`${zone(i)}.region_code`)}
 									/>
-								</div>
-								<div class="space-y-1.5">
-									<Label for="zone-{z.key}-etd" class="text-xs">{ms.zoneEtd}</Label>
-									<Input
-										id="zone-{z.key}-etd"
-										bind:value={z.etd}
-										maxlength={30}
-										placeholder={ms.zoneEtdPlaceholder}
-										aria-invalid={!!err(`${zone(i)}.etd`)}
-									/>
-								</div>
-							</div>
-							{@render fieldError(`zone-${z.key}-price`, `${zone(i)}.price`)}
-							{@render fieldError(`zone-${z.key}-etd`, `${zone(i)}.etd`)}
-						</li>
-					{/each}
-				</ol>
-			{/if}
+									{@render fieldError(`zone-${z.key}-region`, `${zone(i)}.region_code`)}
+									<div class="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
+										<div class="space-y-1.5">
+											<Label for="zone-{z.key}-price" class="text-xs text-muted-foreground">
+												{ms.zonePrice}
+											</Label>
+											<div class="relative">
+												<span
+													class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground"
+													aria-hidden="true"
+												>
+													Rp
+												</span>
+												<Input
+													id="zone-{z.key}-price"
+													bind:value={z.price}
+													inputmode="numeric"
+													placeholder="0"
+													class="pl-9 tabular-nums"
+													aria-invalid={!!err(`${zone(i)}.price`)}
+												/>
+											</div>
+										</div>
+										<div class="space-y-1.5">
+											<Label for="zone-{z.key}-etd" class="text-xs text-muted-foreground">
+												{ms.zoneEtd}
+											</Label>
+											<Input
+												id="zone-{z.key}-etd"
+												bind:value={z.etd}
+												maxlength={30}
+												placeholder={ms.zoneEtdPlaceholder}
+												aria-invalid={!!err(`${zone(i)}.etd`)}
+											/>
+										</div>
+									</div>
+									{@render fieldError(`zone-${z.key}-price`, `${zone(i)}.price`)}
+									{@render fieldError(`zone-${z.key}-etd`, `${zone(i)}.etd`)}
+								</li>
+							{/each}
+						</ol>
+					{/if}
+				</div>
+			</div>
 		</section>
 
 		<!-- Store pick-up -->
-		<section class="rounded-xl border bg-card p-5 sm:p-6" aria-labelledby="sec-pickup">
-			<div class="flex items-start justify-between gap-4">
-				{@render heading('sec-pickup', StoreIcon, ms.pickupTitle, ms.pickupHelp)}
-				<div class="flex shrink-0 items-center gap-2">
-					<Label for="pickup-enabled" class="text-sm">{ms.enabled}</Label>
-					<Switch id="pickup-enabled" bind:checked={form.pickup.enabled} />
-				</div>
-			</div>
-			<div class="mt-5 grid gap-4 sm:grid-cols-2">
-				<div class="space-y-1.5">
+		<section class={card} aria-labelledby="sec-pickup">
+			{@render heading('sec-pickup', StoreIcon, ms.pickupTitle, ms.pickupHelp, 'pickup')}
+			<div class="{body} grid gap-x-4 gap-y-5 sm:grid-cols-2">
+				<div class="space-y-2">
 					<Label for="pickup-name">{ms.pickupName}</Label>
 					<Input
 						id="pickup-name"
@@ -336,7 +400,7 @@
 					/>
 					{@render fieldError('pickup-name', 'pickup.name')}
 				</div>
-				<div class="space-y-1.5">
+				<div class="space-y-2">
 					<Label for="pickup-hours">{ms.pickupHours}</Label>
 					<Input
 						id="pickup-hours"
@@ -347,24 +411,26 @@
 					/>
 					{@render fieldError('pickup-hours', 'pickup.hours')}
 				</div>
-				<div class="space-y-1.5 sm:col-span-2">
+				<div class="space-y-2">
 					<Label for="pickup-address">{ms.pickupAddress}</Label>
 					<Textarea
 						id="pickup-address"
 						bind:value={form.pickup.address}
-						rows={2}
+						rows={3}
 						maxlength={200}
+						class="resize-none"
 						aria-invalid={!!err('pickup.address')}
 					/>
 					{@render fieldError('pickup-address', 'pickup.address')}
 				</div>
-				<div class="space-y-1.5 sm:col-span-2">
+				<div class="space-y-2">
 					<Label for="pickup-instructions">{ms.pickupInstructions}</Label>
 					<Textarea
 						id="pickup-instructions"
 						bind:value={form.pickup.instructions}
-						rows={2}
+						rows={3}
 						maxlength={300}
+						class="resize-none"
 						aria-invalid={!!err('pickup.instructions')}
 					/>
 					{@render fieldError('pickup-instructions', 'pickup.instructions')}
@@ -374,54 +440,73 @@
 
 		<!-- Always in reach on a long page. -->
 		<div
-			class="sticky bottom-0 z-10 -mx-4 flex justify-end border-t bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6"
+			class="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border bg-card/95 p-3 shadow-lg backdrop-blur sm:bottom-4 sm:px-5"
 		>
-			<Button type="submit" disabled={save.isPending} class="max-sm:w-full sm:min-w-40">
-				{save.isPending ? m.common.saving : m.common.save}
-			</Button>
+			<p class="flex min-w-0 flex-1 basis-52 items-center gap-2 text-sm" aria-live="polite">
+				<span
+					class={cn('size-2 shrink-0 rounded-full', dirty ? 'bg-amber-500' : 'bg-emerald-500')}
+					aria-hidden="true"
+				></span>
+				<span class={dirty ? 'font-medium' : 'text-muted-foreground'}>
+					{dirty ? ms.unsaved : ms.upToDate}
+				</span>
+			</p>
+			<div class="flex gap-2 max-sm:w-full">
+				{#if dirty}
+					<Button
+						type="button"
+						variant="ghost"
+						class="max-sm:flex-1"
+						disabled={save.isPending}
+						onclick={discard}
+					>
+						{ms.discard}
+					</Button>
+				{/if}
+				<Button type="submit" disabled={save.isPending || !dirty} class="max-sm:flex-1 sm:min-w-32">
+					{save.isPending ? m.common.saving : m.common.save}
+				</Button>
+			</div>
 		</div>
 	</form>
 {/if}
 
-{#snippet heading(id: string, Icon: typeof MapPinIcon, title: string, help: string)}
-	<div class="flex items-start gap-3">
-		<span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+{#snippet heading(
+	id: string,
+	Icon: typeof MapPinIcon,
+	title: string,
+	help: string,
+	toggle?: 'store' | 'pickup'
+)}
+	<header
+		class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 border-b px-5 py-4 sm:px-6"
+	>
+		<span
+			class="row-span-2 grid size-10 place-items-center self-start rounded-lg bg-primary/10 text-primary"
+		>
 			<Icon class="size-5" aria-hidden="true" />
 		</span>
-		<div>
-			<h2 {id} class="flex items-center gap-2 font-semibold">
-				{title}
-				{#if id === 'sec-couriers' && providerName}
-					<Badge variant="outline" class="font-mono text-xs">{providerName}</Badge>
-				{/if}
-			</h2>
-			<p class="text-sm text-muted-foreground">{help}</p>
-		</div>
-	</div>
-{/snippet}
-
-{#snippet field(id: string, label: string, key: 'origin.contact_name' | 'origin.phone')}
-	<div class="space-y-1.5">
-		<Label for={id}>{label}</Label>
-		{#if key === 'origin.contact_name'}
-			<Input
-				{id}
-				bind:value={form!.origin.contact_name}
-				maxlength={100}
-				aria-invalid={!!err(key)}
-			/>
+		<h2 {id} class="flex min-w-0 items-center gap-2 font-semibold">
+			<span class="truncate">{title}</span>
+			{#if id === 'sec-couriers' && providerName}
+				<Badge variant="outline" class="font-mono text-xs">{providerName}</Badge>
+			{/if}
+		</h2>
+		{#if toggle && form}
+			<div class="flex items-center gap-2">
+				<Label
+					for="{toggle}-enabled"
+					class={cn('text-sm', !form[toggle].enabled && 'text-muted-foreground')}
+				>
+					{form[toggle].enabled ? m.common.active : m.common.inactive}
+				</Label>
+				<Switch id="{toggle}-enabled" bind:checked={form[toggle].enabled} />
+			</div>
 		{:else}
-			<Input
-				{id}
-				bind:value={form!.origin.phone}
-				type="tel"
-				inputmode="tel"
-				maxlength={20}
-				aria-invalid={!!err(key)}
-			/>
+			<span></span>
 		{/if}
-		{@render fieldError(id, key)}
-	</div>
+		<p class="col-span-2 col-start-2 text-sm text-muted-foreground">{help}</p>
+	</header>
 {/snippet}
 
 {#snippet fieldError(id: string, key: string)}
