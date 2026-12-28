@@ -1,0 +1,636 @@
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import { enhance } from '$app/forms';
+	import {
+		addMoney,
+		type CheckoutDestination,
+		type CheckoutQuote,
+		type PickupInfo,
+		type ShippingOption
+	} from '@sa-ecommerce/api';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import Bike from '@lucide/svelte/icons/bike';
+	import Clock from '@lucide/svelte/icons/clock';
+	import ImageIcon from '@lucide/svelte/icons/image';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
+	import MapPin from '@lucide/svelte/icons/map-pin';
+	import Package from '@lucide/svelte/icons/package';
+	import Store from '@lucide/svelte/icons/store';
+	import Truck from '@lucide/svelte/icons/truck';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+	import Seo from '#lib/components/Seo.svelte';
+	import RegionPicker from '#lib/components/address/RegionPicker.svelte';
+	import FormAlert from '#lib/components/form/FormAlert.svelte';
+	import FormField from '#lib/components/form/FormField.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { addressLines } from '#lib/address.js';
+	import { fieldText, loginHref } from '#lib/forms.js';
+	import { formatRupiah } from '#lib/format.js';
+	import { currentLocale, href, t } from '#lib/i18n/page.js';
+	import { page } from '$app/state';
+	import { cn } from '#lib/utils.js';
+	import type { PageProps } from './$types';
+
+	type Quote = CheckoutQuote & { pickup: PickupInfo | null };
+
+	let { data, form }: PageProps = $props();
+
+	const m = $derived(t().checkout);
+	const am = $derived(t().addresses);
+	const em = $derived(t().auth.errors);
+
+	// What was typed before a failed attempt (without JavaScript the page reloads).
+	const start = untrack(() => form?.values ?? {});
+	const initial = untrack(() => data);
+
+	let contactName = $state(start.contact_name || initial.contact.name);
+	let contactPhone = $state(start.phone || initial.contact.phone);
+	let receive = $state<'deliver' | 'pickup'>(start.mode === 'pickup' ? 'pickup' : 'deliver');
+	let addressChoice = $state(
+		start.mode === 'new' ? 'new' : start.address_id || initial.firstAddressId || 'new'
+	);
+	let sameRecipient = $state(!start.recipient_name);
+	let regionCode = $state(start.region_code ?? '');
+	let postalCode = $state(start.postal_code ?? '');
+	let option = $state(start.option ?? '');
+
+	const mode = $derived(
+		receive === 'pickup' ? 'pickup' : addressChoice === 'new' ? 'new' : 'saved'
+	);
+
+	// The latest quote, and the destination it was for.
+	let quote = $state<Quote | null>(initial.quote);
+	let quoteFor = $state(initial.firstAddressId ? `saved:${initial.firstAddressId}` : '');
+	let quoteState = $state<'ready' | 'loading' | 'error'>(initial.quote ? 'ready' : 'error');
+	// Pick-up does not depend on the address, so it survives a failed quote.
+	let pickupOption = $state<ShippingOption | null>(
+		initial.quote?.options.find((o) => o.kind === 'pickup') ?? null
+	);
+	let pickupInfo = $state<PickupInfo | null>(initial.quote?.pickup ?? null);
+
+	const isVillage = (code: string) => code.split('.').length === 4;
+	/** The destination the options must be for; '' while the address is incomplete. */
+	const destination = $derived.by(() => {
+		if (receive === 'pickup') return 'pickup';
+		if (addressChoice !== 'new') return `saved:${addressChoice}`;
+		if (!isVillage(regionCode)) return '';
+		return `new:${regionCode}:${/^\d{5}$/.test(postalCode) ? postalCode : ''}`;
+	});
+
+	let seq = 0;
+	async function requote(key: string) {
+		const mine = ++seq;
+		quoteFor = key;
+		quoteState = 'loading';
+		const dest: CheckoutDestination = key.startsWith('saved:')
+			? { address_id: key.slice('saved:'.length) }
+			: {
+					address: {
+						recipient_name: contactName,
+						phone: contactPhone,
+						address_line: '-',
+						region_code: regionCode,
+						postal_code: /^\d{5}$/.test(postalCode) ? postalCode : undefined
+					}
+				};
+		try {
+			const r = await fetch('/api/checkout/quote', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify(dest)
+			});
+			if (mine !== seq) return;
+			if (!r.ok) {
+				const body = (await r.json().catch(() => ({}))) as { code?: string };
+				// The cart changed under us: the cart page explains what.
+				if (body.code === 'CART_EMPTY' || body.code === 'CART_NOT_READY') {
+					window.location.assign(href('/cart'));
+					return;
+				}
+				quoteState = 'error';
+				return;
+			}
+			const q = (await r.json()) as Quote;
+			if (mine !== seq) return;
+			quote = q;
+			quoteState = 'ready';
+			const p = q.options.find((o) => o.kind === 'pickup');
+			if (p) pickupOption = p;
+			if (q.pickup) pickupInfo = q.pickup;
+		} catch {
+			if (mine === seq) quoteState = 'error';
+		}
+	}
+
+	$effect(() => {
+		const key = destination;
+		if (key === '' || key === 'pickup') return;
+		if (untrack(() => key === quoteFor && quoteState !== 'error')) return;
+		untrack(() => requote(key));
+	});
+
+	const keyOf = (o: ShippingOption) => `${o.courier_code}|${o.service_code}`;
+	const deliveryReady = $derived(
+		destination !== '' && destination === quoteFor && quoteState === 'ready'
+	);
+	const deliveryOptions = $derived(
+		deliveryReady ? (quote?.options ?? []).filter((o) => o.kind !== 'pickup') : []
+	);
+	const selected = $derived.by(() => {
+		if (receive === 'pickup') return pickupOption;
+		return deliveryOptions.find((o) => keyOf(o) === option) ?? deliveryOptions[0] ?? null;
+	});
+
+	const subtotal = $derived(quote?.subtotal ?? data.cart.subtotal);
+	const total = $derived(selected ? addMoney(subtotal, selected.price) : subtotal);
+
+	// Errors from the last attempt.
+	const failure = $derived(form && 'code' in form ? form : null);
+	const priceChanged = $derived(failure?.code === 'PRICE_CHANGED');
+	const alertCode = $derived(
+		failure?.code && failure.code !== 'PRICE_CHANGED' && failure.code !== 'VALIDATION_FAILED'
+			? failure.code
+			: undefined
+	);
+	const err = (field: string) => {
+		const reason = failure?.errors?.[field];
+		return reason ? fieldText(field, reason, em) : undefined;
+	};
+
+	let placing = $state(false);
+	let chooseError = $state(false);
+</script>
+
+<Seo title={m.title} noindex />
+
+<div class="mx-auto max-w-6xl px-4 py-6 max-lg:pb-40 sm:px-6 sm:py-8">
+	<Button href={href('/cart')} variant="ghost" size="sm" class="-ml-2 text-muted-foreground">
+		<ArrowLeft aria-hidden="true" />{m.backToCart}
+	</Button>
+	<h1 class="mt-2 text-2xl font-bold">{m.title}</h1>
+
+	<form
+		id="checkout"
+		method="post"
+		action="?/place"
+		class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start"
+		{@attach enhance(({ cancel }) => {
+			if (!selected) {
+				chooseError = true;
+				cancel();
+				return;
+			}
+			chooseError = false;
+			placing = true;
+			return async ({ result, update }) => {
+				// The payment page is on another site: leave with a full load.
+				if (result.type === 'redirect') {
+					window.location.assign(result.location);
+					return;
+				}
+				placing = false;
+				await update({ reset: false });
+				if (result.type === 'failure' && result.data?.code === 'PRICE_CHANGED' && quoteFor) {
+					requote(quoteFor);
+				}
+			};
+		})}
+	>
+		<input type="hidden" name="idempotency_key" value={data.idempotencyKey} />
+		<input type="hidden" name="mode" value={mode} />
+		<input type="hidden" name="option" value={selected ? keyOf(selected) : ''} />
+		<input type="hidden" name="expected_total" value={total} />
+		{#if mode === 'saved'}<input type="hidden" name="address_id" value={addressChoice} />{/if}
+
+		<div class="min-w-0 space-y-4">
+			{#if priceChanged}
+				<p
+					role="alert"
+					class="flex items-start gap-2 rounded-lg bg-promo/10 px-4 py-3 text-sm text-promo"
+				>
+					<TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+					{m.priceChanged(formatRupiah(failure?.errors?.total ?? total))}
+				</p>
+			{/if}
+			<FormAlert code={alertCode} />
+
+			<!-- 1. Contact -->
+			<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-contact">
+				{@render heading('sec-contact', 1, m.contactTitle, m.contactHelp)}
+				{#if !data.signedIn}
+					<p class="mt-3 text-sm text-muted-foreground">
+						{m.haveAccount}
+						<a
+							href={loginHref(new URL(page.url.href), currentLocale())}
+							class="font-medium text-primary underline-offset-4 hover:underline"
+						>
+							{m.signIn}
+						</a>
+						{m.guestNote}
+					</p>
+				{/if}
+				<div class="mt-4 grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+					<div class="sm:col-span-2">
+						<FormField
+							id="co-name"
+							name="contact_name"
+							label={m.contactName}
+							bind:value={contactName}
+							autocomplete="name"
+							maxlength={100}
+							required
+							error={err('contact_name')}
+						/>
+					</div>
+					<FormField
+						id="co-email"
+						name="email"
+						type="email"
+						label={m.email}
+						value={start.email || data.contact.email}
+						autocomplete="email"
+						maxlength={254}
+						required
+						error={err('email')}
+					/>
+					<FormField
+						id="co-phone"
+						name="phone"
+						type="tel"
+						label={m.phone}
+						bind:value={contactPhone}
+						autocomplete="tel"
+						inputmode="tel"
+						maxlength={20}
+						required
+						error={err('phone')}
+					/>
+				</div>
+			</section>
+
+			<!-- 2. How to receive, and where -->
+			<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-delivery">
+				{@render heading('sec-delivery', 2, m.deliveryTitle)}
+
+				{#if pickupOption}
+					<div class="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-labelledby="sec-delivery">
+						{@render receiveCard('deliver', Truck, m.deliver, m.deliverHelp)}
+						{@render receiveCard('pickup', Store, m.pickup, m.pickupHelp)}
+					</div>
+				{/if}
+
+				{#if receive === 'pickup'}
+					{#if pickupInfo}
+						<div class="mt-4 rounded-lg bg-muted/60 p-4 text-sm">
+							<p class="flex items-center gap-2 font-semibold">
+								<Store class="size-4 text-primary" aria-hidden="true" />{pickupInfo.name}
+							</p>
+							<p class="mt-2 flex gap-2 text-muted-foreground">
+								<MapPin class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{pickupInfo.address}
+							</p>
+							{#if pickupInfo.hours}
+								<p class="mt-1 flex gap-2 text-muted-foreground">
+									<Clock class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+									<span><span class="sr-only">{m.pickupHours}: </span>{pickupInfo.hours}</span>
+								</p>
+							{/if}
+							<p class="mt-3 text-muted-foreground">{pickupInfo.instructions || m.pickupNote}</p>
+						</div>
+					{/if}
+				{:else}
+					<h3 class="mt-5 text-sm font-semibold">{m.addressTitle}</h3>
+					{#if data.addresses.length > 0}
+						<div class="mt-3 space-y-2" role="radiogroup" aria-label={m.addressTitle}>
+							{#each data.addresses as a (a.id)}
+								<label
+									class="flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-secondary/50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+								>
+									<input
+										type="radio"
+										name="address_choice"
+										value={a.id}
+										bind:group={addressChoice}
+										class="mt-1 size-4 shrink-0 accent-primary"
+									/>
+									<span class="min-w-0 text-sm">
+										<span class="flex flex-wrap items-center gap-2">
+											<span class="font-semibold">{a.label}</span>
+											{#if a.is_default}
+												<span
+													class="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary"
+												>
+													{am.default}
+												</span>
+											{/if}
+										</span>
+										<span class="mt-0.5 block">{a.recipient_name} · {a.phone}</span>
+										<span class="mt-0.5 block text-muted-foreground">
+											{addressLines(a).join(', ')}
+										</span>
+									</span>
+								</label>
+							{/each}
+							<label
+								class="flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-secondary/50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+							>
+								<input
+									type="radio"
+									name="address_choice"
+									value="new"
+									bind:group={addressChoice}
+									class="mt-1 size-4 shrink-0 accent-primary"
+								/>
+								<span class="text-sm">
+									<span class="block font-semibold">{m.otherAddress}</span>
+									<span class="block text-muted-foreground">{m.otherAddressHelp}</span>
+								</span>
+							</label>
+						</div>
+						<a
+							href={href('/account/addresses')}
+							class="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+						>
+							{m.manageAddresses}
+						</a>
+					{/if}
+
+					{#if mode === 'new'}
+						{@render newAddress()}
+					{/if}
+				{/if}
+			</section>
+
+			<!-- 3. Delivery options (pick-up has only one) -->
+			{#if receive === 'deliver'}
+				<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-shipping">
+					{@render heading('sec-shipping', 3, m.shippingTitle)}
+					<div class="mt-4" aria-live="polite" aria-busy={quoteState === 'loading'}>
+						{#if destination === ''}
+							<p class="rounded-lg bg-muted/60 p-4 text-sm text-muted-foreground">
+								{m.shippingNeedsAddress}
+							</p>
+						{:else if quoteState === 'loading' || destination !== quoteFor}
+							<p class="flex items-center gap-2 p-4 text-sm text-muted-foreground">
+								<LoaderCircle class="size-4 animate-spin" aria-hidden="true" />{m.shippingLoading}
+							</p>
+						{:else if quoteState === 'error'}
+							<div
+								class="flex flex-wrap items-center gap-3 rounded-lg bg-destructive/10 p-4 text-sm"
+							>
+								<span class="text-destructive">{m.shippingFailed}</span>
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									onclick={() => requote(destination)}
+								>
+									{m.retry}
+								</Button>
+							</div>
+						{:else if deliveryOptions.length === 0}
+							<p class="rounded-lg bg-muted/60 p-4 text-sm text-muted-foreground">
+								{pickupOption ? m.shippingNone : m.shippingFailed}
+							</p>
+						{:else}
+							<div class="space-y-2" role="radiogroup" aria-labelledby="sec-shipping">
+								{#each deliveryOptions as o (keyOf(o))}
+									{@render optionCard(o)}
+								{/each}
+							</div>
+						{/if}
+						{#if chooseError && !selected}
+							<p role="alert" class="mt-2 text-sm text-destructive">{m.chooseShipping}</p>
+						{/if}
+					</div>
+				</section>
+			{/if}
+
+			<!-- 4. Note -->
+			<section class="rounded-xl border bg-card p-4 sm:p-6">
+				<label for="co-note" class="block text-sm font-semibold">
+					{m.noteTitle}
+					<span class="font-normal text-muted-foreground">({t().auth.optional})</span>
+				</label>
+				<textarea
+					id="co-note"
+					name="note"
+					rows="2"
+					maxlength="300"
+					placeholder={m.notePlaceholder}
+					class="mt-2 w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
+					>{start.note ?? ''}</textarea
+				>
+			</section>
+		</div>
+
+		<aside class="rounded-xl border bg-card p-5 lg:sticky lg:top-24" aria-labelledby="sec-summary">
+			<h2 id="sec-summary" class="text-lg font-semibold">{m.summary}</h2>
+			<ul class="mt-4 space-y-3">
+				{#each data.cart.items as item (item.variant_id)}
+					<li class="flex gap-3 text-sm">
+						<span class="relative block size-14 shrink-0 overflow-hidden rounded-md bg-muted">
+							{#if item.image_url}
+								<img src={item.image_url} alt="" loading="lazy" class="size-full object-cover" />
+							{:else}
+								<span class="grid size-full place-items-center">
+									<ImageIcon class="size-5 text-muted-foreground/50" aria-hidden="true" />
+								</span>
+							{/if}
+						</span>
+						<span class="min-w-0 flex-1">
+							<span class="line-clamp-2 font-medium">{item.product_name}</span>
+							{#if item.variant_label}
+								<span class="block text-muted-foreground">{item.variant_label}</span>
+							{/if}
+							<span class="block text-muted-foreground tabular-nums">
+								{t().orders.qtyTimes(item.quantity, formatRupiah(item.price))}
+							</span>
+						</span>
+						<span class="font-medium tabular-nums">{formatRupiah(item.line_total)}</span>
+					</li>
+				{/each}
+			</ul>
+			<dl class="mt-4 space-y-2 border-t pt-4 text-sm">
+				<div class="flex justify-between gap-4">
+					<dt class="text-muted-foreground">{m.subtotal(data.cart.item_count)}</dt>
+					<dd class="tabular-nums">{formatRupiah(subtotal)}</dd>
+				</div>
+				<div class="flex justify-between gap-4">
+					<dt class="text-muted-foreground">{m.shipping}</dt>
+					<dd class="tabular-nums">
+						{#if !selected}
+							<span class="text-muted-foreground">{m.shippingPending}</span>
+						{:else if selected.price === '0'}
+							<span class="font-medium text-primary">{m.free}</span>
+						{:else}
+							{formatRupiah(selected.price)}
+						{/if}
+					</dd>
+				</div>
+				<div class="flex justify-between gap-4 border-t pt-3 text-base font-semibold">
+					<dt>{m.total}</dt>
+					<dd class="text-primary tabular-nums">{formatRupiah(total)}</dd>
+				</div>
+			</dl>
+			<Button type="submit" size="lg" class="mt-5 w-full max-lg:hidden" disabled={placing}>
+				{@render placeLabel()}
+			</Button>
+			<p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+				<LockKeyhole class="size-3.5" aria-hidden="true" />{m.secure}
+			</p>
+		</aside>
+
+		<!-- Phones: the total and the button stay at the bottom of the screen. -->
+		<div
+			class="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden"
+		>
+			<div class="mx-auto flex max-w-6xl items-center gap-4">
+				<div class="min-w-0 flex-1">
+					<p class="text-xs text-muted-foreground">{m.total}</p>
+					<p class="text-lg font-bold text-primary tabular-nums">{formatRupiah(total)}</p>
+				</div>
+				<Button type="submit" size="lg" disabled={placing}>{@render placeLabel()}</Button>
+			</div>
+		</div>
+	</form>
+</div>
+
+{#snippet heading(id: string, step: number, title: string, help?: string)}
+	<div class="flex items-start gap-3">
+		<span
+			class="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+			aria-hidden="true"
+		>
+			{step}
+		</span>
+		<div>
+			<h2 {id} class="text-lg leading-7 font-semibold">{title}</h2>
+			{#if help}<p class="text-sm text-muted-foreground">{help}</p>{/if}
+		</div>
+	</div>
+{/snippet}
+
+{#snippet receiveCard(value: 'deliver' | 'pickup', Icon: typeof Truck, title: string, help: string)}
+	<label
+		class="flex cursor-pointer flex-col gap-1 rounded-lg border p-3 transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-secondary/50 has-focus-visible:ring-2 has-focus-visible:ring-ring sm:flex-row sm:items-center sm:gap-3"
+	>
+		<input type="radio" name="receive" {value} bind:group={receive} class="sr-only" />
+		<Icon class="size-5 shrink-0 text-primary" aria-hidden="true" />
+		<span class="min-w-0">
+			<span class="block text-sm font-semibold">{title}</span>
+			<span class="block text-xs text-muted-foreground">{help}</span>
+		</span>
+	</label>
+{/snippet}
+
+{#snippet optionCard(o: ShippingOption)}
+	<label
+		class="flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-secondary/50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+	>
+		<input
+			type="radio"
+			name="option_choice"
+			value={keyOf(o)}
+			checked={selected ? keyOf(selected) === keyOf(o) : false}
+			onchange={() => (option = keyOf(o))}
+			class="size-4 shrink-0 accent-primary"
+		/>
+		{#if o.kind === 'store'}
+			<Bike class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+		{:else}
+			<Truck class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+		{/if}
+		<span class="min-w-0 flex-1 text-sm">
+			<span class="block font-semibold">
+				{o.kind === 'store' ? o.courier_name : `${o.courier_name} ${o.service_name}`}
+			</span>
+			{#if o.etd}<span class="block text-muted-foreground">{m.etd(o.etd)}</span>{/if}
+		</span>
+		<span class="text-sm font-semibold tabular-nums">
+			{o.price === '0' ? m.free : formatRupiah(o.price)}
+		</span>
+	</label>
+{/snippet}
+
+{#snippet newAddress()}
+	<div class="mt-4 grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+		<label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm sm:col-span-2">
+			<input type="checkbox" bind:checked={sameRecipient} class="size-5 shrink-0 accent-primary" />
+			<span>{m.sameRecipient}</span>
+		</label>
+		{#if !sameRecipient}
+			<FormField
+				id="co-recipient"
+				name="recipient_name"
+				label={am.recipientName}
+				value={start.recipient_name}
+				autocomplete="shipping name"
+				maxlength={100}
+				required
+				error={err('recipient_name')}
+			/>
+			<FormField
+				id="co-recipient-phone"
+				name="recipient_phone"
+				type="tel"
+				label={am.phone}
+				value={start.recipient_phone}
+				autocomplete="shipping tel"
+				inputmode="tel"
+				maxlength={20}
+				required
+			/>
+		{/if}
+		<div class="sm:col-span-2">
+			<RegionPicker
+				id="co-region"
+				bind:value={regionCode}
+				error={err('region_code')}
+				onselect={(v, _c, picked) => {
+					if (picked) postalCode = v.postal_code ?? '';
+				}}
+			/>
+		</div>
+		<div class="sm:col-span-2">
+			<FormField
+				id="co-line"
+				name="address_line"
+				label={am.addressLine}
+				hint={am.addressLineHint}
+				value={start.address_line}
+				autocomplete="shipping street-address"
+				maxlength={200}
+				required
+				error={err('address_line')}
+			/>
+		</div>
+		<FormField
+			id="co-postal"
+			name="postal_code"
+			label={am.postalCode}
+			bind:value={postalCode}
+			autocomplete="shipping postal-code"
+			inputmode="numeric"
+			pattern="[0-9]{'{'}5{'}'}"
+			maxlength={5}
+			error={err('postal_code')}
+		/>
+		<FormField
+			id="co-address-note"
+			name="address_note"
+			label={am.note}
+			value={start.address_note}
+			maxlength={200}
+			optional
+		/>
+	</div>
+{/snippet}
+
+{#snippet placeLabel()}
+	{#if placing}
+		<LoaderCircle class="animate-spin" aria-hidden="true" />{m.placing}
+	{:else}
+		<Package aria-hidden="true" />{m.place}
+	{/if}
+{/snippet}

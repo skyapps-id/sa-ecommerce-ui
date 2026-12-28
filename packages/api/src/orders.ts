@@ -1,0 +1,81 @@
+import type { Request } from './client';
+import type { Locale } from './locale';
+import type {
+	CheckoutDestination,
+	CheckoutQuote,
+	ListResult,
+	Order,
+	PickupInfo,
+	PlacedOrder,
+	PlaceOrderInput,
+	ShippingSettings,
+	ShippingSettingsInput
+} from './types';
+
+const enc = encodeURIComponent;
+
+/**
+ * Checkout and orders (server RFC 0004 §4–5), called by the front server only.
+ * Like the cart, a guest passes the cart token; a signed-in customer's client
+ * also sends the session. A guest opens an order with its access token.
+ */
+export function checkoutApi(request: Request) {
+	const headers = (cartToken?: string | null, extra?: Record<string, string>) => ({
+		...(cartToken ? { 'X-Cart-Token': cartToken } : {}),
+		...extra
+	});
+	return {
+		/** Delivery options; no destination quotes pick-up only. */
+		quote: (dest: CheckoutDestination, cartToken?: string | null) =>
+			request<CheckoutQuote & { pickup: PickupInfo | null }>('/v1/checkout/quote', {
+				method: 'POST',
+				body: dest,
+				headers: headers(cartToken)
+			}),
+		/** idempotencyKey: one per checkout attempt; a retry with it returns the same order. */
+		place: (
+			input: PlaceOrderInput,
+			idempotencyKey: string,
+			cartToken?: string | null,
+			locale?: Locale
+		) =>
+			request<PlacedOrder>('/v1/checkout/orders', {
+				method: 'POST',
+				body: input,
+				headers: headers(cartToken, { 'Idempotency-Key': idempotencyKey }),
+				query: { locale }
+			})
+	};
+}
+
+export function ordersApi(request: Request) {
+	const headers = (orderToken?: string | null) =>
+		orderToken ? { 'X-Order-Token': orderToken } : undefined;
+	return {
+		get: (orderNo: string, orderToken?: string | null) =>
+			request<Order>(`/v1/orders/${enc(orderNo)}`, { headers: headers(orderToken) }),
+		cancel: (orderNo: string, orderToken?: string | null) =>
+			request<Order>(`/v1/orders/${enc(orderNo)}/cancel`, {
+				method: 'POST',
+				headers: headers(orderToken)
+			}),
+		/** The payment page to send the shopper to. */
+		pay: (orderNo: string, orderToken?: string | null, locale?: Locale) =>
+			request<{ redirect_url: string }>(`/v1/orders/${enc(orderNo)}/pay`, {
+				method: 'POST',
+				headers: headers(orderToken),
+				query: { locale }
+			}),
+		/** The signed-in customer's orders, newest first. */
+		mine: (page = 1, limit = 20) =>
+			request<ListResult<Order>>('/v1/account/orders', { query: { page, limit } })
+	};
+}
+
+export function adminSettingsApi(request: Request) {
+	return {
+		shipping: () => request<ShippingSettings>('/v1/admin/settings/shipping'),
+		saveShipping: (input: ShippingSettingsInput) =>
+			request<ShippingSettings>('/v1/admin/settings/shipping', { method: 'PUT', body: input })
+	};
+}

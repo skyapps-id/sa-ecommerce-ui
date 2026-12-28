@@ -38,7 +38,19 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		OUT_OF_STOCK: 'Stok tidak cukup.',
 		CART_FULL: 'Keranjang penuh (maksimal 50 produk). Hapus beberapa dulu.',
 		BANNER_NOT_FOUND: 'Banner tidak ditemukan.',
-		BANNER_LIMIT_REACHED: 'Maksimal 30 banner. Hapus banner lama dulu.'
+		BANNER_LIMIT_REACHED: 'Maksimal 30 banner. Hapus banner lama dulu.',
+
+		CART_EMPTY: 'Keranjang masih kosong.',
+		CART_NOT_READY: 'Ada produk di keranjang yang stoknya berubah. Cek keranjang dulu.',
+		PRICE_CHANGED: 'Total belanja berubah. Cek lagi sebelum membayar.',
+		SHIPPING_UNAVAILABLE: 'Pengiriman ini tidak tersedia ke alamat tujuan. Pilih yang lain.',
+		ORDER_NOT_FOUND: 'Pesanan tidak ditemukan.',
+		ORDER_INVALID_TRANSITION: 'Status pesanan sudah berubah. Muat ulang halaman.',
+		ORDER_EXPIRED: 'Batas waktu pembayaran sudah lewat.',
+		IDEMPOTENCY_CONFLICT: 'Pesanan ini sedang diproses. Tunggu sebentar.',
+		PAYMENT_UNAVAILABLE: 'Pembayaran sedang tidak bisa dibuka. Coba lagi sebentar lagi.',
+		PAYMENT_SIGNATURE_INVALID: 'Notifikasi pembayaran tidak sah.',
+		PAYMENT_AMOUNT_MISMATCH: 'Jumlah pembayaran tidak sesuai.'
 	},
 	en: {
 		INVALID_REQUEST: 'Invalid request.',
@@ -72,7 +84,19 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		OUT_OF_STOCK: 'Not enough stock.',
 		CART_FULL: 'Your cart is full (up to 50 products). Remove some first.',
 		BANNER_NOT_FOUND: 'Banner not found.',
-		BANNER_LIMIT_REACHED: 'Up to 30 banners. Delete an old one first.'
+		BANNER_LIMIT_REACHED: 'Up to 30 banners. Delete an old one first.',
+
+		CART_EMPTY: 'Your cart is empty.',
+		CART_NOT_READY: 'Stock changed for something in your cart. Please check your cart.',
+		PRICE_CHANGED: 'Your total has changed. Please check it before paying.',
+		SHIPPING_UNAVAILABLE: 'This delivery option is not available for the address. Pick another.',
+		ORDER_NOT_FOUND: 'Order not found.',
+		ORDER_INVALID_TRANSITION: 'The order status has changed. Please reload the page.',
+		ORDER_EXPIRED: 'The payment deadline has passed.',
+		IDEMPOTENCY_CONFLICT: 'This order is still being placed. Please wait a moment.',
+		PAYMENT_UNAVAILABLE: 'Payment cannot be opened right now. Please try again shortly.',
+		PAYMENT_SIGNATURE_INVALID: 'The payment notification is not valid.',
+		PAYMENT_AMOUNT_MISMATCH: 'The payment amount does not match.'
 	}
 };
 

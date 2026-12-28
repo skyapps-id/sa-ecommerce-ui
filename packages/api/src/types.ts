@@ -211,3 +211,107 @@ export type BannerInput = Omit<
 };
 /** A live banner in the storefront language. */
 export type PublicBanner = Strict<Schemas['PublicBannerResponse'], 'mobile_image_url' | 'link_url'>;
+
+// Checkout & orders (server RFC 0004 §4–5)
+
+export type ShippingOptionKind = 'provider' | 'store' | 'pickup';
+export type ShippingOption = Omit<Strict<Schemas['ShippingOptionResponse']>, 'kind'> & {
+	kind: ShippingOptionKind;
+};
+export type PickupInfo = Strict<Schemas['PickupResponse']>;
+export type CheckoutQuote = Omit<Strict<Schemas['CheckoutQuoteResponse'], 'pickup'>, 'options'> & {
+	options: ShippingOption[];
+};
+/** An address typed at checkout; not saved. */
+export type CheckoutAddressInput = Omit<
+	Required<Schemas['CheckoutAddressRequest']>,
+	'note' | 'postal_code' | 'latitude' | 'longitude'
+> & {
+	note?: string;
+	postal_code?: string;
+	latitude?: number | null;
+	longitude?: number | null;
+};
+/** A saved address (signed in), a typed one, or neither for pick-up. */
+export interface CheckoutDestination {
+	address_id?: string;
+	address?: CheckoutAddressInput;
+}
+export type PlaceOrderInput = CheckoutDestination & {
+	contact_name: string;
+	email: string;
+	phone: string;
+	courier_code: string;
+	service_code: string;
+	/** The total shown to the shopper; PRICE_CHANGED (details.total) when it differs. */
+	expected_total: string;
+	note?: string;
+};
+
+export type OrderStatus =
+	| 'PENDING_PAYMENT'
+	| 'PAID'
+	| 'PROCESSING'
+	| 'SHIPPED'
+	| 'DELIVERED'
+	| 'COMPLETED'
+	| 'EXPIRED'
+	| 'CANCELLED';
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired';
+export type OrderAddress = Strict<Schemas['OrderAddressResponse'], 'latitude' | 'longitude'>;
+export type OrderItem = Strict<Schemas['OrderItemResponse'], 'image_url'>;
+export type OrderPayment = Omit<
+	Strict<Schemas['PaymentResponse'], 'method' | 'redirect_url' | 'paid_at'>,
+	'status'
+> & { status: PaymentStatus };
+export type Order = Omit<
+	Strict<Schemas['OrderResponse'], 'address' | 'paid_at' | 'cancelled_at' | 'payment'>,
+	'status' | 'items' | 'address' | 'payment'
+> & {
+	status: OrderStatus;
+	items: OrderItem[];
+	address: OrderAddress | null;
+	payment: OrderPayment | null;
+};
+export interface PlacedOrder {
+	order: Order;
+	/** Opens the order without signing in (X-Order-Token): keep it. */
+	access_token: string;
+	/** Payment page; empty when the gateway was unreachable (pay from the order page). */
+	redirect_url: string;
+}
+
+// Shipping settings (admin)
+
+export type Courier = Strict<Schemas['CourierResponse']>;
+export type StoreCourierZone = Strict<Schemas['StoreCourierZoneResponse']>;
+export type ShippingSettings = Omit<
+	Strict<Schemas['ShippingSettingsResponse']>,
+	'origin' | 'store_courier' | 'pickup' | 'couriers'
+> & {
+	origin: Strict<Schemas['ShippingOriginResponse'], 'latitude' | 'longitude'>;
+	store_courier: Omit<Strict<Schemas['StoreCourierResponse']>, 'zones'> & {
+		zones: StoreCourierZone[];
+	};
+	pickup: Strict<Schemas['StorePickupResponse']>;
+	couriers: Courier[];
+};
+export interface ShippingSettingsInput {
+	origin: {
+		contact_name: string;
+		phone: string;
+		address_line: string;
+		region_code: string;
+		postal_code?: string;
+		latitude?: number | null;
+		longitude?: number | null;
+	};
+	enabled_couriers: string[];
+	store_courier: {
+		enabled: boolean;
+		name: string;
+		max_weight_gram: number;
+		zones: { region_code: string; price: string; etd: string }[];
+	};
+	pickup: { enabled: boolean; name: string; address: string; hours: string; instructions: string };
+}

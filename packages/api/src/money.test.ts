@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	addMoney,
 	compareMoney,
 	discountPercent,
 	formatPriceRange,
@@ -60,5 +61,13 @@ describe('parseRupiahInput', () => {
 		['', '']
 	])('%s -> %s', (text, want) => {
 		expect(parseRupiahInput(text)).toBe(want);
+	});
+});
+
+describe('addMoney', () => {
+	it('adds whole rupiah exactly', () => {
+		expect(addMoney('175000', '18000')).toBe('193000');
+		expect(addMoney('9007199254740993', '0')).toBe('9007199254740993');
+		expect(addMoney('5000.00', '')).toBe('5000');
 	});
 });

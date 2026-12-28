@@ -128,11 +128,8 @@
 						{formatRupiah(cart?.subtotal ?? '0')}
 					</p>
 				</div>
-				<Button size="lg" disabled aria-describedby="checkout-soon-mobile">{m.checkout}</Button>
+				{@render checkoutButton('')}
 			</div>
-			<p id="checkout-soon-mobile" class="mx-auto mt-1 max-w-7xl text-xs text-muted-foreground">
-				{m.checkoutSoon}
-			</p>
 		</div>
 	{/if}
 </div>
@@ -279,8 +276,14 @@
 		</div>
 	</dl>
 	<p class="mt-1 text-xs text-muted-foreground">{m.shippingNote}</p>
-	<Button size="lg" class="mt-5 w-full" disabled aria-describedby="checkout-soon">
-		{m.checkout}
-	</Button>
-	<p id="checkout-soon" class="mt-2 text-center text-xs text-muted-foreground">{m.checkoutSoon}</p>
+	{@render checkoutButton('mt-5 w-full')}
+{/snippet}
+
+<!-- Lines with a problem must be fixed first; the checkout page would send the shopper back. -->
+{#snippet checkoutButton(cls: string)}
+	{#if cart?.has_problems || readyCount === 0}
+		<Button size="lg" class={cls} disabled>{m.checkout}</Button>
+	{:else}
+		<Button size="lg" class={cls} href={href('/checkout')}>{m.checkout}</Button>
+	{/if}
 {/snippet}

@@ -353,6 +353,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My orders */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 50) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["OrderListResponse"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account/password": {
         parameters: {
             query?: never;
@@ -1340,6 +1392,104 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/settings/shipping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Shipping settings
+         * @description Origin, provider couriers offered, the store's own courier and pick-up; also the couriers the provider can quote.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ShippingSettingsResponse"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /**
+         * Save shipping settings
+         * @description Region names are filled from the codes. Errors are keyed like store_courier.zones[0].price.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Settings */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ShippingSettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ShippingSettingsResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/uploads/images": {
         parameters: {
             query?: never;
@@ -2064,6 +2214,358 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/checkout/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Place the order
+         * @description Re-prices everything on the server, reserves the stock, empties the cart and starts a payment. The same Idempotency-Key returns the same order instead of a second one.
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description Language of the page after paying: id (default) or en */
+                    locale?: "id" | "en";
+                };
+                header: {
+                    /** @description Guest cart token */
+                    "X-Cart-Token"?: string;
+                    /** @description 16 to 100 letters, digits, - or _; one per checkout attempt */
+                    "Idempotency-Key": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Contact, destination, delivery choice and the total shown */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PlaceOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["PlaceOrderResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ADDRESS_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description CART_EMPTY, CART_NOT_READY, PRICE_CHANGED (details: total), SHIPPING_UNAVAILABLE, OUT_OF_STOCK (details: variant_id) or IDEMPOTENCY_CONFLICT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/checkout/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delivery options for the cart
+         * @description Prices every way to deliver the cart: provider couriers the store offers, the store's own courier inside its areas, and pick-up. Without an address only pick-up is quoted.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Guest cart token */
+                    "X-Cart-Token"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Saved address id (signed in) or a typed address; empty for pick-up */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CheckoutQuoteRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["CheckoutQuoteResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ADDRESS_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description CART_EMPTY or CART_NOT_READY */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order_no}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an order */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The order's access token (guest) */
+                    "X-Order-Token"?: string;
+                };
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["OrderResponse"];
+                        };
+                    };
+                };
+                /** @description ORDER_NOT_FOUND, also when the token does not match */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order_no}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an unpaid order
+         * @description Only while waiting for payment; the stock goes back.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The order's access token (guest) */
+                    "X-Order-Token"?: string;
+                };
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["OrderResponse"];
+                        };
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order_no}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay an order
+         * @description Returns the payment page: the pending attempt, or a new one when the last failed or expired.
+         */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description Language of the page after paying */
+                    locale?: "id" | "en";
+                };
+                header?: {
+                    /** @description The order's access token (guest) */
+                    "X-Order-Token"?: string;
+                };
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["PayOrderResponse"];
+                        };
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION or ORDER_EXPIRED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description PAYMENT_UNAVAILABLE */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/products": {
         parameters: {
             query?: never;
@@ -2273,6 +2775,75 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhooks/payments/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Payment gateway callback
+         * @description One endpoint for every gateway adapter: the adapter named in the path verifies the signature and reads the body. Every callback is stored as received; repeats are harmless.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Gateway adapter, e.g. sandbox */
+                    provider: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"];
+                    };
+                };
+                /** @description PAYMENT_AMOUNT_MISMATCH or unreadable body */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description PAYMENT_SIGNATURE_INVALID */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description unknown provider or invoice */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2498,6 +3069,36 @@ export interface components {
             current_password?: string;
             new_password: string;
         };
+        CheckoutAddressRequest: {
+            address_line: string;
+            latitude?: number;
+            longitude?: number;
+            note?: string;
+            phone: string;
+            postal_code?: string;
+            recipient_name: string;
+            /**
+             * @description RegionCode is the village from /v1/regions.
+             * @example 31.71.01.1001
+             */
+            region_code: string;
+        };
+        CheckoutQuoteRequest: {
+            address?: components["schemas"]["CheckoutAddressRequest"];
+            address_id?: string;
+        };
+        CheckoutQuoteResponse: {
+            options?: components["schemas"]["ShippingOptionResponse"][];
+            /** @description Pickup is set when collecting at the store is offered. */
+            pickup?: components["schemas"]["PickupResponse"];
+            /** @example 150000 */
+            subtotal?: string;
+            weight_gram?: number;
+        };
+        CourierResponse: {
+            code?: string;
+            name?: string;
+        };
         CustomerResponse: {
             avatar_url?: string;
             created_at?: string;
@@ -2541,6 +3142,110 @@ export interface components {
         };
         MessageData: {
             message?: string;
+        };
+        OrderAddressResponse: {
+            address_line?: string;
+            city?: string;
+            district?: string;
+            latitude?: number;
+            longitude?: number;
+            note?: string;
+            phone?: string;
+            postal_code?: string;
+            province?: string;
+            recipient_name?: string;
+            village?: string;
+        };
+        OrderItemResponse: {
+            image_url?: string;
+            /** @example 150000 */
+            line_total?: string;
+            /** @example 75000 */
+            price?: string;
+            product_id?: string;
+            product_name?: string;
+            product_slug?: string;
+            quantity?: number;
+            sku?: string;
+            variant_id?: string;
+            variant_label?: string;
+        };
+        OrderListResponse: {
+            list?: components["schemas"]["OrderResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        OrderResponse: {
+            address?: components["schemas"]["OrderAddressResponse"];
+            cancelled_at?: string;
+            contact_name?: string;
+            courier_code?: string;
+            courier_name?: string;
+            created_at?: string;
+            discount?: string;
+            email?: string;
+            expires_at?: string;
+            /** @description IsPickup: the shopper collects the order at the store. */
+            is_pickup?: boolean;
+            items?: components["schemas"]["OrderItemResponse"][];
+            note?: string;
+            /** @example SA-261228-7KQ2M */
+            order_no?: string;
+            paid_at?: string;
+            /** @description Payment is the latest attempt, if any. */
+            payment?: components["schemas"]["PaymentResponse"];
+            phone?: string;
+            service_code?: string;
+            service_name?: string;
+            shipping_cost?: string;
+            shipping_etd?: string;
+            /** @enum {string} */
+            status?: "PENDING_PAYMENT" | "PAID" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
+            subtotal?: string;
+            total?: string;
+            total_weight_gram?: number;
+        };
+        PayOrderResponse: {
+            redirect_url?: string;
+        };
+        PaymentResponse: {
+            expires_at?: string;
+            method?: string;
+            paid_at?: string;
+            /** @description RedirectURL is the payment page, while the attempt is pending. */
+            redirect_url?: string;
+            /** @enum {string} */
+            status?: "pending" | "paid" | "failed" | "expired";
+        };
+        PickupResponse: {
+            address?: string;
+            hours?: string;
+            instructions?: string;
+            name?: string;
+        };
+        PlaceOrderRequest: {
+            address?: components["schemas"]["CheckoutAddressRequest"];
+            address_id?: string;
+            contact_name: string;
+            courier_code: string;
+            email: string;
+            /**
+             * @description ExpectedTotal is the total shown to the shopper; PRICE_CHANGED when it differs.
+             * @example 168000
+             */
+            expected_total: string;
+            note?: string;
+            phone: string;
+            service_code: string;
+        };
+        PlaceOrderResponse: {
+            /** @description AccessToken opens the order without signing in: keep it (X-Order-Token). */
+            access_token?: string;
+            order?: components["schemas"]["OrderResponse"];
+            /**
+             * @description RedirectURL is the payment page; empty when the gateway could not be
+             *     reached (pay later from the order page).
+             */
+            redirect_url?: string;
         };
         ProductImageRequest: {
             alt?: string;
@@ -2781,10 +3486,118 @@ export interface components {
             password: string;
             phone?: string;
         };
+        ShippingOptionResponse: {
+            /** @example kilat */
+            courier_code?: string;
+            /** @example Kilat Express (sandbox) */
+            courier_name?: string;
+            /**
+             * @description Etd is in days, e.g. "2-3"; free text for the store's own courier.
+             * @example 2-3
+             */
+            etd?: string;
+            /**
+             * @description Kind is provider, store (the store's own courier) or pickup.
+             * @enum {string}
+             */
+            kind?: "provider" | "store" | "pickup";
+            /** @example 18000 */
+            price?: string;
+            /** @example REG */
+            service_code?: string;
+            /** @example Reguler */
+            service_name?: string;
+        };
+        ShippingOriginRequest: {
+            address_line?: string;
+            contact_name?: string;
+            latitude?: number;
+            longitude?: number;
+            phone?: string;
+            postal_code?: string;
+            /** @example 32.73.01.1001 */
+            region_code?: string;
+        };
+        ShippingOriginResponse: {
+            address_line?: string;
+            city?: string;
+            contact_name?: string;
+            district?: string;
+            latitude?: number;
+            longitude?: number;
+            phone?: string;
+            postal_code?: string;
+            province?: string;
+            region_code?: string;
+            village?: string;
+        };
+        ShippingSettingsRequest: {
+            /** @description EnabledCouriers are provider courier codes to offer; empty offers all. */
+            enabled_couriers?: string[];
+            origin?: components["schemas"]["ShippingOriginRequest"];
+            pickup?: components["schemas"]["StorePickupRequest"];
+            store_courier?: components["schemas"]["StoreCourierRequest"];
+        };
+        ShippingSettingsResponse: {
+            couriers?: components["schemas"]["CourierResponse"][];
+            enabled_couriers?: string[];
+            origin?: components["schemas"]["ShippingOriginResponse"];
+            pickup?: components["schemas"]["StorePickupResponse"];
+            /**
+             * @description Provider is the courier rate adapter in use; Couriers what it can quote.
+             * @example sandbox
+             */
+            provider?: string;
+            store_courier?: components["schemas"]["StoreCourierResponse"];
+        };
         StockAdjustmentRequest: {
             /** @description Delta is added to stock on hand; negative reduces it. */
             delta: number;
             note?: string;
+        };
+        StoreCourierRequest: {
+            enabled?: boolean;
+            max_weight_gram?: number;
+            name?: string;
+            zones?: components["schemas"]["StoreCourierZoneRequest"][];
+        };
+        StoreCourierResponse: {
+            enabled?: boolean;
+            max_weight_gram?: number;
+            name?: string;
+            zones?: components["schemas"]["StoreCourierZoneResponse"][];
+        };
+        StoreCourierZoneRequest: {
+            /** @example Hari ini */
+            etd?: string;
+            /** @example 10000 */
+            price: string;
+            /**
+             * @description RegionCode is a province, city, district or village code.
+             * @example 32.73
+             */
+            region_code: string;
+        };
+        StoreCourierZoneResponse: {
+            etd?: string;
+            /** @description Name is the area's name, filled by the server. */
+            name?: string;
+            price?: string;
+            region_code?: string;
+        };
+        StorePickupRequest: {
+            address?: string;
+            enabled?: boolean;
+            hours?: string;
+            instructions?: string;
+            name?: string;
+        };
+        StorePickupResponse: {
+            address?: string;
+            enabled?: boolean;
+            hours?: string;
+            instructions?: string;
+            name?: string;
         };
         SuccessResponse: {
             data?: unknown;

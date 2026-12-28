@@ -12,6 +12,7 @@
 	const here = $derived(delocalizePath(page.url.pathname));
 	const links = $derived([
 		{ path: '/account', label: m.profileNav },
+		{ path: '/account/orders', label: m.ordersNav },
 		{ path: '/account/addresses', label: m.addressesNav }
 	]);
 </script>
