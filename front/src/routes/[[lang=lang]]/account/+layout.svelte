@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import ClipboardListIcon from '@lucide/svelte/icons/clipboard-list';
-	import LogOutIcon from '@lucide/svelte/icons/log-out';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import UserIcon from '@lucide/svelte/icons/user';
 	import { delocalizePath } from '#lib/i18n/index.js';
@@ -114,16 +113,6 @@
 					{/if}
 				</ul>
 			</nav>
-
-			<!-- A POST, so a link or prefetch can never sign the shopper out. -->
-			<form method="post" action="{href('/account')}?/logout" class="mt-2 hidden md:block">
-				<button
-					type="submit"
-					class="flex h-11 w-full items-center gap-2.5 rounded-md px-3 text-sm font-medium text-muted-foreground hover:text-destructive"
-				>
-					<LogOutIcon class="size-5" aria-hidden="true" />{m.signOut}
-				</button>
-			</form>
 		</aside>
 
 		<div class="min-w-0">{@render children()}</div>
