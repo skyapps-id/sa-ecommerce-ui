@@ -1,4 +1,4 @@
-import { ApiError, ERROR_MESSAGES } from './errors';
+import { ApiError } from './errors';
 
 export interface ClientOptions {
 	baseUrl: string;
@@ -54,7 +54,7 @@ export function createRequest(opts: ClientOptions): Request {
 				signal: AbortSignal.timeout(timeoutMs)
 			});
 		} catch {
-			throw new ApiError(0, 'NETWORK_ERROR', ERROR_MESSAGES.NETWORK_ERROR);
+			throw new ApiError(0, 'NETWORK_ERROR', 'network error');
 		}
 
 		let json: unknown = null;
@@ -69,12 +69,8 @@ export function createRequest(opts: ClientOptions): Request {
 				(json as { error?: { code?: string; message?: string; details?: Record<string, string> } })
 					?.error ?? {};
 			const code = e.code ?? 'INTERNAL_ERROR';
-			throw new ApiError(
-				res.status,
-				code,
-				ERROR_MESSAGES[code] ?? e.message ?? ERROR_MESSAGES.INTERNAL_ERROR,
-				e.details
-			);
+			// message is the server's English text, for logs; show errorMessage(e, locale).
+			throw new ApiError(res.status, code, e.message ?? code, e.details);
 		}
 		return (json as { data: T })?.data;
 	};

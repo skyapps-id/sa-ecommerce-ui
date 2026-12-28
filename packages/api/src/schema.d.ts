@@ -695,7 +695,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    /** @description Name contains */
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                    /** @description Name contains, in any language */
                     search?: string;
                     /** @description Children of this category */
                     parent_id?: string;
@@ -719,7 +721,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CategoryListResponse"];
+                            data?: components["schemas"]["PublicCategoryListResponse"];
                         };
                     };
                 };
@@ -749,10 +751,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get active category by slug */
+        /**
+         * Get active category by slug
+         * @description The slug may be in any language; compare it with slugs to redirect.
+         */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                };
                 header?: never;
                 path: {
                     /** @description Category slug */
@@ -769,7 +777,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CategoryResponse"];
+                            data?: components["schemas"]["PublicCategoryResponse"];
                         };
                     };
                 };
@@ -806,9 +814,11 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    /** @description Category slug, including its sub-categories */
+                    /** @description Category slug in any language, including its sub-categories */
                     category?: string;
-                    /** @description Name contains */
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                    /** @description Name contains, in any language */
                     q?: string;
                     /** @description newest (default), price_asc or price_desc */
                     sort?: string;
@@ -860,10 +870,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get product by slug */
+        /**
+         * Get product by slug
+         * @description The slug may be in any language; compare it with slugs to redirect.
+         */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description id (default) or en */
+                    locale?: "id" | "en";
+                };
                 header?: never;
                 path: {
                     /** @description Product slug */
@@ -924,6 +940,13 @@ export interface components {
             /** @description Slug is generated from the name when empty. */
             slug?: string;
             sort_order?: number;
+            /**
+             * @description Translations by language other than id, e.g. {"en": {...}}; an empty
+             *     name removes the translation.
+             */
+            translations?: {
+                [key: string]: components["schemas"]["CategoryTranslationRequest"];
+            };
         };
         CategoryResponse: {
             created_at?: string;
@@ -933,7 +956,20 @@ export interface components {
             parent_id?: string;
             slug?: string;
             sort_order?: number;
+            /** @description Translations always has an object; missing languages fall back to id. */
+            translations?: {
+                [key: string]: components["schemas"]["CategoryTranslationResponse"];
+            };
             updated_at?: string;
+        };
+        CategoryTranslationRequest: {
+            name?: string;
+            /** @description Slug is generated from the name when empty. */
+            slug?: string;
+        };
+        CategoryTranslationResponse: {
+            name?: string;
+            slug?: string;
         };
         ErrorBody: {
             code?: string;
@@ -982,6 +1018,13 @@ export interface components {
              * @enum {string}
              */
             status?: "draft" | "active" | "archived";
+            /**
+             * @description Translations by language other than id, e.g. {"en": {...}}; an empty
+             *     translation is dropped.
+             */
+            translations?: {
+                [key: string]: components["schemas"]["ProductTranslationRequest"];
+            };
             variants: components["schemas"]["ProductVariantRequest"][];
         };
         ProductResponse: {
@@ -996,6 +1039,10 @@ export interface components {
             slug?: string;
             /** @enum {string} */
             status?: "draft" | "active" | "archived";
+            /** @description Translations always has an object; missing languages fall back to id. */
+            translations?: {
+                [key: string]: components["schemas"]["ProductTranslationResponse"];
+            };
             updated_at?: string;
             variants?: components["schemas"]["ProductVariantResponse"][];
         };
@@ -1017,6 +1064,20 @@ export interface components {
             status?: "draft" | "active" | "archived";
             updated_at?: string;
             variant_count?: number;
+        };
+        ProductTranslationRequest: {
+            description?: string;
+            name?: string;
+            /** @description OptionNames translate option_names by position; empty keeps them. */
+            option_names?: string[];
+            /** @description Slug is generated from the name when empty. */
+            slug?: string;
+        };
+        ProductTranslationResponse: {
+            description?: string;
+            name?: string;
+            option_names?: string[];
+            slug?: string;
         };
         ProductVariantRequest: {
             /**
@@ -1059,6 +1120,21 @@ export interface components {
             stock_reserved?: number;
             weight_gram?: number;
         };
+        PublicCategoryListResponse: {
+            list?: components["schemas"]["PublicCategoryResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        PublicCategoryResponse: {
+            id?: string;
+            name?: string;
+            parent_id?: string;
+            slug?: string;
+            slugs?: {
+                [key: string]: string;
+            };
+            sort_order?: number;
+            updated_at?: string;
+        };
         PublicProductListResponse: {
             list?: components["schemas"]["PublicProductSummaryResponse"][];
             pagination?: components["schemas"]["HasMorePaginationMeta"];
@@ -1071,6 +1147,10 @@ export interface components {
             name?: string;
             option_names?: string[];
             slug?: string;
+            /** @description Slugs maps every language to the slug, for language links and hreflang. */
+            slugs?: {
+                [key: string]: string;
+            };
             updated_at?: string;
             variants?: components["schemas"]["PublicProductVariantResponse"][];
         };
@@ -1087,6 +1167,9 @@ export interface components {
             /** @example 75000 */
             price_min?: string;
             slug?: string;
+            slugs?: {
+                [key: string]: string;
+            };
         };
         PublicProductVariantResponse: {
             /** @example 99000 */

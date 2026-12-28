@@ -2,6 +2,7 @@
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import type { PublicProductSummary } from '@sa-ecommerce/api';
 	import { discountPercent, formatRupiah } from '#lib/format.js';
+	import { href, t } from '#lib/i18n/page.js';
 
 	interface Props {
 		product: PublicProductSummary;
@@ -10,6 +11,8 @@
 	}
 
 	let { product, eager = false }: Props = $props();
+
+	const m = $derived(t().product);
 
 	const discount = $derived(
 		product.compare_at_price ? discountPercent(product.price_min, product.compare_at_price) : 0
@@ -43,7 +46,7 @@
 			<span
 				class="absolute inset-x-0 bottom-0 bg-foreground/80 py-1 text-center text-xs font-medium text-background"
 			>
-				Stok habis
+				{m.soldOut}
 			</span>
 		{/if}
 	</div>
@@ -52,7 +55,7 @@
 		<h3 class="line-clamp-2 font-medium">
 			<!-- The link covers the card, so the whole card is one target. -->
 			<a
-				href="/products/{product.slug}"
+				href={href(`/products/${product.slug}`)}
 				class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
 			>
 				{product.name}
@@ -60,11 +63,13 @@
 		</h3>
 		<p class="mt-auto pt-1">
 			<span class="font-semibold">
-				{product.price_min === product.price_max ? '' : 'Mulai '}{formatRupiah(product.price_min)}
+				{product.price_min === product.price_max ? '' : `${m.from} `}{formatRupiah(
+					product.price_min
+				)}
 			</span>
 			{#if product.compare_at_price && discount > 0}
 				<span class="ml-1 text-xs text-muted-foreground line-through">
-					<span class="sr-only">Harga sebelum diskon</span>
+					<span class="sr-only">{m.beforeDiscount}</span>
 					{formatRupiah(product.compare_at_price)}
 				</span>
 			{/if}

@@ -5,6 +5,7 @@
 	import type { PublicProductSummary } from '@sa-ecommerce/api';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { pageHref } from '#lib/listing.js';
+	import { t } from '#lib/i18n/page.js';
 	import ProductCard from './ProductCard.svelte';
 
 	interface Props {
@@ -15,11 +16,13 @@
 		empty?: string;
 	}
 
-	let { products, pageNumber, hasMore = false, empty = 'Belum ada produk.' }: Props = $props();
+	let { products, pageNumber, hasMore = false, empty }: Props = $props();
+
+	const m = $derived(t().listing);
 </script>
 
 {#if products.length === 0}
-	<p class="rounded-lg border border-dashed p-6 text-muted-foreground">{empty}</p>
+	<p class="rounded-lg border border-dashed p-6 text-muted-foreground">{empty ?? m.empty}</p>
 {:else}
 	<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
 		{#each products as p, i (p.id)}
@@ -29,17 +32,17 @@
 {/if}
 
 {#if pageNumber && (pageNumber > 1 || hasMore)}
-	<nav aria-label="Halaman produk" class="mt-8 flex items-center justify-center gap-3">
+	<nav aria-label={m.pagesLabel} class="mt-8 flex items-center justify-center gap-3">
 		{#if pageNumber > 1}
 			<Button href={pageHref(page.url, pageNumber - 1)} variant="outline" rel="prev">
 				<ChevronLeftIcon aria-hidden="true" />
-				Sebelumnya
+				{m.previous}
 			</Button>
 		{/if}
-		<span class="text-sm text-muted-foreground">Halaman {pageNumber}</span>
+		<span class="text-sm text-muted-foreground">{m.page(pageNumber)}</span>
 		{#if hasMore}
 			<Button href={pageHref(page.url, pageNumber + 1)} variant="outline" rel="next">
-				Berikutnya
+				{m.next}
 				<ChevronRightIcon aria-hidden="true" />
 			</Button>
 		{/if}

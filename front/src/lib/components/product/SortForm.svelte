@@ -4,12 +4,15 @@
 	import type { ProductSort } from '@sa-ecommerce/api';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { SORTS } from '#lib/listing.js';
+	import { t } from '#lib/i18n/page.js';
 
 	interface Props {
 		sort: ProductSort;
 	}
 
 	let { sort }: Props = $props();
+
+	const m = $derived(t().listing);
 
 	// With JavaScript the list updates on change; without it, the button submits.
 	function onChange(event: Event) {
@@ -24,7 +27,7 @@
 	{#each [...page.url.searchParams].filter(([k]) => k !== 'sort' && k !== 'page') as [name, value] (name)}
 		<input type="hidden" {name} {value} />
 	{/each}
-	<label for="sort" class="text-sm text-muted-foreground">Urutkan</label>
+	<label for="sort" class="text-sm text-muted-foreground">{m.sortLabel}</label>
 	<select
 		id="sort"
 		name="sort"
@@ -33,8 +36,8 @@
 		class="h-11 rounded-md border border-input bg-background px-3 text-sm"
 	>
 		{#each SORTS as s (s.value)}
-			<option value={s.value}>{s.label}</option>
+			<option value={s.value}>{s.label(m)}</option>
 		{/each}
 	</select>
-	<noscript><Button type="submit" variant="outline">Terapkan</Button></noscript>
+	<noscript><Button type="submit" variant="outline">{m.apply}</Button></noscript>
 </form>

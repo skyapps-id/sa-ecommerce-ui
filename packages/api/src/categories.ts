@@ -1,14 +1,23 @@
 import type { Request } from './client';
-import type { Category, CategoryInput, CategoryListQuery, ListResult } from './types';
+import type { Locale } from './locale';
+import type {
+	Category,
+	CategoryInput,
+	CategoryListQuery,
+	ListResult,
+	PublicCategory
+} from './types';
 
 const enc = encodeURIComponent;
 
-/** Storefront: active categories only. */
+/** Storefront: active categories only, in the given language. */
 export function categoriesApi(request: Request) {
 	return {
-		list: (query?: Omit<CategoryListQuery, 'is_active'>) =>
-			request<ListResult<Category>>('/v1/categories', { query }),
-		getBySlug: (slug: string) => request<Category>(`/v1/categories/slug/${enc(slug)}`)
+		list: (query?: Omit<CategoryListQuery, 'is_active'> & { locale?: Locale }) =>
+			request<ListResult<PublicCategory>>('/v1/categories', { query }),
+		/** The slug may be in any language; compare it with slugs[locale] to redirect. */
+		getBySlug: (slug: string, locale?: Locale) =>
+			request<PublicCategory>(`/v1/categories/slug/${enc(slug)}`, { query: { locale } })
 	};
 }
 

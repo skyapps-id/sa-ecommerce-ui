@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, createApi, fieldErrors } from './index';
+import { ApiError, createApi, errorMessage, fieldErrors } from './index';
 
 function fakeFetch(status: number, body: unknown, seen?: string[]): typeof fetch {
 	return (async (input: RequestInfo | URL) => {
@@ -20,7 +20,7 @@ describe('createApi', () => {
 		expect(seen[0]).toBe('http://api/v1/categories?page=2&limit=5');
 	});
 
-	it('turns the error envelope into an ApiError with an Indonesian message', async () => {
+	it('turns the error envelope into an ApiError shown in either language', async () => {
 		const body = {
 			error: { code: 'CATEGORY_SLUG_TAKEN', message: 'taken', details: { slug: 'taken' } }
 		};
@@ -31,7 +31,9 @@ describe('createApi', () => {
 		expect(err).toBeInstanceOf(ApiError);
 		expect(err.status).toBe(409);
 		expect(err.code).toBe('CATEGORY_SLUG_TAKEN');
-		expect(err.message).toBe('Slug kategori sudah dipakai.');
+		expect(errorMessage(err)).toBe('Slug kategori sudah dipakai.');
+		expect(errorMessage(err, 'en')).toBe('This category slug is already used.');
+		expect(errorMessage(new Error('x'), 'en')).toBe('Something went wrong.');
 		expect(err.details).toEqual({ slug: 'taken' });
 	});
 
@@ -45,6 +47,25 @@ describe('createApi', () => {
 
 		expect(err.code).toBe('NETWORK_ERROR');
 		expect(err.status).toBe(0);
+	});
+
+	it('sends the storefront locale', async () => {
+		const urls: string[] = [];
+		const recording = (async (url: string) => {
+			urls.push(url);
+			return new Response(JSON.stringify({ data: {} }), { status: 200 });
+		}) as unknown as typeof fetch;
+		const api = createApi({ baseUrl: 'http://api', fetch: recording });
+
+		await api.products.getBySlug('plain-tee', 'en');
+		await api.categories.getBySlug('kaos');
+		await api.products.list({ locale: 'en', q: 'tee' });
+
+		expect(urls).toEqual([
+			'http://api/v1/products/slug/plain-tee?locale=en',
+			'http://api/v1/categories/slug/kaos',
+			'http://api/v1/products?locale=en&q=tee'
+		]);
 	});
 
 	it('sends uploads as multipart without a JSON content type', async () => {

@@ -1,28 +1,57 @@
+import type { Locale } from './locale';
+
 /**
  * The server answers with English messages; the UI shows text by error code
- * (server RFC 0002). Add a line here for every new code in apperror/codes.go.
+ * and language (server RFC 0002, RFC 0005). Add a line in both languages for
+ * every new code in apperror/codes.go.
  */
-export const ERROR_MESSAGES: Record<string, string> = {
-	INVALID_REQUEST: 'Permintaan tidak valid.',
-	VALIDATION_FAILED: 'Data yang dikirim belum benar.',
-	INTERNAL_ERROR: 'Terjadi kesalahan di server. Coba lagi nanti.',
-	UNAUTHORIZED: 'Sesi berakhir. Silakan masuk lagi.',
-	FORBIDDEN: 'Anda tidak punya akses untuk tindakan ini.',
-	NOT_FOUND: 'Data tidak ditemukan.',
-	NETWORK_ERROR: 'Tidak dapat terhubung ke server.',
+export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
+	id: {
+		INVALID_REQUEST: 'Permintaan tidak valid.',
+		VALIDATION_FAILED: 'Data yang dikirim belum benar.',
+		INTERNAL_ERROR: 'Terjadi kesalahan di server. Coba lagi nanti.',
+		UNAUTHORIZED: 'Sesi berakhir. Silakan masuk lagi.',
+		FORBIDDEN: 'Anda tidak punya akses untuk tindakan ini.',
+		NOT_FOUND: 'Data tidak ditemukan.',
+		NETWORK_ERROR: 'Tidak dapat terhubung ke server.',
+		UNKNOWN: 'Terjadi kesalahan.',
 
-	CATEGORY_NOT_FOUND: 'Kategori tidak ditemukan.',
-	CATEGORY_SLUG_TAKEN: 'Slug kategori sudah dipakai.',
-	CATEGORY_IN_USE: 'Kategori masih punya sub-kategori atau produk, jadi tidak bisa dihapus.',
+		CATEGORY_NOT_FOUND: 'Kategori tidak ditemukan.',
+		CATEGORY_SLUG_TAKEN: 'Slug kategori sudah dipakai.',
+		CATEGORY_IN_USE: 'Kategori masih punya sub-kategori atau produk, jadi tidak bisa dihapus.',
 
-	PRODUCT_NOT_FOUND: 'Produk tidak ditemukan.',
-	PRODUCT_SLUG_TAKEN: 'Slug produk sudah dipakai.',
-	PRODUCT_IN_USE: 'Produk sudah pernah dipesan. Arsipkan saja, jangan dihapus.',
-	VARIANT_NOT_FOUND: 'Varian tidak ditemukan.',
-	VARIANT_SKU_TAKEN: 'SKU sudah dipakai varian lain.',
-	VARIANT_IN_USE: 'Varian sudah pernah dipesan. Nonaktifkan saja, jangan dihapus.',
-	STOCK_BELOW_RESERVED: 'Stok tidak boleh kurang dari jumlah yang sedang dipesan.',
-	IMAGE_INVALID: 'Gambar harus JPEG, PNG, atau WebP, maksimal 5 MB.'
+		PRODUCT_NOT_FOUND: 'Produk tidak ditemukan.',
+		PRODUCT_SLUG_TAKEN: 'Slug produk sudah dipakai.',
+		PRODUCT_IN_USE: 'Produk sudah pernah dipesan. Arsipkan saja, jangan dihapus.',
+		VARIANT_NOT_FOUND: 'Varian tidak ditemukan.',
+		VARIANT_SKU_TAKEN: 'SKU sudah dipakai varian lain.',
+		VARIANT_IN_USE: 'Varian sudah pernah dipesan. Nonaktifkan saja, jangan dihapus.',
+		STOCK_BELOW_RESERVED: 'Stok tidak boleh kurang dari jumlah yang sedang dipesan.',
+		IMAGE_INVALID: 'Gambar harus JPEG, PNG, atau WebP, maksimal 5 MB.'
+	},
+	en: {
+		INVALID_REQUEST: 'Invalid request.',
+		VALIDATION_FAILED: 'Some of the data is not valid.',
+		INTERNAL_ERROR: 'Something went wrong on the server. Please try again later.',
+		UNAUTHORIZED: 'Your session has ended. Please sign in again.',
+		FORBIDDEN: 'You are not allowed to do this.',
+		NOT_FOUND: 'Not found.',
+		NETWORK_ERROR: 'Cannot reach the server.',
+		UNKNOWN: 'Something went wrong.',
+
+		CATEGORY_NOT_FOUND: 'Category not found.',
+		CATEGORY_SLUG_TAKEN: 'This category slug is already used.',
+		CATEGORY_IN_USE: 'The category still has sub-categories or products, so it cannot be deleted.',
+
+		PRODUCT_NOT_FOUND: 'Product not found.',
+		PRODUCT_SLUG_TAKEN: 'This product slug is already used.',
+		PRODUCT_IN_USE: 'This product has been ordered. Archive it instead of deleting it.',
+		VARIANT_NOT_FOUND: 'Variant not found.',
+		VARIANT_SKU_TAKEN: 'This SKU is used by another variant.',
+		VARIANT_IN_USE: 'This variant has been ordered. Deactivate it instead of deleting it.',
+		STOCK_BELOW_RESERVED: 'Stock cannot go below the quantity already reserved.',
+		IMAGE_INVALID: 'Images must be JPEG, PNG or WebP, up to 5 MB.'
+	}
 };
 
 export class ApiError extends Error {
@@ -39,9 +68,11 @@ export class ApiError extends Error {
 	}
 }
 
-/** User-facing text for any error thrown by the client. */
-export function errorMessage(e: unknown, fallback = 'Terjadi kesalahan.'): string {
-	return e instanceof ApiError ? e.message : fallback;
+/** User-facing text in locale for any error thrown by the client. */
+export function errorMessage(e: unknown, locale: Locale = 'id'): string {
+	const messages = ERROR_MESSAGES[locale];
+	if (!(e instanceof ApiError)) return messages.UNKNOWN;
+	return messages[e.code] ?? messages.INTERNAL_ERROR;
 }
 
 /**

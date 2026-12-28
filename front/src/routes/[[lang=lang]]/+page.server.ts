@@ -1,16 +1,18 @@
-import { ApiError, type Category, type PublicProductSummary } from '@sa-ecommerce/api';
+import { ApiError, type PublicCategory, type PublicProductSummary } from '@sa-ecommerce/api';
+import { localeFromParam } from '#lib/i18n/index.js';
 import { serverApi } from '#lib/server/api.js';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ fetch, setHeaders }) => {
+export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
 	const api = serverApi(fetch);
-	let categories: Category[] = [];
+	const locale = localeFromParam(params.lang);
+	let categories: PublicCategory[] = [];
 	let products: PublicProductSummary[] = [];
 	let apiDown = false;
 	try {
 		const [cats, newest] = await Promise.all([
-			api.categories.list({ top_level: true, limit: 12 }),
-			api.products.list({ sort: 'newest', limit: 8 })
+			api.categories.list({ top_level: true, limit: 12, locale }),
+			api.products.list({ sort: 'newest', limit: 8, locale })
 		]);
 		categories = cats.list;
 		products = newest.list;

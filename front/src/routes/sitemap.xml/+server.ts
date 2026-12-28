@@ -1,6 +1,7 @@
 import { PUBLIC_SITE_URL } from '$app/env/public';
-import { ApiError, type ListResult } from '@sa-ecommerce/api';
+import { ApiError, DEFAULT_LOCALE, LOCALES, type ListResult } from '@sa-ecommerce/api';
 import { serverApi } from '#lib/server/api.js';
+import { alternatesFromSlugs, alternatesOf, type Alternates } from '#lib/i18n/index.js';
 import type { RequestHandler } from './$types';
 
 const escapeXml = (s: string) =>
@@ -17,24 +18,37 @@ async function all<T>(fetchPage: (page: number) => Promise<ListResult<T>>): Prom
 	return out;
 }
 
-const entry = (path: string, lastmod?: string) =>
-	`<url><loc>${escapeXml(`${PUBLIC_SITE_URL}${path}`)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`;
+const abs = (path: string) => escapeXml(`${PUBLIC_SITE_URL}${path}`);
+
+/** One <url> per language, each listing every language (Google's sitemap hreflang). */
+function entries(alternates: Alternates, lastmod?: string): string[] {
+	const links = [
+		...LOCALES.map(
+			(l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${abs(alternates[l])}"/>`
+		),
+		`<xhtml:link rel="alternate" hreflang="x-default" href="${abs(alternates[DEFAULT_LOCALE])}"/>`
+	].join('');
+	const mod = lastmod ? `<lastmod>${lastmod}</lastmod>` : '';
+	return LOCALES.map((l) => `<url><loc>${abs(alternates[l])}</loc>${mod}${links}</url>`);
+}
 
 export const GET: RequestHandler = async ({ fetch }) => {
 	const api = serverApi(fetch);
-	const urls = [entry('/')];
+	const urls = entries(alternatesOf('/'));
 	try {
 		const [categories, products] = await Promise.all([
 			all((page) => api.categories.list({ page, limit: 100 })),
 			all((page) => api.products.list({ page, limit: 100 }))
 		]);
-		urls.push(...categories.map((c) => entry(`/categories/${c.slug}`, c.updated_at)));
-		urls.push(...products.map((p) => entry(`/products/${p.slug}`)));
+		for (const c of categories) {
+			urls.push(...entries(alternatesFromSlugs('/categories/', c.slugs), c.updated_at));
+		}
+		for (const p of products) urls.push(...entries(alternatesFromSlugs('/products/', p.slugs)));
 	} catch (e) {
 		if (!(e instanceof ApiError)) throw e;
 	}
 
-	const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+	const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 
 	return new Response(body, {
 		headers: {

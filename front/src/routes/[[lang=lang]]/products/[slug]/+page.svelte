@@ -15,9 +15,12 @@
 		optionValues,
 		priceRange
 	} from '#lib/product.js';
+	import { currentLocale, href, t } from '#lib/i18n/page.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const m = $derived(t());
 
 	const p = $derived(data.product);
 
@@ -40,12 +43,13 @@
 	);
 	const anyInStock = $derived(p.variants.some((v) => v.in_stock));
 	const image = $derived(p.images[imageIndex] ?? p.images[0]);
-	const url = $derived(`${PUBLIC_SITE_URL}/products/${p.slug}`);
+	const url = $derived(`${PUBLIC_SITE_URL}${href(`/products/${p.slug}`)}`);
 
 	const jsonLd = $derived([
 		{
 			'@type': 'Product',
 			name: p.name,
+			inLanguage: currentLocale(),
 			description: metaDescription(p.description, p.name),
 			image: p.images.map((i) => i.url),
 			category: p.category.name,
@@ -72,12 +76,17 @@
 		{
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Beranda', item: `${PUBLIC_SITE_URL}/` },
+				{
+					'@type': 'ListItem',
+					position: 1,
+					name: m.nav.home,
+					item: `${PUBLIC_SITE_URL}${href('/')}`
+				},
 				{
 					'@type': 'ListItem',
 					position: 2,
 					name: p.category.name,
-					item: `${PUBLIC_SITE_URL}/categories/${p.category.slug}`
+					item: `${PUBLIC_SITE_URL}${href(`/categories/${p.category.slug}`)}`
 				},
 				{ '@type': 'ListItem', position: 3, name: p.name, item: url }
 			]
@@ -87,19 +96,22 @@
 
 <Seo
 	title={p.name}
-	description={metaDescription(p.description, `Beli ${p.name} di ${SITE.name}.`)}
+	description={metaDescription(p.description, m.product.metaFallback(p.name, SITE.name))}
 	image={p.images[0]?.url}
 	type="product"
 	{jsonLd}
 />
 
 <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-	<nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+	<nav aria-label={m.nav.breadcrumb} class="text-sm text-muted-foreground">
 		<ol class="flex flex-wrap items-center gap-1.5">
-			<li><a href="/" class="hover:text-foreground hover:underline">Beranda</a></li>
+			<li><a href={href('/')} class="hover:text-foreground hover:underline">{m.nav.home}</a></li>
 			<li aria-hidden="true">/</li>
 			<li>
-				<a href="/categories/{p.category.slug}" class="hover:text-foreground hover:underline">
+				<a
+					href={href(`/categories/${p.category.slug}`)}
+					class="hover:text-foreground hover:underline"
+				>
 					{p.category.name}
 				</a>
 			</li>
@@ -127,13 +139,13 @@
 				{/if}
 			</div>
 			{#if p.images.length > 1}
-				<ul class="grid grid-cols-5 gap-2" aria-label="Gambar produk">
+				<ul class="grid grid-cols-5 gap-2" aria-label={m.product.images}>
 					{#each p.images as img, i (img.url)}
 						<li>
 							<button
 								type="button"
 								onclick={() => (pickedImage = { productId: p.id, index: i })}
-								aria-label="Tampilkan gambar {i + 1}"
+								aria-label={m.product.showImage(i + 1)}
 								aria-current={i === imageIndex ? 'true' : undefined}
 								class="block aspect-square w-full cursor-pointer overflow-hidden rounded-lg border-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none {i ===
 								imageIndex
@@ -155,11 +167,11 @@
 				<p class="text-3xl font-bold text-primary">{formatRupiah(variant.price)}</p>
 				{#if variant.compare_at_price && discount > 0}
 					<p class="text-muted-foreground line-through">
-						<span class="sr-only">Harga sebelum diskon</span>
+						<span class="sr-only">{m.product.beforeDiscount}</span>
 						{formatRupiah(variant.compare_at_price)}
 					</p>
 					<span class="rounded-md bg-promo px-2 py-0.5 text-sm font-semibold text-promo-foreground">
-						Hemat {discount}%
+						{m.product.save(discount)}
 					</span>
 				{/if}
 			</div>
@@ -186,7 +198,7 @@
 							>
 								{value}
 								{#if !isChoiceAvailable(p, selection, name, value)}<span class="sr-only">
-										(habis)
+										{m.product.unavailable}
 									</span>{/if}
 							</button>
 						{/each}
@@ -196,24 +208,24 @@
 
 			<p class="mt-6 text-sm" role="status">
 				{#if !variant.in_stock}
-					<span class="font-semibold text-destructive">Stok habis</span>
+					<span class="font-semibold text-destructive">{m.product.soldOut}</span>
 				{:else if variant.low_stock}
-					<span class="font-semibold text-promo">Sisa sedikit, segera pesan</span>
+					<span class="font-semibold text-promo">{m.product.lowStock}</span>
 				{:else}
-					<span class="text-primary">Stok tersedia</span>
+					<span class="text-primary">{m.product.inStock}</span>
 				{/if}
-				<span class="text-muted-foreground">· Berat {variant.weight_gram} g</span>
+				<span class="text-muted-foreground">· {m.product.weight(variant.weight_gram)}</span>
 			</p>
 
 			<!-- Cart arrives in ROADMAP M3. -->
 			<Button size="lg" class="mt-4 w-full sm:w-auto" disabled>
 				<ShoppingCartIcon aria-hidden="true" />
-				{variant.in_stock ? 'Keranjang segera hadir' : 'Stok habis'}
+				{variant.in_stock ? m.product.cartSoon : m.product.soldOut}
 			</Button>
 
 			{#if p.description}
 				<section class="mt-10">
-					<h2 class="text-lg font-semibold">Deskripsi</h2>
+					<h2 class="text-lg font-semibold">{m.product.description}</h2>
 					<p class="mt-2 whitespace-pre-line text-muted-foreground">{p.description}</p>
 				</section>
 			{/if}

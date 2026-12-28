@@ -1,4 +1,5 @@
 import type { Request } from './client';
+import type { Locale } from './locale';
 import type {
 	ListResult,
 	Product,
@@ -19,7 +20,9 @@ export function productsApi(request: Request) {
 	return {
 		list: (query?: PublicProductListQuery) =>
 			request<ListResult<PublicProductSummary>>('/v1/products', { query }),
-		getBySlug: (slug: string) => request<PublicProduct>(`/v1/products/slug/${enc(slug)}`)
+		/** The slug may be in any language; compare it with slugs[locale] to redirect. */
+		getBySlug: (slug: string, locale?: Locale) =>
+			request<PublicProduct>(`/v1/products/slug/${enc(slug)}`, { query: { locale } })
 	};
 }
 

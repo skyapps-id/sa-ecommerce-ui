@@ -3,27 +3,33 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import ProductGrid from '#lib/components/product/ProductGrid.svelte';
 	import SortForm from '#lib/components/product/SortForm.svelte';
+	import { href, t } from '#lib/i18n/page.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
+	const m = $derived(t());
 	const c = $derived(data.category);
-	const title = $derived(data.page > 1 ? `${c.name} - Halaman ${data.page}` : c.name);
 </script>
 
 <Seo
-	{title}
-	description="Belanja {c.name} online dengan harga terbaik dan pengiriman ke seluruh Indonesia."
+	title={m.category.title(c.name, data.page)}
+	description={m.category.description(c.name)}
 	jsonLd={[
 		{
 			'@type': 'BreadcrumbList',
 			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Beranda', item: `${PUBLIC_SITE_URL}/` },
+				{
+					'@type': 'ListItem',
+					position: 1,
+					name: m.nav.home,
+					item: `${PUBLIC_SITE_URL}${href('/')}`
+				},
 				{
 					'@type': 'ListItem',
 					position: 2,
 					name: c.name,
-					item: `${PUBLIC_SITE_URL}/categories/${c.slug}`
+					item: `${PUBLIC_SITE_URL}${href(`/categories/${c.slug}`)}`
 				}
 			]
 		}
@@ -31,9 +37,9 @@
 />
 
 <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-	<nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+	<nav aria-label={m.nav.breadcrumb} class="text-sm text-muted-foreground">
 		<ol class="flex flex-wrap items-center gap-1.5">
-			<li><a href="/" class="hover:text-foreground hover:underline">Beranda</a></li>
+			<li><a href={href('/')} class="hover:text-foreground hover:underline">{m.nav.home}</a></li>
 			<li aria-hidden="true">/</li>
 			<li aria-current="page" class="text-foreground">{c.name}</li>
 		</ol>
@@ -45,11 +51,11 @@
 	</div>
 
 	{#if data.children.length > 0}
-		<ul class="mt-6 flex flex-wrap gap-2" aria-label="Sub-kategori">
+		<ul class="mt-6 flex flex-wrap gap-2" aria-label={m.category.subcategories}>
 			{#each data.children as child (child.id)}
 				<li>
 					<a
-						href="/categories/{child.slug}"
+						href={href(`/categories/${child.slug}`)}
 						class="inline-flex h-11 items-center rounded-full border px-4 font-medium transition-colors duration-200 hover:border-primary hover:bg-secondary"
 					>
 						{child.name}
@@ -64,7 +70,7 @@
 			products={data.products.list}
 			pageNumber={data.page}
 			hasMore={data.products.pagination.has_more}
-			empty="Belum ada produk di kategori ini."
+			empty={m.category.empty}
 		/>
 	</div>
 </div>

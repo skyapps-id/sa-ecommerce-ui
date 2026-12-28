@@ -1,11 +1,13 @@
 import type { ProductSort } from '@sa-ecommerce/api';
+import type { Messages } from '#lib/i18n/index.js';
 
 export const PAGE_SIZE = 24;
 
-export const SORTS: { value: ProductSort; label: string }[] = [
-	{ value: 'newest', label: 'Terbaru' },
-	{ value: 'price_asc', label: 'Harga terendah' },
-	{ value: 'price_desc', label: 'Harga tertinggi' }
+/** Sort options; label picks the text from the current language. */
+export const SORTS: { value: ProductSort; label: (m: Messages['listing']) => string }[] = [
+	{ value: 'newest', label: (m) => m.newest },
+	{ value: 'price_asc', label: (m) => m.priceAsc },
+	{ value: 'price_desc', label: (m) => m.priceDesc }
 ];
 
 /** Reads ?page= and ?sort= leniently: bad values fall back to page 1 and newest. */

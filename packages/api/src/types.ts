@@ -1,3 +1,4 @@
+import type { Locale, TRANSLATED_LOCALES } from './locale';
 import type { components } from './schema';
 
 type Schemas = components['schemas'];
@@ -13,6 +14,12 @@ type Strict<T, Nullable extends keyof T = never> = Omit<Required<T>, Nullable> &
 
 export type Pagination = Strict<Schemas['HasMorePaginationMeta']>;
 
+type TranslatedLocale = (typeof TRANSLATED_LOCALES)[number];
+/** Translations by language other than id (server RFC 0005). */
+export type Translations<T> = Partial<Record<TranslatedLocale, T>>;
+/** The slug in every language, for language links and hreflang. */
+export type Slugs = Record<Locale, string>;
+
 export interface ListResult<T> {
 	list: T[];
 	pagination: Pagination;
@@ -20,8 +27,20 @@ export interface ListResult<T> {
 
 // Categories
 
-export type Category = Strict<Schemas['CategoryResponse'], 'parent_id'>;
-export type CategoryInput = Schemas['CategoryRequest'];
+export type CategoryTranslation = Strict<Schemas['CategoryTranslationResponse']>;
+export type Category = Omit<Strict<Schemas['CategoryResponse'], 'parent_id'>, 'translations'> & {
+	translations: Translations<CategoryTranslation>;
+};
+export type CategoryInput = Omit<Schemas['CategoryRequest'], 'translations'> & {
+	translations?: Translations<Schemas['CategoryTranslationRequest']>;
+};
+/** A category in the storefront language. */
+export type PublicCategory = Omit<
+	Strict<Schemas['PublicCategoryResponse'], 'parent_id'>,
+	'slugs'
+> & {
+	slugs: Slugs;
+};
 export type CategoryRef = Strict<Schemas['CategoryRefResponse']>;
 
 export interface CategoryListQuery {
@@ -44,14 +63,16 @@ export type ProductVariant = Omit<
 	'options'
 > & { options: Record<string, string> };
 
+export type ProductTranslation = Strict<Schemas['ProductTranslationResponse']>;
 export type Product = Omit<
 	Strict<Schemas['ProductResponse']>,
-	'category' | 'status' | 'variants' | 'images'
+	'category' | 'status' | 'variants' | 'images' | 'translations'
 > & {
 	category: CategoryRef;
 	status: ProductStatus;
 	variants: ProductVariant[];
 	images: ProductImage[];
+	translations: Translations<ProductTranslation>;
 };
 
 export type ProductSummary = Omit<
@@ -59,10 +80,14 @@ export type ProductSummary = Omit<
 	'category' | 'status'
 > & { category: CategoryRef; status: ProductStatus };
 
-export type ProductInput = Omit<Schemas['ProductRequest'], 'status' | 'variants' | 'images'> & {
+export type ProductInput = Omit<
+	Schemas['ProductRequest'],
+	'status' | 'variants' | 'images' | 'translations'
+> & {
 	status?: ProductStatus;
 	variants: ProductVariantInput[];
 	images?: Schemas['ProductImageRequest'][];
+	translations?: Translations<Schemas['ProductTranslationRequest']>;
 };
 export type ProductVariantInput = Omit<Schemas['ProductVariantRequest'], 'compare_at_price'> & {
 	compare_at_price?: string | null;
@@ -87,16 +112,22 @@ export type PublicProductVariant = Omit<
 
 export type PublicProduct = Omit<
 	Strict<Schemas['PublicProductResponse']>,
-	'category' | 'variants' | 'images'
-> & { category: CategoryRef; variants: PublicProductVariant[]; images: ProductImage[] };
+	'category' | 'variants' | 'images' | 'slugs'
+> & {
+	category: CategoryRef;
+	variants: PublicProductVariant[];
+	images: ProductImage[];
+	slugs: Slugs;
+};
 
 export type PublicProductSummary = Omit<
 	Strict<Schemas['PublicProductSummaryResponse'], 'compare_at_price' | 'image_url'>,
-	'category'
-> & { category: CategoryRef };
+	'category' | 'slugs'
+> & { category: CategoryRef; slugs: Slugs };
 
 export interface PublicProductListQuery {
-	/** Category slug, including its sub-categories. */
+	locale?: Locale;
+	/** Category slug in any language, including its sub-categories. */
 	category?: string;
 	q?: string;
 	sort?: ProductSort;

@@ -1,8 +1,11 @@
 import { PUBLIC_SITE_URL } from '$app/env/public';
+import { LOCALES } from '@sa-ecommerce/api';
+import { localizePath } from '#lib/i18n/index.js';
 import type { RequestHandler } from './$types';
 
-// Private and transactional pages carry no search value.
-const DISALLOW = ['/cart', '/checkout', '/account', '/login', '/search'];
+// Private and transactional pages carry no search value, in any language.
+const PRIVATE = ['/cart', '/checkout', '/account', '/login', '/search'];
+const DISALLOW = LOCALES.flatMap((l) => PRIVATE.map((p) => localizePath(p, l)));
 
 export const GET: RequestHandler = () => {
 	const body = [
