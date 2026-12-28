@@ -27,10 +27,12 @@
 </script>
 
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { onMount } from 'svelte';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Check from '@lucide/svelte/icons/check';
+	import Search from '@lucide/svelte/icons/search';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { cn } from '#lib/utils.js';
 	import { t } from '#lib/i18n/page.js';
@@ -62,25 +64,21 @@
 	let filter = $state('');
 	let filterInput = $state<HTMLInputElement | null>(null);
 
-	// The server's complaint is stale once a village is chosen.
-	const shownError = $derived(value ? undefined : error);
+	// The server's complaint is stale once a village is chosen, and noise while choosing.
+	const shownError = $derived(value || open ? undefined : error);
 	const summary = $derived(path.length ? path.map((r) => r.name).join(', ') : '');
+	// Steps on show: those chosen, and the one being chosen.
+	const steps = $derived(
+		Array.from({ length: Math.min(LEVELS, Math.max(path.length, level + 1)) }, (_, i) => i)
+	);
 	const shown = $derived.by(() => {
 		const q = filter.trim().toLowerCase();
 		return q ? options.filter((r) => r.name.toLowerCase().includes(q)) : options;
 	});
 
-	let tabs = $state<HTMLDivElement | null>(null);
-
 	async function show(i: number) {
 		level = i;
 		filter = '';
-		// Long names push later tabs off a phone screen: keep the current one in view.
-		tick().then(() =>
-			tabs
-				?.querySelector('[aria-selected="true"]')
-				?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-		);
 		failed = false;
 		loading = true;
 		try {
@@ -155,36 +153,78 @@
 
 	{#if open}
 		<div id="{id}-panel" class="min-w-0 rounded-md border bg-popover p-2 shadow-sm">
-			<div bind:this={tabs} class="flex gap-1 overflow-x-auto border-b pb-2" role="tablist">
-				{#each m.regionLevels as name, i (i)}
-					<button
-						type="button"
-						role="tab"
-						aria-selected={level === i}
-						disabled={i > path.length}
-						class={cn(
-							'shrink-0 rounded-md px-3 py-2 text-sm whitespace-nowrap disabled:opacity-40',
-							level === i ? 'bg-primary/10 font-semibold text-primary' : 'hover:bg-muted'
-						)}
-						onclick={() => show(i)}
-					>
-						{path[i]?.name ?? name}
-					</button>
+			<!-- Chosen levels as steps (as marketplaces do): tap one to choose it again. -->
+			<ol class="px-1 pb-2" aria-label={m.region}>
+				{#each steps as i (i)}
+					<li class="relative">
+						{#if i < steps.length - 1}
+							<span
+								class="absolute top-[1.375rem] -bottom-[1.375rem] left-[0.6875rem] w-px bg-primary/40"
+								aria-hidden="true"
+							></span>
+						{/if}
+						<button
+							type="button"
+							class={cn(
+								'flex min-h-11 w-full items-center gap-3 rounded-md px-0.5 text-left text-sm',
+								level === i ? 'cursor-default' : 'hover:bg-muted'
+							)}
+							aria-current={level === i ? 'step' : undefined}
+							onclick={() => level !== i && show(i)}
+						>
+							<span
+								class={cn(
+									'relative z-10 grid size-5 shrink-0 place-items-center rounded-full border-2',
+									level === i
+										? 'border-primary bg-background ring-4 ring-primary/15'
+										: 'border-primary bg-primary'
+								)}
+								aria-hidden="true"
+							></span>
+							<span class="min-w-0 flex-1">
+								<span class="block text-xs text-muted-foreground">{m.regionLevels[i]}</span>
+								<span
+									class={cn(
+										'block break-words',
+										level === i ? 'font-semibold text-primary' : 'font-medium'
+									)}
+								>
+									{level === i && !path[i] ? m.regionChoose(m.regionLevels[i]) : path[i]?.name}
+								</span>
+							</span>
+						</button>
+					</li>
 				{/each}
-			</div>
-			<div class="py-2">
+			</ol>
+			<div class="relative border-t pt-2 pb-2">
+				<Search
+					class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+					aria-hidden="true"
+				/>
 				<Input
 					bind:ref={filterInput}
 					bind:value={filter}
-					class="h-10"
+					class="h-11 pl-9"
 					placeholder={m.regionFilter(m.regionLevels[level])}
 					aria-label={m.regionFilter(m.regionLevels[level])}
 					aria-controls="{id}-options"
 				/>
 			</div>
-			<div id="{id}-options" class="max-h-64 overflow-y-auto" role="tabpanel" aria-busy={loading}>
+			<div
+				id="{id}-options"
+				class="max-h-72 overflow-y-auto overscroll-contain"
+				aria-busy={loading}
+			>
 				{#if loading}
-					<p class="p-3 text-sm text-muted-foreground">{m.regionLoading}</p>
+					<div class="space-y-1 p-1" role="status">
+						<span class="sr-only">{m.regionLoading}</span>
+						{#each [70, 55, 80, 60, 45] as w (w)}
+							<div class="flex h-11 items-center justify-between px-2">
+								<Skeleton class="h-4" style="width: {w}%" />
+								<Skeleton class="h-4 w-12" />
+							</div>
+						{/each}
+					</div>
 				{:else if failed}
 					<div class="flex items-center gap-3 p-3 text-sm">
 						<span class="text-destructive">{m.regionFailed}</span>
@@ -198,16 +238,23 @@
 							<li>
 								<button
 									type="button"
-									class="flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-3 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+									class={cn(
+										'flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-3 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none',
+										path[level]?.code === r.code &&
+											'bg-secondary font-semibold text-secondary-foreground'
+									)}
 									aria-current={path[level]?.code === r.code ? 'true' : undefined}
 									onclick={() => choose(r)}
 								>
 									<span>{r.name}</span>
-									{#if r.postal_code}
-										<span class="text-muted-foreground">{r.postal_code}</span>
-									{:else if path[level]?.code === r.code}
-										<Check class="size-4 text-primary" />
-									{/if}
+									<span class="flex shrink-0 items-center gap-2">
+										{#if r.postal_code}
+											<span class="text-muted-foreground tabular-nums">{r.postal_code}</span>
+										{/if}
+										{#if path[level]?.code === r.code}
+											<Check class="size-4 text-primary" aria-hidden="true" />
+										{/if}
+									</span>
 								</button>
 							</li>
 						{/each}

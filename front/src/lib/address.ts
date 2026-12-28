@@ -1,6 +1,9 @@
 import type { Address, AddressInput } from '@sa-ecommerce/api';
 import { text } from './forms';
 
+/** Most addresses a customer may keep; the server's entity.MaxAddresses. */
+export const MAX_ADDRESSES = 20;
+
 /** Text fields of the address form. */
 export const ADDRESS_FIELDS = [
 	'label',
@@ -75,4 +78,18 @@ export function addressLines(a: Address): string[] {
 		[a.village, a.district].filter(Boolean).join(', '),
 		[[a.city, a.province].filter(Boolean).join(', '), a.postal_code].filter(Boolean).join(' ')
 	].filter(Boolean);
+}
+
+export type LabelKind = 'home' | 'office' | 'apartment' | 'boarding' | 'other';
+
+const LABEL_KINDS: [LabelKind, RegExp][] = [
+	['apartment', /apart|apt/i],
+	['boarding', /\bkos|kost|boarding|dorm/i],
+	['office', /kantor|office|toko|shop|work/i],
+	['home', /rumah|home|house/i]
+];
+
+/** What a label names, in either language, to pick the card's icon. */
+export function labelKind(label: string): LabelKind {
+	return LABEL_KINDS.find(([, re]) => re.test(label))?.[0] ?? 'other';
 }

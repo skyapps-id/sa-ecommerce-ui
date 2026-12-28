@@ -6,6 +6,7 @@ import {
 	addressValues,
 	inputOf,
 	isPinned,
+	labelKind,
 	needsRegion
 } from './address';
 
@@ -77,5 +78,18 @@ describe('address helpers', () => {
 			'Gambir, Gambir',
 			'Kota Administrasi Jakarta Pusat, DKI Jakarta 10110'
 		]);
+	});
+});
+
+describe('labelKind', () => {
+	it('reads labels in both languages', () => {
+		expect(labelKind('Rumah')).toBe('home');
+		expect(labelKind('Rumah Ibu')).toBe('home');
+		expect(labelKind('Office')).toBe('office');
+		expect(labelKind('Kantor')).toBe('office');
+		expect(labelKind('Apartemen')).toBe('apartment');
+		expect(labelKind('Kos')).toBe('boarding');
+		expect(labelKind('Boarding house')).toBe('boarding');
+		expect(labelKind('Gudang')).toBe('other');
 	});
 });

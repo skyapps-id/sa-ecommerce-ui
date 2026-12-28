@@ -8,6 +8,12 @@
 	import { t } from '#lib/i18n/page.js';
 	import { cn } from '#lib/utils.js';
 	import type { AddressValues } from '#lib/address.js';
+	import BedDouble from '@lucide/svelte/icons/bed-double';
+	import Building from '@lucide/svelte/icons/building';
+	import Building2 from '@lucide/svelte/icons/building-2';
+	import House from '@lucide/svelte/icons/house';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import { labelKind } from '#lib/address.js';
 	import MapPicker from './MapPicker.svelte';
 	import RegionPicker from './RegionPicker.svelte';
 
@@ -50,7 +56,7 @@
 <form
 	method="post"
 	action="?/save"
-	class="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0"
+	class="px-4 pt-4 sm:px-6 sm:pt-5"
 	{@attach enhance(() => {
 		busy = true;
 		return async ({ update }) => {
@@ -59,10 +65,117 @@
 		};
 	})}
 >
-	<div class="sm:col-span-2"><FormAlert {code} /></div>
 	<input type="hidden" name="id" value={addressId} />
+	<FormAlert {code} />
 
-	<div class="space-y-2 sm:col-span-2">
+	<section class="space-y-4" aria-labelledby="addr-sec-recipient">
+		<h3 id="addr-sec-recipient" class="text-base font-semibold">{m.sectionRecipient}</h3>
+		<div class="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+			<FormField
+				id="addr-recipient"
+				name="recipient_name"
+				label={m.recipientName}
+				value={values?.recipient_name}
+				autocomplete="name"
+				maxlength={100}
+				required
+				error={err('recipient_name')}
+			/>
+			<FormField
+				id="addr-phone"
+				name="phone"
+				type="tel"
+				label={m.phone}
+				value={values?.phone}
+				autocomplete="tel"
+				inputmode="tel"
+				maxlength={20}
+				required
+				error={err('phone')}
+			/>
+		</div>
+	</section>
+
+	<section class="mt-6 space-y-4 border-t pt-6" aria-labelledby="addr-sec-address">
+		<h3 id="addr-sec-address" class="text-base font-semibold">{m.sectionAddress}</h3>
+		<div class="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+			<div class="sm:col-span-2">
+				<RegionPicker
+					id="addr-region"
+					bind:value={regionCode}
+					error={err('region_code')}
+					onselect={regionChosen}
+				/>
+			</div>
+			<div class="sm:col-span-2">
+				<FormField
+					id="addr-line"
+					name="address_line"
+					label={m.addressLine}
+					hint={m.addressLineHint}
+					value={values?.address_line}
+					autocomplete="street-address"
+					maxlength={200}
+					required
+					error={err('address_line')}
+				/>
+			</div>
+			<FormField
+				id="addr-postal"
+				name="postal_code"
+				label={m.postalCode}
+				hint={m.postalCodeHint}
+				bind:value={postalCode}
+				autocomplete="postal-code"
+				inputmode="numeric"
+				pattern="[0-9]{'{'}5{'}'}"
+				maxlength={5}
+				error={err('postal_code')}
+			/>
+			<FormField
+				id="addr-note"
+				name="note"
+				label={m.note}
+				value={values?.note}
+				maxlength={200}
+				optional
+				error={err('note')}
+			/>
+			<div class="sm:col-span-2">
+				<MapPicker
+					id="addr-pin"
+					bind:latitude
+					bind:longitude
+					{center}
+					error={err('latitude') ?? err('longitude')}
+				/>
+			</div>
+		</div>
+	</section>
+
+	<section class="mt-6 space-y-4 border-t pt-6" aria-labelledby="addr-sec-label">
+		<h3 id="addr-sec-label" class="text-base font-semibold">{m.sectionLabel}</h3>
+		<div class="flex flex-wrap gap-2" role="group" aria-label={m.label}>
+			{#each m.labelPresets as preset (preset)}
+				<button
+					type="button"
+					class={cn(
+						'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition-colors',
+						label === preset
+							? 'border-primary bg-secondary font-semibold text-secondary-foreground'
+							: 'hover:border-foreground/30 hover:bg-muted'
+					)}
+					aria-pressed={label === preset}
+					onclick={() => (label = preset)}
+				>
+					{#if labelKind(preset) === 'home'}<House class="size-4" aria-hidden="true" />
+					{:else if labelKind(preset) === 'office'}<Building2 class="size-4" aria-hidden="true" />
+					{:else if labelKind(preset) === 'apartment'}<Building class="size-4" aria-hidden="true" />
+					{:else}<BedDouble class="size-4" aria-hidden="true" />{/if}
+					{preset}
+				</button>
+			{/each}
+		</div>
 		<FormField
 			id="addr-label"
 			name="label"
@@ -72,122 +185,30 @@
 			required
 			error={err('label')}
 		/>
-		<div class="flex flex-wrap gap-2">
-			{#each m.labelPresets as preset (preset)}
-				<button
-					type="button"
-					class={cn(
-						'min-h-9 rounded-full border px-3 text-sm transition-colors',
-						label === preset
-							? 'border-primary bg-primary/10 font-medium text-primary'
-							: 'hover:bg-muted'
-					)}
-					aria-pressed={label === preset}
-					onclick={() => (label = preset)}
-				>
-					{preset}
-				</button>
-			{/each}
-		</div>
-	</div>
-
-	<FormField
-		id="addr-recipient"
-		name="recipient_name"
-		label={m.recipientName}
-		value={values?.recipient_name}
-		autocomplete="name"
-		maxlength={100}
-		required
-		error={err('recipient_name')}
-	/>
-	<FormField
-		id="addr-phone"
-		name="phone"
-		type="tel"
-		label={m.phone}
-		value={values?.phone}
-		autocomplete="tel"
-		inputmode="tel"
-		maxlength={20}
-		required
-		error={err('phone')}
-	/>
-
-	<div class="sm:col-span-2">
-		<RegionPicker
-			id="addr-region"
-			bind:value={regionCode}
-			error={err('region_code')}
-			onselect={regionChosen}
-		/>
-	</div>
-
-	<div class="sm:col-span-2">
-		<FormField
-			id="addr-line"
-			name="address_line"
-			label={m.addressLine}
-			hint={m.addressLineHint}
-			value={values?.address_line}
-			autocomplete="street-address"
-			maxlength={200}
-			required
-			error={err('address_line')}
-		/>
-	</div>
-	<FormField
-		id="addr-postal"
-		name="postal_code"
-		label={m.postalCode}
-		hint={m.postalCodeHint}
-		bind:value={postalCode}
-		autocomplete="postal-code"
-		inputmode="numeric"
-		pattern="[0-9]{'{'}5{'}'}"
-		maxlength={5}
-		error={err('postal_code')}
-	/>
-	<FormField
-		id="addr-note"
-		name="note"
-		label={m.note}
-		value={values?.note}
-		maxlength={200}
-		optional
-		error={err('note')}
-	/>
-
-	<div class="sm:col-span-2">
-		<MapPicker
-			id="addr-pin"
-			bind:latitude
-			bind:longitude
-			{center}
-			error={err('latitude') ?? err('longitude')}
-		/>
-	</div>
-
-	{#if offerDefault}
-		<label class="flex min-h-11 items-center gap-3 text-sm sm:col-span-2">
-			<input
-				type="checkbox"
-				name="is_default"
-				checked={defaultChecked}
-				class="size-5 accent-primary"
-			/>
-			{m.isDefault}
-		</label>
-	{/if}
+		{#if offerDefault}
+			<label
+				class="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm transition-colors hover:bg-muted/60 has-checked:border-primary has-checked:bg-secondary/60"
+			>
+				<input
+					type="checkbox"
+					name="is_default"
+					checked={defaultChecked}
+					class="size-5 shrink-0 accent-primary"
+				/>
+				<span class="font-medium">{m.isDefault}</span>
+			</label>
+		{/if}
+	</section>
 
 	<!-- Stays in reach while the long form scrolls, on phones especially. -->
 	<div
-		class="sticky -bottom-4 -mx-4 -mb-4 flex gap-2 border-t bg-popover px-4 py-3 sm:-bottom-6 sm:col-span-2 sm:-mx-6 sm:-mb-6 sm:justify-end sm:px-6 sm:py-4"
+		class="sticky bottom-0 z-10 -mx-4 mt-6 flex gap-2 border-t bg-popover/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:justify-end sm:px-6 sm:py-4"
 	>
 		<Button type="button" variant="ghost" class="max-sm:flex-1" onclick={oncancel}>
 			{m.cancelEdit}
 		</Button>
-		<Button type="submit" class="max-sm:flex-1" disabled={busy}>
+		<Button type="submit" class="max-sm:flex-1 sm:min-w-40" disabled={busy}>
+			{#if busy}<LoaderCircle class="animate-spin" aria-hidden="true" />{/if}
 			{busy ? t().account.saving : m.save}
 		</Button>
 	</div>

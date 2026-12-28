@@ -6,6 +6,12 @@
 @plugin '@tailwindcss/typography';
 
 /*
+ * Light only (see below): `dark:` must not follow the OS setting, or shadcn's
+ * dark-only styles grey out inputs and outline buttons on phones in dark mode.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
  * Front design tokens — see ../design-system/front.md.
  * Every text pair is checked for WCAG AA (4.5:1); --input and --ring for 3:1.
  * Light only for the MVP: product photos are shot on white.

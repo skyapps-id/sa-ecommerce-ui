@@ -124,31 +124,41 @@
 	<input type="hidden" name="latitude" value={latitude} />
 	<input type="hidden" name="longitude" value={longitude} />
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<div>
-			<span id="{id}-label" class="block text-sm font-medium">{m.pin}</span>
-			<p class="text-sm text-muted-foreground">
-				{#if pinned}
-					<span class="inline-flex items-center gap-1 text-primary">
-						<MapPin class="size-4" aria-hidden="true" />{m.pinSet}
-					</span>
-				{:else}
-					{m.pinHint}
-				{/if}
-			</p>
-		</div>
-		{#if !open}
-			<Button type="button" variant="outline" onclick={openMap} aria-controls="{id}-map">
-				<MapPin aria-hidden="true" />{m.pinAdd}
-			</Button>
+		<span id="{id}-label" class="block text-sm font-medium">
+			{m.pin}
+			<span class="font-normal text-muted-foreground">({t().auth.optional})</span>
+		</span>
+		{#if pinned}
+			<span class="inline-flex items-center gap-1 text-sm font-medium text-primary">
+				<MapPin class="size-4" aria-hidden="true" />{m.pinSet}
+			</span>
 		{/if}
 	</div>
+
+	{#if !open}
+		<!-- Closed until asked for: the map library and tiles load only then. -->
+		<button
+			type="button"
+			class="flex min-h-20 w-full items-center gap-4 rounded-lg border border-dashed bg-muted/40 px-4 py-3 text-left transition-colors hover:border-primary hover:bg-secondary/60"
+			onclick={openMap}
+			aria-controls="{id}-map"
+		>
+			<span class="grid size-11 shrink-0 place-items-center rounded-full bg-secondary text-primary">
+				<MapPin class="size-5" aria-hidden="true" />
+			</span>
+			<span class="min-w-0">
+				<span class="block text-sm font-semibold text-primary">{m.pinAdd}</span>
+				<span class="block text-sm text-muted-foreground">{m.pinHint}</span>
+			</span>
+		</button>
+	{/if}
 
 	{#if open}
 		<p class="text-sm text-muted-foreground">{m.pinDragHint}</p>
 		<div
 			id="{id}-map"
 			bind:this={el}
-			class="h-64 w-full overflow-hidden rounded-md border sm:h-72"
+			class="relative isolate z-0 h-64 w-full overflow-hidden rounded-lg border sm:h-72"
 			role="application"
 			aria-label={m.pinMap}
 		></div>
