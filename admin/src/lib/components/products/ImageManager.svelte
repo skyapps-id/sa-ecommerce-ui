@@ -66,7 +66,7 @@
 		{#each images as img, i (img.url)}
 			<li class="space-y-1.5 rounded-lg border p-2">
 				<div class="relative aspect-square overflow-hidden rounded-md bg-muted">
-					<img src={img.url} alt={img.alt} class="size-full object-cover" loading="lazy" />
+					<img src={img.url} alt={img.alt} class="size-full bg-white object-cover" loading="lazy" />
 					{#if i === 0}
 						<span
 							class="absolute top-1.5 left-1.5 rounded bg-primary px-1.5 py-0.5 text-xs text-primary-foreground"

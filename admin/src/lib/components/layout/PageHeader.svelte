@@ -17,9 +17,9 @@
 
 <div class="flex flex-wrap items-end justify-between gap-3">
 	<div>
-		<h1 class="text-xl font-semibold tracking-tight">{title}</h1>
+		<h1 class="text-2xl font-bold tracking-tight">{title}</h1>
 		{#if description}
-			<p class="mt-0.5 text-muted-foreground">{description}</p>
+			<p class="mt-1 text-muted-foreground">{description}</p>
 		{/if}
 	</div>
 	{#if actions}

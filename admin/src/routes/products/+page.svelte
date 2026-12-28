@@ -15,6 +15,7 @@
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime, formatPriceRange } from '#lib/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { page as appPage } from '$app/state';
 
 	const m = $derived(t());
 	const mp = $derived(m.products);
@@ -23,7 +24,10 @@
 
 	let searchInput = $state('');
 	let search = $state('');
-	let status = $state<ProductStatus | ''>('');
+	// ?status= opens the list filtered, e.g. from the dashboard.
+	const STATUSES: ProductStatus[] = ['draft', 'active', 'archived'];
+	const fromUrl = appPage.url.searchParams.get('status') as ProductStatus | null;
+	let status = $state<ProductStatus | ''>(fromUrl && STATUSES.includes(fromUrl) ? fromUrl : '');
 	let page = $state(1);
 
 	// Debounce typing so every keystroke does not hit the API.
@@ -97,7 +101,7 @@
 	</div>
 </div>
 
-<div class="rounded-lg border">
+<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 	<Table.Root>
 		<Table.Header>
 			<Table.Row>
@@ -137,10 +141,15 @@
 					<Table.Row class="relative">
 						<Table.Cell>
 							<div
-								class="flex size-10 items-center justify-center overflow-hidden rounded bg-muted"
+								class="flex size-10 items-center justify-center overflow-hidden rounded-md bg-muted"
 							>
 								{#if p.image_url}
-									<img src={p.image_url} alt="" class="size-full object-cover" loading="lazy" />
+									<img
+										src={p.image_url}
+										alt=""
+										class="size-full bg-white object-cover"
+										loading="lazy"
+									/>
 								{:else}
 									<ImageIcon class="size-4 text-muted-foreground" aria-hidden="true" />
 								{/if}
@@ -157,17 +166,22 @@
 							<p class="text-xs text-muted-foreground">{mp.variantCount(p.variant_count)}</p>
 						</Table.Cell>
 						<Table.Cell class="text-muted-foreground">{p.category.name}</Table.Cell>
-						<Table.Cell class="text-right font-mono whitespace-nowrap">
+						<Table.Cell class="text-right whitespace-nowrap tabular-nums">
 							{isPositiveMoney(p.price_min) ? formatPriceRange(p.price_min, p.price_max) : '-'}
 						</Table.Cell>
-						<Table.Cell class="text-right font-mono {p.available === 0 ? 'text-destructive' : ''}">
+						<Table.Cell
+							class="text-right tabular-nums {p.available === 0 ? 'text-destructive' : ''}"
+						>
 							{p.available}
 						</Table.Cell>
 						<Table.Cell>
 							{#if p.status === 'active'}
-								<Badge class="bg-success text-success-foreground">{mp.status.active}</Badge>
+								<Badge variant="success">
+									<span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>{mp
+										.status.active}
+								</Badge>
 							{:else}
-								<Badge variant="secondary">{mp.status[p.status]}</Badge>
+								<Badge variant="muted">{mp.status[p.status]}</Badge>
 							{/if}
 						</Table.Cell>
 						<Table.Cell class="text-muted-foreground">

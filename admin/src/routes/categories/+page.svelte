@@ -107,7 +107,7 @@
 	/>
 </div>
 
-<div class="rounded-lg border">
+<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 	<Table.Root>
 		<Table.Header>
 			<Table.Row>
@@ -157,12 +157,15 @@
 						<Table.Cell class="text-muted-foreground">
 							{c.parent_id ? (nameById.get(c.parent_id) ?? mc.otherCategory) : '-'}
 						</Table.Cell>
-						<Table.Cell class="text-right font-mono">{c.sort_order}</Table.Cell>
+						<Table.Cell class="text-right tabular-nums">{c.sort_order}</Table.Cell>
 						<Table.Cell>
 							{#if c.is_active}
-								<Badge class="bg-success text-success-foreground">{m.common.active}</Badge>
+								<Badge variant="success">
+									<span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>{m.common
+										.active}
+								</Badge>
 							{:else}
-								<Badge variant="secondary">{m.common.inactive}</Badge>
+								<Badge variant="muted">{m.common.inactive}</Badge>
 							{/if}
 						</Table.Cell>
 						<Table.Cell class="text-muted-foreground">

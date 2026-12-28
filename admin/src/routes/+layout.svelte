@@ -101,7 +101,7 @@
 			<AppSidebar />
 			<div class="flex min-w-0 flex-1 flex-col">
 				<header
-					class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur"
+					class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card/90 px-4 backdrop-blur lg:px-6"
 				>
 					<div class="lg:hidden"><MobileNav /></div>
 					<span class="font-semibold lg:hidden">{t().layout.appName}</span>
@@ -109,7 +109,7 @@
 						<LanguageToggle /><ModeToggle /><AccountMenu />
 					</div>
 				</header>
-				<main class="flex-1 space-y-6 p-4 lg:p-6">
+				<main class="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 lg:p-8">
 					{@render children()}
 				</main>
 			</div>

@@ -20,9 +20,9 @@ importers:
       '@fontsource-variable/fira-code':
         specifier: ^6.0.0
         version: 6.0.0
-      '@fontsource/fira-sans':
-        specifier: ^6.0.0
-        version: 6.0.0
+      '@fontsource-variable/plus-jakarta-sans':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@internationalized/date':
         specifier: ^3.12.4
         version: 3.12.4
@@ -221,11 +221,11 @@ packages:
   '@fontsource-variable/nunito-sans@6.0.0':
     resolution: {integrity: sha512-NW3jao9OF5JsNo1Qw/LzwHKI2tmnYxicfGcikLDb4Ai/+G4HK3i65qIQyhkwxZKK49vkKK6Lk62Fp6iypfvn1Q==}
 
+  '@fontsource-variable/plus-jakarta-sans@6.0.1':
+    resolution: {integrity: sha512-aDylK8dyqBBlWfWOppGKFknDvS74qmDEck9b1GhefMFNfVz8pqGgmIsun+QIKKiUgmBu2cPc25jK88GtdiZ0uQ==}
+
   '@fontsource-variable/rubik@6.0.0':
     resolution: {integrity: sha512-qw1Pky8ivv3Gj7Uf3XXAyboB9T10JE6oG7SmRKGv9ry1TJsEjzOqAf/ZX0t+rCp85Gqav1WvhhPtHtLXGSxwNA==}
-
-  '@fontsource/fira-sans@6.0.0':
-    resolution: {integrity: sha512-HfVK1L/+RrjnuwV2jQTjaF8QJ+9yNEGc0fxGWk7tQBj72Vy/QyGaWodfE25R3d0KVSud9PutuV6MLZ0EBhpKeg==}
 
   '@internationalized/date@3.12.4':
     resolution: {integrity: sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==}
@@ -1389,9 +1389,9 @@ snapshots:
 
   '@fontsource-variable/nunito-sans@6.0.0': {}
 
-  '@fontsource-variable/rubik@6.0.0': {}
+  '@fontsource-variable/plus-jakarta-sans@6.0.1': {}
 
-  '@fontsource/fira-sans@6.0.0': {}
+  '@fontsource-variable/rubik@6.0.0': {}
 
   '@internationalized/date@3.12.4':
     dependencies:

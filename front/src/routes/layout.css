@@ -23,16 +23,16 @@
 	--card-foreground: #0f172a;
 	--popover: #ffffff;
 	--popover-foreground: #0f172a;
-	/* Emerald 700: trust & "buy". White text 5.48:1. */
-	--primary: #047857;
-	--primary-hover: #065f46;
+	/* Indigo 700: trust & "buy", distinct from local marketplaces. White text 7.9:1. */
+	--primary: #4338ca;
+	--primary-hover: #3730a3;
 	--primary-foreground: #ffffff;
-	--secondary: #ecfdf5;
-	--secondary-foreground: #064e3b;
+	--secondary: #eef2ff;
+	--secondary-foreground: #312e81;
 	--muted: #f1f5f9;
 	--muted-foreground: #475569;
-	--accent: #ecfdf5;
-	--accent-foreground: #064e3b;
+	--accent: #eef2ff;
+	--accent-foreground: #312e81;
 	/* Orange 700: discounts, flash sale, urgency. White text 5.18:1. */
 	--promo: #c2410c;
 	--promo-foreground: #ffffff;
@@ -40,7 +40,7 @@
 	--destructive-foreground: #ffffff;
 	--border: #e2e8f0;
 	--input: #8492a6;
-	--ring: #047857;
+	--ring: #4338ca;
 	--radius: 0.75rem;
 }
 

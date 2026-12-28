@@ -1,96 +1,102 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn-svelte/tailwind.css';
-@import '@fontsource/fira-sans/400.css';
-@import '@fontsource/fira-sans/500.css';
-@import '@fontsource/fira-sans/600.css';
-@import '@fontsource/fira-sans/700.css';
+@import '@fontsource-variable/plus-jakarta-sans';
 @import '@fontsource-variable/fira-code';
 
 @custom-variant dark (&:is(.dark *));
 
 /*
  * Admin design tokens — see ../design-system/admin.md.
- * Minimal / Swiss, dense. Light default, dark via mode-watcher.
+ * Clean and dense, with the store's indigo as the one accent (same as front).
+ * Light default, dark via mode-watcher. Pages sit on a soft grey; content on white cards.
  * Every text pair is checked for WCAG AA (4.5:1); --input and --ring for 3:1.
  */
 :root {
-	--background: #ffffff;
+	--background: #f6f7fb;
 	--foreground: #0f172a;
 	--card: #ffffff;
 	--card-foreground: #0f172a;
 	--popover: #ffffff;
 	--popover-foreground: #0f172a;
-	--primary: #0f172a;
+	/* Indigo 700, the store's brand colour. White text 7.9:1. */
+	--primary: #4338ca;
 	--primary-foreground: #ffffff;
-	--secondary: #f1f5f9;
-	--secondary-foreground: #0f172a;
+	--secondary: #eef2ff;
+	--secondary-foreground: #312e81;
 	--muted: #f1f5f9;
 	--muted-foreground: #475569;
-	--accent: #f1f5f9;
-	--accent-foreground: #0f172a;
+	--accent: #eef2ff;
+	--accent-foreground: #312e81;
 	--success: #15803d;
 	--success-foreground: #ffffff;
+	/* Text on a 10% tint of its colour: success alone is only 4.47:1 there. */
+	--success-text: #166534;
 	--warning: #b45309;
 	--warning-foreground: #ffffff;
+	--warning-text: #92400e;
 	--destructive: #b91c1c;
 	--destructive-foreground: #ffffff;
 	--border: #e2e8f0;
 	--input: #8492a6;
-	--ring: #0f172a;
-	--chart-1: #047857;
-	--chart-2: #2563eb;
+	--ring: #4338ca;
+	--chart-1: #4338ca;
+	--chart-2: #0e7490;
 	--chart-3: #c2410c;
-	--chart-4: #7c3aed;
-	--chart-5: #0e7490;
-	--sidebar: #f8fafc;
+	--chart-4: #15803d;
+	--chart-5: #a21caf;
+	--sidebar: #ffffff;
 	--sidebar-foreground: #0f172a;
-	--sidebar-accent: #e2e8f0;
-	--sidebar-accent-foreground: #0f172a;
+	--sidebar-accent: #eef2ff;
+	--sidebar-accent-foreground: #3730a3;
 	--sidebar-border: #e2e8f0;
-	--radius: 0.5rem;
+	--radius: 0.625rem;
 }
 
 .dark {
 	color-scheme: dark;
-	--background: #0f172a;
-	--foreground: #f8fafc;
-	--card: #1b2336;
-	--card-foreground: #f8fafc;
-	--popover: #1b2336;
-	--popover-foreground: #f8fafc;
-	--primary: #f8fafc;
-	--primary-foreground: #0f172a;
-	--secondary: #272f42;
-	--secondary-foreground: #f8fafc;
-	--muted: #272f42;
-	--muted-foreground: #94a3b8;
-	--accent: #272f42;
-	--accent-foreground: #f8fafc;
+	/* Neutral greys (zinc), no blue cast; indigo stays only as the accent. */
+	--background: #09090b;
+	--foreground: #fafafa;
+	--card: #141416;
+	--card-foreground: #fafafa;
+	--popover: #18181b;
+	--popover-foreground: #fafafa;
+	/* Indigo 400: 6.2:1 on cards, dark text on it 5.36:1. */
+	--primary: #818cf8;
+	--primary-foreground: #1e1b4b;
+	--secondary: #27272a;
+	--secondary-foreground: #fafafa;
+	--muted: #27272a;
+	--muted-foreground: #a1a1aa;
+	--accent: #27272a;
+	--accent-foreground: #fafafa;
 	--success: #22c55e;
-	--success-foreground: #0f172a;
+	--success-foreground: #09090b;
+	--success-text: #4ade80;
 	--warning: #fbbf24;
-	--warning-foreground: #0f172a;
+	--warning-foreground: #09090b;
+	--warning-text: #fbbf24;
 	--destructive: #f87171;
-	--destructive-foreground: #0f172a;
-	--border: #334155;
-	--input: #64748b;
-	--ring: #94a3b8;
-	--chart-1: #34d399;
-	--chart-2: #60a5fa;
+	--destructive-foreground: #09090b;
+	--border: #27272a;
+	--input: #71717a;
+	--ring: #818cf8;
+	--chart-1: #818cf8;
+	--chart-2: #22d3ee;
 	--chart-3: #fb923c;
-	--chart-4: #a78bfa;
-	--chart-5: #22d3ee;
-	--sidebar: #111a2e;
-	--sidebar-foreground: #f8fafc;
-	--sidebar-accent: #272f42;
-	--sidebar-accent-foreground: #f8fafc;
-	--sidebar-border: #334155;
+	--chart-4: #4ade80;
+	--chart-5: #e879f9;
+	--sidebar: #0f0f11;
+	--sidebar-foreground: #fafafa;
+	--sidebar-accent: #27272a;
+	--sidebar-accent-foreground: #fafafa;
+	--sidebar-border: #27272a;
 }
 
 @theme inline {
-	--font-sans: 'Fira Sans', ui-sans-serif, system-ui, sans-serif;
-	/* For SKUs, IDs, prices and other numbers that must line up. */
+	--font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+	/* For SKUs, slugs and IDs. Prices and counts use tabular-nums instead. */
 	--font-mono: 'Fira Code Variable', ui-monospace, monospace;
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
@@ -108,8 +114,10 @@
 	--color-accent-foreground: var(--accent-foreground);
 	--color-success: var(--success);
 	--color-success-foreground: var(--success-foreground);
+	--color-success-text: var(--success-text);
 	--color-warning: var(--warning);
 	--color-warning-foreground: var(--warning-foreground);
+	--color-warning-text: var(--warning-text);
 	--color-destructive: var(--destructive);
 	--color-destructive-foreground: var(--destructive-foreground);
 	--color-border: var(--border);

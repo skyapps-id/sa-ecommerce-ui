@@ -21,7 +21,7 @@
 	},
 	"devDependencies": {
 		"@fontsource-variable/fira-code": "^6.0.0",
-		"@fontsource/fira-sans": "^6.0.0",
+		"@fontsource-variable/plus-jakarta-sans": "^6.0.1",
 		"@internationalized/date": "^3.12.4",
 		"@lucide/svelte": "^1.96.0",
 		"@sveltejs/adapter-static": "^4.0.1",
@@ -46,7 +46,7 @@
 		"vitest": "^5.1.0"
 	},
 	"dependencies": {
-		"@tanstack/svelte-query": "^6.4.13",
-		"@sa-ecommerce/api": "workspace:*"
+		"@sa-ecommerce/api": "workspace:*",
+		"@tanstack/svelte-query": "^6.4.13"
 	}
 }

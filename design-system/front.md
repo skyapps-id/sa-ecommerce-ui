@@ -15,10 +15,10 @@ Sumber: skill **ui-ux-pro-max** (`--design-system "e-commerce marketplace retail
 
 | Token | Hex | Dipakai untuk | Kontras |
 |---|---|---|---|
-| `primary` | `#047857` | Tombol beli, tautan utama, fokus | putih 5.48:1 |
-| `primary-hover` | `#065F46` | Hover tombol utama | putih 7.68:1 |
+| `primary` | `#4338CA` (indigo) | Tombol beli, tautan utama, fokus | putih 7.9:1 |
+| `primary-hover` | `#3730A3` | Hover tombol utama | putih 9.93:1 |
 | `promo` | `#C2410C` | Diskon, flash sale, label hemat | putih 5.18:1, di atas putih 5.18:1 |
-| `secondary` / `accent` | `#ECFDF5` | Latar hero, chip kategori | teks `#064E3B` 9.23:1 |
+| `secondary` / `accent` | `#EEF2FF` | Latar hero, chip kategori | teks `#312E81` 10.22:1 |
 | `foreground` | `#0F172A` | Teks utama | 17.85:1 |
 | `muted-foreground` | `#475569` | Teks sekunder | 7.58:1 di putih, 6.92:1 di `muted` |
 | `muted` | `#F1F5F9` | Latar footer, blok netral | — |
@@ -50,8 +50,8 @@ Sumber: skill **ui-ux-pro-max** (`--design-system "e-commerce marketplace retail
 | Output skill | Dipakai | Alasan |
 |---|---|---|
 | Gaya "Vibrant & Block-based", pola landing "Feature-Rich Showcase" | Retail bersih | Itu gaya landing page startup. Halaman toko adalah katalog, jadi foto produk yang harus menonjol. |
-| Primary `#059669` dengan teks hitam | `#047857` dengan teks putih | Teks putih di `#059669` hanya 3.77:1 (gagal AA). Tombol hijau bertulisan hitam terlihat janggal. |
+| Primary hijau `#059669` | Indigo `#4338CA` dengan teks putih | Hijau terlalu mirip Tokopedia. Marketplace lokal lain sudah memakai oranye (Shopee), biru (Blibli), dan merah/magenta (Bukalapak); indigo belum, dan teks putih di atasnya 7.9:1. |
 | Accent `#EA580C` | `#C2410C` | Teks putih di `#EA580C` hanya 3.56:1. |
-| Latar mint `#ECFDF5` di seluruh halaman | Putih; mint hanya di hero dan chip | Foto produk berlatar putih tampak lebih bersih. |
+| Latar mint `#ECFDF5` di seluruh halaman | Putih; indigo muda hanya di hero dan chip | Foto produk berlatar putih tampak lebih bersih. |
 | Border `#A7F3D0` | `#E2E8F0`, input `#8492A6` | Garis input butuh minimal 3:1. |
 | Font lewat Google Fonts CDN | Fontsource (self-host) | Lebih cepat (tanpa koneksi ke domain lain) dan tidak membocorkan IP pengunjung. |
