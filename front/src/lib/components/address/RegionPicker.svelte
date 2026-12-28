@@ -204,7 +204,7 @@
 				<Input
 					bind:ref={filterInput}
 					bind:value={filter}
-					class="h-11 pl-9"
+					class="h-11 pl-9 md:h-10"
 					placeholder={m.regionFilter(m.regionLevels[level])}
 					aria-label={m.regionFilter(m.regionLevels[level])}
 					aria-controls="{id}-options"

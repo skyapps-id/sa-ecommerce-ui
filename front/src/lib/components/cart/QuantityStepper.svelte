@@ -44,7 +44,7 @@
 	const btn = $derived(
 		cn(
 			'grid shrink-0 place-items-center text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:text-muted-foreground/50 disabled:hover:bg-transparent',
-			size === 'sm' ? 'size-10' : 'size-11'
+			size === 'sm' ? 'size-10' : 'size-11 md:size-10'
 		)
 	);
 </script>
@@ -79,7 +79,7 @@
 		aria-label={label}
 		class={cn(
 			'w-12 [appearance:textfield] border-x border-input bg-transparent text-center font-semibold tabular-nums outline-none focus-visible:bg-muted [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
-			size === 'sm' ? 'h-10 text-sm' : 'h-11'
+			size === 'sm' ? 'h-10 text-sm' : 'h-11 md:h-10'
 		)}
 		{value}
 		onchange={(e) => set(Number(e.currentTarget.value))}
