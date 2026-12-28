@@ -164,7 +164,18 @@ export const en: Messages = {
 		categoriesDown: 'Categories could not be loaded. Please reload the page in a moment.',
 		noCategories: 'No categories yet.',
 		newest: 'New arrivals',
-		seeAll: 'See all'
+		seeAll: 'See all',
+		onSale: 'On sale',
+		onSaleText: 'Marked-down prices, biggest discounts first'
+	},
+	promo: {
+		title: (page: number) => (page > 1 ? `Deals & discounts - Page ${page}` : 'Deals & discounts'),
+		description:
+			'Products on sale, sorted by the biggest discount. Shop for less with delivery across Indonesia.',
+		heading: 'Deals & discounts',
+		intro:
+			'Everything on sale right now. The struck-through price is the regular price before the discount.',
+		empty: 'Nothing is on sale right now. Check back soon.'
 	},
 	listing: {
 		sortLabel: 'Sort by',
@@ -172,6 +183,7 @@ export const en: Messages = {
 		newest: 'Newest',
 		priceAsc: 'Price: low to high',
 		priceDesc: 'Price: high to low',
+		discount: 'Biggest discount',
 		pagesLabel: 'Product pages',
 		previous: 'Previous',
 		next: 'Next',

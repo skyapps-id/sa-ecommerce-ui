@@ -13,12 +13,14 @@ export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
 	const locale = localeFromParam(params.lang);
 	let categories: PublicCategory[] = [];
 	let products: PublicProductSummary[] = [];
+	let onSale: PublicProductSummary[] = [];
 	let banners: PublicBanner[] = [];
 	let apiDown = false;
 	try {
-		const [cats, newest, slides] = await Promise.all([
+		const [cats, newest, deals, slides] = await Promise.all([
 			api.categories.list({ top_level: true, limit: 12, locale }),
 			api.products.list({ sort: 'newest', limit: 8, locale }),
+			api.products.list({ on_sale: true, sort: 'discount', limit: 10, locale }),
 			// Without banners the page falls back to the plain welcome.
 			api.banners.list(locale).catch((e) => {
 				if (!(e instanceof ApiError)) throw e;
@@ -27,6 +29,7 @@ export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
 		]);
 		categories = cats.list;
 		products = newest.list;
+		onSale = deals.list;
 		banners = slides.list;
 	} catch (e) {
 		// The page still renders (and stays indexable) when the API is down.
@@ -37,5 +40,5 @@ export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
 	// Short shared cache: crawlers and repeat visitors get the SSR HTML fast.
 	if (!apiDown) setHeaders({ 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
 
-	return { banners, categories, products, apiDown };
+	return { banners, categories, products, onSale, apiDown };
 };

@@ -162,7 +162,17 @@ export const id = {
 		categoriesDown: 'Kategori belum bisa dimuat. Coba muat ulang halaman sebentar lagi.',
 		noCategories: 'Belum ada kategori.',
 		newest: 'Produk terbaru',
-		seeAll: 'Lihat semua'
+		seeAll: 'Lihat semua',
+		onSale: 'Lagi promo',
+		onSaleText: 'Harga coret, diskon terbesar duluan'
+	},
+	promo: {
+		title: (page: number) => (page > 1 ? `Promo & diskon - Halaman ${page}` : 'Promo & diskon'),
+		description:
+			'Produk dengan harga diskon, diurutkan dari potongan terbesar. Belanja hemat dengan pengiriman ke seluruh Indonesia.',
+		heading: 'Promo & diskon',
+		intro: 'Semua produk yang sedang diskon. Harga coret adalah harga normal sebelum potongan.',
+		empty: 'Belum ada produk yang sedang diskon. Cek lagi nanti, ya.'
 	},
 	listing: {
 		sortLabel: 'Urutkan',
@@ -170,6 +180,7 @@ export const id = {
 		newest: 'Terbaru',
 		priceAsc: 'Harga terendah',
 		priceDesc: 'Harga tertinggi',
+		discount: 'Diskon terbesar',
 		pagesLabel: 'Halaman produk',
 		previous: 'Sebelumnya',
 		next: 'Berikutnya',

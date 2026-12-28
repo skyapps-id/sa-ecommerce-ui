@@ -7,18 +7,22 @@ export const PAGE_SIZE = 24;
 export const SORTS: { value: ProductSort; label: (m: Messages['listing']) => string }[] = [
 	{ value: 'newest', label: (m) => m.newest },
 	{ value: 'price_asc', label: (m) => m.priceAsc },
-	{ value: 'price_desc', label: (m) => m.priceDesc }
+	{ value: 'price_desc', label: (m) => m.priceDesc },
+	{ value: 'discount', label: (m) => m.discount }
 ];
 
-/** Reads ?page= and ?sort= leniently: bad values fall back to page 1 and newest. */
-export function parseListParams(url: { searchParams: URLSearchParams }): {
+/** Reads ?page= and ?sort= leniently: bad values fall back to page 1 and the given sort. */
+export function parseListParams(
+	url: { searchParams: URLSearchParams },
+	fallback: ProductSort = 'newest'
+): {
 	page: number;
 	sort: ProductSort;
 } {
 	const n = Number(url.searchParams.get('page'));
 	const page = Number.isInteger(n) && n > 0 && n <= 1000 ? n : 1;
 	const raw = url.searchParams.get('sort');
-	const sort = SORTS.some((s) => s.value === raw) ? (raw as ProductSort) : 'newest';
+	const sort = SORTS.some((s) => s.value === raw) ? (raw as ProductSort) : fallback;
 	return { page, sort };
 }
 

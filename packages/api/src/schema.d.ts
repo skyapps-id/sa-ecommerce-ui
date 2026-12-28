@@ -1102,7 +1102,7 @@ export interface paths {
                     category_id?: string;
                     /** @description draft, active or archived */
                     status?: string;
-                    /** @description newest (default), price_asc or price_desc */
+                    /** @description newest (default), price_asc, price_desc or discount */
                     sort?: string;
                     /** @description Page (default 1) */
                     page?: number;
@@ -2084,7 +2084,9 @@ export interface paths {
                     locale?: "id" | "en";
                     /** @description Name contains, in any language */
                     q?: string;
-                    /** @description newest (default), price_asc or price_desc */
+                    /** @description Only products with a struck-through price */
+                    on_sale?: boolean;
+                    /** @description newest (default), price_asc, price_desc or discount */
                     sort?: string;
                     /** @description Page (default 1) */
                     page?: number;

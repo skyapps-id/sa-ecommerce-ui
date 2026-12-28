@@ -34,7 +34,11 @@ function entries(alternates: Alternates, lastmod?: string): string[] {
 
 export const GET: RequestHandler = async ({ fetch }) => {
 	const api = serverApi(fetch);
-	const urls = [...entries(alternatesOf('/')), ...entries(alternatesOf('/categories'))];
+	const urls = [
+		...entries(alternatesOf('/')),
+		...entries(alternatesOf('/categories')),
+		...entries(alternatesOf('/promo'))
+	];
 	try {
 		const [categories, products] = await Promise.all([
 			all((page) => api.categories.list({ page, limit: 100 })),

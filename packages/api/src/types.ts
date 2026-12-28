@@ -55,7 +55,7 @@ export interface CategoryListQuery {
 // Products: prices are Money, decimal strings of whole rupiah (see money.ts).
 
 export type ProductStatus = 'draft' | 'active' | 'archived';
-export type ProductSort = 'newest' | 'price_asc' | 'price_desc';
+export type ProductSort = 'newest' | 'price_asc' | 'price_desc' | 'discount';
 export type ProductImage = Strict<Schemas['ProductImageResponse']>;
 
 export type ProductVariant = Omit<
@@ -130,6 +130,8 @@ export interface PublicProductListQuery {
 	/** Category slug in any language, including its sub-categories. */
 	category?: string;
 	q?: string;
+	/** Only products with a struck-through price. */
+	on_sale?: boolean;
 	sort?: ProductSort;
 	page?: number;
 	limit?: number;

@@ -11,6 +11,8 @@ describe('parseListParams', () => {
 			page: 3,
 			sort: 'price_asc'
 		});
+		expect(parseListParams(new URL('http://x/promo?sort=evil'), 'discount').sort).toBe('discount');
+		expect(parseListParams(new URL('http://x/promo?sort=newest'), 'discount').sort).toBe('newest');
 	});
 });
 

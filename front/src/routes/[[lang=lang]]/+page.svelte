@@ -1,10 +1,13 @@
 <script lang="ts">
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
+	import PercentIcon from '@lucide/svelte/icons/percent';
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 	import TruckIcon from '@lucide/svelte/icons/truck';
 	import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
 	import { PUBLIC_SITE_URL } from '$app/env/public';
 	import Seo from '#lib/components/Seo.svelte';
+	import ProductCard from '#lib/components/product/ProductCard.svelte';
 	import ProductGrid from '#lib/components/product/ProductGrid.svelte';
 	import HeroCarousel from '#lib/components/home/HeroCarousel.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -123,6 +126,49 @@
 		</ul>
 	{/if}
 </section>
+
+{#if data.onSale.length > 0}
+	<!-- Swipeable row on phones and tablets; five cards in a row on desktop. -->
+	<section aria-labelledby="on-sale-heading" class="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
+		<div class="rounded-2xl border border-promo/15 bg-promo/5 py-5 sm:py-6">
+			<div class="flex items-center justify-between gap-3 px-4 sm:px-6">
+				<div class="flex items-center gap-3">
+					<span
+						class="grid size-10 shrink-0 place-items-center rounded-xl bg-promo text-promo-foreground"
+						aria-hidden="true"
+					>
+						<PercentIcon class="size-5" />
+					</span>
+					<div>
+						<h2 id="on-sale-heading" class="text-xl font-bold sm:text-2xl">{home.onSale}</h2>
+						<p class="text-sm text-muted-foreground">{home.onSaleText}</p>
+					</div>
+				</div>
+				<a
+					href={href('/promo')}
+					class="inline-flex h-11 shrink-0 items-center gap-0.5 text-sm font-semibold text-promo hover:underline"
+				>
+					{home.seeAll}
+					<ChevronRightIcon class="size-4" aria-hidden="true" />
+				</a>
+			</div>
+			<ul
+				class="mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:scroll-px-6 sm:gap-4 sm:px-6 lg:grid lg:grid-cols-5 lg:overflow-visible"
+			>
+				{#each data.onSale as p, i (p.id)}
+					<li
+						class={cn(
+							'w-[42%] shrink-0 snap-start sm:w-[30%] md:w-[23%] lg:w-auto',
+							i >= 5 && 'lg:hidden'
+						)}
+					>
+						<ProductCard product={p} />
+					</li>
+				{/each}
+			</ul>
+		</div>
+	</section>
+{/if}
 
 {#if !data.apiDown}
 	<section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
