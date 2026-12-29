@@ -34,6 +34,10 @@ export function moneyInput(s: string): string {
 	return /^\d+$/.test(v) ? String(Number(v)) : '';
 }
 
+/** Column layout shared by the purchase item header and rows (md and up). */
+export const LINE_GRID =
+	'md:grid md:grid-cols-[minmax(0,1fr)_5.5rem_6.5rem_5rem_8.5rem_10rem_7.5rem_2.25rem] md:items-center md:gap-2';
+
 /** A purchase line as edited. */
 export interface PurchaseLineDraft {
 	key: string;
@@ -51,12 +55,29 @@ export interface PurchaseLineDraft {
 	discount: string;
 	batchCode: string;
 	expiry: string;
+	/** Last purchase price per base unit from the product master (server RFC 0011). */
+	lastCost: string;
+	/** The price still follows lastCost × the unit's factor (the admin has not typed one). */
+	priceAuto: boolean;
 }
 
 let seq = 0;
 
-export function newPurchaseLine(row: StockRow, units: UnitChoice[]): PurchaseLineDraft {
-	return {
+/** The last purchase price in the line's current unit, or "" when there is none. */
+export function lastPriceIn(
+	line: Pick<PurchaseLineDraft, 'lastCost' | 'units' | 'unitId'>
+): string {
+	if (!line.lastCost) return '';
+	const factor = Number(line.units.find((u) => u.id === line.unitId)?.factor ?? '1') || 1;
+	return String(Math.round(Number(line.lastCost) * factor * 100) / 100);
+}
+
+export function newPurchaseLine(
+	row: StockRow,
+	units: UnitChoice[],
+	lastCost: string | null = null
+): PurchaseLineDraft {
+	const line: PurchaseLineDraft = {
 		key: `p${++seq}`,
 		variantId: row.variant_id,
 		productId: row.product_id,
@@ -71,12 +92,20 @@ export function newPurchaseLine(row: StockRow, units: UnitChoice[]): PurchaseLin
 		discountKind: 'amount',
 		discount: '',
 		batchCode: '',
-		expiry: ''
+		expiry: '',
+		lastCost: lastCost && Number(lastCost) > 0 ? lastCost : '',
+		priceAuto: true
 	};
+	line.price = lastPriceIn(line);
+	return line;
 }
 
 /** A saved line back into the editor. */
-export function purchaseLineFrom(l: PurchaseLine, units: UnitChoice[]): PurchaseLineDraft {
+export function purchaseLineFrom(
+	l: PurchaseLine,
+	units: UnitChoice[],
+	lastCost: string | null = null
+): PurchaseLineDraft {
 	const zero = (v: string) => (Number(v) === 0 ? '' : v);
 	return {
 		key: `p${++seq}`,
@@ -95,7 +124,9 @@ export function purchaseLineFrom(l: PurchaseLine, units: UnitChoice[]): Purchase
 		discountKind: l.discount_kind,
 		discount: zero(l.discount_value),
 		batchCode: l.batch_code,
-		expiry: l.expiry_date ?? ''
+		expiry: l.expiry_date ?? '',
+		lastCost: lastCost && Number(lastCost) > 0 ? lastCost : '',
+		priceAuto: false
 	};
 }
 

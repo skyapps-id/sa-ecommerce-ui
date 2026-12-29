@@ -3,10 +3,11 @@
 	import type { PurchaseLine } from '@sa-ecommerce/api';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import type { PurchaseLineDraft } from '#lib/purchasing.js';
+	import { LINE_GRID, lastPriceIn, type PurchaseLineDraft } from '#lib/purchasing.js';
 	import { formatCost, formatQty, nativeSelect } from '#lib/stock.js';
 	import { formatRupiah } from '#lib/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { cn } from '#lib/utils.js';
 
 	interface Props {
 		line: PurchaseLineDraft;
@@ -24,29 +25,141 @@
 	const baseCode = $derived(line.units[0]?.code ?? '');
 	const id = $derived(`pl-${line.key}`);
 	const err = (field: string) => errors[`lines[${index}].${field}`];
-	const label = 'text-xs font-medium text-muted-foreground';
+	const lineErrors = $derived(
+		Object.entries(errors).filter(([k]) => k.startsWith(`lines[${index}]`))
+	);
+	// Labels show on phones, where each line is a small card; on wider screens
+	// the column header above the list names them.
+	const label = 'text-xs font-medium text-muted-foreground md:sr-only';
+	const field = 'h-9 font-mono';
+	const lastPrice = $derived(lastPriceIn(line));
+
+	// Until the admin types a price, it follows the last purchase price in the chosen unit.
+	function unitChanged() {
+		if (line.priceAuto && line.lastCost) line.price = lastPriceIn(line);
+	}
 </script>
 
-<li class="rounded-lg border bg-card p-3">
-	<div class="flex items-start justify-between gap-3">
-		<div class="min-w-0">
-			<p class="font-medium">{line.label}</p>
-			<p class="font-mono text-xs text-muted-foreground">
-				{line.sku}{unit && unit.factor !== '1'
-					? ` · 1 ${unit.code} = ${formatQty(unit.factor, locale.current)} ${baseCode}`
-					: ''}
-			</p>
+<li class="border-b px-3 py-2.5 last:border-b-0">
+	<div class={cn('grid grid-cols-2 gap-2', LINE_GRID)}>
+		<div class="col-span-2 flex min-w-0 items-start justify-between gap-2 md:col-span-1">
+			<div class="min-w-0">
+				<p class="truncate font-medium" title={line.label}>{line.label}</p>
+				<p class="truncate font-mono text-xs text-muted-foreground">
+					{line.sku}{unit && unit.factor !== '1'
+						? ` · 1 ${unit.code} = ${formatQty(unit.factor, locale.current)} ${baseCode}`
+						: ''}
+				</p>
+			</div>
+			<Button
+				type="button"
+				variant="ghost"
+				size="icon-sm"
+				class="text-muted-foreground md:hidden"
+				aria-label={mp.removeLine(line.label)}
+				onclick={onremove}
+			>
+				<XIcon aria-hidden="true" />
+			</Button>
 		</div>
-		<div class="flex items-start gap-2">
+		<div class="space-y-1 md:space-y-0">
+			<label for="{id}-qty" class={label}>{mp.qty}</label>
+			<Input
+				id="{id}-qty"
+				inputmode="decimal"
+				bind:value={line.qty}
+				class={cn(field, 'text-right')}
+				aria-invalid={!!err('qty')}
+			/>
+		</div>
+		<div class="space-y-1 md:space-y-0">
+			<label for="{id}-unit" class={label}>{mp.unit}</label>
+			<select
+				id="{id}-unit"
+				bind:value={line.unitId}
+				onchange={unitChanged}
+				class={cn(nativeSelect, 'h-9 w-full')}
+				disabled={line.units.length < 2}
+			>
+				{#each line.units as u (u.id)}<option value={u.id}>{u.code}</option>{/each}
+			</select>
+		</div>
+		<div class="space-y-1 md:space-y-0">
+			<label for="{id}-bonus" class={label}>{mp.bonus}</label>
+			<Input
+				id="{id}-bonus"
+				inputmode="decimal"
+				bind:value={line.bonus}
+				placeholder="0"
+				title={mp.bonusHint}
+				class={cn(field, 'text-right')}
+				aria-invalid={!!err('bonus_qty')}
+			/>
+		</div>
+		<div class="space-y-1 md:relative md:space-y-0">
+			<label for="{id}-price" class={label}>{mp.price}</label>
+			<Input
+				id="{id}-price"
+				inputmode="decimal"
+				bind:value={line.price}
+				oninput={() => (line.priceAuto = false)}
+				class={cn(field, 'text-right')}
+				aria-invalid={!!err('unit_price')}
+				aria-describedby={lastPrice ? `${id}-last` : undefined}
+			/>
+			{#if lastPrice}
+				<button
+					type="button"
+					id="{id}-last"
+					class="block w-full truncate text-right text-[11px] text-muted-foreground hover:text-foreground md:absolute md:mt-0.5"
+					title={mp.useLastPrice}
+					onclick={() => {
+						line.price = lastPrice;
+						line.priceAuto = true;
+					}}
+				>
+					{mp.lastPrice(formatCost(lastPrice, locale.current))}
+				</button>
+			{/if}
+		</div>
+		<div class="col-span-2 space-y-1 md:col-span-1 md:space-y-0">
+			<label for="{id}-disc" class={label}>{mp.lineDiscount}</label>
+			<div class="flex">
+				<select
+					bind:value={line.discountKind}
+					aria-label="{mp.lineDiscount} Rp/%"
+					class={cn(nativeSelect, 'h-9 w-[4.5rem] shrink-0 rounded-r-none border-r-0')}
+				>
+					<option value="amount">Rp</option>
+					<option value="percent">%</option>
+				</select>
+				<Input
+					id="{id}-disc"
+					inputmode="decimal"
+					bind:value={line.discount}
+					placeholder="0"
+					class={cn(field, 'rounded-l-none text-right')}
+					aria-invalid={!!err('discount_value')}
+				/>
+			</div>
+		</div>
+		<div
+			class="col-span-2 flex items-baseline justify-between gap-2 md:col-span-1 md:block md:text-right"
+		>
+			<span class="text-xs text-muted-foreground md:hidden">{mp.amount}</span>
 			{#if priced}
-				<div class="text-right text-sm">
-					<p class="font-medium tabular-nums">{formatRupiah(priced.line_amount)}</p>
-					<p class="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+				<span class="block">
+					<span class="block font-medium tabular-nums">{formatRupiah(priced.line_amount)}</span>
+					<span class="block text-xs whitespace-nowrap text-muted-foreground tabular-nums">
 						{mp.costBase(baseCode)}
 						{formatCost(priced.unit_cost_base, locale.current)}
-					</p>
-				</div>
+					</span>
+				</span>
+			{:else}
+				<span class="text-muted-foreground">-</span>
 			{/if}
+		</div>
+		<div class="hidden md:block">
 			<Button
 				type="button"
 				variant="ghost"
@@ -60,96 +173,28 @@
 		</div>
 	</div>
 
-	<div
-		class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_1fr_1.4fr] lg:grid-cols-[0.8fr_0.9fr_0.7fr_1.2fr_1.3fr]"
-	>
-		<div class="space-y-1">
-			<label for="{id}-qty" class={label}>{mp.qty}</label>
-			<Input
-				id="{id}-qty"
-				inputmode="decimal"
-				bind:value={line.qty}
-				class="font-mono"
-				aria-invalid={!!err('qty')}
-			/>
-		</div>
-		<div class="space-y-1">
-			<label for="{id}-unit" class={label}>{mp.unit}</label>
-			<select
-				id="{id}-unit"
-				bind:value={line.unitId}
-				class="{nativeSelect} w-full"
-				disabled={line.units.length < 2}
-			>
-				{#each line.units as u (u.id)}<option value={u.id}>{u.code}</option>{/each}
-			</select>
-		</div>
-		<div class="space-y-1">
-			<label for="{id}-bonus" class={label} title={mp.bonusHint}>{mp.bonus}</label>
-			<Input
-				id="{id}-bonus"
-				inputmode="decimal"
-				bind:value={line.bonus}
-				placeholder="0"
-				class="font-mono"
-				aria-invalid={!!err('bonus_qty')}
-			/>
-		</div>
-		<div class="space-y-1">
-			<label for="{id}-price" class={label}>
-				{mp.price}{unit ? ` (${unit.code})` : ''}
-			</label>
-			<Input
-				id="{id}-price"
-				inputmode="decimal"
-				bind:value={line.price}
-				class="font-mono"
-				aria-invalid={!!err('unit_price')}
-			/>
-		</div>
-		<div class="col-span-2 space-y-1 sm:col-span-4 lg:col-span-1">
-			<label for="{id}-disc" class={label}>{mp.lineDiscount}</label>
-			<div class="flex">
-				<select
-					bind:value={line.discountKind}
-					aria-label={mp.lineDiscount}
-					class="{nativeSelect} w-[4.5rem] shrink-0 rounded-r-none border-r-0"
-				>
-					<option value="amount">Rp</option>
-					<option value="percent">%</option>
-				</select>
-				<Input
-					id="{id}-disc"
-					inputmode="decimal"
-					bind:value={line.discount}
-					placeholder="0"
-					class="rounded-l-none font-mono"
-					aria-invalid={!!err('discount_value')}
-				/>
-			</div>
-		</div>
-	</div>
-
 	{#if line.lotTracked}
-		<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+		<div class="mt-2 grid grid-cols-2 gap-2 md:max-w-md">
 			<div class="space-y-1">
-				<label for="{id}-batch" class={label}>{mp.batchCode}</label>
+				<label for="{id}-batch" class="text-xs font-medium text-muted-foreground">
+					{mp.batchCode}
+				</label>
 				<Input
 					id="{id}-batch"
 					bind:value={line.batchCode}
 					maxlength={64}
-					class="font-mono"
+					class={field}
 					aria-invalid={!!err('batch_code')}
 				/>
 			</div>
 			<div class="space-y-1">
-				<label for="{id}-exp" class={label}>{mp.expiry}</label>
-				<Input id="{id}-exp" type="date" bind:value={line.expiry} />
+				<label for="{id}-exp" class="text-xs font-medium text-muted-foreground">{mp.expiry}</label>
+				<Input id="{id}-exp" type="date" bind:value={line.expiry} class="h-9" />
 			</div>
 		</div>
 	{/if}
 
-	{#each Object.entries(errors).filter(([k]) => k.startsWith(`lines[${index}]`)) as [k, v] (k)}
-		<p class="mt-2 text-xs text-destructive">{v}</p>
+	{#each lineErrors as [k, v] (k)}
+		<p class="mt-1.5 text-xs text-destructive">{v}</p>
 	{/each}
 </li>

@@ -28,6 +28,7 @@
 	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
 	import {
+		LINE_GRID,
 		newPurchaseLine,
 		payBadge,
 		purchaseBadge,
@@ -36,7 +37,14 @@
 		toPurchaseInput,
 		type PurchaseForm
 	} from '#lib/purchasing.js';
-	import { formatCost, formatDate, formatQty, nativeSelect, todayJakarta } from '#lib/stock.js';
+	import {
+		decimalInput,
+		formatCost,
+		formatDate,
+		formatQty,
+		nativeSelect,
+		todayJakarta
+	} from '#lib/stock.js';
 	import { unitsOf } from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
@@ -145,16 +153,23 @@
 		void Promise.all(
 			d.lines.map(async (l) => {
 				const p = await productOf(l.item.product_id);
-				return purchaseLineFrom(l, unitsOf(p, l.variant_id, l.item.unit_code));
+				return purchaseLineFrom(
+					l,
+					unitsOf(p, l.variant_id, l.item.unit_code),
+					p?.variants.find((x) => x.id === l.variant_id)?.last_purchase_cost ?? null
+				);
 			})
 		).then((ls) => (f.lines = ls));
 	});
 
 	async function add(row: StockRow) {
 		const p = await productOf(row.product_id);
-		const line = newPurchaseLine(row, unitsOf(p, row.variant_id, row.unit_code));
 		const v = p?.variants.find((x) => x.id === row.variant_id);
-		if (v?.last_purchase_cost) line.price = String(Number(v.last_purchase_cost));
+		const line = newPurchaseLine(
+			row,
+			unitsOf(p, row.variant_id, row.unit_code),
+			v?.last_purchase_cost ?? null
+		);
 		f.lines.push(line);
 	}
 
@@ -300,6 +315,33 @@
 		docQ.isError && docQ.error instanceof ApiError && docQ.error.status === 404
 	);
 	const shown = $derived(preview ?? (editable ? null : doc));
+	// A rough subtotal while the server cannot price yet (qty × price − line discount).
+	const estimate = $derived(
+		f.lines.reduce((sum, l) => {
+			const gross = Math.round(
+				(Number(decimalInput(l.qty)) || 0) * (Number(decimalInput(l.price)) || 0)
+			);
+			const d = Number(decimalInput(l.discount)) || 0;
+			return (
+				sum +
+				Math.max(0, gross - (l.discountKind === 'percent' ? Math.round((gross * d) / 100) : d))
+			);
+		}, 0)
+	);
+	const whyNoPrice = $derived(
+		f.lines.length === 0
+			? mp.noLines
+			: !readyToPrice(f.lines)
+				? mp.previewHint
+				: f.paymentType === 'credit' && !f.supplierId
+					? mp.needSupplier
+					: f.paymentType === 'cash' && !f.cashAccountId
+						? mp.needAccount
+						: pricing
+							? mp.calculating
+							: ''
+	);
+	const grandTotal = $derived(preview ? preview.total_amount : String(estimate));
 	const today = todayJakarta();
 </script>
 
@@ -321,99 +363,111 @@
 					<Badge variant={purchaseBadge[doc.status]}>{mp.status[doc.status]}</Badge>
 				</div>
 			{/if}
-			<div class="grid gap-x-6 gap-y-4 md:grid-cols-2">
-				<div class="space-y-4">
-					<div class="space-y-1.5">
-						<Label for="pur-supplier">{mp.supplier}</Label>
-						<select
-							id="pur-supplier"
-							bind:value={f.supplierId}
-							class="{nativeSelect} w-full"
-							aria-invalid={!!errors.supplier_id}
-						>
-							<option value="">{mp.noSupplier}</option>
-							{#each suppliers as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
-						</select>
-						{@render fieldError('supplier_id')}
-					</div>
-					<div class="space-y-1.5">
-						<Label for="pur-invoice">{mp.invoiceNo}</Label>
-						<Input id="pur-invoice" bind:value={f.invoiceNo} maxlength={64} class="font-mono" />
-					</div>
-					<div class="grid grid-cols-2 gap-3">
-						<div class="space-y-1.5">
-							<Label for="pur-warehouse">{mp.warehouse}</Label>
-							<select id="pur-warehouse" bind:value={f.warehouseId} class="{nativeSelect} w-full">
-								{#each warehouses as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
-							</select>
-						</div>
-						<div class="space-y-1.5">
-							<Label for="pur-date">{mp.date}</Label>
-							<Input id="pur-date" type="date" bind:value={f.date} max={today} />
-						</div>
-					</div>
+			<div class="grid gap-x-6 gap-y-3 md:grid-cols-2">
+				<div class="space-y-1.5">
+					<Label for="pur-supplier">{mp.supplier}</Label>
+					<select
+						id="pur-supplier"
+						bind:value={f.supplierId}
+						class={cn(nativeSelect, 'h-9 w-full')}
+						aria-invalid={!!errors.supplier_id}
+					>
+						<option value="">{mp.noSupplier}</option>
+						{#each suppliers as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+					</select>
+					{@render fieldError('supplier_id')}
 				</div>
-				<div class="space-y-4">
-					<fieldset class="space-y-2">
-						<legend class="text-sm font-medium">{mp.paymentType}</legend>
-						<div class="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
-							{#each PAYMENT_TYPES as pt (pt)}
-								<label
-									class={cn(
-										'flex h-9 cursor-pointer items-center justify-center rounded-md text-sm font-medium transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring',
-										f.paymentType === pt ? 'bg-background shadow-xs' : 'text-muted-foreground'
-									)}
-								>
-									<input type="radio" class="sr-only" bind:group={f.paymentType} value={pt} />
-									{mp.paymentTypes[pt]}
-								</label>
-							{/each}
-						</div>
-					</fieldset>
-					{#if f.paymentType === 'cash'}
-						<div class="space-y-1.5">
-							<Label for="pur-account">{mp.cashAccount}</Label>
-							<select
-								id="pur-account"
-								bind:value={f.cashAccountId}
-								class="{nativeSelect} w-full"
-								aria-invalid={!!errors.cash_account_id}
+				<fieldset class="space-y-1.5">
+					<legend class="mb-1.5 text-sm font-medium">{mp.paymentType}</legend>
+					<div class="grid h-9 grid-cols-2 gap-1 rounded-md bg-muted p-0.5">
+						{#each PAYMENT_TYPES as pt (pt)}
+							<label
+								class={cn(
+									'flex cursor-pointer items-center justify-center rounded-[5px] text-sm font-medium transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring',
+									f.paymentType === pt ? 'bg-background shadow-xs' : 'text-muted-foreground'
+								)}
 							>
-								{#each accounts as a (a.id)}
-									<option value={a.id}>{a.name} · {formatRupiah(a.balance)}</option>
-								{/each}
-							</select>
-							{@render fieldError('cash_account_id')}
-						</div>
-					{:else}
-						<div class="space-y-1.5">
+								<input type="radio" class="sr-only" bind:group={f.paymentType} value={pt} />
+								{mp.paymentTypes[pt]}
+							</label>
+						{/each}
+					</div>
+				</fieldset>
+
+				<div class="space-y-1.5">
+					<Label for="pur-invoice">{mp.invoiceNo}</Label>
+					<Input id="pur-invoice" bind:value={f.invoiceNo} maxlength={64} class="h-9 font-mono" />
+				</div>
+				{#if f.paymentType === 'cash'}
+					<div class="space-y-1.5">
+						<Label for="pur-account">{mp.cashAccount}</Label>
+						<select
+							id="pur-account"
+							bind:value={f.cashAccountId}
+							class={cn(nativeSelect, 'h-9 w-full')}
+							aria-invalid={!!errors.cash_account_id}
+						>
+							{#each accounts as a (a.id)}
+								<option value={a.id}>{a.name} · {formatRupiah(a.balance)}</option>
+							{/each}
+						</select>
+						{@render fieldError('cash_account_id')}
+					</div>
+				{:else}
+					<div class="space-y-1.5">
+						<div class="flex items-baseline justify-between gap-2">
 							<Label for="pur-due">{mp.dueDate}</Label>
-							<Input
-								id="pur-due"
-								type="date"
-								bind:value={f.dueDate}
-								min={f.date}
-								aria-describedby="pur-due-hint"
-							/>
-							<p id="pur-due-hint" class="text-xs text-muted-foreground">
+							<span id="pur-due-hint" class="truncate text-xs text-muted-foreground">
 								{errors.due_date
 									? mp.fieldErrors.due_date
 									: shown?.due_date && !f.dueDate
-										? `${mp.dueOn(formatDate(shown.due_date, locale.current))}${supplier ? ` (${m.suppliers.termN(supplier.payment_term_days)})` : ''}`
+										? `${mp.dueOn(formatDate(shown.due_date, locale.current))}${supplier ? ` · ${m.suppliers.termN(supplier.payment_term_days)}` : ''}`
 										: mp.dueHint}
-							</p>
+							</span>
 						</div>
-					{/if}
+						<Input
+							id="pur-due"
+							type="date"
+							bind:value={f.dueDate}
+							min={f.date}
+							class="h-9"
+							aria-describedby="pur-due-hint"
+						/>
+					</div>
+				{/if}
+
+				<div class="grid grid-cols-2 gap-3">
 					<div class="space-y-1.5">
-						<Label for="pur-tax">{mp.taxMode}</Label>
-						<select id="pur-tax" bind:value={f.taxMode} class="{nativeSelect} w-full">
+						<Label for="pur-warehouse">{mp.warehouse}</Label>
+						<select
+							id="pur-warehouse"
+							bind:value={f.warehouseId}
+							class={cn(nativeSelect, 'h-9 w-full')}
+						>
+							{#each warehouses as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
+						</select>
+					</div>
+					<div class="space-y-1.5">
+						<Label for="pur-date">{mp.date}</Label>
+						<Input id="pur-date" type="date" bind:value={f.date} max={today} class="h-9" />
+					</div>
+				</div>
+				<div class={cn('grid gap-3', f.taxMode !== 'none' && 'grid-cols-2')}>
+					<div class="space-y-1.5">
+						<div class="flex items-baseline justify-between gap-2">
+							<Label for="pur-tax">{mp.taxMode}</Label>
+							{#if f.taxMode !== 'none' && taxQ.data}
+								<span
+									class="truncate text-xs text-muted-foreground"
+									title={pkp ? mp.pkp : mp.notPkp}
+								>
+									{taxQ.data.purchase_tax_rate}%
+								</span>
+							{/if}
+						</div>
+						<select id="pur-tax" bind:value={f.taxMode} class={cn(nativeSelect, 'h-9 w-full')}>
 							{#each TAX_MODES as tm (tm)}<option value={tm}>{mp.taxModes[tm]}</option>{/each}
 						</select>
-						{#if f.taxMode !== 'none' && taxQ.data}
-							<p class="text-xs text-muted-foreground">
-								{taxQ.data.purchase_tax_rate}% · {pkp ? mp.pkp : mp.notPkp}
-							</p>
-						{/if}
 					</div>
 					{#if f.taxMode !== 'none'}
 						<div class="space-y-1.5">
@@ -422,25 +476,46 @@
 								id="pur-taxinv"
 								inputmode="numeric"
 								bind:value={f.taxInvoice}
-								class="font-mono"
-								aria-describedby="pur-taxinv-hint"
+								placeholder={mp.optional}
+								title={mp.taxInvoiceHint}
+								class="h-9 text-right font-mono"
 							/>
-							<p id="pur-taxinv-hint" class="text-xs text-muted-foreground">{mp.taxInvoiceHint}</p>
 						</div>
 					{/if}
 				</div>
 			</div>
+			{#if f.taxMode !== 'none'}
+				<p class="mt-2 text-xs text-muted-foreground">{pkp ? mp.pkp : mp.notPkp}</p>
+			{/if}
 		</section>
 
-		<section class="space-y-3" aria-label={mp.lines}>
-			<h2 class="font-semibold">{mp.lines}</h2>
-			<VariantPicker warehouseId={f.warehouseId} onpick={add} disabled={busy} />
+		<section class="rounded-xl border bg-card shadow-xs" aria-labelledby="pur-lines-title">
+			<div class="flex flex-wrap items-center gap-3 border-b p-3">
+				<h2 id="pur-lines-title" class="font-semibold">{mp.lines}</h2>
+				<div class="min-w-64 flex-1">
+					<VariantPicker warehouseId={f.warehouseId} onpick={add} disabled={busy} />
+				</div>
+			</div>
 			{#if f.lines.length === 0}
-				<p class="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-					{mp.noLines}
-				</p>
+				<p class="p-8 text-center text-sm text-muted-foreground">{mp.noLines}</p>
 			{:else}
-				<ul class="space-y-3">
+				<div
+					class={cn(
+						'hidden border-b bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground uppercase',
+						LINE_GRID
+					)}
+					aria-hidden="true"
+				>
+					<span>{m.stockDocs.product}</span>
+					<span class="text-right">{mp.qty}</span>
+					<span>{mp.unit}</span>
+					<span class="text-right">{mp.bonus}</span>
+					<span class="text-right">{mp.price}</span>
+					<span>{mp.lineDiscount}</span>
+					<span class="text-right">{mp.amount}</span>
+					<span></span>
+				</div>
+				<ul>
 					{#each f.lines as line, i (line.key)}
 						<PurchaseLineRow
 							bind:line={f.lines[i]}
@@ -452,47 +527,44 @@
 					{/each}
 				</ul>
 			{/if}
-			{#if errors.lines}<p class="text-sm text-destructive">{errors.lines}</p>{/if}
+			{#if errors.lines}<p class="px-3 pb-3 text-sm text-destructive">{errors.lines}</p>{/if}
 		</section>
 
-		<div class="grid gap-4 md:grid-cols-2">
-			<div class="space-y-4 rounded-xl border bg-card p-4 shadow-xs">
-				<div class="grid gap-4 sm:grid-cols-2">
-					<div class="space-y-1.5">
-						<Label for="pur-disc">{mp.discount}</Label>
-						<div class="flex">
-							<select
-								bind:value={f.discountKind}
-								aria-label={mp.discount}
-								class="{nativeSelect} w-[4.5rem] shrink-0 rounded-r-none border-r-0"
-							>
-								{#each DISCOUNT_KINDS as k (k)}
-									<option value={k}>{k === 'amount' ? 'Rp' : '%'}</option>
-								{/each}
-							</select>
-							<Input
-								id="pur-disc"
-								inputmode="decimal"
-								bind:value={f.discount}
-								placeholder="0"
-								class="rounded-l-none font-mono"
-							/>
-						</div>
-					</div>
-					<div class="space-y-1.5">
-						<Label for="pur-ship">{mp.shipping}</Label>
+		<div class="grid gap-4 md:grid-cols-[1fr_22rem]">
+			<div class="grid content-start gap-3 rounded-xl border bg-card p-4 shadow-xs sm:grid-cols-2">
+				<div class="space-y-1.5">
+					<Label for="pur-disc">{mp.discount}</Label>
+					<div class="flex">
+						<select
+							bind:value={f.discountKind}
+							aria-label="{mp.discount} Rp/%"
+							class={cn(nativeSelect, 'h-9 w-[4.5rem] shrink-0 rounded-r-none border-r-0')}
+						>
+							{#each DISCOUNT_KINDS as k (k)}
+								<option value={k}>{k === 'amount' ? 'Rp' : '%'}</option>
+							{/each}
+						</select>
 						<Input
-							id="pur-ship"
-							inputmode="numeric"
-							bind:value={f.shipping}
+							id="pur-disc"
+							inputmode="decimal"
+							bind:value={f.discount}
 							placeholder="0"
-							class="font-mono"
-							aria-describedby="pur-ship-hint"
+							class="h-9 rounded-l-none text-right font-mono"
 						/>
-						<p id="pur-ship-hint" class="text-xs text-muted-foreground">{mp.shippingHint}</p>
 					</div>
 				</div>
 				<div class="space-y-1.5">
+					<Label for="pur-ship" title={mp.shippingHint}>{mp.shipping}</Label>
+					<Input
+						id="pur-ship"
+						inputmode="numeric"
+						bind:value={f.shipping}
+						placeholder="0"
+						title={mp.shippingHint}
+						class="h-9 text-right font-mono"
+					/>
+				</div>
+				<div class="space-y-1.5 sm:col-span-2">
 					<Label for="pur-notes">{mp.notes}</Label>
 					<Textarea
 						id="pur-notes"
@@ -500,6 +572,7 @@
 						rows={2}
 						maxlength={500}
 						placeholder={mp.notesPlaceholder}
+						class="min-h-0"
 					/>
 				</div>
 			</div>
@@ -508,39 +581,61 @@
 				class="space-y-3 rounded-xl border bg-card p-4 shadow-xs md:self-start"
 				aria-live="polite"
 			>
-				{#if shown}
-					{@render totals(shown)}
-					{#each shown.warnings as w (w)}
-						<p class="flex gap-2 rounded-md bg-warning/10 p-2 text-xs text-warning-text">
-							<TriangleAlertIcon class="size-4 shrink-0" aria-hidden="true" />{dupWarning(w)}
-						</p>
-					{/each}
+				{#if preview}
+					{@render totals(preview)}
 				{:else}
-					<p class="text-sm text-muted-foreground">{pricing ? mp.calculating : mp.previewHint}</p>
+					<dl class="space-y-1.5 text-sm">
+						<div class="flex justify-between gap-2">
+							<dt class="text-muted-foreground">{mp.subtotal}</dt>
+							<dd class="tabular-nums">{formatRupiah(String(estimate))}</dd>
+						</div>
+						<div class="flex justify-between gap-2 border-t pt-2 text-base font-semibold">
+							<dt>
+								{mp.total}
+								<span class="text-xs font-normal text-muted-foreground">({mp.estimate})</span>
+							</dt>
+							<dd class="tabular-nums">{formatRupiah(String(estimate))}</dd>
+						</div>
+					</dl>
+					{#if whyNoPrice}<p class="text-xs text-muted-foreground">{whyNoPrice}</p>{/if}
 				{/if}
-				<div class="flex flex-wrap items-center gap-2 border-t pt-3">
-					{#if id}
-						<Button variant="ghost" disabled={busy} onclick={() => (cancelOpen = true)}>
-							{mp.cancelDoc}
-						</Button>
-						<Button
-							variant="ghost"
-							class="text-destructive hover:text-destructive"
-							disabled={busy}
-							onclick={() => (deleteOpen = true)}
-						>
-							{mp.deleteDoc}
-						</Button>
-					{/if}
-					<div class="ml-auto flex gap-2">
-						<Button variant="outline" onclick={saveDraft} disabled={busy || f.lines.length === 0}>
-							{mp.saveDraft}
-						</Button>
-						<Button onclick={() => (postOpen = true)} disabled={busy || f.lines.length === 0}>
-							{mp.post}
-						</Button>
-					</div>
-				</div>
+				{#each preview?.warnings ?? [] as w (w)}
+					<p class="flex gap-2 rounded-md bg-warning/10 p-2 text-xs text-warning-text">
+						<TriangleAlertIcon class="size-4 shrink-0" aria-hidden="true" />{dupWarning(w)}
+					</p>
+				{/each}
+			</div>
+		</div>
+
+		<div
+			class="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:-mx-8 lg:px-8"
+		>
+			<div class="min-w-0">
+				<p class="text-xs text-muted-foreground">
+					{mp.total}{preview ? '' : ` (${mp.estimate})`} · {mp.linesN(f.lines.length)}
+				</p>
+				<p class="text-xl font-semibold tabular-nums">{formatRupiah(grandTotal)}</p>
+			</div>
+			<div class="ml-auto flex flex-wrap items-center gap-2">
+				{#if id}
+					<Button variant="ghost" disabled={busy} onclick={() => (cancelOpen = true)}>
+						{mp.cancelDoc}
+					</Button>
+					<Button
+						variant="ghost"
+						class="text-destructive hover:text-destructive"
+						disabled={busy}
+						onclick={() => (deleteOpen = true)}
+					>
+						{mp.deleteDoc}
+					</Button>
+				{/if}
+				<Button variant="outline" onclick={saveDraft} disabled={busy || f.lines.length === 0}>
+					{mp.saveDraft}
+				</Button>
+				<Button onclick={() => (postOpen = true)} disabled={busy || f.lines.length === 0}>
+					{mp.post}
+				</Button>
 			</div>
 		</div>
 	</div>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	lastPriceIn,
 	marginPct,
 	moneyInput,
 	readyToPrice,
@@ -24,6 +25,8 @@ const line = (over: Partial<PurchaseLineDraft> = {}): PurchaseLineDraft => ({
 	discount: '',
 	batchCode: '',
 	expiry: '',
+	lastCost: '',
+	priceAuto: false,
 	...over
 });
 
@@ -117,5 +120,18 @@ describe('marginPct', () => {
 		expect(marginPct('30000', '35000')).toBe(-16.7);
 		expect(marginPct('100000', null)).toBeNull();
 		expect(marginPct('0', '1')).toBeNull();
+	});
+});
+
+describe('lastPriceIn', () => {
+	it('scales the base-unit price by the unit factor', () => {
+		const units = [
+			{ id: 'pcs', code: 'PCS', factor: '1' },
+			{ id: 'dus', code: 'DUS', factor: '12' }
+		];
+		expect(lastPriceIn({ lastCost: '10000.0000', units, unitId: 'pcs' })).toBe('10000');
+		expect(lastPriceIn({ lastCost: '10000.0000', units, unitId: 'dus' })).toBe('120000');
+		expect(lastPriceIn({ lastCost: '833.3333', units, unitId: 'dus' })).toBe('10000');
+		expect(lastPriceIn({ lastCost: '', units, unitId: 'pcs' })).toBe('');
 	});
 });
