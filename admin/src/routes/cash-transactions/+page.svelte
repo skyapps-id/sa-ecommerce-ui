@@ -18,9 +18,9 @@
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import { api } from '#lib/api.js';
-	import { accountLabel } from '#lib/finance.js';
+	import { accountLabel, periodRange, type Period } from '#lib/finance.js';
 	import { formatRupiah } from '#lib/format.js';
-	import { formatDate, nativeSelect } from '#lib/stock.js';
+	import { formatDate, nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
 
@@ -58,6 +58,15 @@
 		return () => clearTimeout(timer);
 	});
 	const first = () => (page = 1);
+
+	const PERIODS = ['all', 'today', 'week', 'month', 'lastMonth', 'custom'] as const;
+	const filterSelect = `${nativeSelect} w-full min-w-0 truncate`;
+	let period = $state<Period | 'custom'>('all');
+	// Choosing dates starts from the period shown before.
+	function pickPeriod() {
+		if (period !== 'custom') ({ from, to } = periodRange(period, todayJakarta()));
+		first();
+	}
 	const filtered = $derived(!!(search || type || status || accountId || from || to));
 
 	const accountsQ = createQuery(() => ({
@@ -127,8 +136,8 @@
 	{/snippet}
 </PageHeader>
 
-<div class="grid grid-cols-2 items-end gap-3 lg:flex lg:flex-wrap">
-	<div class="relative col-span-2 lg:w-72">
+<div class="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
+	<div class="relative max-lg:col-span-2">
 		<label for="tx-search" class="sr-only">{mx.search}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -142,46 +151,34 @@
 			class="pl-8"
 		/>
 	</div>
-	<select aria-label={mx.allTypes} bind:value={type} onchange={first} class={nativeSelect}>
+	<select aria-label={mx.allTypes} bind:value={type} onchange={first} class={filterSelect}>
 		<option value="">{mx.allTypes}</option>
 		{#each TYPES as k (k)}<option value={k}>{mx.types[k]}</option>{/each}
 	</select>
-	<select aria-label={mf.allAccounts} bind:value={accountId} onchange={first} class={nativeSelect}>
+	<select aria-label={mf.allAccounts} bind:value={accountId} onchange={first} class={filterSelect}>
 		<option value="">{mf.allAccounts}</option>
 		{#each accounts as a (a.id)}<option value={a.id}>{accountLabel(a, accounts)}</option>{/each}
 	</select>
-	<select
-		aria-label={mx.allStatuses}
-		bind:value={status}
-		onchange={first}
-		class="{nativeSelect} max-lg:col-span-2"
-	>
+	<select aria-label={mx.allStatuses} bind:value={status} onchange={first} class={filterSelect}>
 		<option value="">{mx.allStatuses}</option>
 		<option value="posted">{mx.statuses.posted}</option>
 		<option value="voided">{mx.statuses.voided}</option>
 	</select>
-	<div class="min-w-0 space-y-1.5">
-		<Label for="tx-from">{m.cash.from}</Label>
-		<Input
-			id="tx-from"
-			type="date"
-			bind:value={from}
-			max={to || undefined}
-			onchange={first}
-			class="lg:w-40"
-		/>
-	</div>
-	<div class="min-w-0 space-y-1.5">
-		<Label for="tx-until">{m.cash.to}</Label>
-		<Input
-			id="tx-until"
-			type="date"
-			bind:value={to}
-			min={from || undefined}
-			onchange={first}
-			class="lg:w-40"
-		/>
-	</div>
+	<select aria-label={mx.period} bind:value={period} onchange={pickPeriod} class={filterSelect}>
+		{#each PERIODS as k (k)}<option value={k}>{mx.periods[k]}</option>{/each}
+	</select>
+	{#if period === 'custom'}
+		<div class="col-span-full grid grid-cols-2 gap-3 lg:ml-auto lg:w-96">
+			<div class="min-w-0 space-y-1.5">
+				<Label for="tx-from">{m.cash.from}</Label>
+				<Input id="tx-from" type="date" bind:value={from} max={to || undefined} onchange={first} />
+			</div>
+			<div class="min-w-0 space-y-1.5">
+				<Label for="tx-until">{m.cash.to}</Label>
+				<Input id="tx-until" type="date" bind:value={to} min={from || undefined} onchange={first} />
+			</div>
+		</div>
+	{/if}
 </div>
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">

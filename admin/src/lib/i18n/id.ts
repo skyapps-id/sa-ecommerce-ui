@@ -1249,9 +1249,18 @@ export const id = {
 				adjustment: 'Samakan saldo tercatat dengan uang yang sebenarnya.'
 			},
 			allTypes: 'Semua jenis',
+			period: 'Periode',
+			periods: {
+				all: 'Semua tanggal',
+				today: 'Hari ini',
+				week: '7 hari terakhir',
+				month: 'Bulan ini',
+				lastMonth: 'Bulan lalu',
+				custom: 'Pilih tanggal'
+			},
 			allStatuses: 'Semua status',
 			statuses: { posted: 'Terposting', voided: 'Dibatalkan' },
-			search: 'Cari nomor, penerima, keterangan',
+			search: 'Cari nomor atau keterangan',
 			number: 'Transaksi',
 			detail: 'Keterangan',
 			fromAccount: 'Dari akun',

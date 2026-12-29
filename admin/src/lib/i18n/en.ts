@@ -1240,9 +1240,18 @@ export const en: Messages = {
 				adjustment: 'Match the recorded balance to the real money.'
 			},
 			allTypes: 'All types',
+			period: 'Period',
+			periods: {
+				all: 'All dates',
+				today: 'Today',
+				week: 'Last 7 days',
+				month: 'This month',
+				lastMonth: 'Last month',
+				custom: 'Choose dates'
+			},
 			allStatuses: 'All statuses',
 			statuses: { posted: 'Posted', voided: 'Voided' },
-			search: 'Search number, payee, description',
+			search: 'Search number or details',
 			number: 'Transaction',
 			detail: 'Description',
 			fromAccount: 'From account',

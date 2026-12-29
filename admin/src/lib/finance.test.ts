@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CashAccount, ClearingItem } from '@sa-ecommerce/api';
-import { accountLabel, byDate, payoutTotals, signedMoneyInput } from './finance';
+import { accountLabel, byDate, payoutTotals, periodRange, signedMoneyInput } from './finance';
 
 const item = (over: Partial<ClearingItem>): ClearingItem => ({
 	kind: 'payment',
@@ -48,4 +48,11 @@ it('adds the code only to accounts sharing a name', () => {
 	const acc = (id: string, name: string) => ({ id, name, code: `C${id}` }) as CashAccount;
 	const all = [acc('1', 'BCA'), acc('2', 'BCA'), acc('3', 'Kas')];
 	expect(all.map((a) => accountLabel(a, all))).toEqual(['BCA (C1)', 'BCA (C2)', 'Kas']);
+});
+
+it('turns a period into dates, across a year end', () => {
+	expect(periodRange('week', '2027-01-03')).toEqual({ from: '2026-12-28', to: '2027-01-03' });
+	expect(periodRange('month', '2026-12-29')).toEqual({ from: '2026-12-01', to: '2026-12-29' });
+	expect(periodRange('lastMonth', '2027-01-15')).toEqual({ from: '2026-12-01', to: '2026-12-31' });
+	expect(periodRange('all', '2026-12-29')).toEqual({ from: '', to: '' });
 });

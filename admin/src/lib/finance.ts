@@ -40,3 +40,24 @@ export function byDate(items: ClearingItem[]): { date: string; items: ClearingIt
 
 /** "doku" -> "Doku". */
 export const providerName = (p: string) => p.charAt(0).toUpperCase() + p.slice(1);
+
+export type Period = 'all' | 'today' | 'week' | 'month' | 'lastMonth';
+
+/** First and last business date of a period; "" leaves that side open. */
+export function periodRange(period: Period, today: string): { from: string; to: string } {
+	const [y, m, d] = today.split('-').map(Number);
+	const iso = (month: number, day: number) =>
+		new Date(Date.UTC(y, month, day)).toISOString().slice(0, 10);
+	switch (period) {
+		case 'today':
+			return { from: today, to: today };
+		case 'week':
+			return { from: iso(m - 1, d - 6), to: today };
+		case 'month':
+			return { from: iso(m - 1, 1), to: today };
+		case 'lastMonth':
+			return { from: iso(m - 2, 1), to: iso(m - 1, 0) };
+		default:
+			return { from: '', to: '' };
+	}
+}
