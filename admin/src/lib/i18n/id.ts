@@ -413,6 +413,10 @@ export const id = {
 		loading: 'Memuat…'
 	},
 	stockDocs: {
+		costAuto: 'HPP rata-rata',
+		summary: 'Ringkasan',
+		itemCount: 'Jumlah barang',
+		itemsN: (n: number) => `${n} barang`,
 		status: { draft: 'Draf', posted: 'Diposting', cancelled: 'Dibatalkan' },
 		statusLabel: 'Status',
 		allStatuses: 'Semua status',
@@ -497,6 +501,7 @@ export const id = {
 		title1: (no: string) => `Penyesuaian ${no}`
 	},
 	opnames: {
+		diffLines: 'Perbedaan',
 		title: 'Stok opname',
 		description: 'Hitung stok fisik per gudang. Saat diposting, selisihnya menjadi penyesuaian.',
 		add: 'Mulai opname',
@@ -1067,6 +1072,8 @@ export const id = {
 		} as Record<string, string>
 	},
 	purchaseReturns: {
+		totalLater:
+			'Sebagian nilai masih kosong dan akan memakai harga beli. Simpan draf untuk melihat totalnya.',
 		title: 'Retur pembelian',
 		description:
 			'Kembalikan barang ke supplier: potong hutang, minta uang kembali, atau tukar barang.',

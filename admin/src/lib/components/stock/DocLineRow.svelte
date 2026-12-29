@@ -4,9 +4,10 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { api } from '#lib/api.js';
-	import { ADD_REASONS, adds, REMOVE_REASONS, type DocLine } from '#lib/stockdocs.js';
+	import { ADD_REASONS, adds, DOC_GRID, REMOVE_REASONS, type DocLine } from '#lib/stockdocs.js';
 	import { formatDate, formatQty, nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { cn } from '#lib/utils.js';
 
 	interface Props {
 		line: DocLine;
@@ -16,9 +17,11 @@
 		warehouseId: string;
 		errors: Record<string, string>;
 		onremove: () => void;
+		/** Enter in the quantity: on to the next item. */
+		ondone?: () => void;
 	}
 
-	let { line = $bindable(), index, kind, warehouseId, errors, onremove }: Props = $props();
+	let { line = $bindable(), index, kind, warehouseId, errors, onremove, ondone }: Props = $props();
 
 	const m = $derived(t());
 	const md = $derived(m.stockDocs);
@@ -36,36 +39,27 @@
 	const unit = $derived(line.units.find((u) => u.id === line.unitId));
 	const id = $derived(`line-${line.key}`);
 	const err = (field: string) => errors[`lines[${index}].${field}`];
+	// Labels show on phones; on wider screens the table header names the columns.
+	const label = 'text-xs font-medium text-muted-foreground md:sr-only';
+	const lotLabel = 'text-xs font-medium text-muted-foreground';
 </script>
 
-<li class="rounded-lg border bg-card p-3">
-	<div class="flex items-start justify-between gap-3">
-		<div class="min-w-0">
-			<p class="font-medium">{line.label}</p>
-			<p class="font-mono text-xs text-muted-foreground">
-				{line.sku}{unit && unit.factor !== '1'
-					? ` · 1 ${unit.code} = ${formatQty(unit.factor, locale.current)} ${line.units[0]?.code}`
-					: ''}
-			</p>
+<li class="border-b px-3 py-2.5 last:border-b-0">
+	<div class={cn('grid grid-cols-2 gap-2', DOC_GRID[kind])}>
+		<div class="col-span-2 flex min-w-0 items-start justify-between gap-2 md:col-span-1">
+			<div class="min-w-0">
+				<p class="truncate font-medium" title={line.label}>{line.label}</p>
+				<p class="truncate font-mono text-xs text-muted-foreground">
+					{line.sku}{unit && unit.factor !== '1'
+						? ` · 1 ${unit.code} = ${formatQty(unit.factor, locale.current)} ${line.units[0]?.code}`
+						: ''}
+				</p>
+			</div>
+			{@render remove('md:hidden')}
 		</div>
-		<Button
-			type="button"
-			variant="ghost"
-			size="icon-sm"
-			class="text-muted-foreground"
-			aria-label={md.removeLine(line.label)}
-			onclick={onremove}
-		>
-			<XIcon aria-hidden="true" />
-		</Button>
-	</div>
-
-	<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
 		{#if kind === 'adjustment'}
-			<div class="col-span-2 space-y-1 sm:col-span-1">
-				<label for="{id}-reason" class="text-xs font-medium text-muted-foreground">
-					{md.reason}
-				</label>
+			<div class="col-span-2 space-y-1 md:col-span-1 md:space-y-0">
+				<label for="{id}-reason" class={label}>{md.reason}</label>
 				<select id="{id}-reason" bind:value={line.reason} class="{nativeSelect} w-full">
 					<optgroup label={ms.addGroup}>
 						{#each ADD_REASONS as r (r)}<option value={r}>{ms.reasons[r]}</option>{/each}
@@ -76,18 +70,23 @@
 				</select>
 			</div>
 		{/if}
-		<div class="space-y-1">
-			<label for="{id}-qty" class="text-xs font-medium text-muted-foreground">{md.qty}</label>
+		<div class="space-y-1 md:space-y-0">
+			<label for="{id}-qty" class={label}>{md.qty}</label>
 			<Input
 				id="{id}-qty"
 				inputmode="decimal"
 				bind:value={line.qty}
-				class="font-mono"
+				class="text-right font-mono"
 				aria-invalid={!!err('qty')}
+				onkeydown={(e) => {
+					if (e.key !== 'Enter') return;
+					e.preventDefault();
+					ondone?.();
+				}}
 			/>
 		</div>
-		<div class="space-y-1">
-			<label for="{id}-unit" class="text-xs font-medium text-muted-foreground">{md.unit}</label>
+		<div class="space-y-1 md:space-y-0">
+			<label for="{id}-unit" class={label}>{md.unit}</label>
 			<select
 				id="{id}-unit"
 				bind:value={line.unitId}
@@ -98,40 +97,43 @@
 			</select>
 		</div>
 		{#if incoming}
-			<div class="col-span-2 space-y-1 sm:col-span-1">
-				<label for="{id}-cost" class="text-xs font-medium text-muted-foreground">
-					{md.cost}{unit ? ` (${unit.code})` : ''}
-				</label>
+			<div class="col-span-2 space-y-1 md:col-span-1 md:space-y-0">
+				<label for="{id}-cost" class={label}>{md.cost}</label>
 				<Input
 					id="{id}-cost"
 					inputmode="decimal"
 					bind:value={line.cost}
-					placeholder={md.costHint}
-					class="font-mono"
+					placeholder={md.costAuto}
+					title={md.costHint}
+					class="text-right font-mono placeholder:font-sans"
 					aria-invalid={!!err('unit_cost')}
 				/>
 			</div>
+		{:else if kind === 'adjustment'}
+			<!-- Outgoing stock leaves at its own cost. -->
+			<span class="hidden pt-2 text-right text-muted-foreground md:block">-</span>
 		{/if}
+		<div class="hidden md:block md:pt-0.5">{@render remove('')}</div>
 	</div>
 
 	{#if line.lotTracked}
-		<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+		<div class="mt-2 grid grid-cols-2 gap-2 md:max-w-md">
 			{#if incoming}
 				<div class="space-y-1">
-					<label for="{id}-batch" class="text-xs font-medium text-muted-foreground">
+					<label for="{id}-batch" class={lotLabel}>
 						{md.batchNew}
 					</label>
 					<Input id="{id}-batch" bind:value={line.batchCode} maxlength={64} class="font-mono" />
 				</div>
 				<div class="space-y-1">
-					<label for="{id}-exp" class="text-xs font-medium text-muted-foreground">
+					<label for="{id}-exp" class={lotLabel}>
 						{md.expiry}
 					</label>
 					<Input id="{id}-exp" type="date" bind:value={line.expiry} />
 				</div>
 			{:else}
 				<div class="col-span-2 space-y-1">
-					<label for="{id}-batch" class="text-xs font-medium text-muted-foreground">
+					<label for="{id}-batch" class={lotLabel}>
 						{md.batch}
 					</label>
 					<select id="{id}-batch" bind:value={line.batchId} class="{nativeSelect} w-full">
@@ -152,6 +154,19 @@
 	{/if}
 
 	{#each Object.entries(errors).filter(([k]) => k.startsWith(`lines[${index}]`)) as [k, v] (k)}
-		<p class="mt-2 text-xs text-destructive">{v}</p>
+		<p class="mt-1.5 text-xs text-destructive">{v}</p>
 	{/each}
 </li>
+
+{#snippet remove(className: string)}
+	<Button
+		type="button"
+		variant="ghost"
+		size="icon-sm"
+		class={cn('text-muted-foreground', className)}
+		aria-label={md.removeLine(line.label)}
+		onclick={onremove}
+	>
+		<XIcon aria-hidden="true" />
+	</Button>
+{/snippet}

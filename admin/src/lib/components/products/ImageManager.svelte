@@ -62,7 +62,7 @@
 </script>
 
 <div class="space-y-3">
-	<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+	<ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
 		{#each images as img, i (img.url)}
 			<li class="space-y-1.5 rounded-lg border p-2">
 				<div class="relative aspect-square overflow-hidden rounded-md bg-muted">
@@ -80,7 +80,7 @@
 					maxlength={150}
 					placeholder={m.alt}
 					aria-label={m.altOf(i + 1)}
-					class="h-10 text-xs"
+					class="text-xs"
 				/>
 				<div class="flex justify-between">
 					<div class="flex gap-1">

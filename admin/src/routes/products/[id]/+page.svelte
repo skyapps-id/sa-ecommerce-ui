@@ -4,7 +4,6 @@
 	import { goto } from '$app/navigation';
 	import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
-	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
@@ -45,11 +44,6 @@
 	}));
 </script>
 
-<Button href="/products" variant="ghost" size="sm" class="-ml-2 w-fit">
-	<ArrowLeftIcon aria-hidden="true" />
-	{mp.title}
-</Button>
-
 {#if productQ.isPending}
 	<Skeleton class="h-8 w-64" />
 	<Skeleton class="h-96 w-full" />
@@ -60,6 +54,7 @@
 	</div>
 {:else if product}
 	<PageHeader
+		back={{ href: '/products', label: mp.title }}
 		title={product.name}
 		description={mp.subtitle(
 			mp.status[product.status],

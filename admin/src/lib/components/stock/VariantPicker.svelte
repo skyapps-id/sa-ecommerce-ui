@@ -220,7 +220,7 @@
 	<Button
 		type="button"
 		variant="outline"
-		class="h-10 shrink-0"
+		class="shrink-0"
 		{disabled}
 		onclick={() => (browsing = true)}
 	>

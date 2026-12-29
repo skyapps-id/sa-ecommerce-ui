@@ -15,7 +15,6 @@
 	} from '@sa-ecommerce/api';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -23,7 +22,10 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import DocSummary from '#lib/components/stock/DocSummary.svelte';
 	import VariantPicker from '#lib/components/stock/VariantPicker.svelte';
+	import ViewCell from '#lib/components/stock/ViewCell.svelte';
+	import ViewField from '#lib/components/stock/ViewField.svelte';
 	import PurchaseLineRow from './PurchaseLineRow.svelte';
 	import PayDialog from './PayDialog.svelte';
 	import SupplierDialog from './SupplierDialog.svelte';
@@ -351,6 +353,13 @@
 							: ''
 	);
 	const today = todayJakarta();
+	const VIEW_GRID = 'md:grid md:grid-cols-[minmax(0,1fr)_5rem_5rem_6rem_8rem_7rem_8rem] md:gap-2';
+	const discountText = (kind: string, value: string) =>
+		!Number(value)
+			? ''
+			: kind === 'percent'
+				? `${formatQty(value, locale.current)}%`
+				: formatRupiah(value);
 	const total = $derived(preview?.total_amount ?? String(estimate));
 	const account = $derived(accounts.find((a) => a.id === f.cashAccountId));
 	// Only physical cash cannot go below zero (server RFC 0012).
@@ -378,7 +387,7 @@
 						<select
 							id="pur-supplier"
 							bind:value={f.supplierId}
-							class={cn(nativeSelect, 'h-9 w-full min-w-0 flex-1')}
+							class={cn(nativeSelect, 'w-full min-w-0 flex-1')}
 							aria-invalid={!!errors.supplier_id}
 						>
 							<option value="">{mp.noSupplier}</option>
@@ -387,7 +396,7 @@
 						<Button
 							variant="outline"
 							size="icon"
-							class="size-9 shrink-0"
+							class="shrink-0"
 							aria-label={m.suppliers.add}
 							title={m.suppliers.add}
 							onclick={() => (supplierOpen = true)}
@@ -399,30 +408,22 @@
 				</div>
 				<div class="space-y-1.5">
 					<Label for="pur-invoice">{mp.invoiceNo}</Label>
-					<Input id="pur-invoice" bind:value={f.invoiceNo} maxlength={64} class="h-9" />
+					<Input id="pur-invoice" bind:value={f.invoiceNo} maxlength={64} />
 				</div>
 				<div class="space-y-1.5">
 					<Label for="pur-date">{mp.date}</Label>
-					<Input id="pur-date" type="date" bind:value={f.date} max={today} class="h-9" />
+					<Input id="pur-date" type="date" bind:value={f.date} max={today} />
 				</div>
 				<div class="space-y-1.5">
 					<Label for="pur-warehouse">{mp.warehouseTo}</Label>
-					<select
-						id="pur-warehouse"
-						bind:value={f.warehouseId}
-						class={cn(nativeSelect, 'h-9 w-full')}
-					>
+					<select id="pur-warehouse" bind:value={f.warehouseId} class={cn(nativeSelect, 'w-full')}>
 						{#each warehouses as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
 					</select>
 				</div>
 
 				<div class="space-y-1.5">
 					<Label for="pur-payment">{mp.paymentType}</Label>
-					<select
-						id="pur-payment"
-						bind:value={f.paymentType}
-						class={cn(nativeSelect, 'h-9 w-full')}
-					>
+					<select id="pur-payment" bind:value={f.paymentType} class={cn(nativeSelect, 'w-full')}>
 						{#each PAYMENT_TYPES as pt (pt)}<option value={pt}>{mp.paymentTypes[pt]}</option>{/each}
 					</select>
 				</div>
@@ -434,7 +435,6 @@
 							type="date"
 							bind:value={f.dueDate}
 							min={f.date}
-							class="h-9"
 							aria-invalid={!!errors.due_date}
 							aria-describedby="pur-due-hint"
 						/>
@@ -449,12 +449,12 @@
 									: mp.dueHint}
 						</p>
 					{:else}
-						<Input id="pur-due" type="date" value="" disabled class="h-9" />
+						<Input id="pur-due" type="date" value="" disabled />
 					{/if}
 				</div>
 				<div class="space-y-1.5">
 					<Label for="pur-tax">{mp.taxMode}</Label>
-					<select id="pur-tax" bind:value={f.taxMode} class={cn(nativeSelect, 'h-9 w-full')}>
+					<select id="pur-tax" bind:value={f.taxMode} class={cn(nativeSelect, 'w-full')}>
 						{#each TAX_MODES as tm (tm)}<option value={tm}>{mp.taxModes[tm]}</option>{/each}
 					</select>
 					{#if f.taxMode !== 'none'}
@@ -466,7 +466,7 @@
 				<div class="space-y-1.5">
 					<Label for="pur-taxinv">{mp.taxInvoice}</Label>
 					{#if f.taxMode === 'none'}
-						<Input id="pur-taxinv" value="" disabled class="h-9" />
+						<Input id="pur-taxinv" value="" disabled />
 					{:else}
 						<Input
 							id="pur-taxinv"
@@ -474,7 +474,7 @@
 							bind:value={f.taxInvoice}
 							placeholder={mp.optional}
 							title={mp.taxInvoiceHint}
-							class="h-9 text-right font-mono"
+							class="text-right font-mono"
 						/>
 					{/if}
 				</div>
@@ -487,7 +487,7 @@
 						bind:value={f.shipping}
 						placeholder="0"
 						title={mp.shippingHint}
-						class="h-9 text-right font-mono"
+						class="text-right font-mono"
 					/>
 				</div>
 				<div class="space-y-1.5">
@@ -498,14 +498,14 @@
 							inputmode="decimal"
 							bind:value={f.discount}
 							placeholder="0"
-							class="h-9 rounded-r-none text-right font-mono"
+							class="rounded-r-none text-right font-mono"
 						/>
 						<select
 							bind:value={f.discountKind}
 							aria-label="{mp.discount} Rp/%"
 							class={cn(
 								nativeSelect,
-								'h-9 w-[4.25rem] shrink-0 rounded-l-none border-l-0 bg-muted/40 text-muted-foreground'
+								'w-[4.25rem] shrink-0 rounded-l-none border-l-0 bg-muted/40 text-muted-foreground'
 							)}
 						>
 							{#each DISCOUNT_KINDS as k (k)}
@@ -516,7 +516,7 @@
 				</div>
 				<div class="space-y-1.5 sm:col-span-2">
 					<Label for="pur-notes">{mp.notes}</Label>
-					<Input id="pur-notes" bind:value={f.notes} maxlength={500} class="h-9" />
+					<Input id="pur-notes" bind:value={f.notes} maxlength={500} />
 				</div>
 			</div>
 		</section>
@@ -678,111 +678,162 @@
 {/snippet}
 
 {#snippet detail(d: Purchase)}
-	<div class="grid gap-4 lg:grid-cols-[1fr_22rem]">
-		<div class="space-y-4">
-			{#if d.price_alerts.length}
-				<section
-					class="rounded-xl border border-warning/40 bg-warning/5 p-4"
-					aria-labelledby="alerts-title"
-				>
-					<h2 id="alerts-title" class="flex items-center gap-2 font-semibold text-warning-text">
-						<TriangleAlertIcon class="size-4" aria-hidden="true" />{mp.alertsTitle}
-					</h2>
-					<p class="mt-1 text-sm text-muted-foreground">{mp.alertsBody}</p>
-					<ul class="mt-3 divide-y rounded-lg border bg-card">
-						{#each d.price_alerts as a (a.variant_id)}
-							<li class="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-								<div class="min-w-0">
-									<p class="font-medium">
-										{a.product_name}{a.variant_label ? ` · ${a.variant_label}` : ''}
-									</p>
-									<p class="text-xs text-muted-foreground">
-										{#if Number(a.price) < Number(a.new_cost)}
-											<span class="text-destructive">{mp.alertBelowCost}</span> ·
-										{/if}
-										{#if a.old_cost}
-											{mp.alertRose(
-												formatCost(a.old_cost, locale.current),
-												formatCost(a.new_cost, locale.current)
-											)} ·
-										{/if}
-										{mp.sellPrice}
-										{formatRupiah(a.price)} · {mp.newCost}
-										{formatCost(a.new_cost, locale.current)}
-									</p>
-								</div>
-								<Button variant="outline" size="sm" href="/products/{a.product_id}">
-									{mp.editPrice}
-								</Button>
-							</li>
-						{/each}
-					</ul>
-				</section>
-			{/if}
+	<div class="space-y-4">
+		{#if d.price_alerts.length}
+			<section
+				class="rounded-xl border border-warning/40 bg-warning/5 p-4"
+				aria-labelledby="alerts-title"
+			>
+				<h2 id="alerts-title" class="flex items-center gap-2 font-semibold text-warning-text">
+					<TriangleAlertIcon class="size-4" aria-hidden="true" />{mp.alertsTitle}
+				</h2>
+				<p class="mt-1 text-sm text-muted-foreground">{mp.alertsBody}</p>
+				<ul class="mt-3 divide-y rounded-lg border bg-card">
+					{#each d.price_alerts as a (a.variant_id)}
+						<li class="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+							<div class="min-w-0">
+								<p class="font-medium">
+									{a.product_name}{a.variant_label ? ` · ${a.variant_label}` : ''}
+								</p>
+								<p class="text-xs text-muted-foreground">
+									{#if Number(a.price) < Number(a.new_cost)}
+										<span class="text-destructive">{mp.alertBelowCost}</span> ·
+									{/if}
+									{#if a.old_cost}
+										{mp.alertRose(
+											formatCost(a.old_cost, locale.current),
+											formatCost(a.new_cost, locale.current)
+										)} ·
+									{/if}
+									{mp.sellPrice}
+									{formatRupiah(a.price)} · {mp.newCost}
+									{formatCost(a.new_cost, locale.current)}
+								</p>
+							</div>
+							<Button variant="outline" size="sm" href="/products/{a.product_id}">
+								{mp.editPrice}
+							</Button>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
-			<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
-				<Table.Root>
-					<Table.Header>
-						<Table.Row>
-							<Table.Head>{m.stockDocs.product}</Table.Head>
-							<Table.Head class="text-right">{mp.qty}</Table.Head>
-							<Table.Head class="hidden text-right sm:table-cell">{mp.price}</Table.Head>
-							<Table.Head class="text-right">{mp.amount}</Table.Head>
-							<Table.Head class="hidden text-right md:table-cell">{m.stockDocs.cost}</Table.Head>
-						</Table.Row>
-					</Table.Header>
-					<Table.Body>
-						{#each d.lines as l (l.id)}
-							<Table.Row>
-								<Table.Cell class="whitespace-normal">
-									<a href="/products/{l.item.product_id}" class="font-medium hover:underline">
-										{l.item.product_name}{l.item.variant_label ? ` · ${l.item.variant_label}` : ''}
-									</a>
-									<p class="font-mono text-xs text-muted-foreground">
-										{l.item.sku}{l.batch_code ? ` · ${l.batch_code}` : ''}{l.expiry_date
-											? ` · exp ${formatDate(l.expiry_date, locale.current)}`
-											: ''}
-									</p>
-									{#if Number(l.discount_value)}
-										<p class="text-xs text-muted-foreground">
-											{mp.lineDiscount}
-											{l.discount_kind === 'percent'
-												? `${l.discount_value}%`
-												: formatRupiah(l.discount_value)}
-										</p>
-									{/if}
-									<p class="text-xs text-muted-foreground sm:hidden">
-										@ {formatCost(l.unit_price, locale.current)}
-									</p>
-								</Table.Cell>
-								<Table.Cell class="text-right whitespace-nowrap tabular-nums">
-									{formatQty(l.qty, locale.current)}
-									<span class="text-xs text-muted-foreground">{l.item.unit_code}</span>
-									{#if Number(l.bonus_qty)}
-										<p class="text-xs text-success-text">
-											+{formatQty(l.bonus_qty, locale.current)}
-											{mp.bonus.toLowerCase()}
-										</p>
-									{/if}
-								</Table.Cell>
-								<Table.Cell class="hidden text-right whitespace-nowrap tabular-nums sm:table-cell">
-									{formatCost(l.unit_price, locale.current)}
-								</Table.Cell>
-								<Table.Cell class="text-right whitespace-nowrap tabular-nums">
-									{formatRupiah(l.line_amount)}
-								</Table.Cell>
-								<Table.Cell
-									class="hidden text-right whitespace-nowrap text-muted-foreground tabular-nums md:table-cell"
-								>
-									{formatCost(l.unit_cost_base, locale.current)}
-								</Table.Cell>
-							</Table.Row>
-						{/each}
-					</Table.Body>
-				</Table.Root>
+		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mp.supplier}>
+			<div class="mb-3 flex flex-wrap gap-2">
+				<Badge variant={purchaseBadge[d.status]}>{mp.status[d.status]}</Badge>
+				{#if d.status === 'posted'}
+					<Badge variant={payBadge[d.pay_status]}>{mp.payStatus[d.pay_status]}</Badge>
+					{#if d.payment_type === 'credit' && d.pay_status !== 'paid' && d.due_date && d.due_date < today}
+						<Badge variant="destructive">{mp.overdue}</Badge>
+					{/if}
+				{/if}
 			</div>
+			<dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+				<ViewField
+					label={mp.supplier}
+					value={d.supplier_id ? d.supplier : mp.noSupplier}
+					href={d.supplier_id ? `/purchases?supplier=${d.supplier_id}` : undefined}
+				/>
+				<ViewField label={mp.invoiceNo} value={d.supplier_invoice_no} />
+				<ViewField label={mp.date} value={formatDate(d.business_date, locale.current)} />
+				<ViewField label={mp.warehouseTo} value={d.warehouse} />
+				<ViewField
+					label={mp.paymentType}
+					value={`${mp.paymentTypes[d.payment_type]}${d.cash_account ? ` · ${d.cash_account}` : ''}`}
+				/>
+				<ViewField
+					label={mp.dueDate}
+					value={d.due_date ? formatDate(d.due_date, locale.current) : ''}
+				/>
+				<ViewField label={mp.taxMode} value={mp.taxModes[d.tax_mode]} />
+				<ViewField
+					label={mp.taxInvoice}
+					value={d.tax_invoice_amount ? formatRupiah(d.tax_invoice_amount) : ''}
+					class="justify-end tabular-nums"
+				/>
+				<ViewField
+					label={mp.shipping}
+					value={formatRupiah(d.shipping_amount)}
+					class="justify-end tabular-nums"
+				/>
+				<ViewField
+					label={mp.discount}
+					value={discountText(d.discount_kind, d.discount_value)}
+					class="justify-end tabular-nums"
+				/>
+				<ViewField label={mp.notes} value={d.notes} wrapClass="sm:col-span-2" />
+			</dl>
+			<p class="mt-3 text-xs text-muted-foreground">
+				{mp.createdBy}: {d.created_name}{d.posted_at
+					? ` · ${mp.postedBy(d.posted_name, formatDateTime(d.posted_at, locale.current))}`
+					: ''}
+			</p>
+			{#if d.voided_at}
+				<p class="mt-1 text-xs text-destructive">
+					{mp.voidedBy(d.voided_name, formatDateTime(d.voided_at, locale.current))}{d.void_reason
+						? ` · ${d.void_reason}`
+						: ''}
+				</p>
+			{/if}
+		</section>
 
-			<section class="rounded-xl border bg-card p-4 shadow-xs" aria-labelledby="payments-title">
+		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mp.lines}>
+			<div class="rounded-lg border">
+				<div
+					class={cn(
+						'hidden border-b px-3 py-2 text-sm font-medium text-muted-foreground',
+						VIEW_GRID
+					)}
+					aria-hidden="true"
+				>
+					<span>{mp.item}</span>
+					<span class="text-right">{mp.qty}</span>
+					<span class="text-right">{mp.bonus}</span>
+					<span>{mp.unit}</span>
+					<span class="text-right">{mp.price}</span>
+					<span class="text-right">{mp.lineDiscount}</span>
+					<span class="text-right">{mp.amount}</span>
+				</div>
+				<ul>
+					{#each d.lines as l (l.id)}
+						<li class={cn('grid gap-1 border-b px-3 py-2.5 text-sm last:border-b-0', VIEW_GRID)}>
+							<div class="min-w-0">
+								<a href="/products/{l.item.product_id}" class="font-medium hover:underline">
+									{l.item.product_name}{l.item.variant_label ? ` · ${l.item.variant_label}` : ''}
+								</a>
+								<p class="font-mono text-xs text-muted-foreground">
+									{l.item.sku}{l.batch_code ? ` · ${l.batch_code}` : ''}{l.expiry_date
+										? ` · exp ${formatDate(l.expiry_date, locale.current)}`
+										: ''}
+								</p>
+								<p class="text-xs text-muted-foreground tabular-nums">
+									{m.stockDocs.cost}: {formatCost(l.unit_cost_base, locale.current)}
+								</p>
+							</div>
+							<ViewCell label={mp.qty}>{formatQty(l.qty, locale.current)}</ViewCell>
+							<ViewCell label={mp.bonus}>
+								{Number(l.bonus_qty) ? formatQty(l.bonus_qty, locale.current) : '-'}
+							</ViewCell>
+							<ViewCell label={mp.unit} left>{l.item.unit_code}</ViewCell>
+							<ViewCell label={mp.price}>{formatCost(l.unit_price, locale.current)}</ViewCell>
+							<ViewCell label={mp.lineDiscount}>
+								{discountText(l.discount_kind, l.discount_value) || '-'}
+							</ViewCell>
+							<ViewCell label={mp.amount} class="font-medium">
+								{formatRupiah(l.line_amount)}
+							</ViewCell>
+						</li>
+					{/each}
+				</ul>
+			</div>
+		</section>
+
+		<div class="flex flex-col gap-4 md:flex-row md:items-start">
+			<section
+				class="min-w-0 flex-1 rounded-xl border bg-card p-4 shadow-xs"
+				aria-labelledby="payments-title"
+			>
 				<h2 id="payments-title" class="font-semibold">{mp.payments}</h2>
 				{#if d.payments.length === 0}
 					<p class="mt-2 text-sm text-muted-foreground">{mp.noPayments}</p>
@@ -812,90 +863,33 @@
 					</ul>
 				{/if}
 			</section>
+			{#snippet actions()}
+				<Button
+					variant="ghost"
+					class="text-destructive hover:text-destructive"
+					disabled={busy}
+					onclick={() => {
+						voidReason = '';
+						voidOpen = true;
+					}}
+				>
+					{mp.void}
+				</Button>
+				{#if d.supplier_id}
+					<Button variant="outline" href="/purchase-returns/new?purchase={d.id}">
+						{mp.makeReturn}
+					</Button>
+				{/if}
+				{#if d.payment_type === 'credit' && d.pay_status !== 'paid'}
+					<Button onclick={() => (payOpen = true)}>{mp.pay}</Button>
+				{/if}
+			{/snippet}
+			<div class="w-full md:w-[28rem] md:max-w-[50%]">
+				<DocSummary actions={d.status === 'posted' ? actions : undefined}>
+					{@render totals(d)}
+				</DocSummary>
+			</div>
 		</div>
-
-		<aside class="space-y-4 lg:sticky lg:top-4 lg:self-start">
-			<div class="space-y-3 rounded-xl border bg-card p-4 text-sm shadow-xs">
-				<div class="flex flex-wrap gap-2">
-					<Badge variant={purchaseBadge[d.status]}>{mp.status[d.status]}</Badge>
-					{#if d.status === 'posted'}
-						<Badge variant={payBadge[d.pay_status]}>{mp.payStatus[d.pay_status]}</Badge>
-						{#if d.payment_type === 'credit' && d.pay_status !== 'paid' && d.due_date && d.due_date < today}
-							<Badge variant="destructive">{mp.overdue}</Badge>
-						{/if}
-					{/if}
-				</div>
-				<dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
-					<dt class="text-muted-foreground">{mp.supplier}</dt>
-					<dd>
-						{#if d.supplier_id}
-							<a href="/purchases?supplier={d.supplier_id}" class="hover:underline">{d.supplier}</a>
-						{:else}-{/if}
-					</dd>
-					{#if d.supplier_invoice_no}
-						<dt class="text-muted-foreground">{mp.invoiceNo}</dt>
-						<dd class="font-mono">{d.supplier_invoice_no}</dd>
-					{/if}
-					<dt class="text-muted-foreground">{mp.date}</dt>
-					<dd>{formatDate(d.business_date, locale.current)}</dd>
-					<dt class="text-muted-foreground">{mp.warehouse}</dt>
-					<dd>{d.warehouse}</dd>
-					<dt class="text-muted-foreground">{mp.paymentType}</dt>
-					<dd>
-						{mp.paymentTypes[d.payment_type]}{d.cash_account ? ` · ${d.cash_account}` : ''}
-					</dd>
-					{#if d.due_date}
-						<dt class="text-muted-foreground">{mp.dueDate}</dt>
-						<dd>{formatDate(d.due_date, locale.current)}</dd>
-					{/if}
-					{#if d.tax_mode !== 'none'}
-						<dt class="text-muted-foreground">{mp.taxMode}</dt>
-						<dd>{mp.taxModes[d.tax_mode]}</dd>
-					{/if}
-				</dl>
-				{#if d.notes}<p class="text-muted-foreground">{d.notes}</p>{/if}
-				<p class="text-xs text-muted-foreground">{mp.createdBy}: {d.created_name}</p>
-				{#if d.posted_at}
-					<p class="text-xs text-muted-foreground">
-						{mp.postedBy(d.posted_name, formatDateTime(d.posted_at, locale.current))}
-					</p>
-				{/if}
-				{#if d.voided_at}
-					<p class="text-xs text-destructive">
-						{mp.voidedBy(d.voided_name, formatDateTime(d.voided_at, locale.current))}{d.void_reason
-							? ` · ${d.void_reason}`
-							: ''}
-					</p>
-				{/if}
-			</div>
-
-			<div class="space-y-3 rounded-xl border bg-card p-4 shadow-xs">
-				{@render totals(d)}
-				{#if d.status === 'posted'}
-					<div class="flex flex-col gap-2 pt-1">
-						{#if d.payment_type === 'credit' && d.pay_status !== 'paid'}
-							<Button onclick={() => (payOpen = true)}>{mp.pay}</Button>
-						{/if}
-						{#if d.supplier_id}
-							<Button variant="outline" href="/purchase-returns/new?purchase={d.id}">
-								{mp.makeReturn}
-							</Button>
-						{/if}
-						<Button
-							variant="ghost"
-							class="text-destructive hover:text-destructive"
-							disabled={busy}
-							onclick={() => {
-								voidReason = '';
-								voidOpen = true;
-							}}
-						>
-							{mp.void}
-						</Button>
-					</div>
-				{/if}
-			</div>
-		</aside>
 	</div>
 
 	{#if d.supplier_id}

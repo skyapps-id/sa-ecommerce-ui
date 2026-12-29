@@ -33,7 +33,7 @@
 	// Labels show on phones, where each line is a small card; on wider screens
 	// the column header above the list names them.
 	const label = 'text-xs font-medium text-muted-foreground md:sr-only';
-	const field = 'h-9 font-mono';
+	const field = 'font-mono';
 	const lastPrice = $derived(lastPriceIn(line));
 
 	// Until the admin types a price, it follows the last purchase price in the chosen unit.
@@ -102,7 +102,7 @@
 				id="{id}-unit"
 				bind:value={line.unitId}
 				onchange={unitChanged}
-				class={cn(nativeSelect, 'h-9 w-full')}
+				class={cn(nativeSelect, 'w-full')}
 				disabled={line.units.length < 2}
 			>
 				{#each line.units as u (u.id)}<option value={u.id}>{u.code}</option>{/each}
@@ -150,7 +150,7 @@
 					aria-label="{mp.lineDiscount} Rp/%"
 					class={cn(
 						nativeSelect,
-						'h-9 w-[4.25rem] shrink-0 rounded-l-none border-l-0 bg-muted/40 text-muted-foreground'
+						'w-[4.25rem] shrink-0 rounded-l-none border-l-0 bg-muted/40 text-muted-foreground'
 					)}
 				>
 					<option value="amount">Rp</option>
@@ -198,7 +198,7 @@
 			</div>
 			<div class="space-y-1">
 				<label for="{id}-exp" class="text-xs font-medium text-muted-foreground">{mp.expiry}</label>
-				<Input id="{id}-exp" type="date" bind:value={line.expiry} class="h-9" />
+				<Input id="{id}-exp" type="date" bind:value={line.expiry} />
 			</div>
 		</div>
 	{/if}

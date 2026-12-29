@@ -63,7 +63,7 @@
 {:else if taxQ.isError}
 	<p class="text-destructive">{errorMessage(taxQ.error)}</p>
 {:else}
-	<form class="max-w-xl space-y-5 rounded-xl border bg-card p-5 shadow-xs" onsubmit={save}>
+	<form class="max-w-xl space-y-4 rounded-xl border bg-card p-4 shadow-xs" onsubmit={save}>
 		<div class="flex items-start justify-between gap-4">
 			<div class="space-y-1">
 				<Label for="tax-enabled">{mt.enabled}</Label>

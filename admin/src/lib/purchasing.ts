@@ -38,6 +38,10 @@ export function moneyInput(s: string): string {
 export const LINE_GRID =
 	'md:grid md:grid-cols-[minmax(0,1fr)_5rem_5rem_6rem_8rem_9.5rem_7rem_2rem] md:items-start md:gap-2';
 
+/** The same for purchase returns. */
+export const RETURN_GRID =
+	'md:grid md:grid-cols-[minmax(0,1fr)_6rem_6rem_10rem_8rem_2rem] md:items-start md:gap-2';
+
 /** A purchase line as edited. */
 export interface PurchaseLineDraft {
 	key: string;
@@ -261,4 +265,13 @@ export function clientId(): string {
 	return (
 		globalThis.crypto?.randomUUID?.() ?? `c${Date.now()}${Math.random().toString(36).slice(2)}`
 	);
+}
+
+/** Quantity × value in rupiah, or null while either is missing. */
+export function returnLineAmount(l: ReturnLineDraft): number | null {
+	const qty = decimalInput(l.qty);
+	const value = decimalInput(l.value);
+	if (!qty || !value) return null;
+	const amount = Math.round(Number(qty) * Number(value));
+	return Number.isFinite(amount) ? amount : null;
 }

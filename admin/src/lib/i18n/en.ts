@@ -413,6 +413,10 @@ export const en: Messages = {
 		loading: 'Loading…'
 	},
 	stockDocs: {
+		costAuto: 'Average cost',
+		summary: 'Summary',
+		itemCount: 'Items',
+		itemsN: (n: number) => `${n} ${n === 1 ? 'item' : 'items'}`,
 		status: { draft: 'Draft', posted: 'Posted', cancelled: 'Cancelled' },
 		statusLabel: 'Status',
 		allStatuses: 'All statuses',
@@ -497,6 +501,7 @@ export const en: Messages = {
 		title1: (no: string) => `Adjustment ${no}`
 	},
 	opnames: {
+		diffLines: 'Differences',
 		title: 'Stock opnames',
 		description:
 			'Count physical stock per warehouse. Posting turns the differences into adjustments.',
@@ -1060,6 +1065,8 @@ export const en: Messages = {
 		} as Record<string, string>
 	},
 	purchaseReturns: {
+		totalLater:
+			'Some values are empty and will use the purchase price. Save the draft to see the total.',
 		title: 'Purchase returns',
 		description: 'Send goods back to a supplier: offset the debt, get a refund or a replacement.',
 		add: 'New return',

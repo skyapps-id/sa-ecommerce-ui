@@ -8,6 +8,7 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { api, ApiError, errorMessage } from '#lib/api.js';
+	import { nativeSelect } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {
@@ -144,7 +145,7 @@
 						id="cat-parent"
 						bind:value={parentId}
 						aria-invalid={!!fieldErrors.parent_id}
-						class="h-10 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30"
+						class="{nativeSelect} w-full"
 					>
 						<option value="">{mc.noParent}</option>
 						{#each parents as p (p.id)}

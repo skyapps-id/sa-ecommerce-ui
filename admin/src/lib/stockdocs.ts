@@ -168,3 +168,10 @@ export function toLineInput(l: DocLine, kind: 'adjustment' | 'transfer'): StockL
 	}
 	return out;
 }
+
+/** Column layouts shared by the item table's header and rows (md and up). */
+export const DOC_GRID = {
+	adjustment:
+		'md:grid md:grid-cols-[minmax(0,1fr)_11rem_6rem_6rem_9rem_2rem] md:items-start md:gap-2',
+	transfer: 'md:grid md:grid-cols-[minmax(0,1fr)_7rem_7rem_2rem] md:items-start md:gap-2'
+} as const;

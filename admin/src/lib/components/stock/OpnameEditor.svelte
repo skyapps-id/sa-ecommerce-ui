@@ -2,7 +2,6 @@
 	import { goto } from '$app/navigation';
 	import { createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
-	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import XIcon from '@lucide/svelte/icons/x';
 	import type {
@@ -20,7 +19,9 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import DocSummary from './DocSummary.svelte';
 	import VariantPicker from './VariantPicker.svelte';
+	import ViewField from './ViewField.svelte';
 	import OpnameCountRow from './OpnameCountRow.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime } from '#lib/format.js';
@@ -156,63 +157,38 @@
 	const diffs = $derived((doc?.lines ?? []).filter((l) => Number(l.diff) !== 0).length);
 </script>
 
-<PageHeader {title}>
-	{#snippet actions()}
-		<Button variant="ghost" href="/stock-opnames">
-			<ArrowLeftIcon aria-hidden="true" />{md.back}
-		</Button>
-	{/snippet}
-</PageHeader>
+<PageHeader {title} back={{ href: '/stock-opnames', label: md.back }} />
 
 {#if docQ.isPending}
 	<Skeleton class="h-64 w-full" />
 {:else if docQ.isError}
 	<p class="text-destructive">{errorMessage(docQ.error)}</p>
 {:else if doc}
-	<div
-		class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border bg-card p-4 text-sm shadow-xs"
-	>
-		<Badge variant={docBadge[doc.status]}>{md.status[doc.status]}</Badge>
-		<span>
-			<span class="text-muted-foreground">{md.date}:</span>
-			{formatDate(doc.business_date, locale.current)}
-		</span>
-		<span><span class="text-muted-foreground">{md.warehouse}:</span> {doc.warehouse}</span>
-		<span>
-			<span class="text-muted-foreground">{mo.scope}:</span>
-			{mo.scopes[doc.scope]}{doc.category_name ? ` · ${doc.category_name}` : ''}
-		</span>
-		<span><span class="text-muted-foreground">{md.createdBy}:</span> {doc.created_name}</span>
-		{#if doc.posted_at}
-			<span class="text-muted-foreground">
-				{md.postedBy(doc.posted_name, formatDateTime(doc.posted_at, locale.current))}
-			</span>
-		{/if}
-		{#if doc.notes}<p class="w-full text-muted-foreground">{doc.notes}</p>{/if}
-		{#if draft}
-			<div class="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto">
-				<Button disabled={busy || doc.lines.length === 0} onclick={() => (postOpen = true)}>
-					{md.post}
-				</Button>
-				<Button variant="ghost" disabled={busy} onclick={() => (cancelOpen = true)}>
-					{md.cancelDoc}
-				</Button>
-				<Button
-					variant="ghost"
-					class="text-destructive hover:text-destructive"
-					disabled={busy}
-					onclick={() => (deleteOpen = true)}
-				>
-					{md.deleteDoc}
-				</Button>
-			</div>
-		{/if}
-	</div>
+	<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={md.warehouse}>
+		<div class="mb-3"><Badge variant={docBadge[doc.status]}>{md.status[doc.status]}</Badge></div>
+		<dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+			<ViewField label={md.warehouse} value={doc.warehouse} />
+			<ViewField label={md.date} value={formatDate(doc.business_date, locale.current)} />
+			<ViewField
+				label={mo.scope}
+				value={`${mo.scopes[doc.scope]}${doc.category_name ? ` · ${doc.category_name}` : ''}`}
+			/>
+			<ViewField label={md.notes} value={doc.notes} />
+		</dl>
+		<p class="mt-3 text-xs text-muted-foreground">
+			{md.createdBy}: {doc.created_name}{doc.posted_at
+				? ` · ${md.postedBy(doc.posted_name, formatDateTime(doc.posted_at, locale.current))}`
+				: ''}
+		</p>
+	</section>
 
-	<div class={cn('grid gap-6', draft && 'xl:grid-cols-2')}>
+	<div class={cn('grid items-start gap-4', draft && 'xl:grid-cols-2')}>
 		{#if draft}
-			<section class="space-y-3" aria-labelledby="to-count">
-				<h2 id="to-count" class="text-lg font-semibold">{mo.toCount}</h2>
+			<section
+				class="min-w-0 space-y-3 rounded-xl border bg-card p-4 shadow-xs"
+				aria-labelledby="to-count"
+			>
+				<h2 id="to-count" class="text-base font-semibold">{mo.toCount}</h2>
 				<p class="text-sm text-muted-foreground">{mo.systemHint}</p>
 				{#if doc.scope === 'items'}
 					<VariantPicker warehouseId={doc.warehouse_id} onpick={pick} disabled={busy} />
@@ -257,84 +233,109 @@
 			</section>
 		{/if}
 
-		<section class="space-y-3" aria-labelledby="counted">
-			<h2 id="counted" class="flex items-baseline gap-2 text-lg font-semibold">
-				{mo.countedLines}
-				<span class="text-sm font-normal text-muted-foreground">
-					{mo.countedN(doc.lines.length)}{diffs ? ` · ${diffs} ${mo.diff.toLowerCase()}` : ''}
-				</span>
-			</h2>
-			<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
-				<Table.Root>
-					<Table.Header>
-						<Table.Row>
-							<Table.Head>{md.product}</Table.Head>
-							<Table.Head class="hidden text-right sm:table-cell">{mo.system}</Table.Head>
-							<Table.Head class="text-right">{mo.counted}</Table.Head>
-							<Table.Head class="text-right">{mo.diff}</Table.Head>
-							{#if draft}<Table.Head class="w-0">
-									<span class="sr-only">{m.common.actions}</span>
-								</Table.Head>{/if}
-						</Table.Row>
-					</Table.Header>
-					<Table.Body>
-						{#each doc.lines as l (l.id)}
+		<div class={cn('min-w-0 space-y-4', draft && 'xl:sticky xl:top-4')}>
+			<section
+				class="min-w-0 space-y-3 rounded-xl border bg-card p-4 shadow-xs"
+				aria-labelledby="counted"
+			>
+				<h2 id="counted" class="flex items-baseline gap-2 text-base font-semibold">
+					{mo.countedLines}
+					<span class="text-sm font-normal text-muted-foreground">
+						{mo.countedN(doc.lines.length)}
+					</span>
+				</h2>
+				<div class="overflow-hidden rounded-lg border">
+					<Table.Root>
+						<Table.Header>
 							<Table.Row>
-								<Table.Cell class="whitespace-normal">
-									<span class="font-medium">
-										{stockName(l.item.product_name, l.item.variant_label)}
-									</span>
-									<p class="font-mono text-xs text-muted-foreground">
-										{l.item.sku}{l.item.batch_code ? ` · ${l.item.batch_code}` : ''}
-									</p>
-									<p class="text-xs text-muted-foreground sm:hidden">
-										{mo.system}: {formatQty(l.system_qty, locale.current)}
-									</p>
-								</Table.Cell>
-								<Table.Cell class="hidden text-right tabular-nums sm:table-cell">
-									{formatQty(l.system_qty, locale.current)}
-								</Table.Cell>
-								<Table.Cell class="text-right tabular-nums">
-									{formatQty(l.counted_qty, locale.current)}
-									<span class="text-xs text-muted-foreground">{l.item.unit_code}</span>
-								</Table.Cell>
-								<Table.Cell
-									class={cn(
-										'text-right font-semibold tabular-nums',
-										Number(l.diff) > 0 && 'text-success-text',
-										Number(l.diff) < 0 && 'text-destructive'
-									)}
-								>
-									{formatSigned(l.diff, locale.current)}
-								</Table.Cell>
-								{#if draft}
-									<Table.Cell>
-										<Button
-											variant="ghost"
-											size="icon-sm"
-											class="text-muted-foreground"
-											disabled={busy}
-											aria-label={md.removeLine(
-												stockName(l.item.product_name, l.item.variant_label)
-											)}
-											onclick={() => removeLine(l)}
-										>
-											<XIcon aria-hidden="true" />
-										</Button>
+								<Table.Head>{md.product}</Table.Head>
+								<Table.Head class="hidden text-right sm:table-cell">{mo.system}</Table.Head>
+								<Table.Head class="text-right">{mo.counted}</Table.Head>
+								<Table.Head class="text-right">{mo.diff}</Table.Head>
+								{#if draft}<Table.Head class="w-0">
+										<span class="sr-only">{m.common.actions}</span>
+									</Table.Head>{/if}
+							</Table.Row>
+						</Table.Header>
+						<Table.Body>
+							{#each doc.lines as l (l.id)}
+								<Table.Row>
+									<Table.Cell class="whitespace-normal">
+										<span class="font-medium">
+											{stockName(l.item.product_name, l.item.variant_label)}
+										</span>
+										<p class="font-mono text-xs text-muted-foreground">
+											{l.item.sku}{l.item.batch_code ? ` · ${l.item.batch_code}` : ''}
+										</p>
+										<p class="text-xs text-muted-foreground sm:hidden">
+											{mo.system}: {formatQty(l.system_qty, locale.current)}
+										</p>
 									</Table.Cell>
-								{/if}
-							</Table.Row>
-						{:else}
-							<Table.Row>
-								<Table.Cell colspan={5} class="py-8 text-center text-muted-foreground">
-									{mo.nothingCounted}
-								</Table.Cell>
-							</Table.Row>
-						{/each}
-					</Table.Body>
-				</Table.Root>
-			</div>
-		</section>
+									<Table.Cell class="hidden text-right tabular-nums sm:table-cell">
+										{formatQty(l.system_qty, locale.current)}
+									</Table.Cell>
+									<Table.Cell class="text-right tabular-nums">
+										{formatQty(l.counted_qty, locale.current)}
+										<span class="text-xs text-muted-foreground">{l.item.unit_code}</span>
+									</Table.Cell>
+									<Table.Cell
+										class={cn(
+											'text-right font-semibold tabular-nums',
+											Number(l.diff) > 0 && 'text-success-text',
+											Number(l.diff) < 0 && 'text-destructive'
+										)}
+									>
+										{formatSigned(l.diff, locale.current)}
+									</Table.Cell>
+									{#if draft}
+										<Table.Cell>
+											<Button
+												variant="ghost"
+												size="icon-sm"
+												class="text-muted-foreground"
+												disabled={busy}
+												aria-label={md.removeLine(
+													stockName(l.item.product_name, l.item.variant_label)
+												)}
+												onclick={() => removeLine(l)}
+											>
+												<XIcon aria-hidden="true" />
+											</Button>
+										</Table.Cell>
+									{/if}
+								</Table.Row>
+							{:else}
+								<Table.Row>
+									<Table.Cell colspan={5} class="py-8 text-center text-muted-foreground">
+										{mo.nothingCounted}
+									</Table.Cell>
+								</Table.Row>
+							{/each}
+						</Table.Body>
+					</Table.Root>
+				</div>
+			</section>
+
+			<DocSummary
+				saved
+				{busy}
+				ready={doc.lines.length > 0}
+				onpost={draft ? () => (postOpen = true) : undefined}
+				oncancel={() => (cancelOpen = true)}
+				ondelete={() => (deleteOpen = true)}
+			>
+				<dl class="space-y-1.5 text-sm">
+					<div class="flex justify-between gap-2">
+						<dt class="text-muted-foreground">{mo.countedLines}</dt>
+						<dd class="tabular-nums">{md.itemsN(doc.lines.length)}</dd>
+					</div>
+					<div class="flex justify-between gap-2">
+						<dt class="text-muted-foreground">{mo.diffLines}</dt>
+						<dd class="tabular-nums">{md.itemsN(diffs)}</dd>
+					</div>
+				</dl>
+			</DocSummary>
+		</div>
 	</div>
 {/if}
 

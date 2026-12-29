@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
@@ -23,11 +22,6 @@
 	const sale = $derived(saleQ.data);
 </script>
 
-<Button href="/flash-sales" variant="ghost" size="sm" class="-ml-2 w-fit">
-	<ArrowLeftIcon aria-hidden="true" />
-	{mf.title}
-</Button>
-
 {#if saleQ.isPending}
 	<Skeleton class="h-8 w-64" />
 	<Skeleton class="h-96 w-full" />
@@ -38,6 +32,7 @@
 	</div>
 {:else if sale}
 	<PageHeader
+		back={{ href: '/flash-sales', label: mf.title }}
 		title={sale.title}
 		description={`${formatDateTime(sale.starts_at, locale.current)} – ${formatDateTime(sale.ends_at, locale.current)}`}
 	>

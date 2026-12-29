@@ -1,0 +1,32 @@
+<script lang="ts">
+	import { cn } from '#lib/utils.js';
+
+	interface Props {
+		label: string;
+		/** Empty shows a dash. */
+		value?: string | null;
+		href?: string;
+		/** Extra classes for the box, e.g. right-aligned amounts. */
+		class?: string;
+		/** Extra classes for the whole field, e.g. a column span. */
+		wrapClass?: string;
+	}
+
+	let { label, value, href, class: className, wrapClass }: Props = $props();
+</script>
+
+<!-- A form field that can only be read: same place and size as the input it replaces. -->
+<div class={cn('min-w-0 space-y-1.5', wrapClass)}>
+	<dt class="text-sm leading-none font-medium">{label}</dt>
+	<dd
+		class={cn(
+			'flex min-h-9 items-center rounded-md border bg-muted/40 px-3 py-1.5 text-sm wrap-anywhere',
+			!value && 'text-muted-foreground',
+			className
+		)}
+	>
+		{#if href && value}
+			<a {href} class="hover:underline">{value}</a>
+		{:else}{value || '-'}{/if}
+	</dd>
+</div>

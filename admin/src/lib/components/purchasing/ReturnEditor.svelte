@@ -1,8 +1,8 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
-	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import XIcon from '@lucide/svelte/icons/x';
 	import type {
@@ -14,19 +14,26 @@
 		StockRow
 	} from '@sa-ecommerce/api';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import DocSummary from '#lib/components/stock/DocSummary.svelte';
 	import VariantPicker from '#lib/components/stock/VariantPicker.svelte';
+	import ViewCell from '#lib/components/stock/ViewCell.svelte';
+	import ViewField from '#lib/components/stock/ViewField.svelte';
 	import ReturnBatchSelect from './ReturnBatchSelect.svelte';
 	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
-	import { newReturnLine, returnLineFrom, type ReturnLineDraft } from '#lib/purchasing.js';
+	import {
+		newReturnLine,
+		RETURN_GRID,
+		returnLineAmount,
+		returnLineFrom,
+		type ReturnLineDraft
+	} from '#lib/purchasing.js';
 	import {
 		decimalInput,
 		docBadge,
@@ -167,13 +174,20 @@
 		const line = newReturnLine(row, unitsOf(p, row.variant_id, row.unit_code));
 		if (scanned) line.qty = '1';
 		lines.push(line);
+		if (!scanned) await focusQty(line.key);
+	}
+
+	async function focusQty(key: string) {
+		await tick();
+		document.getElementById(`rl-${key}-qty`)?.focus();
 	}
 
 	async function addFromPurchase(l: PurchaseLine) {
 		const p = await productOf(l.item.product_id);
 		const units = unitsOf(p, l.variant_id, l.item.unit_code);
+		const key = `r-${l.id}-${lines.length}`;
 		lines.push({
-			key: `r-${l.id}-${lines.length}`,
+			key,
 			variantId: l.variant_id,
 			productId: l.item.product_id,
 			label: stockName(l.item.product_name, l.item.variant_label),
@@ -187,6 +201,7 @@
 			value: '',
 			batchId: ''
 		});
+		await focusQty(key);
 	}
 
 	function input(): PurchaseReturnInput {
@@ -312,26 +327,136 @@
 			lines.length > 0 &&
 			(settlement !== 'cash_refund' || !!refundAccountId)
 	);
-	const label = 'text-xs font-medium text-muted-foreground';
+	const amounts = $derived(lines.map(returnLineAmount));
+	const total = $derived(amounts.reduce<number>((sum, a) => sum + (a ?? 0), 0));
+	const totalKnown = $derived(amounts.every((a) => a !== null));
+	let picker = $state<ReturnType<typeof VariantPicker>>();
+	const VIEW_GRID = 'md:grid md:grid-cols-[minmax(0,1fr)_6rem_6rem_10rem_8rem] md:gap-2';
+	const label = 'text-xs font-medium text-muted-foreground md:sr-only';
 </script>
 
-<PageHeader {title}>
-	{#snippet actions()}
-		<Button variant="ghost" href="/purchase-returns">
-			<ArrowLeftIcon aria-hidden="true" />{md.back}
-		</Button>
-	{/snippet}
-</PageHeader>
+<PageHeader {title} back={{ href: '/purchase-returns', label: md.back }} />
 
 {#if id && docQ.isPending}
 	<Skeleton class="h-64 w-full" />
 {:else if id && docQ.isError}
 	<p class="text-destructive">{notFound ? mr.notFound : errorMessage(docQ.error)}</p>
 {:else if editable}
-	<div class="grid gap-4 lg:grid-cols-[1fr_22rem]">
-		<section class="space-y-3" aria-label={md.lines}>
+	<div class="space-y-4">
+		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mp.supplier}>
+			{#if doc}
+				<div class="mb-3">
+					<Badge variant={docBadge[doc.status]}>{md.status[doc.status]}</Badge>
+				</div>
+			{/if}
+			<div class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+				<div class="space-y-1.5">
+					<Label for="ret-supplier">{mp.supplier}</Label>
+					<select
+						id="ret-supplier"
+						bind:value={supplierId}
+						onchange={() => (purchaseId = '')}
+						class="{nativeSelect} w-full"
+						aria-invalid={!!errors.supplier_id}
+					>
+						<option value="" disabled>{mp.pickSupplier}</option>
+						{#each suppliersQ.data?.list ?? [] as s (s.id)}
+							<option value={s.id}>{s.name}</option>
+						{/each}
+					</select>
+					{#if errors.supplier_id}
+						<p class="text-xs text-destructive">{errors.supplier_id}</p>
+					{/if}
+				</div>
+				<div class="space-y-1.5">
+					<Label for="ret-purchase">{mr.purchase}</Label>
+					<select
+						id="ret-purchase"
+						bind:value={purchaseId}
+						disabled={!supplierId}
+						class="{nativeSelect} w-full"
+						aria-invalid={!!errors.purchase_id}
+						aria-describedby={purchaseId || errors.purchase_id ? 'ret-purchase-hint' : undefined}
+					>
+						<option value="">{mr.noPurchase}</option>
+						{#each purchasesQ.data?.list ?? [] as p (p.id)}
+							<option value={p.id}>
+								{p.number} · {formatDate(p.business_date, locale.current)}{p.supplier_invoice_no
+									? ` · ${p.supplier_invoice_no}`
+									: ''}
+							</option>
+						{/each}
+					</select>
+					{#if purchaseId || errors.purchase_id}
+						<p
+							id="ret-purchase-hint"
+							class={cn(
+								'text-xs',
+								errors.purchase_id ? 'text-destructive' : 'text-muted-foreground'
+							)}
+						>
+							{errors.purchase_id ?? mr.purchaseHint}
+						</p>
+					{/if}
+				</div>
+				<div class="space-y-1.5">
+					<Label for="ret-date">{mp.date}</Label>
+					<Input id="ret-date" type="date" bind:value={date} max={todayJakarta()} />
+				</div>
+				<div class="space-y-1.5">
+					<Label for="ret-warehouse">{mp.warehouse}</Label>
+					<select id="ret-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full">
+						{#each warehouses as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
+					</select>
+				</div>
+
+				<div class="space-y-1.5">
+					<Label for="ret-settlement">{mr.settlement}</Label>
+					<select
+						id="ret-settlement"
+						bind:value={settlement}
+						class="{nativeSelect} w-full"
+						aria-describedby="ret-settlement-hint"
+					>
+						{#each SETTLEMENTS as s (s)}<option value={s}>{mr.settlements[s]}</option>{/each}
+					</select>
+					<p id="ret-settlement-hint" class="text-xs text-muted-foreground">
+						{mr.settlementHints[settlement]}
+					</p>
+				</div>
+				<div class="space-y-1.5">
+					<Label for="ret-account">{mr.refundAccount}</Label>
+					{#if settlement === 'cash_refund'}
+						<select
+							id="ret-account"
+							bind:value={refundAccountId}
+							class="{nativeSelect} w-full"
+							aria-invalid={!!errors.refund_cash_account_id}
+						>
+							{#each accounts as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
+						</select>
+						{#if errors.refund_cash_account_id}
+							<p class="text-xs text-destructive">{errors.refund_cash_account_id}</p>
+						{/if}
+					{:else}
+						<Input id="ret-account" value="" placeholder="-" disabled />
+					{/if}
+				</div>
+				<div class="space-y-1.5 sm:col-span-2">
+					<Label for="ret-notes">{mp.notes}</Label>
+					<Input
+						id="ret-notes"
+						bind:value={notes}
+						maxlength={500}
+						placeholder={mp.notesPlaceholder}
+					/>
+				</div>
+			</div>
+		</section>
+
+		<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={md.lines}>
 			{#if purchase?.lines.length}
-				<div class="rounded-lg border bg-muted/40 p-3">
+				<div class="rounded-lg bg-muted/40 p-3">
 					<p class="text-sm font-medium">{mr.fromPurchase(purchase.number ?? '')}</p>
 					<div class="mt-2 flex flex-wrap gap-2">
 						{#each purchase.lines as l (l.id)}
@@ -352,292 +477,233 @@
 					</div>
 				</div>
 			{/if}
-			<VariantPicker {warehouseId} onpick={add} disabled={busy} />
+			<VariantPicker bind:this={picker} {warehouseId} onpick={add} disabled={busy} />
 			{#if lines.length === 0}
 				<p class="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
 					{md.noLines}
 				</p>
 			{:else}
-				<ul class="space-y-3">
-					{#each lines as line, i (line.key)}
-						<li class="rounded-lg border bg-card p-3">
-							<div class="flex items-start justify-between gap-3">
-								<div class="min-w-0">
-									<p class="font-medium">{line.label}</p>
-									<p class="font-mono text-xs text-muted-foreground">{line.sku}</p>
-								</div>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									class="text-muted-foreground"
-									aria-label={mp.removeLine(line.label)}
-									onclick={() => lines.splice(i, 1)}
-								>
-									<XIcon aria-hidden="true" />
-								</Button>
-							</div>
-							<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-								<div class="space-y-1">
-									<label for="rl-{line.key}-qty" class={label}>{mp.qty}</label>
-									<Input
-										id="rl-{line.key}-qty"
-										inputmode="decimal"
-										bind:value={lines[i].qty}
-										class="font-mono"
-										aria-invalid={!!errors[`lines[${i}].qty`]}
-									/>
-								</div>
-								<div class="space-y-1">
-									<label for="rl-{line.key}-unit" class={label}>{mp.unit}</label>
-									<select
-										id="rl-{line.key}-unit"
-										bind:value={lines[i].unitId}
-										class="{nativeSelect} w-full"
-										disabled={line.units.length < 2}
-									>
-										{#each line.units as u (u.id)}<option value={u.id}>{u.code}</option>{/each}
-									</select>
-								</div>
-								<div class="col-span-2 space-y-1">
-									<label for="rl-{line.key}-value" class={label}>{mr.value}</label>
-									<Input
-										id="rl-{line.key}-value"
-										inputmode="decimal"
-										bind:value={lines[i].value}
-										placeholder={mr.valueHint}
-										class="font-mono"
-										aria-invalid={!!errors[`lines[${i}].unit_value`]}
-									/>
-								</div>
-								{#if line.lotTracked}
-									<div class="col-span-2 space-y-1">
-										<label for="rl-{line.key}-batch" class={label}>{mr.batch}</label>
-										<ReturnBatchSelect
-											id="rl-{line.key}-batch"
-											variantId={line.variantId}
-											{warehouseId}
-											bind:value={lines[i].batchId}
-										/>
-									</div>
-								{/if}
-							</div>
-							{#each Object.entries(errors).filter( ([k]) => k.startsWith(`lines[${i}]`) ) as [k, v] (k)}
-								<p class="mt-2 text-xs text-destructive">{v}</p>
-							{/each}
-						</li>
-					{/each}
-				</ul>
+				<div class="rounded-lg border">
+					<div
+						class={cn(
+							'hidden border-b px-3 py-2 text-sm font-medium text-muted-foreground',
+							RETURN_GRID
+						)}
+						aria-hidden="true"
+					>
+						<span>{mp.item}</span>
+						<span class="text-right">{mp.qty}</span>
+						<span>{mp.unit}</span>
+						<span class="text-right">{mr.value}</span>
+						<span class="text-right">{mp.amount}</span>
+						<span></span>
+					</div>
+					<ul>
+						{#each lines as line, i (line.key)}
+							{@render row(line, i)}
+						{/each}
+					</ul>
+				</div>
 			{/if}
+			{#if errors.lines}<p class="text-sm text-destructive">{errors.lines}</p>{/if}
 		</section>
 
-		<aside
-			class="space-y-4 rounded-xl border bg-card p-4 shadow-xs lg:sticky lg:top-4 lg:self-start"
+		<DocSummary
+			saved={!!id}
+			{busy}
+			{ready}
+			onsave={saveDraft}
+			onpost={() => (postOpen = true)}
+			oncancel={() => (cancelOpen = true)}
+			ondelete={() => (deleteOpen = true)}
 		>
-			{#if doc}<Badge variant={docBadge[doc.status]}>{md.status[doc.status]}</Badge>{/if}
-			<div class="space-y-1.5">
-				<Label for="ret-supplier">{mp.supplier}</Label>
-				<select
-					id="ret-supplier"
-					bind:value={supplierId}
-					onchange={() => (purchaseId = '')}
-					class="{nativeSelect} w-full"
-					aria-invalid={!!errors.supplier_id}
-				>
-					<option value="" disabled>{mp.pickSupplier}</option>
-					{#each suppliersQ.data?.list ?? [] as s (s.id)}<option value={s.id}>
-							{s.name}
-						</option>{/each}
-				</select>
-			</div>
-			<div class="space-y-1.5">
-				<Label for="ret-purchase">{mr.purchase}</Label>
-				<select
-					id="ret-purchase"
-					bind:value={purchaseId}
-					disabled={!supplierId}
-					class="{nativeSelect} w-full"
-					aria-invalid={!!errors.purchase_id}
-					aria-describedby="ret-purchase-hint"
-				>
-					<option value="">{mr.noPurchase}</option>
-					{#each purchasesQ.data?.list ?? [] as p (p.id)}
-						<option value={p.id}>
-							{p.number} · {formatDate(p.business_date, locale.current)}{p.supplier_invoice_no
-								? ` · ${p.supplier_invoice_no}`
-								: ''}
-						</option>
-					{/each}
-				</select>
-				<p id="ret-purchase-hint" class="text-xs text-muted-foreground">
-					{errors.purchase_id ?? mr.purchaseHint}
-				</p>
-			</div>
-			<div class="grid grid-cols-2 gap-3">
-				<div class="space-y-1.5">
-					<Label for="ret-warehouse">{mp.warehouse}</Label>
-					<select id="ret-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full">
-						{#each warehouses as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
-					</select>
+			<dl class="space-y-1.5 text-sm">
+				<div class="flex justify-between gap-2">
+					<dt class="text-muted-foreground">{md.itemCount}</dt>
+					<dd class="tabular-nums">{md.itemsN(lines.length)}</dd>
 				</div>
-				<div class="space-y-1.5">
-					<Label for="ret-date">{mp.date}</Label>
-					<Input id="ret-date" type="date" bind:value={date} max={todayJakarta()} />
+				<div class="flex justify-between gap-2 border-t pt-2 text-base font-semibold">
+					<dt>{mr.total}</dt>
+					<dd class="tabular-nums">{totalKnown ? formatRupiah(String(total)) : '-'}</dd>
 				</div>
-			</div>
-			<fieldset class="space-y-2">
-				<legend class="text-sm font-medium">{mr.settlement}</legend>
-				{#each SETTLEMENTS as s (s)}
-					<label
-						class={cn(
-							'flex cursor-pointer gap-3 rounded-lg border p-3 text-sm has-focus-visible:ring-2 has-focus-visible:ring-ring',
-							settlement === s && 'border-primary bg-primary/5'
-						)}
-					>
-						<input type="radio" bind:group={settlement} value={s} class="mt-0.5 accent-primary" />
-						<span>
-							<span class="font-medium">{mr.settlements[s]}</span>
-							<span class="block text-xs text-muted-foreground">{mr.settlementHints[s]}</span>
-						</span>
-					</label>
-				{/each}
-			</fieldset>
-			{#if settlement === 'cash_refund'}
-				<div class="space-y-1.5">
-					<Label for="ret-account">{mr.refundAccount}</Label>
-					<select
-						id="ret-account"
-						bind:value={refundAccountId}
-						class="{nativeSelect} w-full"
-						aria-invalid={!!errors.refund_cash_account_id}
-					>
-						{#each accounts as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
-					</select>
-				</div>
-			{/if}
-			<div class="space-y-1.5">
-				<Label for="ret-notes">{mp.notes}</Label>
-				<Textarea
-					id="ret-notes"
-					bind:value={notes}
-					rows={2}
-					maxlength={500}
-					placeholder={mp.notesPlaceholder}
-				/>
-			</div>
-			{#if errors.lines}<p class="text-sm text-destructive">{errors.lines}</p>{/if}
-			<div class="flex flex-col gap-2">
-				<Button onclick={() => (postOpen = true)} disabled={busy || !ready}>{md.post}</Button>
-				<Button variant="outline" onclick={saveDraft} disabled={busy || !ready}>
-					{md.saveDraft}
-				</Button>
-				{#if id}
-					<div class="flex gap-2">
-						<Button
-							variant="ghost"
-							class="flex-1"
-							disabled={busy}
-							onclick={() => (cancelOpen = true)}
-						>
-							{md.cancelDoc}
-						</Button>
-						<Button
-							variant="ghost"
-							class="flex-1 text-destructive hover:text-destructive"
-							disabled={busy}
-							onclick={() => (deleteOpen = true)}
-						>
-							{md.deleteDoc}
-						</Button>
-					</div>
-				{/if}
-			</div>
-		</aside>
+			</dl>
+			{#if !totalKnown}<p class="text-xs text-muted-foreground">{mr.totalLater}</p>{/if}
+		</DocSummary>
 	</div>
 {:else if doc}
 	{@render detail(doc)}
 {/if}
 
+{#snippet removeButton(line: ReturnLineDraft, i: number, className: string)}
+	<Button
+		variant="ghost"
+		size="icon-sm"
+		class={cn('text-muted-foreground', className)}
+		aria-label={mp.removeLine(line.label)}
+		onclick={() => lines.splice(i, 1)}
+	>
+		<XIcon aria-hidden="true" />
+	</Button>
+{/snippet}
+
+{#snippet row(line: ReturnLineDraft, i: number)}
+	<li class="border-b px-3 py-2.5 last:border-b-0">
+		<div class={cn('grid grid-cols-2 gap-2', RETURN_GRID)}>
+			<div class="col-span-2 flex min-w-0 items-start justify-between gap-2 md:col-span-1">
+				<div class="min-w-0">
+					<p class="truncate font-medium" title={line.label}>{line.label}</p>
+					<p class="truncate font-mono text-xs text-muted-foreground">{line.sku}</p>
+				</div>
+				{@render removeButton(line, i, 'md:hidden')}
+			</div>
+			<div class="space-y-1 md:space-y-0">
+				<label for="rl-{line.key}-qty" class={label}>{mp.qty}</label>
+				<Input
+					id="rl-{line.key}-qty"
+					inputmode="decimal"
+					bind:value={lines[i].qty}
+					class="text-right font-mono"
+					aria-invalid={!!errors[`lines[${i}].qty`]}
+					onkeydown={(e) => {
+						if (e.key !== 'Enter') return;
+						e.preventDefault();
+						picker?.focus();
+					}}
+				/>
+			</div>
+			<div class="space-y-1 md:space-y-0">
+				<label for="rl-{line.key}-unit" class={label}>{mp.unit}</label>
+				<select
+					id="rl-{line.key}-unit"
+					bind:value={lines[i].unitId}
+					class="{nativeSelect} w-full"
+					disabled={line.units.length < 2}
+				>
+					{#each line.units as u (u.id)}<option value={u.id}>{u.code}</option>{/each}
+				</select>
+			</div>
+			<div class="col-span-2 space-y-1 md:col-span-1 md:space-y-0">
+				<label for="rl-{line.key}-value" class={label}>{mr.value}</label>
+				<Input
+					id="rl-{line.key}-value"
+					inputmode="decimal"
+					bind:value={lines[i].value}
+					placeholder={mp.price}
+					title={mr.valueHint}
+					class="text-right font-mono placeholder:font-sans"
+					aria-invalid={!!errors[`lines[${i}].unit_value`]}
+				/>
+			</div>
+			<div
+				class="col-span-2 flex items-baseline justify-between gap-2 md:col-span-1 md:block md:pt-2 md:text-right"
+			>
+				<span class="text-xs text-muted-foreground md:hidden">{mp.amount}</span>
+				{#if amounts[i] === null}
+					<span class="text-muted-foreground">-</span>
+				{:else}
+					<span class="font-medium tabular-nums">{formatRupiah(String(amounts[i]))}</span>
+				{/if}
+			</div>
+			<div class="hidden md:block md:pt-0.5">{@render removeButton(line, i, '')}</div>
+		</div>
+		{#if line.lotTracked}
+			<div class="mt-2 space-y-1 md:max-w-md">
+				<label for="rl-{line.key}-batch" class="text-xs font-medium text-muted-foreground">
+					{mr.batch}
+				</label>
+				<ReturnBatchSelect
+					id="rl-{line.key}-batch"
+					variantId={line.variantId}
+					{warehouseId}
+					bind:value={lines[i].batchId}
+				/>
+			</div>
+		{/if}
+		{#each Object.entries(errors).filter(([k]) => k.startsWith(`lines[${i}]`)) as [k, v] (k)}
+			<p class="mt-1.5 text-xs text-destructive">{v}</p>
+		{/each}
+	</li>
+{/snippet}
+
 {#snippet detail(d: PurchaseReturn)}
 	<div class="space-y-4">
-		<div
-			class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border bg-card p-4 text-sm shadow-xs"
-		>
-			<Badge variant={docBadge[d.status]}>{md.status[d.status]}</Badge>
-			<span><span class="text-muted-foreground">{mp.supplier}:</span> {d.supplier}</span>
-			{#if d.purchase_id}
-				<span>
-					<span class="text-muted-foreground">{mr.purchase}:</span>
-					<a href="/purchases/{d.purchase_id}" class="font-mono hover:underline">
-						{d.purchase_number}
-					</a>
-				</span>
-			{/if}
-			<span>
-				<span class="text-muted-foreground">{mp.date}:</span>
-				{formatDate(d.business_date, locale.current)}
-			</span>
-			<span><span class="text-muted-foreground">{mp.warehouse}:</span> {d.warehouse}</span>
-			<span>
-				<span class="text-muted-foreground">{mr.settlement}:</span>
-				{mr.settlements[d.settlement]}{d.refund_cash_account ? ` · ${d.refund_cash_account}` : ''}
-				{#if d.supplier_payment_id}
-					· <a href="/supplier-payments?focus={d.supplier_payment_id}" class="hover:underline">
-						{mp.payments}
-					</a>
-				{/if}
-			</span>
-			{#if d.posted_at}
-				<span class="text-muted-foreground">
-					{md.postedBy(d.posted_name, formatDateTime(d.posted_at, locale.current))}
-				</span>
-			{/if}
-			{#if d.notes}<p class="w-full text-muted-foreground">{d.notes}</p>{/if}
-		</div>
-		<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
-			<Table.Root>
-				<Table.Header>
-					<Table.Row>
-						<Table.Head>{md.product}</Table.Head>
-						<Table.Head class="text-right">{mp.qty}</Table.Head>
-						<Table.Head class="hidden text-right sm:table-cell">{mr.value}</Table.Head>
-						<Table.Head class="text-right">{mp.amount}</Table.Head>
-					</Table.Row>
-				</Table.Header>
-				<Table.Body>
+		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mp.supplier}>
+			<div class="mb-3"><Badge variant={docBadge[d.status]}>{md.status[d.status]}</Badge></div>
+			<dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+				<ViewField label={mp.supplier} value={d.supplier} />
+				<ViewField
+					label={mr.purchase}
+					value={d.purchase_number || (d.purchase_id ? '…' : mr.noPurchase)}
+					href={d.purchase_id ? `/purchases/${d.purchase_id}` : undefined}
+				/>
+				<ViewField label={mp.date} value={formatDate(d.business_date, locale.current)} />
+				<ViewField label={mp.warehouse} value={d.warehouse} />
+				<ViewField label={mr.settlement} value={mr.settlements[d.settlement]} />
+				<ViewField label={mr.refundAccount} value={d.refund_cash_account} />
+				<ViewField label={mp.notes} value={d.notes} wrapClass="sm:col-span-2" />
+			</dl>
+			<p class="mt-3 text-xs text-muted-foreground">
+				{md.createdBy}: {d.created_name}{d.posted_at
+					? ` · ${md.postedBy(d.posted_name, formatDateTime(d.posted_at, locale.current))}`
+					: ''}
+			</p>
+		</section>
+
+		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={md.lines}>
+			<div class="rounded-lg border">
+				<div
+					class={cn(
+						'hidden border-b px-3 py-2 text-sm font-medium text-muted-foreground',
+						VIEW_GRID
+					)}
+					aria-hidden="true"
+				>
+					<span>{mp.item}</span>
+					<span class="text-right">{mp.qty}</span>
+					<span>{mp.unit}</span>
+					<span class="text-right">{mr.value}</span>
+					<span class="text-right">{mp.amount}</span>
+				</div>
+				<ul>
 					{#each d.lines as l (l.id)}
-						<Table.Row>
-							<Table.Cell class="whitespace-normal">
+						<li class={cn('grid gap-1 border-b px-3 py-2.5 text-sm last:border-b-0', VIEW_GRID)}>
+							<div class="min-w-0">
 								<a href="/products/{l.item.product_id}" class="font-medium hover:underline">
 									{stockName(l.item.product_name, l.item.variant_label)}
 								</a>
 								<p class="font-mono text-xs text-muted-foreground">
 									{l.item.sku}{l.item.batch_code ? ` · ${l.item.batch_code}` : ''}
 								</p>
-							</Table.Cell>
-							<Table.Cell class="text-right whitespace-nowrap tabular-nums">
-								{formatQty(l.qty, locale.current)}
-								<span class="text-xs text-muted-foreground">{l.item.unit_code}</span>
-							</Table.Cell>
-							<Table.Cell class="hidden text-right whitespace-nowrap tabular-nums sm:table-cell">
-								{formatCost(l.unit_value, locale.current)}
-							</Table.Cell>
-							<Table.Cell class="text-right whitespace-nowrap tabular-nums">
+							</div>
+							<ViewCell label={mp.qty}>{formatQty(l.qty, locale.current)}</ViewCell>
+							<ViewCell label={mp.unit} left>{l.item.unit_code}</ViewCell>
+							<ViewCell label={mr.value}>{formatCost(l.unit_value, locale.current)}</ViewCell>
+							<ViewCell label={mp.amount} class="font-medium">
 								{formatRupiah(l.line_amount)}
-							</Table.Cell>
-						</Table.Row>
+							</ViewCell>
+						</li>
 					{/each}
-					<Table.Row>
-						<Table.Cell colspan={2} class="font-semibold sm:hidden">{mr.total}</Table.Cell>
-						<Table.Cell colspan={3} class="hidden font-semibold sm:table-cell">
-							{mr.total}
-						</Table.Cell>
-						<Table.Cell class="text-right font-semibold tabular-nums">
-							{formatRupiah(d.total_amount)}
-						</Table.Cell>
-					</Table.Row>
-				</Table.Body>
-			</Table.Root>
-		</div>
+				</ul>
+			</div>
+		</section>
+
+		{#snippet paymentLink()}
+			<Button variant="outline" href="/supplier-payments?focus={d.supplier_payment_id}">
+				{mp.payments}
+			</Button>
+		{/snippet}
+		<DocSummary actions={d.supplier_payment_id ? paymentLink : undefined}>
+			<dl class="space-y-1.5 text-sm">
+				<div class="flex justify-between gap-2">
+					<dt class="text-muted-foreground">{md.itemCount}</dt>
+					<dd class="tabular-nums">{md.itemsN(d.lines.length)}</dd>
+				</div>
+				<div class="flex justify-between gap-2 border-t pt-2 text-base font-semibold">
+					<dt>{mr.total}</dt>
+					<dd class="tabular-nums">{formatRupiah(d.total_amount)}</dd>
+				</div>
+			</dl>
+		</DocSummary>
 	</div>
 {/snippet}
 

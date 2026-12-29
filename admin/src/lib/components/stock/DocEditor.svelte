@@ -1,20 +1,21 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
-	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import type { Product, StockAdjustment, StockRow, StockTransfer } from '@sa-ecommerce/api';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import VariantPicker from './VariantPicker.svelte';
 	import DocLineRow from './DocLineRow.svelte';
+	import DocSummary from './DocSummary.svelte';
+	import ViewCell from './ViewCell.svelte';
+	import ViewField from './ViewField.svelte';
 	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
 	import { formatDateTime } from '#lib/format.js';
 	import {
@@ -28,6 +29,7 @@
 	} from '#lib/stock.js';
 	import {
 		bumpLine,
+		DOC_GRID,
 		lineFrom,
 		newLine,
 		toLineInput,
@@ -35,6 +37,7 @@
 		type DocLine
 	} from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { cn } from '#lib/utils.js';
 
 	type Doc = StockAdjustment | StockTransfer;
 
@@ -121,6 +124,10 @@
 		const line = newLine(row, unitsOf(p, row.variant_id, row.unit_code));
 		if (scanned) line.qty = '1';
 		lines.push(line);
+		// Scanning goes on with the next code; an item picked by hand needs its quantity.
+		if (scanned) return;
+		await tick();
+		document.getElementById(`line-${line.key}-qty`)?.focus();
 	}
 
 	function localErrors(e: unknown): Record<string, string> {
@@ -246,117 +253,119 @@
 	const notFound = $derived(
 		docQ.isError && docQ.error instanceof ApiError && docQ.error.status === 404
 	);
+	const ready = $derived(lines.length > 0 && (kind !== 'transfer' || !!destId));
+	let picker = $state<ReturnType<typeof VariantPicker>>();
+	const VIEW_GRID = {
+		adjustment: 'md:grid md:grid-cols-[minmax(0,1fr)_11rem_6rem_6rem_9rem] md:gap-2',
+		transfer: 'md:grid md:grid-cols-[minmax(0,1fr)_7rem_7rem_9rem] md:gap-2'
+	};
 </script>
 
-<PageHeader {title}>
-	{#snippet actions()}
-		<Button variant="ghost" href={base}><ArrowLeftIcon aria-hidden="true" />{md.back}</Button>
-	{/snippet}
-</PageHeader>
+<PageHeader {title} back={{ href: base, label: md.back }} />
 
 {#if id && docQ.isPending}
 	<Skeleton class="h-64 w-full" />
 {:else if id && docQ.isError}
 	<p class="text-destructive">{notFound ? md.empty : errorMessage(docQ.error)}</p>
 {:else if editable}
-	<div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
-		<section class="space-y-3" aria-label={md.lines}>
-			<VariantPicker {warehouseId} onpick={add} disabled={busy} />
+	<div class="space-y-4">
+		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={md.warehouse}>
+			{#if doc}
+				<div class="mb-3">
+					<Badge variant={docBadge[doc.status]}>{md.status[doc.status]}</Badge>
+				</div>
+			{/if}
+			<div class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+				<div class="space-y-1.5">
+					<Label for="doc-warehouse">
+						{kind === 'transfer' ? m.transfers.source : md.warehouse}
+					</Label>
+					<select id="doc-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full">
+						{#each warehouses as w (w.id)}
+							<option value={w.id}>{w.name}{w.is_online ? ` (${m.stock.online})` : ''}</option>
+						{/each}
+					</select>
+				</div>
+				{#if kind === 'transfer'}
+					<div class="space-y-1.5">
+						<Label for="doc-dest">{m.transfers.dest}</Label>
+						<select id="doc-dest" bind:value={destId} class="{nativeSelect} w-full">
+							<option value="" disabled>{md.pickWarehouse}</option>
+							{#each warehouses.filter((w) => w.id !== warehouseId) as w (w.id)}
+								<option value={w.id}>{w.name}</option>
+							{/each}
+						</select>
+					</div>
+				{/if}
+				<div class="space-y-1.5">
+					<Label for="doc-date">{md.date}</Label>
+					<Input id="doc-date" type="date" bind:value={date} max={todayJakarta()} />
+				</div>
+				<div class={cn('space-y-1.5', kind === 'adjustment' && 'sm:col-span-2')}>
+					<Label for="doc-notes">{md.notes}</Label>
+					<Input
+						id="doc-notes"
+						bind:value={notes}
+						maxlength={500}
+						placeholder={md.notesPlaceholder}
+					/>
+				</div>
+			</div>
+		</section>
+
+		<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={md.lines}>
+			<VariantPicker bind:this={picker} {warehouseId} onpick={add} disabled={busy} />
 			{#if lines.length === 0}
 				<p class="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
 					{md.noLines}
 				</p>
 			{:else}
-				<ul class="space-y-3">
-					{#each lines as line, i (line.key)}
-						<DocLineRow
-							bind:line={lines[i]}
-							index={i}
-							{kind}
-							{warehouseId}
-							{errors}
-							onremove={() => lines.splice(i, 1)}
-						/>
-					{/each}
-				</ul>
+				<div class="rounded-lg border">
+					<div
+						class={cn(
+							'hidden border-b px-3 py-2 text-sm font-medium text-muted-foreground',
+							DOC_GRID[kind]
+						)}
+						aria-hidden="true"
+					>
+						<span>{md.product}</span>
+						{#if kind === 'adjustment'}<span>{md.reason}</span>{/if}
+						<span class="text-right">{md.qty}</span>
+						<span>{md.unit}</span>
+						{#if kind === 'adjustment'}<span class="text-right">{md.cost}</span>{/if}
+						<span></span>
+					</div>
+					<ul>
+						{#each lines as line, i (line.key)}
+							<DocLineRow
+								bind:line={lines[i]}
+								index={i}
+								{kind}
+								{warehouseId}
+								{errors}
+								onremove={() => lines.splice(i, 1)}
+								ondone={() => picker?.focus()}
+							/>
+						{/each}
+					</ul>
+				</div>
 			{/if}
 		</section>
 
-		<aside
-			class="space-y-4 rounded-xl border bg-card p-4 shadow-xs lg:sticky lg:top-4 lg:self-start"
+		<DocSummary
+			saved={!!id}
+			{busy}
+			{ready}
+			onsave={saveDraft}
+			onpost={() => (postOpen = true)}
+			oncancel={() => (cancelOpen = true)}
+			ondelete={() => (deleteOpen = true)}
 		>
-			{#if doc}
-				<Badge variant={docBadge[doc.status]}>{md.status[doc.status]}</Badge>
-			{/if}
-			<div class="space-y-1.5">
-				<Label for="doc-warehouse">{kind === 'transfer' ? m.transfers.source : md.warehouse}</Label>
-				<select id="doc-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full">
-					{#each warehouses as w (w.id)}
-						<option value={w.id}>{w.name}{w.is_online ? ` (${m.stock.online})` : ''}</option>
-					{/each}
-				</select>
-			</div>
-			{#if kind === 'transfer'}
-				<div class="space-y-1.5">
-					<Label for="doc-dest">{m.transfers.dest}</Label>
-					<select id="doc-dest" bind:value={destId} class="{nativeSelect} w-full">
-						<option value="" disabled>{md.pickWarehouse}</option>
-						{#each warehouses.filter((w) => w.id !== warehouseId) as w (w.id)}
-							<option value={w.id}>{w.name}</option>
-						{/each}
-					</select>
-				</div>
-			{/if}
-			<div class="space-y-1.5">
-				<Label for="doc-date">{md.date}</Label>
-				<Input id="doc-date" type="date" bind:value={date} max={todayJakarta()} />
-			</div>
-			<div class="space-y-1.5">
-				<Label for="doc-notes">{md.notes}</Label>
-				<Textarea
-					id="doc-notes"
-					bind:value={notes}
-					rows={3}
-					maxlength={500}
-					placeholder={md.notesPlaceholder}
-				/>
-			</div>
-			<div class="flex flex-col gap-2">
-				<Button
-					onclick={() => (postOpen = true)}
-					disabled={busy || lines.length === 0 || (kind === 'transfer' && !destId)}
-				>
-					{md.post}
-				</Button>
-				<Button
-					variant="outline"
-					onclick={saveDraft}
-					disabled={busy || lines.length === 0 || (kind === 'transfer' && !destId)}
-				>
-					{md.saveDraft}
-				</Button>
-				{#if id}
-					<div class="flex gap-2">
-						<Button
-							variant="ghost"
-							class="flex-1"
-							disabled={busy}
-							onclick={() => (cancelOpen = true)}
-						>
-							{md.cancelDoc}
-						</Button>
-						<Button
-							variant="ghost"
-							class="flex-1 text-destructive hover:text-destructive"
-							disabled={busy}
-							onclick={() => (deleteOpen = true)}
-						>
-							{md.deleteDoc}
-						</Button>
-					</div>
-				{/if}
-			</div>
-		</aside>
+			<dl class="flex justify-between gap-2 text-sm">
+				<dt class="text-muted-foreground">{md.itemCount}</dt>
+				<dd class="font-medium tabular-nums">{md.itemsN(lines.length)}</dd>
+			</dl>
+		</DocSummary>
 	</div>
 {:else if doc}
 	{@render readOnly(doc)}
@@ -364,43 +373,50 @@
 
 {#snippet readOnly(d: Doc)}
 	<div class="space-y-4">
-		<div
-			class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border bg-card p-4 text-sm shadow-xs"
-		>
-			<Badge variant={docBadge[d.status]}>{md.status[d.status]}</Badge>
-			<span>
-				<span class="text-muted-foreground">{md.date}:</span>
-				{formatDate(d.business_date, locale.current)}
-			</span>
-			<span>
-				<span class="text-muted-foreground">{md.warehouse}:</span>
-				{'warehouse' in d ? d.warehouse : m.transfers.route(d.source_warehouse, d.dest_warehouse)}
-			</span>
-			<span><span class="text-muted-foreground">{md.createdBy}:</span> {d.created_name}</span>
-			{#if d.posted_at}
-				<span class="text-muted-foreground">
-					{md.postedBy(d.posted_name, formatDateTime(d.posted_at, locale.current))}
-				</span>
-			{/if}
-			{#if d.notes}<p class="w-full text-muted-foreground">{d.notes}</p>{/if}
-		</div>
-		<p class="text-sm text-muted-foreground">{md.readOnly}</p>
-		<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
-			<Table.Root>
-				<Table.Header>
-					<Table.Row>
-						<Table.Head>{md.product}</Table.Head>
-						{#if kind === 'adjustment'}<Table.Head class="hidden sm:table-cell">
-								{md.reason}
-							</Table.Head>{/if}
-						<Table.Head class="text-right">{md.qty}</Table.Head>
-						<Table.Head class="hidden text-right md:table-cell">{md.cost}</Table.Head>
-					</Table.Row>
-				</Table.Header>
-				<Table.Body>
+		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={md.warehouse}>
+			<div class="mb-3"><Badge variant={docBadge[d.status]}>{md.status[d.status]}</Badge></div>
+			<dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+				{#if 'warehouse' in d}
+					<ViewField label={md.warehouse} value={d.warehouse} />
+				{:else}
+					<ViewField label={m.transfers.source} value={d.source_warehouse} />
+					<ViewField label={m.transfers.dest} value={d.dest_warehouse} />
+				{/if}
+				<ViewField label={md.date} value={formatDate(d.business_date, locale.current)} />
+				<ViewField
+					label={md.notes}
+					value={d.notes}
+					wrapClass={kind === 'adjustment' ? 'sm:col-span-2' : ''}
+				/>
+			</dl>
+			<p class="mt-3 text-xs text-muted-foreground">
+				{md.createdBy}: {d.created_name}{d.posted_at
+					? ` · ${md.postedBy(d.posted_name, formatDateTime(d.posted_at, locale.current))}`
+					: ''} · {md.readOnly}
+			</p>
+		</section>
+
+		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={md.lines}>
+			<div class="rounded-lg border">
+				<div
+					class={cn(
+						'hidden border-b px-3 py-2 text-sm font-medium text-muted-foreground',
+						VIEW_GRID[kind]
+					)}
+					aria-hidden="true"
+				>
+					<span>{md.product}</span>
+					{#if kind === 'adjustment'}<span>{md.reason}</span>{/if}
+					<span class="text-right">{md.qty}</span>
+					<span>{md.unit}</span>
+					<span class="text-right">{md.cost}</span>
+				</div>
+				<ul>
 					{#each d.lines as l (l.id)}
-						<Table.Row>
-							<Table.Cell class="whitespace-normal">
+						<li
+							class={cn('grid gap-1 border-b px-3 py-2.5 text-sm last:border-b-0', VIEW_GRID[kind])}
+						>
+							<div class="min-w-0">
 								<a href="/products/{l.item.product_id}" class="font-medium hover:underline">
 									{l.item.product_name}{l.item.variant_label ? ` · ${l.item.variant_label}` : ''}
 								</a>
@@ -410,29 +426,31 @@
 										? ` · exp ${formatDate(l.item.expiry_date, locale.current)}`
 										: ''}
 								</p>
-								{#if 'reason' in l}
-									<p class="text-xs text-muted-foreground sm:hidden">{m.stock.reasons[l.reason]}</p>
-								{/if}
-							</Table.Cell>
+							</div>
 							{#if 'reason' in l}
-								<Table.Cell class="hidden sm:table-cell">{m.stock.reasons[l.reason]}</Table.Cell>
+								<ViewCell label={md.reason} left>{m.stock.reasons[l.reason]}</ViewCell>
 							{/if}
-							<Table.Cell class="text-right whitespace-nowrap tabular-nums">
+							<ViewCell label={md.qty}>
 								{kind === 'adjustment'
 									? formatSigned(l.qty, locale.current)
 									: formatQty(l.qty, locale.current)}
-								<span class="text-xs text-muted-foreground">{l.item.unit_code}</span>
-							</Table.Cell>
-							<Table.Cell
-								class="hidden text-right text-muted-foreground tabular-nums md:table-cell"
-							>
+							</ViewCell>
+							<ViewCell label={md.unit} left>{l.item.unit_code}</ViewCell>
+							<ViewCell label={md.cost} class="md:text-muted-foreground">
 								{l.unit_cost ? formatCost(l.unit_cost, locale.current) : '-'}
-							</Table.Cell>
-						</Table.Row>
+							</ViewCell>
+						</li>
 					{/each}
-				</Table.Body>
-			</Table.Root>
-		</div>
+				</ul>
+			</div>
+		</section>
+
+		<DocSummary>
+			<dl class="flex justify-between gap-2 text-sm">
+				<dt class="text-muted-foreground">{md.itemCount}</dt>
+				<dd class="font-medium tabular-nums">{md.itemsN(d.lines.length)}</dd>
+			</dl>
+		</DocSummary>
 	</div>
 {/snippet}
 
