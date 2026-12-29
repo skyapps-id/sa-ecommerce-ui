@@ -5407,19 +5407,19 @@ export interface paths {
 		};
 		/**
 		 * Stock per variant
-		 * @description Every variant with its stock summed over all warehouses, or one. counts and total_value cover the whole search, whatever level is chosen.
+		 * @description Every variant with its stock summed over all warehouses, or the chosen ones. total_value is all stock in those warehouses, whatever else is filtered.
 		 */
 		get: {
 			parameters: {
 				query?: {
 					/** @description Product name or SKU; 8, 12, 13 or 14 digits match a barcode exactly */
 					search?: string;
-					/** @description One warehouse; empty sums all */
-					warehouse_id?: string;
+					/** @description Warehouses, comma separated; empty sums all */
+					warehouse_id?: string[];
 					/** @description Category */
 					category_id?: string;
-					/** @description in (something on hand), low (above 0 up to the product's minimum) or out (none available) */
-					level?: 'in' | 'low' | 'out';
+					/** @description Any of, comma separated: in (something on hand), low (above 0 up to the product's minimum), out (none available) */
+					level?: ('in' | 'low' | 'out')[];
 					/** @description Only items with a batch expiring within expiry_warning_days (or expired) */
 					expiring?: boolean;
 					/** @description name (default), available (least first) or value (most first) */
@@ -11326,13 +11326,6 @@ export interface components {
 			provider?: string;
 			store_courier?: components['schemas']['StoreCourierResponse'];
 		};
-		StockCountsResponse: {
-			all?: number;
-			/** @description In: rows with something on hand. */
-			in?: number;
-			low?: number;
-			out?: number;
-		};
 		StockDocListResponse: {
 			list?: components['schemas']['StockDocSummaryResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
@@ -11379,13 +11372,12 @@ export interface components {
 			variant_id: string;
 		};
 		StockListResponse: {
-			counts?: components['schemas']['StockCountsResponse'];
 			/** @description ExpiryWarningDays is how far ahead the expiring filter looks. */
 			expiry_warning_days?: number;
 			list?: components['schemas']['StockRowResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
 			/**
-			 * @description TotalValue is the value of every row matching the search, all pages.
+			 * @description TotalValue is all stock in the chosen warehouses, whatever else is filtered.
 			 * @example 12500000
 			 */
 			total_value?: string;

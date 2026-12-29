@@ -105,12 +105,14 @@ describe('createApi', () => {
 		await api.admin.inventory.quickAdjust('v1', { reason: 'found', qty: '2', unit_cost: '5000' });
 		await api.admin.stockDocs.opnames.count('o1', { remove: ['l1'] });
 		await api.admin.inventory.stock({ warehouse_id: 'w1', expiring: true });
+		await api.admin.inventory.stock({ warehouse_id: [], level: ['low', 'out'] });
 		await api.products.list({ category: 'kaos', sort: 'price_asc' });
 
 		expect(seen).toEqual([
 			'http://api/v1/admin/variants/v1/stock-adjustments',
 			'http://api/v1/admin/stock-opnames/o1/counts',
 			'http://api/v1/admin/stock?warehouse_id=w1&expiring=true',
+			'http://api/v1/admin/stock?level=low%2Cout',
 			'http://api/v1/products?category=kaos&sort=price_asc'
 		]);
 	});

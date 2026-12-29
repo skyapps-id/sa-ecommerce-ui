@@ -12,6 +12,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import BatchesDialog from '#lib/components/stock/BatchesDialog.svelte';
 	import StockAdjustDialog from '#lib/components/products/StockAdjustDialog.svelte';
@@ -43,12 +44,13 @@
 	let search = $state('');
 	// ?level=low opens the list filtered, e.g. from the dashboard.
 	const fromUrl = appPage.url.searchParams.get('level');
-	let level = $state<StockLevel | ''>(
-		fromUrl === 'in' || fromUrl === 'low' || fromUrl === 'out' ? fromUrl : ''
+	let level = $state<StockLevel[]>(
+		fromUrl === 'in' || fromUrl === 'low' || fromUrl === 'out' ? [fromUrl] : []
 	);
 	let sort = $state<StockSort>(fromUrl === 'low' || fromUrl === 'out' ? 'available' : 'name');
 	// ?warehouse=<id> opens one warehouse's stock, e.g. from the warehouses page.
-	let warehouseId = $state(appPage.url.searchParams.get('warehouse') ?? '');
+	const fromWarehouse = appPage.url.searchParams.get('warehouse');
+	let warehouseIds = $state<string[]>(fromWarehouse ? [fromWarehouse] : []);
 	let expiring = $state(false);
 	let page = $state(1);
 
@@ -67,15 +69,14 @@
 		queryKey: ['inventory', 'warehouses'],
 		queryFn: () => api.admin.inventory.warehouses()
 	}));
-	const warehouses = $derived(warehousesQ.data ?? []);
 
 	const listQ = createQuery(() => ({
-		queryKey: ['inventory', 'stock', { search, level, sort, warehouseId, expiring, page }],
+		queryKey: ['inventory', 'stock', { search, level, sort, warehouseIds, expiring, page }],
 		queryFn: () =>
 			api.admin.inventory.stock({
 				search: search || undefined,
-				level: level || undefined,
-				warehouse_id: warehouseId || undefined,
+				level,
+				warehouse_id: warehouseIds,
 				expiring: expiring || undefined,
 				sort,
 				page,
@@ -85,16 +86,18 @@
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
-	const counts = $derived(listQ.data?.counts);
 	const warningDays = $derived(listQ.data?.expiry_warning_days ?? 90);
 	const today = todayJakarta();
 
-	const levels = $derived<{ value: StockLevel | ''; label: string; count?: number }[]>([
-		{ value: '', label: mi.levels.all, count: counts?.all },
-		{ value: 'in', label: mi.levels.in, count: counts?.in },
-		{ value: 'low', label: mi.levels.low, count: counts?.low },
-		{ value: 'out', label: mi.levels.out, count: counts?.out }
-	]);
+	const SORTS: StockSort[] = ['name', 'available', 'value'];
+	const LEVELS: StockLevel[] = ['in', 'low', 'out'];
+	const levels = $derived(LEVELS.map((value) => ({ value, label: mi.levels[value] })));
+	const warehouseOptions = $derived(
+		(warehousesQ.data ?? []).map((w) => ({
+			value: w.id,
+			label: w.name + (w.is_online ? ` (${m.stock.online})` : '')
+		}))
+	);
 
 	let target = $state<StockTarget | null>(null);
 	let adjustOpen = $state(false);
@@ -111,8 +114,8 @@
 
 <PageHeader title={mi.title} description={mi.description} />
 
-<div class="flex flex-wrap items-center gap-3">
-	<div class="relative w-full sm:max-w-xs">
+<div class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:flex">
+	<div class="relative col-span-full xl:flex-1">
 		<label for="stock-search" class="sr-only">{mi.searchLabel}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -126,69 +129,44 @@
 			class="pl-8"
 		/>
 	</div>
-	<label for="stock-warehouse" class="sr-only">{mi.warehouseLabel}</label>
-	<select
-		id="stock-warehouse"
-		bind:value={warehouseId}
+	<MultiSelect
+		bind:value={level}
+		options={levels}
+		label={mi.levelFilter}
+		allLabel={mi.allLevels}
 		onchange={() => (page = 1)}
-		class="{nativeSelect} w-full sm:w-auto"
+		class="w-full xl:w-36"
+	/>
+	<MultiSelect
+		bind:value={warehouseIds}
+		options={warehouseOptions}
+		label={mi.warehouseLabel}
+		allLabel={mi.allWarehouses}
+		onchange={() => (page = 1)}
+		class="w-full xl:w-44"
+	/>
+	<Button
+		variant={expiring ? 'secondary' : 'outline'}
+		aria-pressed={expiring}
+		title={mi.expiringHint(warningDays)}
+		onclick={() => {
+			expiring = !expiring;
+			page = 1;
+		}}
 	>
-		<option value="">{mi.allWarehouses}</option>
-		{#each warehouses as w (w.id)}
-			<option value={w.id}>{w.name}{w.is_online ? ` (${m.stock.online})` : ''}</option>
+		{mi.expiring}
+	</Button>
+	<label for="stock-sort" class="sr-only">{mi.sortLabel}</label>
+	<select
+		id="stock-sort"
+		bind:value={sort}
+		onchange={() => (page = 1)}
+		class="{nativeSelect} w-full xl:w-52"
+	>
+		{#each SORTS as by (by)}
+			<option value={by}>{mi.sortLabel}: {mi.sorts[by]}</option>
 		{/each}
 	</select>
-	<div class="flex flex-wrap gap-1" role="radiogroup" aria-label={mi.levelFilter}>
-		{#each levels as f (f.value)}
-			<Button
-				variant={level === f.value ? 'secondary' : 'ghost'}
-				size="sm"
-				role="radio"
-				aria-checked={level === f.value}
-				title={f.value === 'low' ? mi.lowHint : undefined}
-				onclick={() => {
-					level = f.value;
-					page = 1;
-				}}
-			>
-				{f.label}
-				{#if f.count !== undefined}
-					<span
-						class={cn(
-							'rounded-full px-1.5 text-xs tabular-nums',
-							f.value === 'out' && f.count > 0
-								? 'bg-destructive/10 text-destructive'
-								: f.value === 'low' && f.count > 0
-									? 'bg-warning/10 text-warning-text'
-									: 'bg-muted text-muted-foreground'
-						)}
-					>
-						{f.count}
-					</span>
-				{/if}
-			</Button>
-		{/each}
-		<Button
-			variant={expiring ? 'secondary' : 'ghost'}
-			size="sm"
-			aria-pressed={expiring}
-			title={mi.expiringHint(warningDays)}
-			onclick={() => {
-				expiring = !expiring;
-				page = 1;
-			}}
-		>
-			{mi.expiring}
-		</Button>
-	</div>
-	<div class="flex items-center gap-2 sm:ml-auto">
-		<label for="stock-sort" class="text-sm text-muted-foreground">{mi.sortLabel}</label>
-		<select id="stock-sort" bind:value={sort} onchange={() => (page = 1)} class={nativeSelect}>
-			<option value="name">{mi.sorts.name}</option>
-			<option value="available">{mi.sorts.available}</option>
-			<option value="value">{mi.sorts.value}</option>
-		</select>
-	</div>
 </div>
 
 <div
@@ -241,7 +219,7 @@
 			{:else if rows.length === 0}
 				<Table.Row>
 					<Table.Cell colspan={COLS} class="py-10 text-center text-muted-foreground">
-						{search || level || expiring || warehouseId ? mi.noMatch : mi.none}
+						{search || level.length || expiring || warehouseIds.length ? mi.noMatch : mi.none}
 					</Table.Cell>
 				</Table.Row>
 			{:else}

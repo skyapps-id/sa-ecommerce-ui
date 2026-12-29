@@ -28,7 +28,7 @@ const enc = encodeURIComponent;
 /** The admin's stock module (server RFC 0010 §12). */
 export function adminInventoryApi(request: Request) {
 	return {
-		/** Stock per variant, summed over all warehouses or one. */
+		/** Stock per variant, summed over all warehouses or the chosen ones. */
 		stock: (query?: StockListQuery) => request<StockList>('/v1/admin/stock', { query }),
 		/** Stock card: movements newest first, each with the cell's balance after it. */
 		ledger: (query?: LedgerQuery) =>

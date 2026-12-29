@@ -29,7 +29,8 @@ export function qs(params?: object): string {
 	if (!params) return '';
 	const sp = new URLSearchParams();
 	for (const [k, v] of Object.entries(params)) {
-		if (v !== undefined && v !== null && v !== '') sp.set(k, String(v));
+		// A list becomes a,b; an empty one is left out.
+		if (v !== undefined && v !== null && String(v) !== '') sp.set(k, String(v));
 	}
 	const s = sp.toString();
 	return s ? `?${s}` : '';

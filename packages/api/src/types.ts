@@ -121,16 +121,17 @@ export type StockRow = Omit<
 	'product_status' | 'cost_method'
 > & { product_status: ProductStatus; cost_method: CostMethod };
 export interface StockList extends ListResult<StockRow> {
-	counts: Strict<Schemas['StockCountsResponse']>;
-	/** Value of every row matching the search, all pages. */
+	/** All stock in the chosen warehouses, whatever else is filtered. */
 	total_value: string;
 	expiry_warning_days: number;
 }
 export interface StockListQuery {
 	search?: string;
-	warehouse_id?: string;
+	/** One or more; their stock is summed. */
+	warehouse_id?: string | string[];
 	category_id?: string;
-	level?: StockLevel;
+	/** Any of these; none keeps all. */
+	level?: StockLevel[];
 	expiring?: boolean;
 	sort?: StockSort;
 	page?: number;
