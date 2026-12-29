@@ -114,7 +114,7 @@ export type MovementType =
 	| 'transfer_in'
 	| 'transfer_out'
 	| 'reversal';
-export type StockLevel = 'low' | 'out';
+export type StockLevel = 'in' | 'low' | 'out';
 export type StockSort = 'name' | 'available' | 'value';
 export type StockRow = Omit<
 	Strict<Schemas['StockRowResponse'], 'image_url' | 'nearest_expiry'>,

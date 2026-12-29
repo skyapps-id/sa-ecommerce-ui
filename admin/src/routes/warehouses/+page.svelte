@@ -69,7 +69,24 @@
 		}
 	}
 
+	// A warehouse that still holds stock cannot be switched off: say why and
+	// where to look instead of a bare refusal.
+	function stockHeld(w: Warehouse) {
+		toast.error(mw.notEmptyTitle(w.name), {
+			description: mw.notEmptyBody,
+			duration: 10000,
+			action: {
+				label: mw.viewStock,
+				onClick: () => goto(`/stocks?warehouse=${encodeURIComponent(w.id)}&level=in`)
+			}
+		});
+	}
+
 	async function act(w: Warehouse, what: 'online' | 'active') {
+		if (what === 'active' && w.is_active && w.has_stock) {
+			stockHeld(w);
+			return;
+		}
 		busy = true;
 		try {
 			if (what === 'online') {
@@ -87,6 +104,8 @@
 					duration: 10000,
 					action: { label: mw.viewUnpaid, onClick: () => goto('/orders?status=PENDING_PAYMENT') }
 				});
+			} else if (err instanceof ApiError && err.code === 'WAREHOUSE_NOT_EMPTY' && !w.is_online) {
+				stockHeld(w);
 			} else {
 				toast.error(errorMessage(err));
 			}

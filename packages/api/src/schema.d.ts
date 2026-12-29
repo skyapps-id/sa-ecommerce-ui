@@ -2342,8 +2342,8 @@ export interface paths {
                     warehouse_id?: string;
                     /** @description Category */
                     category_id?: string;
-                    /** @description low (above 0 up to the product's minimum) or out (none available) */
-                    level?: string;
+                    /** @description in (something on hand), low (above 0 up to the product's minimum) or out (none available) */
+                    level?: "in" | "low" | "out";
                     /** @description Only items with a batch expiring within expiry_warning_days (or expired) */
                     expiring?: boolean;
                     /** @description name (default), available (least first) or value (most first) */
@@ -6851,6 +6851,8 @@ export interface components {
         };
         StockCountsResponse: {
             all?: number;
+            /** @description In: rows with something on hand. */
+            in?: number;
             low?: number;
             out?: number;
         };

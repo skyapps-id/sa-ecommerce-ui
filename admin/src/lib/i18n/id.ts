@@ -326,7 +326,7 @@ export const id = {
 		warehouseLabel: 'Gudang',
 		allWarehouses: 'Semua gudang',
 		levelFilter: 'Saring stok',
-		levels: { all: 'Semua', low: 'Menipis', out: 'Habis' },
+		levels: { all: 'Semua', in: 'Ada stok', low: 'Menipis', out: 'Habis' },
 		lowHint: 'Menipis: tersedia di bawah stok minimum produk (bawaan 5).',
 		expiring: 'Hampir kedaluwarsa',
 		expiringHint: (days: number) => `Batch yang kedaluwarsa dalam ${days} hari atau sudah lewat.`,
@@ -529,6 +529,10 @@ export const id = {
 		inactive: 'Nonaktif',
 		activate: 'Aktifkan',
 		deactivate: 'Nonaktifkan',
+		notEmptyTitle: (name: string) => `${name} belum bisa dinonaktifkan`,
+		notEmptyBody:
+			'Gudang ini masih menyimpan stok. Pindahkan stoknya ke gudang lain lewat Transfer, atau nolkan lewat Penyesuaian, lalu coba lagi.',
+		viewStock: 'Lihat stok',
 		hasStock: 'Masih berisi stok',
 		saved: 'Gudang disimpan.',
 		none: 'Belum ada gudang.'

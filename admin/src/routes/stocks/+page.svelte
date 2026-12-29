@@ -44,9 +44,12 @@
 	let search = $state('');
 	// ?level=low opens the list filtered, e.g. from the dashboard.
 	const fromUrl = appPage.url.searchParams.get('level');
-	let level = $state<StockLevel | ''>(fromUrl === 'low' || fromUrl === 'out' ? fromUrl : '');
-	let sort = $state<StockSort>(fromUrl ? 'available' : 'name');
-	let warehouseId = $state('');
+	let level = $state<StockLevel | ''>(
+		fromUrl === 'in' || fromUrl === 'low' || fromUrl === 'out' ? fromUrl : ''
+	);
+	let sort = $state<StockSort>(fromUrl === 'low' || fromUrl === 'out' ? 'available' : 'name');
+	// ?warehouse=<id> opens one warehouse's stock, e.g. from the warehouses page.
+	let warehouseId = $state(appPage.url.searchParams.get('warehouse') ?? '');
 	let expiring = $state(false);
 	let page = $state(1);
 
@@ -89,6 +92,7 @@
 
 	const levels = $derived<{ value: StockLevel | ''; label: string; count?: number }[]>([
 		{ value: '', label: mi.levels.all, count: counts?.all },
+		{ value: 'in', label: mi.levels.in, count: counts?.in },
 		{ value: 'low', label: mi.levels.low, count: counts?.low },
 		{ value: 'out', label: mi.levels.out, count: counts?.out }
 	]);

@@ -326,7 +326,7 @@ export const en: Messages = {
 		warehouseLabel: 'Warehouse',
 		allWarehouses: 'All warehouses',
 		levelFilter: 'Filter stock',
-		levels: { all: 'All', low: 'Low', out: 'Out' },
+		levels: { all: 'All', in: 'In stock', low: 'Low', out: 'Out' },
 		lowHint: "Low: available below the product's minimum stock (5 by default).",
 		expiring: 'Expiring soon',
 		expiringHint: (days: number) => `Batches expiring within ${days} days or already expired.`,
@@ -530,6 +530,10 @@ export const en: Messages = {
 		inactive: 'Off',
 		activate: 'Switch on',
 		deactivate: 'Switch off',
+		notEmptyTitle: (name: string) => `Can’t switch off ${name} yet`,
+		notEmptyBody:
+			'This warehouse still holds stock. Move it to another warehouse with a Transfer, or zero it with an Adjustment, then try again.',
+		viewStock: 'View stock',
 		hasStock: 'Holds stock',
 		saved: 'Warehouse saved.',
 		none: 'No warehouses yet.'

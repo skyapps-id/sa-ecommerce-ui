@@ -39,7 +39,7 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		WAREHOUSE_NOT_FOUND: 'Gudang tidak ditemukan.',
 		WAREHOUSE_CODE_TAKEN: 'Kode gudang sudah dipakai.',
 		WAREHOUSE_INACTIVE: 'Gudang ini nonaktif.',
-		WAREHOUSE_NOT_EMPTY: 'Gudang masih berisi stok atau menjadi gudang online.',
+		WAREHOUSE_NOT_EMPTY: 'Gudang masih menyimpan stok, atau sedang menjadi gudang online.',
 		WAREHOUSE_HAS_RESERVATIONS:
 			'Masih ada pesanan belum dibayar yang memesan stok di gudang online. Tunggu sampai dibayar, kedaluwarsa, atau dibatalkan.',
 		UNIT_NOT_FOUND: 'Satuan tidak ditemukan.',
@@ -112,7 +112,7 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		WAREHOUSE_NOT_FOUND: 'Warehouse not found.',
 		WAREHOUSE_CODE_TAKEN: 'Warehouse code already used.',
 		WAREHOUSE_INACTIVE: 'This warehouse is switched off.',
-		WAREHOUSE_NOT_EMPTY: 'The warehouse still holds stock or ships online orders.',
+		WAREHOUSE_NOT_EMPTY: 'The warehouse still holds stock, or it is the online warehouse.',
 		WAREHOUSE_HAS_RESERVATIONS:
 			'Unpaid orders still hold stock in the online warehouse. Wait until they are paid, expire or are cancelled.',
 		UNIT_NOT_FOUND: 'Unit not found.',
