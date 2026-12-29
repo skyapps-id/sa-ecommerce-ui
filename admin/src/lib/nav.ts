@@ -8,6 +8,10 @@ import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
 import TruckIcon from '@lucide/svelte/icons/truck';
 import ZapIcon from '@lucide/svelte/icons/zap';
 import WarehouseIcon from '@lucide/svelte/icons/warehouse';
+import BoxesIcon from '@lucide/svelte/icons/boxes';
+import ClipboardPenIcon from '@lucide/svelte/icons/clipboard-pen';
+import ClipboardCheckIcon from '@lucide/svelte/icons/clipboard-check';
+import ArrowLeftRightIcon from '@lucide/svelte/icons/arrow-left-right';
 import type { Messages } from './i18n/index';
 
 type NavKey = keyof Messages['nav'];
@@ -27,8 +31,17 @@ export const navGroups: { label: NavKey; items: NavItem[] }[] = [
 		label: 'catalog',
 		items: [
 			{ href: '/categories', label: 'categories', icon: FolderTreeIcon },
-			{ href: '/products', label: 'products', icon: PackageIcon },
-			{ href: '/stock', label: 'stock', icon: WarehouseIcon }
+			{ href: '/products', label: 'products', icon: PackageIcon }
+		]
+	},
+	{
+		label: 'inventory',
+		items: [
+			{ href: '/stocks', label: 'stock', icon: BoxesIcon },
+			{ href: '/stock-adjustments', label: 'stockAdjustments', icon: ClipboardPenIcon },
+			{ href: '/stock-opnames', label: 'stockOpnames', icon: ClipboardCheckIcon },
+			{ href: '/stock-transfers', label: 'stockTransfers', icon: ArrowLeftRightIcon },
+			{ href: '/warehouses', label: 'warehouses', icon: WarehouseIcon }
 		]
 	},
 	{

@@ -2331,16 +2331,22 @@ export interface paths {
         };
         /**
          * Stock per variant
-         * @description Every variant with its stock. counts are per level for the same search, whatever level is chosen.
+         * @description Every variant with its stock summed over all warehouses, or one. counts and total_value cover the whole search, whatever level is chosen.
          */
         get: {
             parameters: {
                 query?: {
                     /** @description Product name or SKU */
                     search?: string;
-                    /** @description low (1 up to low_at available) or out (none available) */
+                    /** @description One warehouse; empty sums all */
+                    warehouse_id?: string;
+                    /** @description Category */
+                    category_id?: string;
+                    /** @description low (above 0 up to the product's minimum) or out (none available) */
                     level?: string;
-                    /** @description name (default) or available (least first) */
+                    /** @description Only items with a batch expiring within expiry_warning_days (or expired) */
+                    expiring?: boolean;
+                    /** @description name (default), available (least first) or value (most first) */
                     sort?: string;
                     /** @description Page (default 1) */
                     page?: number;
@@ -2383,24 +2389,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/admin/stock-movements": {
+    "/v1/admin/stock-adjustments": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * Stock ledger
-         * @description Every stock change of every variant, newest first, each with its variant's stock right after it.
-         */
+        /** Stock adjustments */
         get: {
             parameters: {
                 query?: {
-                    /** @description Product name, SKU, order number or note */
+                    /** @description draft, posted or cancelled */
+                    status?: string;
+                    /** @description Warehouse */
+                    warehouse_id?: string;
+                    /** @description Number or notes */
                     search?: string;
-                    /** @description initial, adjustment, order_reserve, order_commit, order_release or order_restock */
-                    reason?: string;
                     /** @description Page (default 1) */
                     page?: number;
                     /** @description Rows per page (default 20, max 100) */
@@ -2419,7 +2424,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["StockLedgerResponse"];
+                            data?: components["schemas"]["StockDocListResponse"];
                         };
                     };
                 };
@@ -2435,6 +2440,1313 @@ export interface paths {
             };
         };
         put?: never;
+        /**
+         * Create a draft adjustment
+         * @description Every line names a reason; opening and found add stock (unit_cost per line unit, required while the item has no cost), the others remove it.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["AdjustmentRequest"];
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdjustmentResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-adjustments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock adjustment */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Adjustment ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdjustmentResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Replace a draft adjustment */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Adjustment ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["AdjustmentRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdjustmentResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Delete a draft adjustment */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Adjustment ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-adjustments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a draft adjustment */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Adjustment ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdjustmentResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-adjustments/{id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post an adjustment
+         * @description Numbers it (ADJ-YYYY-NNNNN) and moves the stock; stock never goes below zero.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Adjustment ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdjustmentResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stock card
+         * @description Stock movements, newest first, each with the cell's stock right after it and its cost.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description One variant */
+                    variant_id?: string;
+                    /** @description One warehouse */
+                    warehouse_id?: string;
+                    /** @description receipt, issue, adjustment, return_in, return_out, transfer_in, transfer_out or reversal */
+                    type?: string;
+                    /** @description Product name, SKU, document number or notes */
+                    search?: string;
+                    /** @description Business date from (YYYY-MM-DD) */
+                    from?: string;
+                    /** @description Business date to (YYYY-MM-DD) */
+                    to?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["LedgerResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-opnames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock counts */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description draft, posted or cancelled */
+                    status?: string;
+                    /** @description Warehouse */
+                    warehouse_id?: string;
+                    /** @description Number or notes */
+                    search?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StockDocListResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Start a stock count */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Stock count */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OpnameRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["OpnameResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-opnames/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock count */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Stock count ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["OpnameResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a draft stock count */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Stock count ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-opnames/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a stock count */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Stock count ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["OpnameResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-opnames/{id}/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record counted quantities
+         * @description The system quantity is taken when each item is counted; counting a cell again replaces it.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Stock count ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Counts */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OpnameCountRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["OpnameResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-opnames/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Items to count
+         * @description Active variants in the count's scope with their stock in its warehouse (at most 200).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Product name or SKU */
+                    search?: string;
+                    /** @description Only items not counted yet */
+                    uncounted?: boolean;
+                };
+                header?: never;
+                path: {
+                    /** @description Stock count ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["OpnameItemResponse"][];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-opnames/{id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post a stock count
+         * @description Adjusts every counted line by its difference (OPN-YYYY-NNNNN); uncounted items stay as they are.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Stock count ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["OpnameResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock transfers */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description draft, posted or cancelled */
+                    status?: string;
+                    /** @description Source or destination warehouse */
+                    warehouse_id?: string;
+                    /** @description Number or notes */
+                    search?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StockDocListResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a draft transfer */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["TransferRequest"];
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["TransferResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-transfers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock transfer */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Transfer ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["TransferResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Replace a draft transfer */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Transfer ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["TransferRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["TransferResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Delete a draft transfer */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Transfer ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-transfers/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a draft transfer */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Transfer ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["TransferResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-transfers/{id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post a transfer
+         * @description Moves the stock with its batch and cost (TRF-YYYY-NNNNN).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Transfer ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["TransferResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Units of measure */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["UnitResponse"][];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create unit */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["UnitRequest"];
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["UnitResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/units/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update unit
+         * @description A unit in use keeps allowing decimals and stays on; a built-in unit keeps its code.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Unit ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["UnitRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["UnitResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -2546,6 +3858,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/variants/{id}/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Batches of a variant
+         * @description Batches still holding stock, earliest expiry first, per warehouse.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Variant ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["BatchRowResponse"][];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/variants/{id}/stock-adjustments": {
         parameters: {
             query?: never;
@@ -2556,8 +3921,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Adjust variant stock
-         * @description Adds delta to stock on hand and records it in the stock ledger.
+         * Adjust a variant's stock now
+         * @description The product page's "Atur stok": makes and posts a one-line adjustment.
          */
         post: {
             parameters: {
@@ -2572,18 +3937,18 @@ export interface paths {
             /** @description Adjustment */
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["StockAdjustmentRequest"];
+                    "application/json": components["schemas"]["QuickAdjustRequest"];
                 };
             };
             responses: {
-                /** @description OK */
-                200: {
+                /** @description Created */
+                201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["ProductVariantResponse"];
+                            data?: components["schemas"]["AdjustmentResponse"];
                         };
                     };
                 };
@@ -2622,7 +3987,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/admin/variants/{id}/stock-movements": {
+    "/v1/admin/warehouses": {
         parameters: {
             query?: never;
             header?: never;
@@ -2630,20 +3995,233 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List variant stock movements
-         * @description The variant's stock ledger, newest first. Each row carries the stock right after it.
+         * Warehouses
+         * @description Every warehouse, the online one first.
          */
         get: {
             parameters: {
-                query?: {
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["WarehouseResponse"][];
+                        };
+                    };
                 };
+            };
+        };
+        put?: never;
+        /** Create warehouse */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["WarehouseRequest"];
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["WarehouseResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/warehouses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update warehouse */
+        put: {
+            parameters: {
+                query?: never;
                 header?: never;
                 path: {
-                    /** @description Variant ID */
+                    /** @description Warehouse ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["WarehouseRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["WarehouseResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/warehouses/{id}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Switch a warehouse on or off
+         * @description Off only when it holds no stock and online orders do not ship from it.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Warehouse ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description State */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ActiveRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["WarehouseResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/warehouses/{id}/online": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ship online orders from a warehouse
+         * @description Refused while unpaid orders still hold stock in the current online warehouse.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Warehouse ID */
                     id: string;
                 };
                 cookie?: never;
@@ -2657,7 +4235,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["StockMovementListResponse"];
+                            data?: components["schemas"]["WarehouseResponse"];
                         };
                     };
                 };
@@ -2670,10 +4248,17 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
             };
         };
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4026,6 +5611,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActiveRequest: {
+            is_active?: boolean;
+        };
         AddressListResponse: {
             list?: components["schemas"]["AddressResponse"][];
         };
@@ -4070,6 +5658,52 @@ export interface components {
             region_code?: string;
             updated_at?: string;
             village?: string;
+        };
+        AdjustmentLineResponse: {
+            batch_id?: string;
+            /** @example 12 */
+            factor?: string;
+            id?: string;
+            item?: components["schemas"]["DocItemResponse"];
+            notes?: string;
+            /**
+             * @description Qty is signed, in the line's unit.
+             * @example -2
+             */
+            qty?: string;
+            reason?: string;
+            unit_cost?: string;
+            unit_id?: string;
+            variant_id?: string;
+        };
+        AdjustmentRequest: {
+            /**
+             * @description BusinessDate defaults to today (yyyy-mm-dd); not in the future.
+             * @example 2026-12-29
+             */
+            business_date?: string;
+            lines: components["schemas"]["StockLineRequest"][];
+            notes?: string;
+            warehouse_id: string;
+        };
+        AdjustmentResponse: {
+            business_date?: string;
+            created_at?: string;
+            created_name?: string;
+            id?: string;
+            lines?: components["schemas"]["AdjustmentLineResponse"][];
+            notes?: string;
+            /** @example ADJ-2026-00002 */
+            number?: string;
+            posted_at?: string;
+            posted_name?: string;
+            /**
+             * @description Status: draft can change; posted moved the stock; cancelled never will.
+             * @enum {string}
+             */
+            status?: "draft" | "posted" | "cancelled";
+            warehouse?: string;
+            warehouse_id?: string;
         };
         AdminCancelOrderRequest: {
             /** @example Stok rusak */
@@ -4206,6 +5840,18 @@ export interface components {
             image_url?: string;
             mobile_image_url?: string;
             title?: string;
+        };
+        BatchRowResponse: {
+            batch_code?: string;
+            expired?: boolean;
+            /** @example 2027-06-30 */
+            expiry_date?: string;
+            id?: string;
+            on_hand?: string;
+            received_date?: string;
+            reserved?: string;
+            warehouse_id?: string;
+            warehouse_name?: string;
         };
         CartAddRequest: {
             /** @example 1 */
@@ -4371,6 +6017,16 @@ export interface components {
             expires_at?: string;
             token?: string;
         };
+        DocItemResponse: {
+            batch_code?: string;
+            expiry_date?: string;
+            lot_tracked?: boolean;
+            product_id?: string;
+            product_name?: string;
+            sku?: string;
+            unit_code?: string;
+            variant_label?: string;
+        };
         ErrorBody: {
             code?: string;
             details?: {
@@ -4479,12 +6135,128 @@ export interface components {
         ImageUploadResponse: {
             url?: string;
         };
+        LedgerResponse: {
+            list?: components["schemas"]["LedgerRowResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        LedgerRowResponse: {
+            /**
+             * @description BalanceAfter is the stock of the cell (variant × warehouse × batch) after the movement.
+             * @example 36
+             */
+            balance_after?: string;
+            batch_code?: string;
+            /** @example 2026-12-29 */
+            business_date?: string;
+            id?: string;
+            /** @enum {string} */
+            movement_type?: "receipt" | "issue" | "adjustment" | "return_in" | "return_out" | "transfer_in" | "transfer_out" | "reversal";
+            notes?: string;
+            occurred_at?: string;
+            product_id?: string;
+            product_name?: string;
+            /**
+             * @description Qty is signed, in UnitCode; QtyBase is signed, in the base unit.
+             * @example -2
+             */
+            qty?: string;
+            /** @example -24 */
+            qty_base?: string;
+            reference_id?: string;
+            /** @example ADJ-2026-00002 */
+            reference_number?: string;
+            /** @description ReferenceType is order, stock_adjustment, stock_opname or stock_transfer. */
+            reference_type?: string;
+            reversal_of_id?: string;
+            sku?: string;
+            /**
+             * @description TotalCost is signed like the quantity.
+             * @example -108000
+             */
+            total_cost?: string;
+            /** @example DUS */
+            unit_code?: string;
+            /** @example 4500 */
+            unit_cost?: string;
+            user_name?: string;
+            variant_id?: string;
+            variant_label?: string;
+            warehouse_id?: string;
+            warehouse_name?: string;
+        };
         LoginRequest: {
             email: string;
             password: string;
         };
         MessageData: {
             message?: string;
+        };
+        OpnameCountRequest: {
+            /** @description Lines are counted quantities; counting a cell again replaces it. */
+            lines?: components["schemas"]["StockLineRequest"][];
+            /** @description Remove lists line ids to drop. */
+            remove?: string[];
+        };
+        OpnameItemResponse: {
+            counted?: boolean;
+            lot_tracked?: boolean;
+            /** @description OnHand is the stock in the opname's warehouse now, in the base unit. */
+            on_hand?: string;
+            product_name?: string;
+            sku?: string;
+            unit_code?: string;
+            unit_id?: string;
+            variant_id?: string;
+            variant_label?: string;
+        };
+        OpnameLineResponse: {
+            batch_id?: string;
+            counted_at?: string;
+            counted_qty?: string;
+            diff?: string;
+            factor?: string;
+            id?: string;
+            item?: components["schemas"]["DocItemResponse"];
+            /** @description SystemQty, CountedQty and Diff are in the base unit; SystemQty is the stock when counted. */
+            system_qty?: string;
+            unit_cost?: string;
+            unit_id?: string;
+            variant_id?: string;
+        };
+        OpnameRequest: {
+            /** @example 2026-12-29 */
+            business_date?: string;
+            category_id?: string;
+            notes?: string;
+            /**
+             * @description Scope: all items, one category (category_id), or items picked while counting.
+             * @enum {string}
+             */
+            scope: "all" | "category" | "items";
+            warehouse_id: string;
+        };
+        OpnameResponse: {
+            business_date?: string;
+            category_id?: string;
+            category_name?: string;
+            created_at?: string;
+            created_name?: string;
+            id?: string;
+            lines?: components["schemas"]["OpnameLineResponse"][];
+            notes?: string;
+            /** @example ADJ-2026-00002 */
+            number?: string;
+            posted_at?: string;
+            posted_name?: string;
+            /** @enum {string} */
+            scope?: "all" | "category" | "items";
+            /**
+             * @description Status: draft can change; posted moved the stock; cancelled never will.
+             * @enum {string}
+             */
+            status?: "draft" | "posted" | "cancelled";
+            warehouse?: string;
+            warehouse_id?: string;
         };
         OrderAddressResponse: {
             address_line?: string;
@@ -4624,8 +6396,19 @@ export interface components {
         };
         ProductRequest: {
             category_id: string;
+            /**
+             * @description CostMethod defaults to average; it and IsLotTracked lock once stock has moved.
+             * @enum {string}
+             */
+            cost_method?: "average" | "fifo";
             description?: string;
             images?: components["schemas"]["ProductImageRequest"][];
+            is_lot_tracked?: boolean;
+            /**
+             * @description MinStockQty is where the stock counts as low; null uses 5.
+             * @example 10
+             */
+            min_stock_qty?: string;
             name: string;
             /** @description OptionNames such as ["Ukuran","Warna"]; empty for a product with one variant. */
             option_names?: string[];
@@ -4648,10 +6431,16 @@ export interface components {
         ProductResponse: {
             category?: components["schemas"]["CategoryRefResponse"];
             category_id?: string;
+            /** @enum {string} */
+            cost_method?: "average" | "fifo";
             created_at?: string;
             description?: string;
+            /** @description HasMovements: stock has moved, so cost_method, is_lot_tracked and unit_id are locked. */
+            has_movements?: boolean;
             id?: string;
             images?: components["schemas"]["ProductImageResponse"][];
+            is_lot_tracked?: boolean;
+            min_stock_qty?: string;
             name?: string;
             option_names?: string[];
             slug?: string;
@@ -4705,7 +6494,15 @@ export interface components {
             compare_at_price?: string;
             /** @description ID of an existing variant to update; empty creates a variant. */
             id?: string;
-            /** @description InitialStock applies to new variants only; use stock adjustments later. */
+            /**
+             * @description InitialCost per base unit for InitialStock; empty means 0.
+             * @example 45000
+             */
+            initial_cost?: string;
+            /**
+             * @description InitialStock applies to new variants only, posted as an opening
+             *     adjustment in the online warehouse; use stock adjustments later.
+             */
             initial_stock?: number;
             /** @description IsActive defaults to true. */
             is_active?: boolean;
@@ -4719,6 +6516,10 @@ export interface components {
              */
             price: string;
             sku: string;
+            /** @description UnitID is the base unit stock is counted in; empty keeps it (PCS for a new variant). */
+            unit_id?: string;
+            /** @description Units are other units for stock documents and purchases, e.g. DUS = 12. */
+            units?: components["schemas"]["VariantUnitRequest"][];
             weight_gram: number;
         };
         ProductVariantResponse: {
@@ -4734,8 +6535,13 @@ export interface components {
             /** @example 75000 */
             price?: string;
             sku?: string;
+            /** @description StockOnHand, StockReserved and Available are the online warehouse, in whole base units. */
             stock_on_hand?: number;
             stock_reserved?: number;
+            /** @example PCS */
+            unit_code?: string;
+            unit_id?: string;
+            units?: components["schemas"]["VariantUnitResponse"][];
             weight_gram?: number;
         };
         ProfileRequest: {
@@ -4866,6 +6672,25 @@ export interface components {
             price?: string;
             sku?: string;
             weight_gram?: number;
+        };
+        QuickAdjustRequest: {
+            batch_code?: string;
+            batch_id?: string;
+            /** @example 2027-06-30 */
+            expiry_date?: string;
+            notes?: string;
+            /** @example 5 */
+            qty: string;
+            /** @enum {string} */
+            reason: "opening" | "found" | "loss" | "damage" | "scrap" | "expiry";
+            /**
+             * @description UnitCost per unit for stock coming in; required while the item has no cost yet.
+             * @example 54000
+             */
+            unit_cost?: string;
+            unit_id?: string;
+            /** @description WarehouseID defaults to the online warehouse. */
+            warehouse_id?: string;
         };
         RefundDoneRequest: {
             /** @example Transfer BCA 28/12 */
@@ -5024,86 +6849,103 @@ export interface components {
             provider?: string;
             store_courier?: components["schemas"]["StoreCourierResponse"];
         };
-        StockAdjustmentRequest: {
-            /** @description Delta is added to stock on hand; negative reduces it. */
-            delta: number;
-            note?: string;
-        };
         StockCountsResponse: {
             all?: number;
             low?: number;
             out?: number;
         };
-        StockItemResponse: {
-            available?: number;
-            image_url?: string;
-            is_active?: boolean;
-            product_id?: string;
-            product_name?: string;
-            product_status?: string;
-            sku?: string;
-            stock_on_hand?: number;
-            stock_reserved?: number;
-            variant_id?: string;
-            /** @description VariantLabel joins option values in the product's option order, e.g. "M / Merah"; empty for a single variant. */
-            variant_label?: string;
-        };
-        StockLedgerResponse: {
-            list?: components["schemas"]["StockLedgerRowResponse"][];
+        StockDocListResponse: {
+            list?: components["schemas"]["StockDocSummaryResponse"][];
             pagination?: components["schemas"]["HasMorePaginationMeta"];
         };
-        StockLedgerRowResponse: {
+        StockDocSummaryResponse: {
+            business_date?: string;
             created_at?: string;
-            delta_on_hand?: number;
-            delta_reserved?: number;
+            created_name?: string;
+            dest?: string;
             id?: string;
-            /** @description Note is the admin's note, or the order number. */
-            note?: string;
-            on_hand_after?: number;
-            product_id?: string;
-            product_name?: string;
-            /** @description Reason is adjustment, initial, order_reserve, order_commit, order_release or order_restock. */
-            reason?: string;
-            ref_id?: string;
-            /** @description RefType is "order" when the movement came from one; RefID is its id. */
-            ref_type?: string;
-            reserved_after?: number;
-            sku?: string;
-            variant_id?: string;
-            variant_label?: string;
+            lines?: number;
+            notes?: string;
+            number?: string;
+            posted_at?: string;
+            /** @enum {string} */
+            status?: "draft" | "posted" | "cancelled";
+            /** @description Warehouse is the source of a transfer; Dest its destination ("" otherwise). */
+            warehouse?: string;
+        };
+        StockLineRequest: {
+            batch_code?: string;
+            /** @description Lot-tracked products: an existing batch_id, or batch_code (+ expiry_date for a new batch). */
+            batch_id?: string;
+            /** @example 2027-06-30 */
+            expiry_date?: string;
+            notes?: string;
+            /**
+             * @description Qty in the line's unit, a decimal string above 0 (0 allowed in a stock count).
+             * @example 2
+             */
+            qty: string;
+            /**
+             * @description Reason (adjustments only): opening and found add stock; loss, damage, scrap and expiry remove it.
+             * @enum {string}
+             */
+            reason?: "opening" | "found" | "loss" | "damage" | "scrap" | "expiry";
+            /**
+             * @description UnitCost per line unit for stock coming in; empty uses the average cost.
+             * @example 54000
+             */
+            unit_cost?: string;
+            /** @description UnitID defaults to the variant's base unit. */
+            unit_id?: string;
+            variant_id: string;
         };
         StockListResponse: {
             counts?: components["schemas"]["StockCountsResponse"];
-            list?: components["schemas"]["StockItemResponse"][];
-            /** @description LowAt is the most available stock that still counts as low. */
-            low_at?: number;
+            /** @description ExpiryWarningDays is how far ahead the expiring filter looks. */
+            expiry_warning_days?: number;
+            list?: components["schemas"]["StockRowResponse"][];
             pagination?: components["schemas"]["HasMorePaginationMeta"];
+            /**
+             * @description TotalValue is the value of every row matching the search, all pages.
+             * @example 12500000
+             */
+            total_value?: string;
         };
-        StockMovementListResponse: {
-            list?: components["schemas"]["StockMovementResponse"][];
-            pagination?: components["schemas"]["HasMorePaginationMeta"];
-            variant?: components["schemas"]["StockMovementVariantResponse"];
-        };
-        StockMovementResponse: {
-            created_at?: string;
-            delta_on_hand?: number;
-            delta_reserved?: number;
-            id?: string;
-            /** @description Note is the admin's note, or the order number. */
-            note?: string;
-            on_hand_after?: number;
-            /** @description Reason is adjustment, initial, order_reserve, order_commit, order_release or order_restock. */
-            reason?: string;
-            ref_id?: string;
-            /** @description RefType is "order" when the movement came from one; RefID is its id. */
-            ref_type?: string;
-            reserved_after?: number;
-        };
-        StockMovementVariantResponse: {
-            id?: string;
+        StockRowResponse: {
+            /** @example 10 */
+            available?: string;
+            /**
+             * @description AvgCost is the value per base unit on hand; Value is on hand × cost.
+             * @example 45000
+             */
+            avg_cost?: string;
+            /** @enum {string} */
+            cost_method?: "average" | "fifo";
+            image_url?: string;
+            is_active?: boolean;
+            lot_tracked?: boolean;
+            /**
+             * @description MinStock is where the stock counts as low.
+             * @example 5
+             */
+            min_stock?: string;
+            /** @description NearestExpiry is the earliest expiry of a batch with stock (yyyy-mm-dd). */
+            nearest_expiry?: string;
+            /** @example 12 */
+            on_hand?: string;
+            product_id?: string;
+            product_name?: string;
+            product_status?: string;
+            /** @example 2 */
+            reserved?: string;
             sku?: string;
-            stock_on_hand?: number;
-            stock_reserved?: number;
+            /** @example PCS */
+            unit_code?: string;
+            /** @example 540000 */
+            value?: string;
+            variant_id?: string;
+            /** @description VariantLabel joins option values, e.g. "M / Merah"; empty for a single variant. */
+            variant_label?: string;
         };
         StoreCourierRequest: {
             enabled?: boolean;
@@ -5164,17 +7006,124 @@ export interface components {
             /** @example bola-basket */
             slug?: string;
         };
+        TransferLineResponse: {
+            batch_id?: string;
+            factor?: string;
+            id?: string;
+            item?: components["schemas"]["DocItemResponse"];
+            qty?: string;
+            /** @description UnitCost per base unit, set when posted. */
+            unit_cost?: string;
+            unit_id?: string;
+            variant_id?: string;
+        };
+        TransferRequest: {
+            /** @example 2026-12-29 */
+            business_date?: string;
+            dest_warehouse_id: string;
+            lines: components["schemas"]["StockLineRequest"][];
+            notes?: string;
+            source_warehouse_id: string;
+        };
+        TransferResponse: {
+            business_date?: string;
+            created_at?: string;
+            created_name?: string;
+            dest_warehouse?: string;
+            dest_warehouse_id?: string;
+            id?: string;
+            lines?: components["schemas"]["TransferLineResponse"][];
+            notes?: string;
+            /** @example ADJ-2026-00002 */
+            number?: string;
+            posted_at?: string;
+            posted_name?: string;
+            source_warehouse?: string;
+            source_warehouse_id?: string;
+            /**
+             * @description Status: draft can change; posted moved the stock; cancelled never will.
+             * @enum {string}
+             */
+            status?: "draft" | "posted" | "cancelled";
+        };
+        UnitRequest: {
+            allow_decimal?: boolean;
+            /** @example DUS */
+            code: string;
+            /** @description IsActive defaults to true. */
+            is_active?: boolean;
+            /** @example Dus */
+            name: string;
+        };
+        UnitResponse: {
+            allow_decimal?: boolean;
+            code?: string;
+            id?: string;
+            /** @description InUse: a variant counts in it, so it cannot be switched off. */
+            in_use?: boolean;
+            is_active?: boolean;
+            is_system?: boolean;
+            name?: string;
+        };
         UpdateTrackingRequest: {
             tracking_no?: string;
+        };
+        VariantUnitRequest: {
+            /**
+             * @description Factor is how many base units one holds, a decimal string above 1.
+             * @example 12
+             */
+            factor: string;
+            unit_id: string;
+        };
+        VariantUnitResponse: {
+            allow_decimal?: boolean;
+            /** @example 12 */
+            factor?: string;
+            unit_code?: string;
+            unit_id?: string;
+            unit_name?: string;
+        };
+        WarehouseRequest: {
+            address?: string;
+            /** @example TOKO1 */
+            code: string;
+            name: string;
+        };
+        WarehouseResponse: {
+            address?: string;
+            code?: string;
+            created_at?: string;
+            has_movement?: boolean;
+            /** @description HasStock: it still holds or reserves stock, so it cannot be switched off. */
+            has_stock?: boolean;
+            id?: string;
+            is_active?: boolean;
+            /** @description IsOnline: online orders reserve and ship from this warehouse. */
+            is_online?: boolean;
+            is_system?: boolean;
+            name?: string;
         };
     };
     responses: never;
     parameters: never;
     requestBodies: {
+        /** @description Transfer */
+        TransferRequest: {
+            content: {
+                "application/json": components["schemas"]["TransferRequest"];
+            };
+        };
         /** @description Address */
         AddressRequest: {
             content: {
                 "application/json": components["schemas"]["AddressRequest"];
+            };
+        };
+        /** @description Unit */
+        UnitRequest: {
+            content: {
+                "application/json": components["schemas"]["UnitRequest"];
             };
         };
         /** @description Category */
@@ -5205,6 +7154,18 @@ export interface components {
         BannerRequest: {
             content: {
                 "application/json": components["schemas"]["BannerRequest"];
+            };
+        };
+        /** @description Adjustment */
+        AdjustmentRequest: {
+            content: {
+                "application/json": components["schemas"]["AdjustmentRequest"];
+            };
+        };
+        /** @description Warehouse */
+        WarehouseRequest: {
+            content: {
+                "application/json": components["schemas"]["WarehouseRequest"];
             };
         };
     };

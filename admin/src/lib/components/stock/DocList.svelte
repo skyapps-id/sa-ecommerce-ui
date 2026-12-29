@@ -1,0 +1,213 @@
+<script lang="ts">
+	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import PlusIcon from '@lucide/svelte/icons/plus';
+	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+	import type { DocStatus, StockDocSummary } from '@sa-ecommerce/api';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import { api, errorMessage } from '#lib/api.js';
+	import { docBadge, formatDate, nativeSelect } from '#lib/stock.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { cn } from '#lib/utils.js';
+
+	interface Props {
+		kind: 'adjustments' | 'opnames' | 'transfers';
+		title: string;
+		description: string;
+		addLabel: string;
+		/** Opens a create dialog; without it the add button goes to `${base}/new`. */
+		onadd?: () => void;
+	}
+
+	let { kind, title, description, addLabel, onadd }: Props = $props();
+	const m = $derived(t());
+	const md = $derived(m.stockDocs);
+	const base = $derived(`/stock-${kind}`);
+
+	const LIMIT = 20;
+	const COLS = 5;
+	const STATUSES: DocStatus[] = ['draft', 'posted', 'cancelled'];
+
+	let searchInput = $state('');
+	let search = $state('');
+	let status = $state<DocStatus | ''>('');
+	let warehouseId = $state('');
+	let page = $state(1);
+
+	$effect(() => {
+		const value = searchInput.trim();
+		const timer = setTimeout(() => {
+			if (value !== search) {
+				search = value;
+				page = 1;
+			}
+		}, 300);
+		return () => clearTimeout(timer);
+	});
+
+	const warehousesQ = createQuery(() => ({
+		queryKey: ['inventory', 'warehouses'],
+		queryFn: () => api.admin.inventory.warehouses()
+	}));
+
+	const listQ = createQuery(() => ({
+		queryKey: ['inventory', kind, { search, status, warehouseId, page }],
+		queryFn: () =>
+			api.admin.stockDocs[kind].list({
+				search: search || undefined,
+				status: status || undefined,
+				warehouse_id: warehouseId || undefined,
+				page,
+				limit: LIMIT
+			}),
+		placeholderData: keepPreviousData
+	}));
+	const rows = $derived(listQ.data?.list ?? []);
+	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
+	const filtered = $derived(!!(search || status || warehouseId));
+</script>
+
+<PageHeader {title} {description}>
+	{#snippet actions()}
+		{#if onadd}
+			<Button onclick={onadd}><PlusIcon aria-hidden="true" />{addLabel}</Button>
+		{:else}
+			<Button href="{base}/new"><PlusIcon aria-hidden="true" />{addLabel}</Button>
+		{/if}
+	{/snippet}
+</PageHeader>
+
+<div class="flex flex-wrap items-center gap-3">
+	<div class="relative w-full sm:max-w-xs">
+		<label for="doc-search" class="sr-only">{md.searchPlaceholder}</label>
+		<SearchIcon
+			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+			aria-hidden="true"
+		/>
+		<Input
+			id="doc-search"
+			type="search"
+			bind:value={searchInput}
+			placeholder={md.searchPlaceholder}
+			class="pl-8"
+		/>
+	</div>
+	<label for="doc-status" class="sr-only">{md.statusLabel}</label>
+	<select
+		id="doc-status"
+		bind:value={status}
+		onchange={() => (page = 1)}
+		class={cn(nativeSelect, 'max-sm:w-full')}
+	>
+		<option value="">{md.allStatuses}</option>
+		{#each STATUSES as s (s)}<option value={s}>{md.status[s]}</option>{/each}
+	</select>
+	<label for="doc-warehouse" class="sr-only">{md.warehouse}</label>
+	<select
+		id="doc-warehouse"
+		bind:value={warehouseId}
+		onchange={() => (page = 1)}
+		class={cn(nativeSelect, 'max-sm:w-full')}
+	>
+		<option value="">{m.inventory.allWarehouses}</option>
+		{#each warehousesQ.data ?? [] as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
+	</select>
+</div>
+
+<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
+	<Table.Root>
+		<Table.Header>
+			<Table.Row>
+				<Table.Head>{md.number}</Table.Head>
+				<Table.Head class="hidden sm:table-cell">{md.date}</Table.Head>
+				<Table.Head>{md.warehouse}</Table.Head>
+				<Table.Head class="hidden text-right md:table-cell">{md.lines}</Table.Head>
+				<Table.Head class="hidden lg:table-cell">{md.createdBy}</Table.Head>
+			</Table.Row>
+		</Table.Header>
+		<Table.Body>
+			{#if listQ.isPending}
+				{#each { length: 5 }, i (i)}
+					<Table.Row>
+						<Table.Cell colspan={COLS}><Skeleton class="h-9 w-full" /></Table.Cell>
+					</Table.Row>
+				{/each}
+			{:else if listQ.isError}
+				<Table.Row>
+					<Table.Cell colspan={COLS} class="py-10 text-center">
+						<p class="text-destructive">{errorMessage(listQ.error)}</p>
+						<Button variant="outline" size="sm" class="mt-3" onclick={() => listQ.refetch()}>
+							{m.common.retry}
+						</Button>
+					</Table.Cell>
+				</Table.Row>
+			{:else if rows.length === 0}
+				<Table.Row>
+					<Table.Cell colspan={COLS} class="py-10 text-center text-muted-foreground">
+						{filtered ? md.noMatch : md.empty}
+					</Table.Cell>
+				</Table.Row>
+			{:else}
+				{#each rows as d (d.id)}
+					{@render row(d)}
+				{/each}
+			{/if}
+		</Table.Body>
+	</Table.Root>
+</div>
+
+<nav aria-label={m.common.pagination} class="flex items-center justify-end gap-2">
+	<span class="text-muted-foreground">{m.common.page(page)}</span>
+	<Button
+		variant="outline"
+		size="icon-sm"
+		disabled={page === 1}
+		onclick={() => (page -= 1)}
+		aria-label={m.common.previousPage}
+	>
+		<ChevronLeftIcon aria-hidden="true" />
+	</Button>
+	<Button
+		variant="outline"
+		size="icon-sm"
+		disabled={!hasMore}
+		onclick={() => (page += 1)}
+		aria-label={m.common.nextPage}
+	>
+		<ChevronRightIcon aria-hidden="true" />
+	</Button>
+</nav>
+
+{#snippet row(d: StockDocSummary)}
+	<Table.Row class="relative">
+		<Table.Cell>
+			<a
+				href="{base}/{d.id}"
+				class="font-mono font-medium after:absolute after:inset-0 hover:underline"
+			>
+				{d.number ?? md.draftNumber}
+			</a>
+			<span class="ml-2"><Badge variant={docBadge[d.status]}>{md.status[d.status]}</Badge></span>
+			{#if d.notes}
+				<p class="mt-0.5 max-w-64 truncate text-xs text-muted-foreground">{d.notes}</p>
+			{/if}
+			<p class="mt-0.5 text-xs text-muted-foreground sm:hidden">
+				{formatDate(d.business_date, locale.current)} · {md.linesN(d.lines)}
+			</p>
+		</Table.Cell>
+		<Table.Cell class="hidden whitespace-nowrap sm:table-cell">
+			{formatDate(d.business_date, locale.current)}
+		</Table.Cell>
+		<Table.Cell class="whitespace-normal">
+			{d.dest ? m.transfers.route(d.warehouse, d.dest) : d.warehouse}
+		</Table.Cell>
+		<Table.Cell class="hidden text-right tabular-nums md:table-cell">{d.lines}</Table.Cell>
+		<Table.Cell class="hidden text-muted-foreground lg:table-cell">{d.created_name}</Table.Cell>
+	</Table.Row>
+{/snippet}

@@ -14,6 +14,8 @@
 	import ImageManager from './ImageManager.svelte';
 	import StockAdjustDialog from './StockAdjustDialog.svelte';
 	import StockHistoryDialog from './StockHistoryDialog.svelte';
+	import VariantUnitsDialog from './VariantUnitsDialog.svelte';
+	import type { CostMethod } from '@sa-ecommerce/api';
 	import HistoryIcon from '@lucide/svelte/icons/history';
 	import { api, errorMessage, fieldErrors as serverFieldErrors } from '#lib/api.js';
 	import { categoryOptions } from '#lib/categories.js';
@@ -74,6 +76,23 @@
 
 	const hasOptions = $derived(form.options.some((o) => o.name.trim()));
 
+	const unitsQ = createQuery(() => ({
+		queryKey: ['inventory', 'units'],
+		queryFn: () => api.admin.inventory.units()
+	}));
+	const units = $derived(unitsQ.data ?? []);
+	const unitCode = (id: string) => units.find((u) => u.id === id)?.code ?? 'PCS';
+	const unitInvalid = (i: number) =>
+		Object.keys(errors).some((k) => k.startsWith(`variants[${i}].unit`));
+	const COST_METHODS: CostMethod[] = ['average', 'fifo'];
+
+	let unitsOpen = $state(false);
+	let unitsIndex = $state(0);
+	function openUnits(i: number) {
+		unitsIndex = i;
+		unitsOpen = true;
+	}
+
 	function resync() {
 		form.variants = syncVariants(form.options, form.variants, form.name);
 	}
@@ -109,7 +128,9 @@
 			id: v.id,
 			label: variantLabel(v.options),
 			stockOnHand: v.stockOnHand ?? 0,
-			stockReserved: v.stockReserved ?? 0
+			stockReserved: v.stockReserved ?? 0,
+			unitCode: unitCode(v.unitId),
+			lotTracked: form.lotTracked
 		};
 	}
 
@@ -376,7 +397,7 @@
 				{#if err('variants')}<p class="text-xs text-destructive">{err('variants')}</p>{/if}
 
 				<div class="relative overflow-x-auto rounded-lg border">
-					<table class="w-full min-w-[52rem] text-sm">
+					<table class="w-full min-w-[60rem] text-sm">
 						<thead class="bg-muted/50 text-left text-xs text-muted-foreground">
 							<tr>
 								{#if hasOptions}<th class="px-3 py-2 font-medium">{mf.variant}</th>{/if}
@@ -384,6 +405,7 @@
 								<th class="px-3 py-2 font-medium">{mf.priceRp}</th>
 								<th class="px-3 py-2 font-medium">{mf.compareAt}</th>
 								<th class="px-3 py-2 font-medium">{mf.weightG}</th>
+								<th class="px-3 py-2 font-medium">{mf.unit}</th>
 								<th class="px-3 py-2 font-medium">{mf.stock}</th>
 								<th class="px-3 py-2 font-medium">{m.common.active}</th>
 								{#if hasOptions}<th class="w-10 px-3 py-2">
@@ -455,6 +477,22 @@
 											<p class="mt-1 text-xs text-destructive">{variantErr(i, 'weight_gram')}</p>
 										{/if}
 									</td>
+									<td class="px-3 py-2">
+										<Button
+											type="button"
+											variant="outline"
+											class="h-10 font-mono {unitInvalid(i) ? 'border-destructive' : ''}"
+											aria-label={mf.unitsOf(rowLabel(v.options))}
+											onclick={() => openUnits(i)}
+										>
+											{unitCode(v.unitId)}
+											{#if v.units.length}
+												<span class="text-xs text-muted-foreground">
+													{mf.moreUnits(v.units.length)}
+												</span>
+											{/if}
+										</Button>
+									</td>
 									<td class="px-3 py-2 whitespace-nowrap">
 										{#if v.id}
 											<div class="flex items-center gap-2">
@@ -486,13 +524,29 @@
 												</Button>
 											</div>
 										{:else}
-											<Input
-												bind:value={v.initialStock}
-												inputmode="numeric"
-												class="h-10 w-24 font-mono"
-												aria-label={mf.initialStockOf(rowLabel(v.options))}
-												aria-invalid={!!variantErr(i, 'initial_stock')}
-											/>
+											<div class="flex gap-2">
+												<Input
+													bind:value={v.initialStock}
+													inputmode="numeric"
+													class="h-10 w-20 font-mono"
+													disabled={form.lotTracked}
+													title={form.lotTracked ? mf.lotNoInitial : undefined}
+													aria-label={mf.initialStockOf(rowLabel(v.options))}
+													aria-invalid={!!variantErr(i, 'initial_stock')}
+												/>
+												<Input
+													bind:value={v.initialCost}
+													inputmode="numeric"
+													placeholder={mf.initialCost}
+													class="h-10 w-28 font-mono"
+													disabled={form.lotTracked}
+													aria-label={mf.initialCostOf(rowLabel(v.options))}
+													aria-invalid={!!variantErr(i, 'initial_cost')}
+												/>
+											</div>
+											{#if variantErr(i, 'initial_cost')}
+												<p class="mt-1 text-xs text-destructive">{variantErr(i, 'initial_cost')}</p>
+											{/if}
 											{#if variantErr(i, 'initial_stock')}
 												<p class="mt-1 text-xs text-destructive">
 													{variantErr(i, 'initial_stock')}
@@ -563,8 +617,76 @@
 				</Button>
 			</Card.Content>
 		</Card.Root>
+
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>{mf.stockSettings}</Card.Title>
+				{#if form.hasMovements}
+					<Card.Description>{mf.lockedNote}</Card.Description>
+				{/if}
+			</Card.Header>
+			<Card.Content class="space-y-4">
+				<fieldset class="space-y-2" disabled={form.hasMovements}>
+					<legend class="text-sm font-medium">{mf.costMethod}</legend>
+					{#each COST_METHODS as c (c)}
+						<label
+							class="flex cursor-pointer items-start gap-2 rounded-md border p-2.5 has-checked:border-primary has-disabled:cursor-not-allowed has-disabled:opacity-70"
+						>
+							<input
+								type="radio"
+								bind:group={form.costMethod}
+								value={c}
+								class="mt-1 accent-primary"
+							/>
+							<span>
+								<span class="font-medium">{mf.costMethods[c]}</span>
+								<span class="block text-xs text-muted-foreground">{mf.costMethodHelp[c]}</span>
+							</span>
+						</label>
+					{/each}
+				</fieldset>
+				{#if err('cost_method')}<p class="text-xs text-destructive">{err('cost_method')}</p>{/if}
+				<label class="flex items-start justify-between gap-3">
+					<span>
+						<span class="text-sm font-medium">{mf.lotTracked}</span>
+						<span class="block text-xs text-muted-foreground">{mf.lotTrackedHelp}</span>
+					</span>
+					<Switch bind:checked={form.lotTracked} disabled={form.hasMovements} />
+				</label>
+				{#if err('is_lot_tracked')}<p class="text-xs text-destructive">
+						{err('is_lot_tracked')}
+					</p>{/if}
+				<div class="space-y-1.5">
+					<Label for="min-stock">{mf.minStock}</Label>
+					<Input
+						id="min-stock"
+						bind:value={form.minStock}
+						inputmode="decimal"
+						placeholder="5"
+						class="font-mono"
+						aria-invalid={!!err('min_stock_qty')}
+						aria-describedby="min-stock-help"
+					/>
+					<p
+						id="min-stock-help"
+						class="text-xs {err('min_stock_qty') ? 'text-destructive' : 'text-muted-foreground'}"
+					>
+						{err('min_stock_qty') ?? mf.minStockHelp}
+					</p>
+				</div>
+			</Card.Content>
+		</Card.Root>
 	</div>
 </form>
 
 <StockAdjustDialog bind:open={stockOpen} variant={stockTarget} />
 <StockHistoryDialog bind:open={historyOpen} variant={stockTarget} />
+<VariantUnitsDialog
+	bind:open={unitsOpen}
+	row={form.variants[unitsIndex] ?? null}
+	label={variantLabel(form.variants[unitsIndex]?.options ?? {}) || form.name || mf.variant}
+	{units}
+	locked={form.hasMovements && !!form.variants[unitsIndex]?.id}
+	{errors}
+	index={unitsIndex}
+/>

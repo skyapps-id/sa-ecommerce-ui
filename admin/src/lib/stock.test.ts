@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { signed, stockLevel, stockName } from './stock';
+import {
+	decimalInput,
+	expiryState,
+	formatCost,
+	formatQty,
+	formatSigned,
+	stockLevel,
+	stockName,
+	todayJakarta
+} from './stock';
 
 describe('stock helpers', () => {
-	it('signs changes with a real minus', () => {
-		expect(signed(5)).toBe('+5');
-		expect(signed(-3)).toBe('−3');
-		expect(signed(0)).toBe('0');
+	it('formats decimal-string quantities and costs', () => {
+		expect(formatQty('1234.500')).toBe('1.234,5');
+		expect(formatQty('12', 'en')).toBe('12');
+		expect(formatSigned('-3')).toBe('−3');
+		expect(formatSigned('5')).toBe('+5');
+		expect(formatSigned('0')).toBe('0');
+		expect(formatCost('214285.7143').replace(/\s/g, ' ')).toBe('Rp 214.285,71');
 	});
 
 	it('names a variant after its product', () => {
@@ -13,11 +25,29 @@ describe('stock helpers', () => {
 		expect(stockName('Blender', '')).toBe('Blender');
 	});
 
-	it('places a level against the low threshold', () => {
-		expect(stockLevel(0, 5)).toBe('out');
-		expect(stockLevel(-1, 5)).toBe('out');
-		expect(stockLevel(1, 5)).toBe('low');
-		expect(stockLevel(5, 5)).toBe('low');
-		expect(stockLevel(6, 5)).toBe('ok');
+	it('places a level against the minimum', () => {
+		expect(stockLevel('0', '5')).toBe('out');
+		expect(stockLevel('-1', '5')).toBe('out');
+		expect(stockLevel('5', '5')).toBe('low');
+		expect(stockLevel('6', '5')).toBe('ok');
+		expect(stockLevel('20', '24')).toBe('low');
+	});
+
+	it('tells expired and expiring batches apart', () => {
+		expect(expiryState('2026-12-01', '2026-12-29', 90)).toBe('expired');
+		expect(expiryState('2027-03-29', '2026-12-29', 90)).toBe('soon');
+		expect(expiryState('2027-03-30', '2026-12-29', 90)).toBe('ok');
+		expect(expiryState(null, '2026-12-29', 90)).toBe('ok');
+	});
+
+	it('reads decimals typed either way', () => {
+		expect(decimalInput(' 1,5 ')).toBe('1.5');
+		expect(decimalInput('12')).toBe('12');
+		expect(decimalInput('-1')).toBe('');
+		expect(decimalInput('abc')).toBe('');
+	});
+
+	it('takes the business day in Jakarta', () => {
+		expect(todayJakarta(new Date('2026-12-28T18:00:00Z'))).toBe('2026-12-29');
 	});
 });

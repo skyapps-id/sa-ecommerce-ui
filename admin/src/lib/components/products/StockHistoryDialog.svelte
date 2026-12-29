@@ -8,6 +8,8 @@
 	import { api } from '#lib/api.js';
 	import { formatDateTime } from '#lib/format.js';
 	import type { StockTarget } from '#lib/products.js';
+	import { docHref } from '#lib/stockdocs.js';
+	import { formatCost, formatQty, formatSigned } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
 
@@ -23,20 +25,31 @@
 	const PAGE = 20;
 
 	const history = createInfiniteQuery(() => ({
-		// Under 'products', so a stock adjustment refreshes it too.
-		queryKey: ['products', 'stock-movements', variant?.id],
+		queryKey: ['inventory', 'ledger', 'variant', variant?.id],
 		queryFn: ({ pageParam }) =>
-			api.admin.products.stockMovements(variant!.id, { page: pageParam, limit: PAGE }),
+			api.admin.inventory.ledger({ variant_id: variant!.id, page: pageParam, limit: PAGE }),
 		initialPageParam: 1,
 		getNextPageParam: (last, _all, page) => (last.pagination.has_more ? page + 1 : undefined),
 		enabled: open && !!variant,
 		staleTime: 0
 	}));
 
-	const rows = $derived(history.data?.pages.flatMap((p) => p.list) ?? []);
-	const current = $derived(history.data?.pages[0]?.variant);
-
-	const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+	const rows = $derived(
+		(history.data?.pages.flatMap((p) => p.list) ?? []).map((r) => ({
+			...r,
+			dir: Math.sign(Number(r.qty_base)),
+			href: docHref(r.reference_type, r.reference_id, r.reference_number)
+		}))
+	);
+	const stats = $derived(
+		variant
+			? [
+					[mh.onHand, variant.stockOnHand],
+					[mh.reserved, variant.stockReserved],
+					[mh.available, variant.stockOnHand - variant.stockReserved]
+				]
+			: []
+	);
 </script>
 
 <Dialog.Root bind:open>
@@ -44,14 +57,14 @@
 		<Dialog.Header class="border-b p-5">
 			<Dialog.Title class="pr-8">{mh.title}</Dialog.Title>
 			<Dialog.Description>
-				{variant?.label || m.productForm.variant}{current ? ` · ${current.sku}` : ''}
+				{variant?.label || m.productForm.variant}{variant?.unitCode ? ` · ${variant.unitCode}` : ''}
 			</Dialog.Description>
-			{#if current}
+			{#if stats.length}
 				<dl class="mt-3 grid grid-cols-3 gap-2 text-center">
-					{#each [[mh.onHand, current.stock_on_hand], [mh.reserved, current.stock_reserved], [mh.available, current.stock_on_hand - current.stock_reserved]] as [label, value] (label)}
+					{#each stats as [label, value] (label)}
 						<div class="rounded-lg bg-muted/50 px-2 py-2">
 							<dt class="text-xs text-muted-foreground">{label}</dt>
-							<dd class="text-lg font-semibold tabular-nums">{value}</dd>
+							<dd class="text-lg font-semibold tabular-nums">{formatQty(value, locale.current)}</dd>
 						</div>
 					{/each}
 				</dl>
@@ -76,55 +89,48 @@
 							<span
 								class={cn(
 									'mt-0.5 grid size-8 place-items-center rounded-full',
-									r.delta_on_hand > 0 && 'bg-success/10 text-success-text',
-									r.delta_on_hand < 0 && 'bg-destructive/10 text-destructive',
-									r.delta_on_hand === 0 && 'bg-muted text-muted-foreground'
+									r.dir > 0
+										? 'bg-success/10 text-success-text'
+										: 'bg-destructive/10 text-destructive'
 								)}
 								aria-hidden="true"
 							>
-								{#if r.delta_on_hand > 0}
-									<ArrowUpIcon class="size-4" />
-								{:else if r.delta_on_hand < 0}
-									<ArrowDownIcon class="size-4" />
-								{:else}
-									<span class="size-1.5 rounded-full bg-current"></span>
-								{/if}
+								{#if r.dir > 0}<ArrowUpIcon class="size-4" />{:else}<ArrowDownIcon
+										class="size-4"
+									/>{/if}
 							</span>
 							<div class="min-w-0">
-								<p class="text-sm font-medium">{mh.reasons[r.reason] ?? r.reason}</p>
+								<p class="text-sm font-medium">
+									{mh.types[r.movement_type]}
+									<span class="font-normal text-muted-foreground">· {r.warehouse_name}</span>
+								</p>
 								<p class="mt-0.5 text-xs break-words text-muted-foreground">
-									<time datetime={r.created_at}>
-										{formatDateTime(r.created_at, locale.current)}
+									<time datetime={r.occurred_at}>
+										{formatDateTime(r.occurred_at, locale.current)}
 									</time>
-									{#if r.ref_type === 'order' && r.note}
-										·
-										<span class="sr-only">{mh.order('')}</span>
+									·
+									{#if r.href}
 										<a
-											href="/orders/{encodeURIComponent(r.note)}"
-											class="font-mono whitespace-nowrap text-foreground underline-offset-2 hover:underline"
+											href={r.href}
+											class="font-mono text-foreground underline-offset-2 hover:underline"
 										>
-											{r.note}
+											{r.reference_number}
 										</a>
-									{:else if r.note}
-										· {r.note}
+									{:else}
+										<span class="font-mono">{r.reference_number}</span>
 									{/if}
+									{#if r.batch_code}· {r.batch_code}{/if}
+									{#if r.notes}· {r.notes}{/if}
 								</p>
 							</div>
 							<div class="text-right">
-								<p
-									class={cn(
-										'text-sm font-semibold tabular-nums',
-										r.delta_on_hand === 0 && 'font-normal text-muted-foreground'
-									)}
-								>
-									{#if r.delta_on_hand !== 0}
-										{signed(r.delta_on_hand)}
-									{:else}
-										{mh.reservedDelta(signed(r.delta_reserved))}
-									{/if}
+								<p class="text-sm font-semibold tabular-nums">
+									{formatSigned(r.qty_base, locale.current)}
 								</p>
 								<p class="mt-0.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-									{mh.after(r.on_hand_after, r.reserved_after)}
+									{mh.atCost(formatCost(r.unit_cost, locale.current))} · {mh.balance(
+										formatQty(r.balance_after, locale.current)
+									)}
 								</p>
 							</div>
 						</li>

@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import type { StockRow } from '@sa-ecommerce/api';
+import { docHref, newLine, toLineInput } from './stockdocs';
+
+const row = {
+	variant_id: 'v1',
+	sku: 'UHT-1',
+	product_name: 'Susu UHT',
+	variant_label: '',
+	lot_tracked: true
+} as StockRow;
+const units = [
+	{ id: 'pcs', code: 'PCS', factor: '1' },
+	{ id: 'dus', code: 'DUS', factor: '12' }
+];
+
+describe('stock document lines', () => {
+	it('links ledger references to their documents', () => {
+		expect(docHref('order', 'x', 'SA-1')).toBe('/orders/SA-1');
+		expect(docHref('stock_transfer', 't1', 'TRF-1')).toBe('/stock-transfers/t1');
+		expect(docHref('purchase', 'p', 'P')).toBeNull();
+	});
+
+	it('sends a new batch with cost for incoming adjustment lines', () => {
+		const l = newLine(row, units);
+		Object.assign(l, {
+			unitId: 'dus',
+			qty: '2',
+			cost: '60.000'.replace('.', ''),
+			batchCode: ' B1 ',
+			expiry: '2027-03-31'
+		});
+		expect(toLineInput(l, 'adjustment')).toEqual({
+			variant_id: 'v1',
+			unit_id: 'dus',
+			qty: '2',
+			reason: 'found',
+			unit_cost: '60000',
+			batch_code: 'B1',
+			expiry_date: '2027-03-31'
+		});
+	});
+
+	it('drops cost and new batches where they do not apply', () => {
+		const l = newLine(row, units, 'damage');
+		Object.assign(l, { qty: '1,5', cost: '100', batchCode: 'B9' });
+		expect(toLineInput(l, 'adjustment')).toEqual({
+			variant_id: 'v1',
+			unit_id: 'pcs',
+			qty: '1.5',
+			reason: 'damage'
+		});
+		Object.assign(l, { batchId: 'b1' });
+		expect(toLineInput(l, 'transfer')).toEqual({
+			variant_id: 'v1',
+			unit_id: 'pcs',
+			qty: '1.5',
+			batch_id: 'b1'
+		});
+	});
+});

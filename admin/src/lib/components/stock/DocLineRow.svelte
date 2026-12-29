@@ -1,0 +1,157 @@
+<script lang="ts">
+	import { createQuery } from '@tanstack/svelte-query';
+	import XIcon from '@lucide/svelte/icons/x';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { api } from '#lib/api.js';
+	import { ADD_REASONS, adds, REMOVE_REASONS, type DocLine } from '#lib/stockdocs.js';
+	import { formatDate, formatQty, nativeSelect } from '#lib/stock.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+
+	interface Props {
+		line: DocLine;
+		index: number;
+		kind: 'adjustment' | 'transfer';
+		/** Where existing batches are picked from. */
+		warehouseId: string;
+		errors: Record<string, string>;
+		onremove: () => void;
+	}
+
+	let { line = $bindable(), index, kind, warehouseId, errors, onremove }: Props = $props();
+
+	const m = $derived(t());
+	const md = $derived(m.stockDocs);
+	const ms = $derived(m.stock);
+
+	const incoming = $derived(kind === 'adjustment' && adds(line.reason));
+	const pickBatch = $derived(line.lotTracked && !incoming);
+
+	const batchesQ = createQuery(() => ({
+		queryKey: ['inventory', 'batches', line.variantId],
+		queryFn: () => api.admin.inventory.batches(line.variantId),
+		enabled: pickBatch
+	}));
+	const batches = $derived((batchesQ.data ?? []).filter((b) => b.warehouse_id === warehouseId));
+	const unit = $derived(line.units.find((u) => u.id === line.unitId));
+	const id = $derived(`line-${line.key}`);
+	const err = (field: string) => errors[`lines[${index}].${field}`];
+</script>
+
+<li class="rounded-lg border bg-card p-3">
+	<div class="flex items-start justify-between gap-3">
+		<div class="min-w-0">
+			<p class="font-medium">{line.label}</p>
+			<p class="font-mono text-xs text-muted-foreground">
+				{line.sku}{unit && unit.factor !== '1'
+					? ` · 1 ${unit.code} = ${formatQty(unit.factor, locale.current)} ${line.units[0]?.code}`
+					: ''}
+			</p>
+		</div>
+		<Button
+			type="button"
+			variant="ghost"
+			size="icon-sm"
+			class="text-muted-foreground"
+			aria-label={md.removeLine(line.label)}
+			onclick={onremove}
+		>
+			<XIcon aria-hidden="true" />
+		</Button>
+	</div>
+
+	<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+		{#if kind === 'adjustment'}
+			<div class="col-span-2 space-y-1 sm:col-span-1">
+				<label for="{id}-reason" class="text-xs font-medium text-muted-foreground">
+					{md.reason}
+				</label>
+				<select id="{id}-reason" bind:value={line.reason} class="{nativeSelect} w-full">
+					<optgroup label={ms.addGroup}>
+						{#each ADD_REASONS as r (r)}<option value={r}>{ms.reasons[r]}</option>{/each}
+					</optgroup>
+					<optgroup label={ms.removeGroup}>
+						{#each REMOVE_REASONS as r (r)}<option value={r}>{ms.reasons[r]}</option>{/each}
+					</optgroup>
+				</select>
+			</div>
+		{/if}
+		<div class="space-y-1">
+			<label for="{id}-qty" class="text-xs font-medium text-muted-foreground">{md.qty}</label>
+			<Input
+				id="{id}-qty"
+				inputmode="decimal"
+				bind:value={line.qty}
+				class="font-mono"
+				aria-invalid={!!err('qty')}
+			/>
+		</div>
+		<div class="space-y-1">
+			<label for="{id}-unit" class="text-xs font-medium text-muted-foreground">{md.unit}</label>
+			<select
+				id="{id}-unit"
+				bind:value={line.unitId}
+				class="{nativeSelect} w-full"
+				disabled={line.units.length < 2}
+			>
+				{#each line.units as u (u.id)}<option value={u.id}>{u.code}</option>{/each}
+			</select>
+		</div>
+		{#if incoming}
+			<div class="col-span-2 space-y-1 sm:col-span-1">
+				<label for="{id}-cost" class="text-xs font-medium text-muted-foreground">
+					{md.cost}{unit ? ` (${unit.code})` : ''}
+				</label>
+				<Input
+					id="{id}-cost"
+					inputmode="decimal"
+					bind:value={line.cost}
+					placeholder={md.costHint}
+					class="font-mono"
+					aria-invalid={!!err('unit_cost')}
+				/>
+			</div>
+		{/if}
+	</div>
+
+	{#if line.lotTracked}
+		<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+			{#if incoming}
+				<div class="space-y-1">
+					<label for="{id}-batch" class="text-xs font-medium text-muted-foreground">
+						{md.batchNew}
+					</label>
+					<Input id="{id}-batch" bind:value={line.batchCode} maxlength={64} class="font-mono" />
+				</div>
+				<div class="space-y-1">
+					<label for="{id}-exp" class="text-xs font-medium text-muted-foreground">
+						{md.expiry}
+					</label>
+					<Input id="{id}-exp" type="date" bind:value={line.expiry} />
+				</div>
+			{:else}
+				<div class="col-span-2 space-y-1">
+					<label for="{id}-batch" class="text-xs font-medium text-muted-foreground">
+						{md.batch}
+					</label>
+					<select id="{id}-batch" bind:value={line.batchId} class="{nativeSelect} w-full">
+						<option value="">{md.batchAuto}</option>
+						{#each batches as b (b.id)}
+							<option value={b.id}>
+								{ms.batchOption(
+									b.batch_code,
+									formatDate(b.expiry_date, locale.current),
+									formatQty(b.on_hand, locale.current)
+								)}
+							</option>
+						{/each}
+					</select>
+				</div>
+			{/if}
+		</div>
+	{/if}
+
+	{#each Object.entries(errors).filter(([k]) => k.startsWith(`lines[${index}]`)) as [k, v] (k)}
+		<p class="mt-2 text-xs text-destructive">{v}</p>
+	{/each}
+</li>

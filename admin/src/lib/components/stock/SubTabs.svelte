@@ -1,0 +1,33 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { cn } from '#lib/utils.js';
+
+	interface Props {
+		label: string;
+		tabs: { href: string; label: string }[];
+	}
+
+	let { label, tabs }: Props = $props();
+	const items = $derived(tabs.map((t) => ({ ...t, current: page.url.pathname === t.href })));
+</script>
+
+<nav aria-label={label} class="border-b">
+	<ul class="-mb-px flex gap-4 overflow-x-auto">
+		{#each items as tab (tab.href)}
+			<li>
+				<a
+					href={tab.href}
+					aria-current={tab.current ? 'page' : undefined}
+					class={cn(
+						'inline-flex h-10 items-center border-b-2 px-1 text-sm font-medium whitespace-nowrap transition-colors',
+						tab.current
+							? 'border-primary text-foreground'
+							: 'border-transparent text-muted-foreground hover:text-foreground'
+					)}
+				>
+					{tab.label}
+				</a>
+			</li>
+		{/each}
+	</ul>
+</nav>

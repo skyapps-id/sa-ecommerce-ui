@@ -1,10 +1,12 @@
 import {
 	parseRupiahInput,
+	type CostMethod,
 	type Product,
 	type ProductInput,
 	type ProductStatus
 } from '@sa-ecommerce/api';
 import type { Messages } from './i18n/index';
+import { decimalInput } from './stock';
 
 /** At most 3 options per product (server RFC 0004 §1). */
 export const MAX_OPTIONS = 3;
@@ -28,6 +30,12 @@ export interface VariantRow {
 	weightGram: string;
 	/** Only for new variants; existing stock changes through adjustments. */
 	initialStock: string;
+	/** Cost per base unit of the initial stock; empty means 0. */
+	initialCost: string;
+	/** Base unit; empty for a new variant means PCS. */
+	unitId: string;
+	/** Other units this variant is counted in, e.g. a box of 12. */
+	units: { unitId: string; factor: string }[];
 	isActive: boolean;
 	stockOnHand?: number;
 	stockReserved?: number;
@@ -50,6 +58,12 @@ export interface ProductForm {
 	options: OptionField[];
 	variants: VariantRow[];
 	images: { url: string; alt: string }[];
+	costMethod: CostMethod;
+	lotTracked: boolean;
+	/** Empty uses the store default. */
+	minStock: string;
+	/** Stock has moved: cost method, batch tracking and units are locked. */
+	hasMovements: boolean;
 }
 
 /** "S, M,, s " -> ["S", "M"]: trimmed, empty and case-insensitive duplicates dropped. */
@@ -130,6 +144,9 @@ export function syncVariants(
 			compareAtPrice: '',
 			weightGram: template?.weightGram ?? '',
 			initialStock: '0',
+			initialCost: template?.id ? '' : (template?.initialCost ?? ''),
+			unitId: template?.unitId ?? '',
+			units: template?.units.map((u) => ({ ...u })) ?? [],
 			isActive: true
 		};
 	});
@@ -152,10 +169,17 @@ export function emptyForm(): ProductForm {
 				compareAtPrice: '',
 				weightGram: '',
 				initialStock: '0',
+				initialCost: '',
+				unitId: '',
+				units: [],
 				isActive: true
 			}
 		],
-		images: []
+		images: [],
+		costMethod: 'average',
+		lotTracked: false,
+		minStock: '',
+		hasMovements: false
 	};
 }
 
@@ -181,11 +205,18 @@ export function formFromProduct(p: Product): ProductForm {
 			compareAtPrice: v.compare_at_price ?? '',
 			weightGram: String(v.weight_gram),
 			initialStock: '0',
+			initialCost: '',
+			unitId: v.unit_id,
+			units: v.units.map((u) => ({ unitId: u.unit_id, factor: u.factor })),
 			isActive: v.is_active,
 			stockOnHand: v.stock_on_hand,
 			stockReserved: v.stock_reserved
 		})),
-		images: p.images.map((i) => ({ url: i.url, alt: i.alt }))
+		images: p.images.map((i) => ({ url: i.url, alt: i.alt })),
+		costMethod: p.cost_method,
+		lotTracked: p.is_lot_tracked,
+		minStock: p.min_stock_qty ?? '',
+		hasMovements: p.has_movements
 	};
 }
 
@@ -222,17 +253,28 @@ export function toProductInput(f: ProductForm): ProductInput {
 			compare_at_price: v.compareAtPrice.trim() ? parseRupiahInput(v.compareAtPrice) : null,
 			weight_gram: toInt(v.weightGram),
 			is_active: v.isActive,
-			initial_stock: v.id ? 0 : toInt(v.initialStock)
+			initial_stock: v.id ? 0 : toInt(v.initialStock),
+			initial_cost: !v.id && v.initialCost.trim() ? parseRupiahInput(v.initialCost) : undefined,
+			unit_id: v.unitId || undefined,
+			units: v.units
+				.filter((u) => u.unitId)
+				.map((u) => ({ unit_id: u.unitId, factor: decimalInput(u.factor) || u.factor.trim() }))
 		})),
-		images: f.images.map((i) => ({ url: i.url, alt: i.alt.trim() }))
+		images: f.images.map((i) => ({ url: i.url, alt: i.alt.trim() })),
+		cost_method: f.costMethod,
+		is_lot_tracked: f.lotTracked,
+		min_stock_qty: decimalInput(f.minStock) || null
 	};
 }
 
+/** A variant whose stock a dialog adjusts or shows (online warehouse, base unit). */
 export interface StockTarget {
 	id: string;
 	label: string;
 	stockOnHand: number;
 	stockReserved: number;
+	unitCode?: string;
+	lotTracked?: boolean;
 }
 
 /**

@@ -60,14 +60,15 @@ export type ProductImage = Strict<Schemas['ProductImageResponse']>;
 
 export type ProductVariant = Omit<
 	Strict<Schemas['ProductVariantResponse'], 'compare_at_price'>,
-	'options'
-> & { options: Record<string, string> };
+	'options' | 'units'
+> & { options: Record<string, string>; units: VariantUnit[] };
 
 export type ProductTranslation = Strict<Schemas['ProductTranslationResponse']>;
 export type Product = Omit<
-	Strict<Schemas['ProductResponse']>,
-	'category' | 'status' | 'variants' | 'images' | 'translations'
+	Strict<Schemas['ProductResponse'], 'min_stock_qty'>,
+	'category' | 'status' | 'variants' | 'images' | 'translations' | 'cost_method'
 > & {
+	cost_method: CostMethod;
 	category: CategoryRef;
 	status: ProductStatus;
 	variants: ProductVariant[];
@@ -82,61 +83,138 @@ export type ProductSummary = Omit<
 
 export type ProductInput = Omit<
 	Schemas['ProductRequest'],
-	'status' | 'variants' | 'images' | 'translations'
+	'status' | 'variants' | 'images' | 'translations' | 'cost_method' | 'min_stock_qty'
 > & {
 	status?: ProductStatus;
+	cost_method?: CostMethod;
+	min_stock_qty?: string | null;
 	variants: ProductVariantInput[];
 	images?: Schemas['ProductImageRequest'][];
 	translations?: Translations<Schemas['ProductTranslationRequest']>;
 };
-export type ProductVariantInput = Omit<Schemas['ProductVariantRequest'], 'compare_at_price'> & {
-	compare_at_price?: string | null;
-};
-export type StockAdjustmentInput = Schemas['StockAdjustmentRequest'];
-
-export type StockReason =
-	'initial' | 'adjustment' | 'order_reserve' | 'order_commit' | 'order_release' | 'order_restock';
-/** One ledger row; on_hand_after and reserved_after are the stock right after it. */
-export type StockMovement = Omit<
-	Strict<Schemas['StockMovementResponse'], 'ref_type' | 'ref_id'>,
-	'reason' | 'ref_type'
-> & { reason: StockReason; ref_type: 'order' | null };
-export interface StockMovementList extends ListResult<StockMovement> {
-	variant: Strict<Schemas['StockMovementVariantResponse']>;
-}
-
-// Stock module
-export type StockLevel = 'low' | 'out';
-export type StockSort = 'name' | 'available';
-export type StockItem = Omit<
-	Strict<Schemas['StockItemResponse'], 'image_url'>,
-	'product_status'
+export type ProductVariantInput = Omit<
+	Schemas['ProductVariantRequest'],
+	'compare_at_price' | 'initial_cost'
 > & {
-	product_status: ProductStatus;
+	compare_at_price?: string | null;
+	initial_cost?: string | null;
 };
-export interface StockList extends ListResult<StockItem> {
+export type VariantUnit = Strict<Schemas['VariantUnitResponse']>;
+
+// Stock (server RFC 0010). Quantities and costs are decimal strings; quantities
+// are in the base unit unless a line names its unit.
+
+export type CostMethod = 'average' | 'fifo';
+export type MovementType =
+	| 'receipt'
+	| 'issue'
+	| 'adjustment'
+	| 'return_in'
+	| 'return_out'
+	| 'transfer_in'
+	| 'transfer_out'
+	| 'reversal';
+export type StockLevel = 'low' | 'out';
+export type StockSort = 'name' | 'available' | 'value';
+export type StockRow = Omit<
+	Strict<Schemas['StockRowResponse'], 'image_url' | 'nearest_expiry'>,
+	'product_status' | 'cost_method'
+> & { product_status: ProductStatus; cost_method: CostMethod };
+export interface StockList extends ListResult<StockRow> {
 	counts: Strict<Schemas['StockCountsResponse']>;
-	/** The most available stock that still counts as low. */
-	low_at: number;
+	/** Value of every row matching the search, all pages. */
+	total_value: string;
+	expiry_warning_days: number;
 }
 export interface StockListQuery {
 	search?: string;
+	warehouse_id?: string;
+	category_id?: string;
 	level?: StockLevel;
+	expiring?: boolean;
 	sort?: StockSort;
 	page?: number;
 	limit?: number;
 }
-/** A ledger row of any variant. */
-export type StockLedgerRow = StockMovement & {
-	variant_id: string;
-	sku: string;
-	variant_label: string;
-	product_id: string;
-	product_name: string;
-};
-export interface StockLedgerQuery {
+export type LedgerRow = Omit<
+	Strict<Schemas['LedgerRowResponse'], 'reversal_of_id'>,
+	'movement_type'
+> & { movement_type: MovementType };
+export interface LedgerQuery {
+	variant_id?: string;
+	warehouse_id?: string;
+	type?: MovementType;
 	search?: string;
-	reason?: StockReason;
+	/** Business dates, YYYY-MM-DD. */
+	from?: string;
+	to?: string;
+	page?: number;
+	limit?: number;
+}
+export type BatchRow = Strict<Schemas['BatchRowResponse']>;
+
+export type Warehouse = Strict<Schemas['WarehouseResponse']>;
+export type WarehouseInput = Schemas['WarehouseRequest'];
+export type Unit = Strict<Schemas['UnitResponse']>;
+export type UnitInput = Schemas['UnitRequest'];
+
+export type DocStatus = 'draft' | 'posted' | 'cancelled';
+export type AdjustmentReason = 'opening' | 'found' | 'loss' | 'damage' | 'scrap' | 'expiry';
+export type OpnameScope = 'all' | 'category' | 'items';
+export type DocItem = Strict<Schemas['DocItemResponse'], 'expiry_date'>;
+type DocHeader = { number: string | null; status: DocStatus; posted_at: string | null };
+
+export type StockLineInput = Omit<Schemas['StockLineRequest'], 'reason' | 'batch_id'> & {
+	reason?: AdjustmentReason;
+	batch_id?: string | null;
+};
+export type QuickAdjustInput = Omit<Schemas['QuickAdjustRequest'], 'reason' | 'batch_id'> & {
+	reason: AdjustmentReason;
+	batch_id?: string | null;
+};
+export type AdjustmentInput = Omit<Schemas['AdjustmentRequest'], 'lines'> & {
+	lines: StockLineInput[];
+};
+export type OpnameInput = Omit<Schemas['OpnameRequest'], 'scope'> & { scope: OpnameScope };
+export type OpnameCountInput = { lines?: StockLineInput[]; remove?: string[] };
+export type TransferInput = Omit<Schemas['TransferRequest'], 'lines'> & { lines: StockLineInput[] };
+
+export type AdjustmentLine = Omit<
+	Strict<Schemas['AdjustmentLineResponse'], 'batch_id' | 'unit_cost'>,
+	'reason' | 'item'
+> & { reason: AdjustmentReason; item: DocItem };
+export type StockAdjustment = Omit<
+	Strict<Schemas['AdjustmentResponse'], 'number' | 'posted_at'>,
+	'status' | 'lines'
+> &
+	DocHeader & { lines: AdjustmentLine[] };
+export type OpnameLine = Omit<
+	Strict<Schemas['OpnameLineResponse'], 'batch_id' | 'unit_cost'>,
+	'item'
+> & { item: DocItem };
+export type StockOpname = Omit<
+	Strict<Schemas['OpnameResponse'], 'number' | 'posted_at' | 'category_id'>,
+	'status' | 'scope' | 'lines'
+> &
+	DocHeader & { scope: OpnameScope; lines: OpnameLine[] };
+export type OpnameItem = Strict<Schemas['OpnameItemResponse']>;
+export type TransferLine = Omit<
+	Strict<Schemas['TransferLineResponse'], 'batch_id' | 'unit_cost'>,
+	'item'
+> & { item: DocItem };
+export type StockTransfer = Omit<
+	Strict<Schemas['TransferResponse'], 'number' | 'posted_at'>,
+	'status' | 'lines'
+> &
+	DocHeader & { lines: TransferLine[] };
+export type StockDocSummary = Omit<
+	Strict<Schemas['StockDocSummaryResponse'], 'number' | 'posted_at'>,
+	'status'
+> & { number: string | null; status: DocStatus; posted_at: string | null };
+export interface StockDocQuery {
+	status?: DocStatus;
+	warehouse_id?: string;
+	search?: string;
 	page?: number;
 	limit?: number;
 }

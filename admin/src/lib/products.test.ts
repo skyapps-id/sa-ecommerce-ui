@@ -24,6 +24,9 @@ const row = (options: Record<string, string>, extra: Partial<VariantRow> = {}): 
 	compareAtPrice: '',
 	weightGram: '200',
 	initialStock: '0',
+	initialCost: '',
+	unitId: '',
+	units: [],
 	isActive: true,
 	...extra
 });
@@ -109,6 +112,39 @@ describe('toProductInput', () => {
 		expect(input.variants[1]).toMatchObject({ compare_at_price: '100000', initial_stock: 5 });
 	});
 
+	it('sends stock settings, units and the opening cost of new variants', () => {
+		const f = emptyForm();
+		f.costMethod = 'fifo';
+		f.minStock = ' 2,5 ';
+		f.variants = [
+			row({}, { id: 'v1', initialCost: '9000', unitId: 'pcs' }),
+			row(
+				{},
+				{
+					initialCost: '12.500',
+					units: [
+						{ unitId: 'dus', factor: '12' },
+						{ unitId: '', factor: '' }
+					]
+				}
+			)
+		];
+		const input = toProductInput(f);
+		expect(input).toMatchObject({
+			cost_method: 'fifo',
+			is_lot_tracked: false,
+			min_stock_qty: '2.5'
+		});
+		expect(input.variants[0]).toMatchObject({ unit_id: 'pcs', initial_cost: undefined, units: [] });
+		expect(input.variants[1]).toMatchObject({
+			unit_id: undefined,
+			initial_cost: '12500',
+			units: [{ unit_id: 'dus', factor: '12' }]
+		});
+		f.minStock = '';
+		expect(toProductInput(f).min_stock_qty).toBeNull();
+	});
+
 	it('always sends the English translation, with option names only when given', () => {
 		const f = emptyForm();
 		f.options = [{ name: 'Ukuran', nameEn: ' Size ', values: 'S' }];
@@ -134,9 +170,29 @@ describe('formFromProduct', () => {
 			option_names: ['Ukuran'],
 			translations: { en: { name: 'Tee', slug: 'tee', description: '', option_names: ['Size'] } },
 			images: [],
+			cost_method: 'fifo',
+			is_lot_tracked: true,
+			min_stock_qty: '10',
+			has_movements: true,
 			variants: [
-				{ id: 'a', options: { Ukuran: 'S' }, sku: 'K-S', price: '1', compare_at_price: null },
-				{ id: 'b', options: { Ukuran: 'M' }, sku: 'K-M', price: '2', compare_at_price: '3' }
+				{
+					id: 'a',
+					options: { Ukuran: 'S' },
+					sku: 'K-S',
+					price: '1',
+					compare_at_price: null,
+					unit_id: 'pcs',
+					units: [{ unit_id: 'dus', factor: '12' }]
+				},
+				{
+					id: 'b',
+					options: { Ukuran: 'M' },
+					sku: 'K-M',
+					price: '2',
+					compare_at_price: '3',
+					unit_id: 'pcs',
+					units: []
+				}
 			]
 		} as unknown as Product;
 
@@ -145,6 +201,13 @@ describe('formFromProduct', () => {
 		expect(f.options).toEqual([{ name: 'Ukuran', nameEn: 'Size', values: 'S, M' }]);
 		expect(f.en).toEqual({ name: 'Tee', slug: 'tee', description: '' });
 		expect(f.variants[1]).toMatchObject({ id: 'b', price: '2', compareAtPrice: '3' });
+		expect(f.variants[0].units).toEqual([{ unitId: 'dus', factor: '12' }]);
+		expect(f).toMatchObject({
+			costMethod: 'fifo',
+			lotTracked: true,
+			minStock: '10',
+			hasMovements: true
+		});
 	});
 });
 

@@ -1,0 +1,385 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
+	import { toast } from 'svelte-sonner';
+	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import XIcon from '@lucide/svelte/icons/x';
+	import type {
+		OpnameItem,
+		OpnameLine,
+		StockLineInput,
+		StockOpname,
+		StockRow
+	} from '@sa-ecommerce/api';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import VariantPicker from './VariantPicker.svelte';
+	import OpnameCountRow from './OpnameCountRow.svelte';
+	import { api, errorMessage } from '#lib/api.js';
+	import { formatDateTime } from '#lib/format.js';
+	import { docBadge, formatDate, formatQty, formatSigned, stockName } from '#lib/stock.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { cn } from '#lib/utils.js';
+
+	let { id }: { id: string } = $props();
+
+	const queryClient = useQueryClient();
+	const m = $derived(t());
+	const md = $derived(m.stockDocs);
+	const mo = $derived(m.opnames);
+
+	const key = $derived(['inventory', 'opname', 'one', id]);
+	const docQ = createQuery(() => ({
+		queryKey: key,
+		queryFn: () => api.admin.stockDocs.opnames.get(id)
+	}));
+	const doc = $derived(docQ.data);
+	const draft = $derived(doc?.status === 'draft');
+
+	let searchInput = $state('');
+	let search = $state('');
+	let uncounted = $state(true);
+	$effect(() => {
+		const v = searchInput.trim();
+		const timer = setTimeout(() => (search = v), 300);
+		return () => clearTimeout(timer);
+	});
+
+	const itemsQ = createQuery(() => ({
+		queryKey: ['inventory', 'opname', 'items', id, { search, uncounted }],
+		queryFn: () =>
+			api.admin.stockDocs.opnames.items(id, {
+				search: search || undefined,
+				uncounted: uncounted || undefined
+			}),
+		enabled: draft,
+		placeholderData: keepPreviousData
+	}));
+
+	// Picked by hand (scope "items"): shown on top until counted.
+	let picked = $state<OpnameItem[]>([]);
+	const items = $derived([
+		...picked.filter((p) => !(itemsQ.data ?? []).some((i) => i.variant_id === p.variant_id)),
+		...(itemsQ.data ?? [])
+	]);
+
+	function pick(row: StockRow) {
+		if (items.some((i) => i.variant_id === row.variant_id)) return;
+		picked.unshift({
+			variant_id: row.variant_id,
+			product_name: row.product_name,
+			variant_label: row.variant_label,
+			sku: row.sku,
+			unit_id: '',
+			unit_code: row.unit_code,
+			lot_tracked: row.lot_tracked,
+			on_hand: row.on_hand,
+			counted: false
+		});
+	}
+
+	let busy = $state(false);
+
+	function saved(o: StockOpname) {
+		queryClient.setQueryData(key, o);
+		void queryClient.invalidateQueries({ queryKey: ['inventory', 'opname', 'items', id] });
+		void queryClient.invalidateQueries({ queryKey: ['inventory', 'opnames'] });
+	}
+
+	async function record(line: StockLineInput): Promise<boolean> {
+		busy = true;
+		try {
+			const o = await api.admin.stockDocs.opnames.count(id, { lines: [line] });
+			picked = picked.filter((p) => p.variant_id !== line.variant_id);
+			saved(o);
+			toast.success(mo.recorded);
+			return true;
+		} catch (e) {
+			toast.error(errorMessage(e));
+			return false;
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function removeLine(l: OpnameLine) {
+		busy = true;
+		try {
+			saved(await api.admin.stockDocs.opnames.count(id, { remove: [l.id] }));
+		} catch (e) {
+			toast.error(errorMessage(e));
+		} finally {
+			busy = false;
+		}
+	}
+
+	let postOpen = $state(false);
+	let cancelOpen = $state(false);
+	let deleteOpen = $state(false);
+
+	async function run(action: 'post' | 'cancel' | 'delete') {
+		busy = true;
+		try {
+			if (action === 'delete') {
+				await api.admin.stockDocs.opnames.remove(id);
+				void queryClient.invalidateQueries({ queryKey: ['inventory', 'opnames'] });
+				toast.success(md.deleted);
+				await goto('/stock-opnames');
+				return;
+			}
+			const o =
+				action === 'post'
+					? await api.admin.stockDocs.opnames.post(id)
+					: await api.admin.stockDocs.opnames.cancel(id);
+			saved(o);
+			if (action === 'post') {
+				void queryClient.invalidateQueries({ queryKey: ['inventory'] });
+				void queryClient.invalidateQueries({ queryKey: ['products'] });
+				toast.success(md.posted(o.number ?? ''));
+			} else toast.success(md.cancelled);
+		} catch (e) {
+			toast.error(errorMessage(e));
+		} finally {
+			busy = false;
+			postOpen = cancelOpen = deleteOpen = false;
+		}
+	}
+
+	const title = $derived(doc ? mo.title1(doc.number ?? md.draftNumber) : mo.title);
+	const diffs = $derived((doc?.lines ?? []).filter((l) => Number(l.diff) !== 0).length);
+</script>
+
+<PageHeader {title}>
+	{#snippet actions()}
+		<Button variant="ghost" href="/stock-opnames">
+			<ArrowLeftIcon aria-hidden="true" />{md.back}
+		</Button>
+	{/snippet}
+</PageHeader>
+
+{#if docQ.isPending}
+	<Skeleton class="h-64 w-full" />
+{:else if docQ.isError}
+	<p class="text-destructive">{errorMessage(docQ.error)}</p>
+{:else if doc}
+	<div
+		class="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border bg-card p-4 text-sm shadow-xs"
+	>
+		<Badge variant={docBadge[doc.status]}>{md.status[doc.status]}</Badge>
+		<span>
+			<span class="text-muted-foreground">{md.date}:</span>
+			{formatDate(doc.business_date, locale.current)}
+		</span>
+		<span><span class="text-muted-foreground">{md.warehouse}:</span> {doc.warehouse}</span>
+		<span>
+			<span class="text-muted-foreground">{mo.scope}:</span>
+			{mo.scopes[doc.scope]}{doc.category_name ? ` · ${doc.category_name}` : ''}
+		</span>
+		<span><span class="text-muted-foreground">{md.createdBy}:</span> {doc.created_name}</span>
+		{#if doc.posted_at}
+			<span class="text-muted-foreground">
+				{md.postedBy(doc.posted_name, formatDateTime(doc.posted_at, locale.current))}
+			</span>
+		{/if}
+		{#if doc.notes}<p class="w-full text-muted-foreground">{doc.notes}</p>{/if}
+		{#if draft}
+			<div class="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto">
+				<Button disabled={busy || doc.lines.length === 0} onclick={() => (postOpen = true)}>
+					{md.post}
+				</Button>
+				<Button variant="ghost" disabled={busy} onclick={() => (cancelOpen = true)}>
+					{md.cancelDoc}
+				</Button>
+				<Button
+					variant="ghost"
+					class="text-destructive hover:text-destructive"
+					disabled={busy}
+					onclick={() => (deleteOpen = true)}
+				>
+					{md.deleteDoc}
+				</Button>
+			</div>
+		{/if}
+	</div>
+
+	<div class={cn('grid gap-6', draft && 'xl:grid-cols-2')}>
+		{#if draft}
+			<section class="space-y-3" aria-labelledby="to-count">
+				<h2 id="to-count" class="text-lg font-semibold">{mo.toCount}</h2>
+				<p class="text-sm text-muted-foreground">{mo.systemHint}</p>
+				{#if doc.scope === 'items'}
+					<VariantPicker warehouseId={doc.warehouse_id} onpick={pick} disabled={busy} />
+				{/if}
+				<div class="flex flex-wrap items-center gap-3">
+					<div class="relative w-full sm:max-w-xs">
+						<SearchIcon
+							class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+							aria-hidden="true"
+						/>
+						<Input
+							type="search"
+							bind:value={searchInput}
+							placeholder={m.inventory.searchPlaceholder}
+							aria-label={m.inventory.searchLabel}
+							class="pl-8"
+						/>
+					</div>
+					<label class="flex items-center gap-2 text-sm">
+						<Switch bind:checked={uncounted} />
+						{mo.uncountedOnly}
+					</label>
+				</div>
+				{#if itemsQ.isPending}
+					<Skeleton class="h-32 w-full" />
+				{:else if itemsQ.isError}
+					<p class="text-destructive">{errorMessage(itemsQ.error)}</p>
+				{:else if items.length === 0}
+					<p class="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+						{m.inventory.noMatch}
+					</p>
+				{:else}
+					<ul class="space-y-2">
+						{#each items as item (item.variant_id)}
+							<OpnameCountRow {item} warehouseId={doc.warehouse_id} {busy} onrecord={record} />
+						{/each}
+					</ul>
+					{#if (itemsQ.data?.length ?? 0) >= 200}
+						<p class="text-xs text-muted-foreground">{mo.itemsLimit}</p>
+					{/if}
+				{/if}
+			</section>
+		{/if}
+
+		<section class="space-y-3" aria-labelledby="counted">
+			<h2 id="counted" class="flex items-baseline gap-2 text-lg font-semibold">
+				{mo.countedLines}
+				<span class="text-sm font-normal text-muted-foreground">
+					{mo.countedN(doc.lines.length)}{diffs ? ` · ${diffs} ${mo.diff.toLowerCase()}` : ''}
+				</span>
+			</h2>
+			<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
+				<Table.Root>
+					<Table.Header>
+						<Table.Row>
+							<Table.Head>{md.product}</Table.Head>
+							<Table.Head class="hidden text-right sm:table-cell">{mo.system}</Table.Head>
+							<Table.Head class="text-right">{mo.counted}</Table.Head>
+							<Table.Head class="text-right">{mo.diff}</Table.Head>
+							{#if draft}<Table.Head class="w-0">
+									<span class="sr-only">{m.common.actions}</span>
+								</Table.Head>{/if}
+						</Table.Row>
+					</Table.Header>
+					<Table.Body>
+						{#each doc.lines as l (l.id)}
+							<Table.Row>
+								<Table.Cell class="whitespace-normal">
+									<span class="font-medium">
+										{stockName(l.item.product_name, l.item.variant_label)}
+									</span>
+									<p class="font-mono text-xs text-muted-foreground">
+										{l.item.sku}{l.item.batch_code ? ` · ${l.item.batch_code}` : ''}
+									</p>
+									<p class="text-xs text-muted-foreground sm:hidden">
+										{mo.system}: {formatQty(l.system_qty, locale.current)}
+									</p>
+								</Table.Cell>
+								<Table.Cell class="hidden text-right tabular-nums sm:table-cell">
+									{formatQty(l.system_qty, locale.current)}
+								</Table.Cell>
+								<Table.Cell class="text-right tabular-nums">
+									{formatQty(l.counted_qty, locale.current)}
+									<span class="text-xs text-muted-foreground">{l.item.unit_code}</span>
+								</Table.Cell>
+								<Table.Cell
+									class={cn(
+										'text-right font-semibold tabular-nums',
+										Number(l.diff) > 0 && 'text-success-text',
+										Number(l.diff) < 0 && 'text-destructive'
+									)}
+								>
+									{formatSigned(l.diff, locale.current)}
+								</Table.Cell>
+								{#if draft}
+									<Table.Cell>
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											class="text-muted-foreground"
+											disabled={busy}
+											aria-label={md.removeLine(
+												stockName(l.item.product_name, l.item.variant_label)
+											)}
+											onclick={() => removeLine(l)}
+										>
+											<XIcon aria-hidden="true" />
+										</Button>
+									</Table.Cell>
+								{/if}
+							</Table.Row>
+						{:else}
+							<Table.Row>
+								<Table.Cell colspan={5} class="py-8 text-center text-muted-foreground">
+									{mo.nothingCounted}
+								</Table.Cell>
+							</Table.Row>
+						{/each}
+					</Table.Body>
+				</Table.Root>
+			</div>
+		</section>
+	</div>
+{/if}
+
+{#snippet confirm(
+	open: boolean,
+	setOpen: (v: boolean) => void,
+	title: string,
+	body: string,
+	action: string,
+	which: 'post' | 'cancel' | 'delete'
+)}
+	<AlertDialog.Root {open} onOpenChange={setOpen}>
+		<AlertDialog.Content>
+			<AlertDialog.Header>
+				<AlertDialog.Title>{title}</AlertDialog.Title>
+				<AlertDialog.Description>{body}</AlertDialog.Description>
+			</AlertDialog.Header>
+			<AlertDialog.Footer>
+				<AlertDialog.Cancel disabled={busy}>{m.common.cancel}</AlertDialog.Cancel>
+				<AlertDialog.Action
+					disabled={busy}
+					class={which === 'post' ? '' : 'bg-destructive text-white hover:bg-destructive/90'}
+					onclick={() => run(which)}
+				>
+					{action}
+				</AlertDialog.Action>
+			</AlertDialog.Footer>
+		</AlertDialog.Content>
+	</AlertDialog.Root>
+{/snippet}
+
+{@render confirm(postOpen, (v) => (postOpen = v), md.postTitle, mo.postBody, md.post, 'post')}
+{@render confirm(
+	cancelOpen,
+	(v) => (cancelOpen = v),
+	md.cancelTitle,
+	md.cancelBody,
+	md.cancelDoc,
+	'cancel'
+)}
+{@render confirm(
+	deleteOpen,
+	(v) => (deleteOpen = v),
+	md.deleteTitle,
+	md.deleteBody,
+	md.deleteDoc,
+	'delete'
+)}
