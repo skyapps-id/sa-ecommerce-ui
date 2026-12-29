@@ -5,7 +5,6 @@
 	import ReceiptTextIcon from '@lucide/svelte/icons/receipt-text';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
-	import OrderSteps from '#lib/components/order/OrderSteps.svelte';
 	import OrderStatusIcon from '#lib/components/order/OrderStatusIcon.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -42,10 +41,12 @@
 		cancelled: 'CANCELLED'
 	};
 
-	const isPast = (o: Order) => o.status === 'COMPLETED' || isClosed(o.status);
-	/** Orders still going come first and large; the rest is history. */
-	const active = $derived(data.orders.filter((o) => !isPast(o)));
-	const past = $derived(data.orders.filter(isPast));
+	/** Waiting on the shopper stands out; closed orders step back. */
+	function tone(s: OrderStatus): string {
+		if (s === 'PENDING_PAYMENT') return 'bg-orange-50 text-promo';
+		if (s === 'COMPLETED') return 'bg-emerald-50 text-emerald-700';
+		return isClosed(s) ? 'bg-muted text-muted-foreground' : 'bg-secondary text-primary';
+	}
 
 	function tabHref(tab: OrderTab | null): string {
 		const p = new URLSearchParams();
@@ -60,12 +61,6 @@
 		if (data.q) p.set('q', data.q);
 		p.set('page', String(data.page + 1));
 		return `${listPath}?${p}`;
-	}
-
-	/** Where the order stands, in the words of its own page. */
-	function headline(o: Order): string {
-		const pickup = m.pickupHeadline[o.status as keyof typeof m.pickupHeadline];
-		return (o.is_pickup && pickup) || m.headline[o.status];
 	}
 </script>
 
@@ -149,24 +144,9 @@
 		{/if}
 	</div>
 {:else}
-	{#if active.length > 0}
-		<section class="mt-6" aria-labelledby="sec-active">
-			<h2 id="sec-active" class="text-lg font-semibold">{m.activeTitle}</h2>
-			<ul class="mt-3 space-y-4">
-				{#each active as o (o.order_no)}
-					{@render activeCard(o, o.status === 'PENDING_PAYMENT')}
-				{/each}
-			</ul>
-		</section>
-	{/if}
-	{#if past.length > 0}
-		<section class="mt-8" aria-labelledby="sec-past">
-			<h2 id="sec-past" class="text-lg font-semibold">{m.pastTitle}</h2>
-			<ul class="mt-3 space-y-3">
-				{#each past as o (o.order_no)}{@render pastCard(o)}{/each}
-			</ul>
-		</section>
-	{/if}
+	<ul class="mt-4 space-y-3">
+		{#each data.orders as o (o.order_no)}{@render card(o, o.status === 'PENDING_PAYMENT')}{/each}
+	</ul>
 	{#if data.hasMore}
 		<div class="mt-4 text-center">
 			<Button href={moreHref()} variant="outline" data-sveltekit-noscroll>{m.more}</Button>
@@ -210,66 +190,16 @@
 {/snippet}
 
 <!-- The whole card opens the order. -->
-{#snippet orderLink(o: Order, text: string)}
+{#snippet orderLink(o: Order)}
 	<a
 		href={href(`/account/orders/${o.order_no}`)}
 		class="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
 	>
-		{text}{#if text !== o.order_no}<span class="sr-only"> {o.order_no}</span>{/if}
+		{o.order_no}
 	</a>
 {/snippet}
 
-{#snippet activeCard(o: Order, pending: boolean)}
-	<li
-		class={cn(
-			'group relative rounded-2xl p-4 transition-shadow duration-200 hover:shadow-lg sm:p-6',
-			pending ? 'bg-orange-50' : 'bg-secondary'
-		)}
-	>
-		<div class="flex flex-wrap items-center gap-x-6 gap-y-4">
-			<div class="flex min-w-0 flex-1 basis-72 items-center gap-4 sm:gap-5">
-				{@render photo(o, 'size-24 bg-card sm:size-28')}
-				<div class="min-w-0 text-sm">
-					<h3 class="text-lg leading-snug font-semibold sm:text-xl">
-						{@render orderLink(o, headline(o))}
-					</h3>
-					{#if pending}
-						<p class="font-semibold text-promo">
-							{m.payBefore(formatDateTime(o.expires_at, locale))}
-						</p>
-					{:else if o.cancel_request?.status === 'pending'}
-						<p class="font-semibold text-promo">{m.requestPending}</p>
-					{/if}
-					<div class="mt-2">{@render bought(o)}</div>
-					<p class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-						<span>{o.order_no}</span><span>{formatDate(o.created_at, locale)}</span>
-					</p>
-				</div>
-			</div>
-			<div
-				class="flex items-center justify-between gap-4 max-sm:w-full sm:flex-col sm:items-end sm:gap-3"
-			>
-				<div class="text-sm sm:text-right">
-					<p class="text-muted-foreground">{m.orderTotal}</p>
-					<p class="font-heading text-xl font-semibold tabular-nums">{formatRupiah(o.total)}</p>
-				</div>
-				{#if pending}
-					<!-- The order page has the code to pay with, or asks for a method. -->
-					<Button
-						href={href(`/account/orders/${o.order_no}`)}
-						class="relative z-10"
-						aria-label="{m.pay} {o.order_no}"
-					>
-						{m.pay}
-					</Button>
-				{/if}
-			</div>
-		</div>
-		<OrderSteps order={o} class="mt-6" />
-	</li>
-{/snippet}
-
-{#snippet pastCard(o: Order)}
+{#snippet card(o: Order, pending: boolean)}
 	<li
 		class="group relative flex items-center gap-4 rounded-2xl border bg-card p-3 transition duration-200 hover:border-primary hover:shadow-md sm:gap-5 sm:pr-6"
 	>
@@ -281,24 +211,41 @@
 				{@render bought(o)}
 				<div class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
 					<h3 class="font-sans text-xs font-normal tracking-normal whitespace-nowrap">
-						{@render orderLink(o, o.order_no)}
+						{@render orderLink(o)}
 					</h3>
 					<time datetime={o.created_at}>{formatDate(o.created_at, locale)}</time>
 				</div>
+				{#if pending}
+					<p class="mt-1 font-semibold text-promo">
+						{m.payBefore(formatDateTime(o.expires_at, locale))}
+					</p>
+				{:else if o.cancel_request?.status === 'pending'}
+					<p class="mt-1 font-semibold text-promo">{m.requestPending}</p>
+				{/if}
 			</div>
 			<div
-				class="flex shrink-0 items-center justify-between gap-2 sm:flex-col sm:items-end sm:justify-center"
+				class="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-end sm:justify-center"
 			>
 				<span
 					class={cn(
 						'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold',
-						isClosed(o.status) ? 'bg-muted text-muted-foreground' : 'bg-emerald-50 text-emerald-700'
+						tone(o.status)
 					)}
 				>
 					<OrderStatusIcon status={o.status} pickup={o.is_pickup} class="size-3.5" />
 					{m.status[o.status]}
 				</span>
 				<p class="text-base font-semibold tabular-nums">{formatRupiah(o.total)}</p>
+				{#if pending}
+					<!-- The order page has the code to pay with, or asks for a method. -->
+					<Button
+						href={href(`/account/orders/${o.order_no}`)}
+						class="relative z-10 max-sm:w-full"
+						aria-label="{m.pay} {o.order_no}"
+					>
+						{m.pay}
+					</Button>
+				{/if}
 			</div>
 		</div>
 	</li>

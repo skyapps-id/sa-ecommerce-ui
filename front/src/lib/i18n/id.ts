@@ -364,8 +364,6 @@ export const id = {
 			completed: 'Selesai',
 			cancelled: 'Dibatalkan'
 		},
-		activeTitle: 'Sedang Berjalan',
-		pastTitle: 'Riwayat Belanja',
 		tabsLabel: 'Status pesanan',
 		searchLabel: 'Cari pesanan',
 		searchPlaceholder: 'Cari nomor pesanan atau nama produk',

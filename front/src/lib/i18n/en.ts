@@ -369,8 +369,6 @@ export const en: Messages = {
 			completed: 'Completed',
 			cancelled: 'Cancelled'
 		},
-		activeTitle: 'In Progress',
-		pastTitle: 'Past Orders',
 		tabsLabel: 'Order status',
 		searchLabel: 'Search orders',
 		searchPlaceholder: 'Search by order number or product name',
