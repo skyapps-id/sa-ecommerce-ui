@@ -1,27 +1,11 @@
 import type { Component } from 'svelte';
 import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
-import FolderTreeIcon from '@lucide/svelte/icons/folder-tree';
-import PackageIcon from '@lucide/svelte/icons/package';
 import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
-import UsersIcon from '@lucide/svelte/icons/users';
-import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
-import ZapIcon from '@lucide/svelte/icons/zap';
-import WarehouseIcon from '@lucide/svelte/icons/warehouse';
-import RulerIcon from '@lucide/svelte/icons/ruler';
+import DatabaseIcon from '@lucide/svelte/icons/database';
 import BoxesIcon from '@lucide/svelte/icons/boxes';
-import ClipboardPenIcon from '@lucide/svelte/icons/clipboard-pen';
-import ClipboardCheckIcon from '@lucide/svelte/icons/clipboard-check';
-import ArrowLeftRightIcon from '@lucide/svelte/icons/arrow-left-right';
 import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
-import Undo2Icon from '@lucide/svelte/icons/undo-2';
-import ReceiptIcon from '@lucide/svelte/icons/receipt';
-import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
-import HandshakeIcon from '@lucide/svelte/icons/handshake';
 import WalletIcon from '@lucide/svelte/icons/wallet';
-import TagsIcon from '@lucide/svelte/icons/tags';
-import BanknoteIcon from '@lucide/svelte/icons/banknote';
-import LandmarkIcon from '@lucide/svelte/icons/landmark';
-import ListChecksIcon from '@lucide/svelte/icons/list-checks';
+import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
 import SettingsIcon from '@lucide/svelte/icons/settings';
 import type { Messages } from './i18n/index';
 
@@ -31,72 +15,108 @@ export interface NavItem {
 	href: string;
 	/** Key into the nav messages. */
 	label: NavKey;
-	icon: Component;
 	/** Not built yet: shown so the menu structure is visible, but not clickable. */
 	soon?: boolean;
 }
 
-/** A group without a label shows its items without a heading. */
-export const navGroups: { label?: NavKey; items: NavItem[] }[] = [
-	{ label: 'overview', items: [{ href: '/', label: 'dashboard', icon: LayoutDashboardIcon }] },
+export interface NavLink {
+	href: string;
+	label: NavKey;
+	icon: Component;
+}
+
+export interface NavGroup {
+	label: NavKey;
+	icon: Component;
+	items: NavItem[];
+}
+
+/** Always visible, above the groups. */
+export const homeLink: NavLink = { href: '/', label: 'dashboard', icon: LayoutDashboardIcon };
+
+/** Always visible, at the foot of the sidebar. One page; its sections are tabs. */
+export const settingsLink: NavLink = { href: '/settings', label: 'settings', icon: SettingsIcon };
+
+/** Groups open and close; the daily work comes first. */
+export const navGroups: NavGroup[] = [
+	{
+		label: 'sales',
+		icon: ShoppingBagIcon,
+		items: [
+			{ href: '/orders', label: 'orders' },
+			{ href: '/customers', label: 'customers', soon: true }
+		]
+	},
 	{
 		label: 'masterData',
+		icon: DatabaseIcon,
 		items: [
-			{ href: '/categories', label: 'categories', icon: FolderTreeIcon },
-			{ href: '/products', label: 'products', icon: PackageIcon },
-			{ href: '/warehouses', label: 'warehouses', icon: WarehouseIcon },
-			{ href: '/units', label: 'units', icon: RulerIcon },
-			{ href: '/suppliers', label: 'suppliers', icon: HandshakeIcon },
-			{ href: '/expense-categories', label: 'expenseCategories', icon: TagsIcon }
+			{ href: '/categories', label: 'categories' },
+			{ href: '/products', label: 'products' },
+			{ href: '/warehouses', label: 'warehouses' },
+			{ href: '/units', label: 'units' },
+			{ href: '/suppliers', label: 'suppliers' },
+			{ href: '/expense-categories', label: 'expenseCategories' }
 		]
 	},
 	{
 		label: 'inventory',
+		icon: BoxesIcon,
 		items: [
-			{ href: '/stocks', label: 'stock', icon: BoxesIcon },
-			{ href: '/stock-adjustments', label: 'stockAdjustments', icon: ClipboardPenIcon },
-			{ href: '/stock-opnames', label: 'stockOpnames', icon: ClipboardCheckIcon },
-			{ href: '/stock-transfers', label: 'stockTransfers', icon: ArrowLeftRightIcon }
+			{ href: '/stocks', label: 'stock' },
+			{ href: '/stock-adjustments', label: 'stockAdjustments' },
+			{ href: '/stock-opnames', label: 'stockOpnames' },
+			{ href: '/stock-transfers', label: 'stockTransfers' }
 		]
 	},
 	{
 		label: 'purchasing',
+		icon: ShoppingCartIcon,
 		items: [
-			{ href: '/purchases', label: 'purchases', icon: ShoppingCartIcon },
-			{ href: '/purchase-returns', label: 'purchaseReturns', icon: Undo2Icon },
-			{ href: '/payables', label: 'payables', icon: ReceiptIcon },
-			{ href: '/supplier-payments', label: 'supplierPayments', icon: HandCoinsIcon }
+			{ href: '/purchases', label: 'purchases' },
+			{ href: '/purchase-returns', label: 'purchaseReturns' },
+			{ href: '/payables', label: 'payables' },
+			{ href: '/supplier-payments', label: 'supplierPayments' }
 		]
 	},
 	{
 		label: 'finance',
+		icon: WalletIcon,
 		items: [
-			{ href: '/cash-accounts', label: 'cashAccounts', icon: WalletIcon },
-			{ href: '/cash-transactions', label: 'cashTransactions', icon: BanknoteIcon },
-			{ href: '/payouts', label: 'payouts', icon: LandmarkIcon },
-			{ href: '/bank-reconciliations', label: 'reconciliations', icon: ListChecksIcon }
+			{ href: '/cash-accounts', label: 'cashAccounts' },
+			{ href: '/cash-transactions', label: 'cashTransactions' },
+			{ href: '/payouts', label: 'payouts' },
+			{ href: '/bank-reconciliations', label: 'reconciliations' }
 		]
 	},
 	{
 		label: 'storefront',
+		icon: GalleryHorizontalIcon,
 		items: [
-			{ href: '/banners', label: 'banners', icon: GalleryHorizontalIcon },
-			{ href: '/flash-sales', label: 'flashSales', icon: ZapIcon }
+			{ href: '/banners', label: 'banners' },
+			{ href: '/flash-sales', label: 'flashSales' }
 		]
-	},
-	{
-		label: 'sales',
-		items: [
-			{ href: '/orders', label: 'orders', icon: ShoppingBagIcon },
-			{ href: '/customers', label: 'customers', icon: UsersIcon, soon: true }
-		]
-	},
-	{
-		// One page; its sections are tabs (routes/settings/+layout.svelte).
-		items: [{ href: '/settings', label: 'settings', icon: SettingsIcon }]
 	}
 ];
 
 export function isActive(pathname: string, href: string): boolean {
 	return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
+}
+
+/** The group that holds the current page, if any. */
+export function activeGroup(pathname: string): NavKey | undefined {
+	return navGroups.find((g) => g.items.some((i) => isActive(pathname, i.href)))?.label;
+}
+
+/** The groups left open last time; the first group when nothing valid is stored. */
+export function parseOpenGroups(stored: string | null): NavKey[] {
+	try {
+		const list: unknown = JSON.parse(stored ?? '');
+		if (Array.isArray(list)) {
+			return navGroups.map((g) => g.label).filter((label) => list.includes(label));
+		}
+	} catch {
+		// Nothing stored yet, or not ours.
+	}
+	return [navGroups[0].label];
 }

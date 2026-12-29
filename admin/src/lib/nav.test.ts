@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isActive } from './nav';
+import { activeGroup, isActive, parseOpenGroups } from './nav';
 
 describe('isActive', () => {
 	it.each([
@@ -10,5 +10,28 @@ describe('isActive', () => {
 		['/categories-old', '/categories', false]
 	])('%s under %s is %s', (path, href, want) => {
 		expect(isActive(path, href)).toBe(want);
+	});
+});
+
+describe('activeGroup', () => {
+	it.each([
+		['/purchases/new', 'purchasing'],
+		['/orders', 'sales'],
+		['/', undefined],
+		['/settings/seo', undefined]
+	])('%s is in %s', (path, want) => {
+		expect(activeGroup(path)).toBe(want);
+	});
+});
+
+describe('parseOpenGroups', () => {
+	it.each([
+		[null, ['sales']],
+		['not json', ['sales']],
+		['{}', ['sales']],
+		['[]', []],
+		['["finance","gone","sales"]', ['sales', 'finance']]
+	])('%s gives %j', (stored, want) => {
+		expect(parseOpenGroups(stored)).toEqual(want);
 	});
 });

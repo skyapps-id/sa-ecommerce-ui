@@ -27,6 +27,7 @@ export const id = {
 	layout: {
 		mainMenu: 'Menu utama',
 		openMenu: 'Buka menu',
+		closeMenu: 'Tutup menu',
 		toLight: 'Ganti ke tema terang',
 		toDark: 'Ganti ke tema gelap',
 		language: 'Bahasa'
@@ -45,7 +46,6 @@ export const id = {
 		loadFailed: 'Tidak bisa memeriksa sesi.'
 	},
 	nav: {
-		overview: 'Ringkasan',
 		dashboard: 'Dashboard',
 		categories: 'Kategori',
 		products: 'Produk',
@@ -65,7 +65,7 @@ export const id = {
 		flashSales: 'Flash Sale',
 		settings: 'Pengaturan',
 		purchasing: 'Pembelian',
-		purchases: 'Pembelian',
+		purchases: 'Daftar Pembelian',
 		purchaseReturns: 'Retur Pembelian',
 		payables: 'Hutang Supplier',
 		supplierPayments: 'Pembayaran Hutang',

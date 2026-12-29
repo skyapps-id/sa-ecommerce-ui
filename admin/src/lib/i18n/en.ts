@@ -29,6 +29,7 @@ export const en: Messages = {
 	layout: {
 		mainMenu: 'Main menu',
 		openMenu: 'Open menu',
+		closeMenu: 'Close menu',
 		toLight: 'Switch to light theme',
 		toDark: 'Switch to dark theme',
 		language: 'Language'
@@ -47,7 +48,6 @@ export const en: Messages = {
 		loadFailed: 'Could not check your session.'
 	},
 	nav: {
-		overview: 'Overview',
 		dashboard: 'Dashboard',
 		categories: 'Categories',
 		products: 'Products',
