@@ -162,7 +162,7 @@
 	{#if past.length > 0}
 		<section class="mt-8" aria-labelledby="sec-past">
 			<h2 id="sec-past" class="text-lg font-semibold">{m.pastTitle}</h2>
-			<ul class="mt-3 grid gap-4 lg:grid-cols-2">
+			<ul class="mt-3 space-y-3">
 				{#each past as o (o.order_no)}{@render pastCard(o)}{/each}
 			</ul>
 		</section>
@@ -271,14 +271,24 @@
 
 {#snippet pastCard(o: Order)}
 	<li
-		class="group relative flex gap-4 rounded-2xl border bg-card p-3 transition duration-200 hover:border-primary hover:shadow-md"
+		class="group relative flex items-center gap-4 rounded-2xl border bg-card p-3 transition duration-200 hover:border-primary hover:shadow-md sm:gap-5 sm:pr-6"
 	>
-		{@render photo(
-			o,
-			cn('size-24 bg-muted sm:size-28', isClosed(o.status) && 'opacity-60 grayscale')
-		)}
-		<div class="flex min-w-0 flex-1 flex-col text-sm">
-			<div class="flex items-center justify-between gap-2">
+		{@render photo(o, cn('size-24 bg-muted', isClosed(o.status) && 'opacity-60 grayscale'))}
+		<div
+			class="flex min-w-0 flex-1 flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+		>
+			<div class="min-w-0">
+				{@render bought(o)}
+				<div class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+					<h3 class="font-sans text-xs font-normal tracking-normal whitespace-nowrap">
+						{@render orderLink(o, o.order_no)}
+					</h3>
+					<time datetime={o.created_at}>{formatDate(o.created_at, locale)}</time>
+				</div>
+			</div>
+			<div
+				class="flex shrink-0 items-center justify-between gap-2 sm:flex-col sm:items-end sm:justify-center"
+			>
 				<span
 					class={cn(
 						'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold',
@@ -288,17 +298,6 @@
 					<OrderStatusIcon status={o.status} pickup={o.is_pickup} class="size-3.5" />
 					{m.status[o.status]}
 				</span>
-				<time datetime={o.created_at} class="text-xs text-muted-foreground">
-					{formatDate(o.created_at, locale)}
-				</time>
-			</div>
-			<div class="mt-2">{@render bought(o)}</div>
-			<div class="mt-auto flex items-baseline justify-between gap-2 pt-2">
-				<h3
-					class="font-sans text-xs font-normal tracking-normal whitespace-nowrap text-muted-foreground"
-				>
-					{@render orderLink(o, o.order_no)}
-				</h3>
 				<p class="text-base font-semibold tabular-nums">{formatRupiah(o.total)}</p>
 			</div>
 		</div>
