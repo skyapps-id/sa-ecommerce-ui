@@ -2,6 +2,7 @@
 	import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import BikeIcon from '@lucide/svelte/icons/bike';
+	import ClockIcon from '@lucide/svelte/icons/clock';
 	import FlaskConicalIcon from '@lucide/svelte/icons/flask-conical';
 	import MapPinIcon from '@lucide/svelte/icons/map-pin';
 	import PlusIcon from '@lucide/svelte/icons/plus';
@@ -86,8 +87,11 @@
 
 	/** Field keys of zone i, as the server names them. */
 	const zone = (i: number) => `store_courier.zones[${i}]`;
-	/** Columns of the zones table on wide screens: #, area, fee, ETD, remove. */
-	const zoneCols = 'xl:grid-cols-[1.75rem_minmax(0,1fr)_9rem_9rem_2.25rem]';
+	/**
+	 * Columns of the zones table on wide screens: #, area (2×2 selects), fee over ETD, remove.
+	 * The area column is twice the fee column, so all six fields share one width.
+	 */
+	const zoneCols = 'xl:grid-cols-[1.75rem_minmax(0,2fr)_minmax(0,1fr)_2.25rem]';
 
 	// Compared as the server would receive it, so row keys don't count.
 	const savedInput = $derived(
@@ -320,8 +324,7 @@
 							>
 								<span class="text-center">#</span>
 								<span>{ms.zoneArea}</span>
-								<span>{ms.zonePrice}</span>
-								<span>{ms.zoneEtd}</span>
+								<span>{ms.zonePrice} · {ms.zoneEtd}</span>
 							</div>
 							<ol class="divide-y">
 								{#each form.store.zones as z, i (z.key)}
@@ -341,7 +344,7 @@
 											type="button"
 											variant="ghost"
 											size="icon"
-											class="col-start-3 row-start-1 size-9 justify-self-end text-muted-foreground hover:text-destructive xl:col-start-5 xl:mt-0.5"
+											class="col-start-3 row-start-1 size-9 justify-self-end text-muted-foreground hover:text-destructive xl:col-start-4 xl:mt-0.5"
 											aria-label={ms.removeZone(i + 1)}
 											onclick={() => form?.store.zones.splice(i, 1)}
 										>
@@ -356,8 +359,10 @@
 											/>
 											{@render fieldError(`zone-${z.key}-region`, `${zone(i)}.region_code`)}
 										</div>
-										<div class="col-span-3 grid grid-cols-2 gap-2 xl:contents">
-											<div class="space-y-1.5 xl:col-start-3 xl:row-start-1">
+										<div
+											class="col-span-3 grid grid-cols-2 gap-2 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:grid-cols-1"
+										>
+											<div class="space-y-1.5">
 												<Label
 													for="zone-{z.key}-price"
 													class="text-xs text-muted-foreground xl:sr-only"
@@ -382,20 +387,27 @@
 												</div>
 												{@render fieldError(`zone-${z.key}-price`, `${zone(i)}.price`)}
 											</div>
-											<div class="space-y-1.5 xl:col-start-4 xl:row-start-1">
+											<div class="space-y-1.5">
 												<Label
 													for="zone-{z.key}-etd"
 													class="text-xs text-muted-foreground xl:sr-only"
 												>
 													{ms.zoneEtd}
 												</Label>
-												<Input
-													id="zone-{z.key}-etd"
-													bind:value={z.etd}
-													maxlength={30}
-													placeholder={ms.zoneEtdPlaceholder}
-													aria-invalid={!!err(`${zone(i)}.etd`)}
-												/>
+												<div class="relative">
+													<ClockIcon
+														class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+														aria-hidden="true"
+													/>
+													<Input
+														id="zone-{z.key}-etd"
+														bind:value={z.etd}
+														maxlength={30}
+														placeholder={ms.zoneEtdPlaceholder}
+														class="pl-9"
+														aria-invalid={!!err(`${zone(i)}.etd`)}
+													/>
+												</div>
 												{@render fieldError(`zone-${z.key}-etd`, `${zone(i)}.etd`)}
 											</div>
 										</div>
