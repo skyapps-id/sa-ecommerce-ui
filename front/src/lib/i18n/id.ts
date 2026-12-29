@@ -500,6 +500,23 @@ export const id = {
 			CANCELLED: 'Pesanan dibatalkan'
 		},
 		pickupHeadline: { PROCESSING: 'Pesanan sedang disiapkan', DELIVERED: 'Pesanan sudah diambil' },
+		invoice: {
+			title: 'Invoice',
+			view: 'Lihat invoice',
+			number: 'No. invoice',
+			date: 'Tanggal',
+			print: 'Cetak / simpan PDF',
+			back: 'Kembali ke pesanan',
+			billTo: 'Ditagihkan kepada',
+			shipTo: 'Dikirim ke',
+			pickup: 'Ambil di toko',
+			product: 'Produk',
+			qty: 'Jumlah',
+			price: 'Harga',
+			lineTotal: 'Total',
+			paid: 'Lunas',
+			cancelled: 'Dibatalkan'
+		},
 		progress: 'Progres pesanan',
 		stepDone: 'selesai',
 		steps: {

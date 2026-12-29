@@ -8,6 +8,7 @@
 	import Clock from '@lucide/svelte/icons/clock';
 	import CreditCard from '@lucide/svelte/icons/credit-card';
 	import ImageIcon from '@lucide/svelte/icons/image';
+	import FileText from '@lucide/svelte/icons/file-text';
 	import House from '@lucide/svelte/icons/house';
 	import Info from '@lucide/svelte/icons/info';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
@@ -495,6 +496,7 @@
 				<h2 id="sec-summary" class="text-lg font-semibold">{m.summaryTitle}</h2>
 				<dl class="mt-4 space-y-2.5 text-sm">
 					{@render cost(m.orderNo, order.order_no)}
+					{#if order.invoice}{@render cost(m.invoice.number, order.invoice.number)}{/if}
 					{@render cost(m.paymentMethod, method || m.notPaid)}
 				</dl>
 				<dl class="mt-4 space-y-2.5 border-t border-dashed pt-4 text-sm">
@@ -513,6 +515,15 @@
 						{formatRupiah(order.total)}
 					</dd>
 				</dl>
+				{#if order.invoice}
+					<Button
+						href={href(`/orders/${order.order_no}/invoice`)}
+						variant="outline"
+						class="mt-4 w-full"
+					>
+						<FileText aria-hidden="true" />{m.invoice.view}
+					</Button>
+				{/if}
 			</section>
 
 			<!-- Where it goes, how, and who ordered -->

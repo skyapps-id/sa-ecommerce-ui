@@ -3088,7 +3088,7 @@ export interface paths {
 					cancel_requested?: boolean;
 					/** @description Only this customer's orders */
 					customer_id?: string;
-					/** @description Order number, contact name, email, phone or tracking number */
+					/** @description Order number, contact name, email, phone, tracking or invoice number */
 					q?: string;
 					/** @description Placed on or after this day (YYYY-MM-DD, WIB) */
 					from?: string;
@@ -10195,6 +10195,8 @@ export interface components {
 			expires_at?: string;
 			/** @description History is every status the order has had, oldest first. */
 			history?: components['schemas']['OrderHistoryResponse'][];
+			/** @description Invoice is null until the order is paid, and in lists. */
+			invoice?: components['schemas']['InvoiceResponse'];
 			/** @description IsPickup: the shopper collects the order at the store. */
 			is_pickup?: boolean;
 			items?: components['schemas']['OrderItemResponse'][];
@@ -10911,6 +10913,11 @@ export interface components {
 		ImageUploadResponse: {
 			url?: string;
 		};
+		InvoiceResponse: {
+			issued_at?: string;
+			/** @example INV-2026-00001 */
+			number?: string;
+		};
 		LedgerResponse: {
 			list?: components['schemas']['LedgerRowResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
@@ -11189,6 +11196,8 @@ export interface components {
 			expires_at?: string;
 			/** @description History is every status the order has had, oldest first. */
 			history?: components['schemas']['OrderHistoryResponse'][];
+			/** @description Invoice is null until the order is paid, and in lists. */
+			invoice?: components['schemas']['InvoiceResponse'];
 			/** @description IsPickup: the shopper collects the order at the store. */
 			is_pickup?: boolean;
 			items?: components['schemas']['OrderItemResponse'][];

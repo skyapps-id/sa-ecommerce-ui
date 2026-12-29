@@ -507,6 +507,23 @@ export const en: Messages = {
 			PROCESSING: 'Your order is being prepared',
 			DELIVERED: 'Your order was collected'
 		},
+		invoice: {
+			title: 'Invoice',
+			view: 'View invoice',
+			number: 'Invoice no.',
+			date: 'Date',
+			print: 'Print / save as PDF',
+			back: 'Back to the order',
+			billTo: 'Billed to',
+			shipTo: 'Shipped to',
+			pickup: 'Store pick-up',
+			product: 'Product',
+			qty: 'Qty',
+			price: 'Price',
+			lineTotal: 'Total',
+			paid: 'Paid',
+			cancelled: 'Cancelled'
+		},
 		progress: 'Order progress',
 		stepDone: 'done',
 		steps: {

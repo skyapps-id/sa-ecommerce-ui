@@ -538,6 +538,12 @@
 							<dt class="text-muted-foreground">{m.common.status}</dt>
 							<dd>{order.payment ? mo.payment[order.payment.status] : mo.notPaid}</dd>
 						</div>
+						{#if order.invoice}
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted-foreground">{mo.invoiceNo}</dt>
+								<dd class="font-mono">{order.invoice.number}</dd>
+							</div>
+						{/if}
 						{#if order.payment?.method}
 							<div class="flex justify-between gap-4">
 								<dt class="text-muted-foreground">{mo.method}</dt>

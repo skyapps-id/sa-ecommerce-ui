@@ -30,9 +30,9 @@
 </a>
 
 <div class="flex min-h-dvh flex-col">
-	<SiteHeader />
+	<div class="contents print:hidden"><SiteHeader /></div>
 	<main id="content" class="flex-1">
 		{@render children()}
 	</main>
-	<SiteFooter />
+	<div class="contents print:hidden"><SiteFooter /></div>
 </div>

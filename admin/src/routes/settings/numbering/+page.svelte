@@ -27,6 +27,7 @@
 
 	const groups = $derived(
 		[
+			{ title: m.nav.sales, docs: { SALES_INVOICE: mn.invoice } },
 			{
 				title: m.nav.inventory,
 				docs: {
@@ -140,7 +141,7 @@
 					() => (orderOpen = true)
 				)}
 				{#each groups as g (g.title)}
-					{@render group(g.title)}
+					{#if g.title !== m.nav.sales}{@render group(g.title)}{/if}
 					{#each g.rows as { name, c } (c.doc_type)}
 						{@render row(name, c.format, mn.resets[c.reset_period], c.next_preview, () =>
 							edit(c, name)

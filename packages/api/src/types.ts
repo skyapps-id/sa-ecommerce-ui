@@ -631,6 +631,7 @@ export type CancelRequest = Omit<
 > & {
 	status: 'pending' | 'approved' | 'rejected';
 };
+export type Invoice = Strict<Schemas['InvoiceResponse']>;
 export type Order = Omit<
 	Strict<
 		Schemas['OrderResponse'],
@@ -644,11 +645,21 @@ export type Order = Omit<
 		| 'payment'
 		| 'shipment'
 	>,
-	'status' | 'items' | 'address' | 'payment' | 'history' | 'pickup' | 'shipment' | 'cancel_request'
+	| 'status'
+	| 'items'
+	| 'address'
+	| 'payment'
+	| 'history'
+	| 'pickup'
+	| 'shipment'
+	| 'cancel_request'
+	| 'invoice'
 > & {
 	status: OrderStatus;
 	items: OrderItem[];
 	address: OrderAddress | null;
+	/** Issued when the order is paid; null in lists. */
+	invoice: Invoice | null;
 	payment: OrderPayment | null;
 	shipment: Shipment | null;
 	cancel_request: CancelRequest | null;
