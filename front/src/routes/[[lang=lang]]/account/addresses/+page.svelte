@@ -98,7 +98,7 @@
 			{#if full}
 				<Button disabled class="max-sm:w-full"><Plus aria-hidden="true" />{m.add}</Button>
 			{:else}
-				<Button href="?new" data-sveltekit-noscroll class="max-sm:w-full">
+				<Button href="?new" data-sveltekit-reset={false} class="max-sm:w-full">
 					<Plus aria-hidden="true" />{m.add}
 				</Button>
 			{/if}
@@ -119,7 +119,7 @@
 			</span>
 			<p class="mt-1 font-heading text-lg font-medium">{m.empty}</p>
 			<p class="max-w-xs text-sm text-muted-foreground">{m.emptyHelp}</p>
-			<Button href="?new" data-sveltekit-noscroll class="mt-2">
+			<Button href="?new" data-sveltekit-reset={false} class="mt-2">
 				<Plus aria-hidden="true" />{m.add}
 			</Button>
 		</div>
@@ -203,7 +203,7 @@
 			</div>
 
 			<div class="mt-4 flex flex-wrap items-center gap-2 border-t pt-3 sm:pl-14">
-				<Button href="?edit={a.id}" data-sveltekit-noscroll variant="outline">
+				<Button href="?edit={a.id}" data-sveltekit-reset={false} variant="outline">
 					<Pencil aria-hidden="true" />{m.edit}
 					<span class="sr-only">{a.label}</span>
 				</Button>

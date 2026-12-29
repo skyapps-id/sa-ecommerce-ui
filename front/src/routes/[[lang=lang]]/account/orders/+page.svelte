@@ -96,7 +96,7 @@
 				<a
 					href={tabHref(tab)}
 					aria-current={data.tab === tab ? 'page' : undefined}
-					data-sveltekit-noscroll
+					data-sveltekit-reset={false}
 					class={cn(
 						'flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors',
 						data.tab === tab
@@ -149,7 +149,7 @@
 	</ul>
 	{#if data.hasMore}
 		<div class="mt-4 text-center">
-			<Button href={moreHref()} variant="outline" data-sveltekit-noscroll>{m.more}</Button>
+			<Button href={moreHref()} variant="outline" data-sveltekit-reset={false}>{m.more}</Button>
 		</div>
 	{/if}
 {/if}
