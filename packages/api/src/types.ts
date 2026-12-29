@@ -447,3 +447,21 @@ export type PublicFlashSaleItem = Omit<
 export type PublicFlashSale = Omit<Strict<Schemas['PublicFlashSaleResponse']>, 'items'> & {
 	items: PublicFlashSaleItem[];
 };
+
+// Sales report (admin dashboard)
+export type SalesReportDays = 7 | 30 | 90;
+export type SalesTotals = Strict<Schemas['SalesTotalsResponse']>;
+export type SalesDay = Strict<Schemas['SalesDayResponse']>;
+export type TopProduct = Strict<Schemas['TopProductResponse']>;
+export type SalesReport = Omit<
+	Strict<Schemas['SalesReportResponse']>,
+	'days' | 'today' | 'yesterday' | 'period' | 'previous' | 'daily' | 'top_products'
+> & {
+	days: SalesReportDays;
+	today: SalesTotals;
+	yesterday: SalesTotals;
+	period: SalesTotals;
+	previous: SalesTotals;
+	daily: SalesDay[];
+	top_products: TopProduct[];
+};

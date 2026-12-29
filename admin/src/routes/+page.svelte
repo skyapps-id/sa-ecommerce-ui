@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
+	import ArrowDownRightIcon from '@lucide/svelte/icons/arrow-down-right';
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
+	import ArrowUpRightIcon from '@lucide/svelte/icons/arrow-up-right';
+	import BoxesIcon from '@lucide/svelte/icons/boxes';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import FolderTreeIcon from '@lucide/svelte/icons/folder-tree';
 	import ImageOffIcon from '@lucide/svelte/icons/image-off';
@@ -9,6 +12,9 @@
 	import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import WalletIcon from '@lucide/svelte/icons/wallet';
+	import { formatRupiah, type SalesReportDays } from '@sa-ecommerce/api';
+	import SalesChart from '#lib/components/dashboard/SalesChart.svelte';
+	import { percentChange } from '#lib/dashboard.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -45,6 +51,28 @@
 		queryFn: () => api.admin.orders.list({ limit: 1 })
 	}));
 
+	let days = $state<SalesReportDays>(7);
+	let view = $state<'chart' | 'table'>('chart');
+	const salesQ = createQuery(() => ({
+		queryKey: ['reports', 'sales', days],
+		queryFn: () => api.admin.reports.sales(days),
+		placeholderData: (prev) => prev,
+		refetchInterval: 60_000
+	}));
+	const report = $derived(salesQ.data);
+	const periodChange = $derived(
+		report ? percentChange(report.period.revenue, report.previous.revenue) : null
+	);
+	const dateFormat = $derived(
+		new Intl.DateTimeFormat(locale.current === 'en' ? 'en-GB' : 'id-ID', {
+			weekday: 'short',
+			day: 'numeric',
+			month: 'short',
+			timeZone: 'UTC'
+		})
+	);
+	const newestFirst = $derived(report ? [...report.daily].reverse() : []);
+
 	const draftQ = createQuery(() => ({
 		queryKey: ['products', 'list', { status: 'draft', page: 1, limit: PAGE }],
 		queryFn: () => api.admin.products.list({ status: 'draft', page: 1, limit: PAGE })
@@ -79,24 +107,31 @@
 		}).format(new Date())
 	);
 
-	// Metrics without an API stay "-": no made-up numbers.
-	const metrics = $derived([
-		{
-			label: md.activeProducts,
-			icon: PackageIcon,
-			tone: 'bg-primary/10 text-primary',
-			value: activeCount,
-			loading: activeQ.isPending,
-			note: md.activeNote,
-			href: '/products'
-		},
+	interface Metric {
+		label: string;
+		icon: typeof PackageIcon;
+		tone: string;
+		value: string | null;
+		loading: boolean;
+		note: string;
+		href?: string;
+		/** Grid cell width on small screens. */
+		span?: string;
+		/** A second line of context under the value. */
+		context?: string;
+	}
+
+	const metrics = $derived<Metric[]>([
 		{
 			label: md.salesToday,
+			span: 'col-span-2 sm:col-span-3 xl:col-span-1',
 			icon: WalletIcon,
 			tone: 'bg-chart-2/10 text-chart-2',
-			value: null,
-			loading: false,
-			note: md.availableLater
+			value: report ? formatRupiah(report.today.revenue) : null,
+			loading: salesQ.isPending,
+			note: report ? md.ordersItems(report.today.orders, report.today.items) : '',
+			// Today is still running: a percentage against all of yesterday would mislead.
+			context: report ? md.yesterday(formatRupiah(report.yesterday.revenue)) : undefined
 		},
 		{
 			label: md.newOrders,
@@ -106,6 +141,25 @@
 			loading: ordersQ.isPending,
 			note: md.newOrdersNote,
 			href: '/orders?status=PAID'
+		},
+		{
+			label: md.toShip,
+			icon: BoxesIcon,
+			tone: 'bg-warning/10 text-warning-text',
+			value: ordersQ.data ? String(ordersQ.data.counts.PROCESSING ?? 0) : null,
+			loading: ordersQ.isPending,
+			note: md.toShipNote,
+			href: '/orders?status=PROCESSING'
+		},
+		{
+			label: md.activeProducts,
+			span: 'max-sm:col-span-2',
+			icon: PackageIcon,
+			tone: 'bg-primary/10 text-primary',
+			value: activeCount,
+			loading: activeQ.isPending,
+			note: md.activeNote,
+			href: '/products'
 		}
 	]);
 
@@ -175,10 +229,10 @@
 	</div>
 </div>
 
-<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
 	{#each metrics as metric (metric.label)}
-		<Card.Root class="gap-0 py-5">
-			<Card.Content class="px-5">
+		<Card.Root class={cn('gap-0 py-4 sm:py-5', metric.span)}>
+			<Card.Content class="px-4 sm:px-5">
 				<div class="flex items-start justify-between gap-3">
 					<p class="text-sm font-medium text-muted-foreground">{metric.label}</p>
 					<span class={cn('grid size-9 place-items-center rounded-lg', metric.tone)}>
@@ -190,12 +244,15 @@
 				{:else}
 					<p
 						class={cn(
-							'mt-1 text-3xl font-bold tracking-tight tabular-nums',
+							'mt-1 truncate text-3xl font-bold tracking-tight',
 							metric.value === null && 'text-muted-foreground/60'
 						)}
 					>
 						{metric.value ?? '-'}
 					</p>
+				{/if}
+				{#if metric.context}
+					<p class="mt-2 text-xs text-muted-foreground">{metric.context}</p>
 				{/if}
 				<p class="mt-2 text-xs text-muted-foreground">
 					{#if metric.href}
@@ -213,6 +270,155 @@
 			</Card.Content>
 		</Card.Root>
 	{/each}
+</div>
+
+<div class="grid gap-4 lg:grid-cols-5">
+	<Card.Root class="gap-4 lg:col-span-3">
+		<Card.Header class="flex flex-wrap items-start justify-between gap-3">
+			<div class="min-w-0 flex-1 basis-64">
+				<Card.Title>{md.salesTitle}</Card.Title>
+				<Card.Description>{md.salesText}</Card.Description>
+			</div>
+			<div class="flex flex-wrap gap-2">
+				{@render segmented(
+					md.periodLabel,
+					[7, 30, 90].map((d) => ({ value: d, label: md.days(d) })),
+					days,
+					(v) => (days = v as SalesReportDays)
+				)}
+				{@render segmented(
+					md.viewAs,
+					[
+						{ value: 'chart', label: md.showChart },
+						{ value: 'table', label: md.showTable }
+					],
+					view,
+					(v) => (view = v as 'chart' | 'table')
+				)}
+			</div>
+		</Card.Header>
+		<Card.Content class="space-y-5">
+			{#if salesQ.isError && !report}
+				<div class="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">
+					<p class="text-destructive">{md.salesFailed}</p>
+					<Button variant="outline" size="sm" class="mt-2" onclick={() => salesQ.refetch()}>
+						{m.common.retry}
+					</Button>
+				</div>
+			{:else if !report}
+				<Skeleton class="h-10 w-48" />
+				<Skeleton class="h-60 w-full" />
+			{:else}
+				<div class="flex flex-wrap items-end gap-x-8 gap-y-3">
+					<div>
+						<p class="text-4xl font-bold tracking-tight">{formatRupiah(report.period.revenue)}</p>
+						{@render change(periodChange, md.vsPrevious(report.days), 'mt-1')}
+					</div>
+					<dl class="grid grid-cols-3 gap-4 text-sm max-sm:w-full sm:flex sm:gap-6">
+						<div>
+							<dt class="text-xs whitespace-nowrap text-muted-foreground">{md.orders}</dt>
+							<dd class="font-semibold tabular-nums">{report.period.orders}</dd>
+						</div>
+						<div>
+							<dt class="text-xs whitespace-nowrap text-muted-foreground">{md.avgOrder}</dt>
+							<dd class="font-semibold tabular-nums">
+								{formatRupiah(report.period.average_order)}
+							</dd>
+						</div>
+						<div>
+							<dt class="text-xs whitespace-nowrap text-muted-foreground">{md.itemsSold}</dt>
+							<dd class="font-semibold tabular-nums">{report.period.items}</dd>
+						</div>
+					</dl>
+				</div>
+				<div class={cn('transition-opacity', salesQ.isPlaceholderData && 'opacity-50')}>
+					{#if view === 'chart'}
+						<SalesChart daily={report.daily} />
+					{:else}
+						<div class="max-h-60 overflow-auto rounded-md border">
+							<table class="w-full text-sm">
+								<thead class="sticky top-0 bg-muted text-left text-xs text-muted-foreground">
+									<tr>
+										<th class="px-3 py-2 font-medium">{md.date}</th>
+										<th class="px-3 py-2 text-right font-medium">{md.revenue}</th>
+										<th class="px-3 py-2 text-right font-medium">{md.orders}</th>
+										<th class="px-3 py-2 text-right font-medium">{md.itemsSold}</th>
+									</tr>
+								</thead>
+								<tbody class="divide-y tabular-nums">
+									{#each newestFirst as d (d.date)}
+										<tr class={cn(d.orders === 0 && 'text-muted-foreground')}>
+											<td class="px-3 py-2">
+												{dateFormat.format(new Date(`${d.date}T00:00:00Z`))}
+											</td>
+											<td class="px-3 py-2 text-right">{formatRupiah(d.revenue)}</td>
+											<td class="px-3 py-2 text-right">{d.orders}</td>
+											<td class="px-3 py-2 text-right">{d.items}</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					{/if}
+				</div>
+			{/if}
+		</Card.Content>
+	</Card.Root>
+
+	<Card.Root class="lg:col-span-2">
+		<Card.Header>
+			<Card.Title>{md.topTitle}</Card.Title>
+			<Card.Description>{md.topText(days)}</Card.Description>
+		</Card.Header>
+		<Card.Content>
+			{#if !report}
+				<div class="space-y-3">
+					{#each [0, 1, 2, 3] as i (i)}<Skeleton class="h-12 w-full" />{/each}
+				</div>
+			{:else if report.top_products.length === 0}
+				<div class="flex flex-col items-center rounded-lg border border-dashed py-10 text-center">
+					<ShoppingBagIcon class="size-6 text-muted-foreground" aria-hidden="true" />
+					<p class="mt-2 text-sm text-muted-foreground">{md.topNone}</p>
+				</div>
+			{:else}
+				<ol class="divide-y">
+					{#each report.top_products as p, i (p.product_id)}
+						<li>
+							<a
+								href="/products/{p.product_id}"
+								class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/60"
+							>
+								<span
+									class="w-4 shrink-0 text-center text-sm font-semibold text-muted-foreground tabular-nums"
+								>
+									{i + 1}
+								</span>
+								{#if p.image_url}
+									<img
+										src={p.image_url}
+										alt=""
+										class="size-10 shrink-0 rounded-md bg-white object-cover ring-1 ring-border"
+										loading="lazy"
+									/>
+								{:else}
+									<span class="grid size-10 shrink-0 place-items-center rounded-md bg-muted">
+										<ImageOffIcon class="size-4 text-muted-foreground" aria-hidden="true" />
+									</span>
+								{/if}
+								<span class="min-w-0 flex-1">
+									<span class="block truncate font-medium">{p.name}</span>
+									<span class="block text-xs text-muted-foreground tabular-nums">
+										{formatRupiah(p.revenue)}
+									</span>
+								</span>
+								<Badge variant="secondary" class="tabular-nums">{md.sold(p.quantity)}</Badge>
+							</a>
+						</li>
+					{/each}
+				</ol>
+			{/if}
+		</Card.Content>
+	</Card.Root>
 </div>
 
 <div class="grid gap-4 lg:grid-cols-5">
@@ -371,3 +577,52 @@
 		</Card.Root>
 	{/if}
 </div>
+
+{#snippet change(pct: number | null, against: string, cls: string)}
+	<p class={cn('flex items-center gap-1 text-xs', cls)}>
+		{#if pct === null}
+			<span class="text-muted-foreground">{md.noCompare}</span>
+		{:else}
+			<span
+				class={cn(
+					'inline-flex items-center gap-0.5 font-semibold tabular-nums',
+					pct > 0 && 'text-success-text',
+					pct < 0 && 'text-destructive',
+					pct === 0 && 'text-muted-foreground'
+				)}
+			>
+				{#if pct > 0}
+					<ArrowUpRightIcon class="size-3.5" aria-hidden="true" />+{pct}%
+				{:else if pct < 0}
+					<ArrowDownRightIcon class="size-3.5" aria-hidden="true" />{pct}%
+				{:else}
+					0%
+				{/if}
+			</span>
+			<span class="text-muted-foreground">{against}</span>
+		{/if}
+	</p>
+{/snippet}
+
+{#snippet segmented(
+	label: string,
+	options: { value: string | number; label: string }[],
+	current: string | number,
+	onpick: (v: string | number) => void
+)}
+	<div role="group" aria-label={label} class="inline-flex rounded-lg border bg-muted/50 p-0.5">
+		{#each options as o (o.value)}
+			<button
+				type="button"
+				aria-pressed={current === o.value}
+				class={cn(
+					'h-8 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
+					current === o.value && 'bg-background text-foreground shadow-sm'
+				)}
+				onclick={() => onpick(o.value)}
+			>
+				{o.label}
+			</button>
+		{/each}
+	</div>
+{/snippet}

@@ -2171,6 +2171,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/reports/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sales report (admin dashboard)
+         * @description Sales over the last days, today included. An order counts on the day it was paid (WIB) while it is paid and not cancelled; revenue is what shoppers paid, shipping included.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Period in days (default 7) */
+                    days?: 7 | 30 | 90;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["SalesReportResponse"];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED: days */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/settings/shipping": {
         parameters: {
             query?: never;
@@ -4668,6 +4721,49 @@ export interface components {
             password: string;
             phone?: string;
         };
+        SalesDayResponse: {
+            /**
+             * @description Date is the day in WIB.
+             * @example 2026-12-29
+             */
+            date?: string;
+            /** @example 4 */
+            items?: number;
+            /** @example 3 */
+            orders?: number;
+            /** @example 350000 */
+            revenue?: string;
+        };
+        SalesReportResponse: {
+            daily?: components["schemas"]["SalesDayResponse"][];
+            /**
+             * @example 7
+             * @enum {integer}
+             */
+            days?: 7 | 30 | 90;
+            /** @description From and To bound the period, [from, to), midnight WIB. */
+            from?: string;
+            period?: components["schemas"]["SalesTotalsResponse"];
+            /** @description Previous is the same number of days just before the period. */
+            previous?: components["schemas"]["SalesTotalsResponse"];
+            to?: string;
+            today?: components["schemas"]["SalesTotalsResponse"];
+            top_products?: components["schemas"]["TopProductResponse"][];
+            yesterday?: components["schemas"]["SalesTotalsResponse"];
+        };
+        SalesTotalsResponse: {
+            /**
+             * @description AverageOrder is revenue per order, whole rupiah.
+             * @example 104167
+             */
+            average_order?: string;
+            /** @example 18 */
+            items?: number;
+            /** @example 12 */
+            orders?: number;
+            /** @example 1250000 */
+            revenue?: string;
+        };
         ShipOrderRequest: {
             note?: string;
             /**
@@ -4801,6 +4897,18 @@ export interface components {
         };
         SuccessResponse: {
             data?: unknown;
+        };
+        TopProductResponse: {
+            image_url?: string;
+            /** @example Bola Basket */
+            name?: string;
+            product_id?: string;
+            /** @example 7 */
+            quantity?: number;
+            /** @example 903000 */
+            revenue?: string;
+            /** @example bola-basket */
+            slug?: string;
         };
         UpdateTrackingRequest: {
             tracking_no?: string;
