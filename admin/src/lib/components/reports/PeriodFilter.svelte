@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { periodRange } from '#lib/finance.js';
@@ -6,6 +7,9 @@
 	import { validPeriod } from '#lib/reports.js';
 	import { formatDate, nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+
+	/** More filters of one report, in the same row. */
+	let { children }: { children?: Snippet } = $props();
 
 	const KINDS: ReportPeriodKind[] = ['today', 'week', 'month', 'lastMonth', 'year', 'custom'];
 	const m = $derived(t());
@@ -59,6 +63,7 @@
 			{/if}
 		</p>
 	{/if}
+	{@render children?.()}
 </div>
 {#if !validPeriod(reportPeriod)}
 	<p role="alert" class="text-sm text-destructive">{m.reports.badPeriod}</p>

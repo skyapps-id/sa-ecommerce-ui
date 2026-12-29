@@ -7,6 +7,7 @@
 	import { api } from '#lib/api.js';
 	import { formatRupiah } from '#lib/format.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
+	import { providerName } from '#lib/finance.js';
 	import { percentOf, validPeriod } from '#lib/reports.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
@@ -21,15 +22,8 @@
 		enabled: validPeriod(range),
 		placeholderData: keepPreviousData
 	}));
-	const waitingQ = createQuery(() => ({
-		queryKey: ['finance', 'outstanding'],
-		queryFn: () => api.admin.finance.payouts.outstanding()
-	}));
 	const r = $derived(q.data);
 	const rows = $derived(r?.channels ?? []);
-	const waiting = $derived(
-		waitingQ.data && String(waitingQ.data.reduce((s, c) => s + Number(c.amount), 0))
-	);
 	const rate = $derived(r && percentOf(r.fee, r.gross, locale.current));
 	const shown = (v: string | undefined) => (q.isError ? '-' : v);
 </script>
@@ -41,15 +35,16 @@
 	aria-busy={q.isFetching}
 >
 	<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-		<ReportStat label={mg.gross} value={shown(r && formatRupiah(r.gross))} />
+		<ReportStat label={mg.received} value={shown(r && formatRupiah(r.received))}>
+			<a href="/reports/payments" class="font-medium text-primary hover:underline">{mg.details}</a>
+		</ReportStat>
+		<ReportStat label={mg.gross} value={shown(r && formatRupiah(r.gross))}>
+			{#if r}{mg.net}: {formatRupiah(r.net)}{/if}
+		</ReportStat>
 		<ReportStat label={mg.fee} value={shown(r && formatRupiah(r.fee))}>
 			{#if rate}{mg.rate(rate)}{/if}
 		</ReportStat>
-		<ReportStat label={mg.net} value={shown(r && formatRupiah(r.net))} />
-		<ReportStat
-			label={mg.waiting}
-			value={waitingQ.isError ? '-' : waiting === undefined ? undefined : formatRupiah(waiting)}
-		>
+		<ReportStat label={mg.waiting} value={shown(r && formatRupiah(r.waiting))}>
 			<a href="/payouts" class="font-medium text-primary hover:underline">{mg.payouts}</a>
 		</ReportStat>
 	</div>
@@ -58,40 +53,50 @@
 		<Table.Root>
 			<Table.Header>
 				<Table.Row>
-					<Table.Head>{mg.channel}</Table.Head>
-					<Table.Head class="hidden text-right md:table-cell">{mg.payments}</Table.Head>
-					<Table.Head class="hidden text-right md:table-cell">{mg.gross}</Table.Head>
-					<Table.Head class="text-right">{mg.fee}</Table.Head>
-					<Table.Head class="hidden text-right md:table-cell">{mg.percent}</Table.Head>
-					<Table.Head class="hidden text-right md:table-cell">{mg.net}</Table.Head>
+					<Table.Head>{mg.source}</Table.Head>
+					<Table.Head class="hidden md:table-cell">{mg.channel}</Table.Head>
+					<Table.Head class="text-right">{mg.received}</Table.Head>
+					<Table.Head class="hidden text-right md:table-cell">{mg.paidOut}</Table.Head>
+					<Table.Head class="hidden text-right md:table-cell">{mg.fee}</Table.Head>
+					<Table.Head class="hidden text-right lg:table-cell">{mg.net}</Table.Head>
+					<Table.Head class="hidden text-right md:table-cell">{mg.waitingShort}</Table.Head>
 				</Table.Row>
 			</Table.Header>
 			<Table.Body>
 				{#if rows.length === 0}
-					<TableState cols={6} pending={q.isPending} error={q.error} empty={mg.empty} />
+					<TableState cols={7} pending={q.isPending} error={q.error} empty={mg.empty} />
 				{/if}
 				{#each rows as c (c.channel_id)}
 					<Table.Row>
-						<Table.Cell class="whitespace-normal">
-							<span class="font-medium">{c.channel}</span>
-							<p class="text-xs text-muted-foreground md:hidden">
-								{mg.paymentsN(c.payments)} · {formatRupiah(c.gross)}
+						<Table.Cell class="align-top whitespace-normal">
+							<span class="font-medium">{providerName(c.provider)}</span>
+							<div class="text-xs text-muted-foreground md:hidden">
+								<p>{c.channel}</p>
+								<p>{mg.paidOut}: {formatRupiah(c.gross)}</p>
+								<p>{mg.fee}: {formatRupiah(c.fee)}</p>
+								<p>{mg.waitingShort}: {formatRupiah(c.waiting)}</p>
+							</div>
+						</Table.Cell>
+						<Table.Cell class="hidden align-top md:table-cell">{c.channel}</Table.Cell>
+						<Table.Cell class="text-right align-top tabular-nums">
+							<span class="font-medium">{formatRupiah(c.received_amount)}</span>
+							<p class="text-xs text-muted-foreground">{mg.paymentsN(c.received)}</p>
+						</Table.Cell>
+						<Table.Cell class="hidden text-right align-top tabular-nums md:table-cell">
+							{formatRupiah(c.gross)}
+							<p class="text-xs text-muted-foreground">{mg.paymentsN(c.payments)}</p>
+						</Table.Cell>
+						<Table.Cell class="hidden text-right align-top tabular-nums md:table-cell">
+							{formatRupiah(c.fee)}
+							<p class="text-xs text-muted-foreground">
+								{percentOf(c.fee, c.gross, locale.current) ?? '0'}%
 							</p>
 						</Table.Cell>
-						<Table.Cell class="hidden text-right tabular-nums md:table-cell">
-							{c.payments}
-						</Table.Cell>
-						<Table.Cell class="hidden text-right tabular-nums md:table-cell">
-							{formatRupiah(c.gross)}
-						</Table.Cell>
-						<Table.Cell class="text-right font-medium tabular-nums">
-							{formatRupiah(c.fee)}
-						</Table.Cell>
-						<Table.Cell class="hidden text-right tabular-nums md:table-cell">
-							{percentOf(c.fee, c.gross, locale.current) ?? '0'}%
-						</Table.Cell>
-						<Table.Cell class="hidden text-right tabular-nums md:table-cell">
+						<Table.Cell class="hidden text-right align-top tabular-nums lg:table-cell">
 							{formatRupiah(c.net)}
+						</Table.Cell>
+						<Table.Cell class="hidden text-right align-top tabular-nums md:table-cell">
+							{formatRupiah(c.waiting)}
 						</Table.Cell>
 					</Table.Row>
 				{/each}

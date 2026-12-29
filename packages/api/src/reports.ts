@@ -4,10 +4,12 @@ import type {
 	PayableAgingReport,
 	ProfitReport,
 	PurchaseReport,
+	ReportGroup,
 	ReportPeriod,
 	SalesReport,
 	SalesReportDays,
-	StockValueReport
+	StockValueReport,
+	TableReport
 } from './types';
 
 export function adminReportsApi(request: Request) {
@@ -22,6 +24,9 @@ export function adminReportsApi(request: Request) {
 			request<PurchaseReport>('/v1/admin/reports/purchases', { query: { ...query } }),
 		gatewayFees: (query: ReportPeriod) =>
 			request<GatewayFeeReport>('/v1/admin/reports/gateway-fees', { query: { ...query } }),
+		/** A report that is one table, by code; see the server's RFC 0014 §6. */
+		table: (code: string, query: ReportPeriod & { group?: ReportGroup; page?: number }) =>
+			request<TableReport>(`/v1/admin/reports/tables/${code}`, { query: { ...query } }),
 		/** As of now. */
 		stockValue: () => request<StockValueReport>('/v1/admin/reports/stock-value'),
 		/** As of today. */

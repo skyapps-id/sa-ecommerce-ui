@@ -4968,6 +4968,77 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/reports/tables/{code}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * A report that is one table
+		 * @description Codes: sales-summary, sales-transactions, sales-by-product, sales-by-category, sales-by-hour, sales-by-method, sales-by-courier, sales-by-region, sales-flash, sales-cancelled, top-customers, payments, cash-book, cash-flow, expenses, tax-vat, stock-low, stock-movements, stock-slow, stock-expiry, stock-opname, purchases-by-product (RFC 0014 §6).
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description First date, yyyy-mm-dd (default: the 1st of this month) */
+					from?: string;
+					/** @description Last date, yyyy-mm-dd (default today); at most 366 days */
+					to?: string;
+					/** @description Only for grouped reports */
+					group?: 'day' | 'week' | 'month';
+					/** @description Page, from 1 */
+					page?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Report code */
+					code: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TableReportResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: from, to, group */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/settings/seo': {
 		parameters: {
 			query?: never;
@@ -9680,6 +9751,23 @@ export interface components {
 			 * @example 12
 			 */
 			payments?: number;
+			/**
+			 * @description Provider is the gateway the money comes from.
+			 * @example doku
+			 */
+			provider?: string;
+			/**
+			 * @description Received is the payments shoppers made in the period, paid out or not.
+			 * @example 15
+			 */
+			received?: number;
+			/** @example 1800000 */
+			received_amount?: string;
+			/**
+			 * @description Waiting is what the gateway still holds now.
+			 * @example 300000
+			 */
+			waiting?: string;
 		};
 		CheckoutAddressRequest: {
 			address_line: string;
@@ -9959,6 +10047,16 @@ export interface components {
 			/** @example 1489500 */
 			net?: string;
 			period?: components['schemas']['PeriodResponse'];
+			/**
+			 * @description Received is what shoppers paid in the period, paid out or not.
+			 * @example 1800000
+			 */
+			received?: string;
+			/**
+			 * @description Waiting is what the gateways still hold now.
+			 * @example 300000
+			 */
+			waiting?: string;
 		};
 		HasMorePaginationMeta: {
 			has_more?: boolean;
@@ -11082,6 +11180,27 @@ export interface components {
 			password: string;
 			phone?: string;
 		};
+		ReportColumnResponse: {
+			/** @example total */
+			key?: string;
+			/**
+			 * @description Type tells how to show the values; they are always sent as text.
+			 * @enum {string}
+			 */
+			type?:
+				| 'text'
+				| 'date'
+				| 'datetime'
+				| 'period'
+				| 'int'
+				| 'qty'
+				| 'money'
+				| 'order'
+				| 'status'
+				| 'provider'
+				| 'payout'
+				| 'cash_kind';
+		};
 		SalesDayResponse: {
 			/**
 			 * @description Date is the day in WIB.
@@ -11545,6 +11664,26 @@ export interface components {
 			payment_term_days?: number;
 			phone?: string;
 			tax_id?: string;
+		};
+		TableReportResponse: {
+			/** @example sales-by-product */
+			code?: string;
+			columns?: components['schemas']['ReportColumnResponse'][];
+			/** @enum {string} */
+			group?: 'day' | 'week' | 'month';
+			/** @description Grouped: the group parameter applies. */
+			grouped?: boolean;
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+			period?: components['schemas']['PeriodResponse'];
+			rows?: {
+				[key: string]: string;
+			}[];
+			/** @description Snapshot: as of now, so the period does not matter. */
+			snapshot?: boolean;
+			/** @description Totals are over every page; only for columns that add up. */
+			totals?: {
+				[key: string]: string;
+			};
 		};
 		TaxSettingsRequest: {
 			/** @example 11 */

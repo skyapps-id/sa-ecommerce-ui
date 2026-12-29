@@ -82,7 +82,13 @@ export const id = {
 		title: 'Laporan',
 		description: 'Pilih laporan yang mau dilihat.',
 		back: 'Kembali ke daftar laporan',
-		groups: { finance: 'Keuangan', goods: 'Stok & Pembelian' },
+		groups: {
+			sales: 'Penjualan',
+			finance: 'Keuangan',
+			goods: 'Stok',
+			purchases: 'Pembelian',
+			customers: 'Pelanggan'
+		},
 		period: 'Periode',
 		badPeriod: 'Isi tanggal awal dan akhir, paling lama 366 hari.',
 		now: 'Sekarang',
@@ -91,6 +97,181 @@ export const id = {
 		noData: 'Belum ada data di periode ini.',
 		total: 'Total',
 		share: (percent: string) => `${percent}% dari total`,
+		groupBy: 'Kelompokkan',
+		groupings: { day: 'Per hari', week: 'Per minggu', month: 'Per bulan' },
+		weekOf: (date: string) => `Minggu ${date}`,
+		snapshot: 'Keadaan saat ini.',
+		payoutStates: { waiting: 'Belum cair', paid_out: 'Sudah cair', direct: 'Langsung' } as Record<
+			string,
+			string
+		>,
+		tables: {
+			'sales-summary': {
+				title: 'Ringkasan Penjualan',
+				description: 'Pesanan, barang terjual, dan laba kotor per hari, minggu, atau bulan.'
+			},
+			'sales-transactions': {
+				title: 'Daftar Transaksi',
+				description: 'Setiap pesanan yang sudah dibayar, dengan diskon dan ongkirnya.'
+			},
+			'sales-by-product': {
+				title: 'Penjualan per Produk',
+				description: 'Produk yang terjual, nilai penjualan, HPP, dan laba kotornya.'
+			},
+			'sales-by-category': {
+				title: 'Penjualan per Kategori',
+				description: 'Nilai penjualan dan laba kotor tiap kategori.'
+			},
+			'sales-by-hour': {
+				title: 'Jam Ramai',
+				description: 'Jam berapa pesanan paling banyak dibayar.'
+			},
+			'sales-by-method': {
+				title: 'Penjualan per Metode Bayar',
+				description: 'Uang dari pembeli per payment gateway dan metode, dikurangi refund.'
+			},
+			'sales-by-courier': {
+				title: 'Penjualan per Kurir',
+				description: 'Jumlah pesanan dan ongkir tiap kurir dan layanan.'
+			},
+			'sales-by-region': {
+				title: 'Penjualan per Wilayah',
+				description: 'Pesanan menurut provinsi dan kota tujuan.'
+			},
+			'sales-flash': {
+				title: 'Penjualan Flash Sale',
+				description: 'Barang yang terjual lewat flash sale dan laba kotornya.'
+			},
+			'sales-cancelled': {
+				title: 'Pesanan Dibatalkan',
+				description:
+					'Pesanan yang batal setelah dibayar, alasannya, dan uang yang sudah dikembalikan.'
+			},
+			'top-customers': {
+				title: 'Pelanggan Teratas',
+				description: 'Pelanggan dengan belanja terbesar.'
+			},
+			payments: {
+				title: 'Rincian Pembayaran',
+				description: 'Setiap pembayaran: dari gateway mana, metode apa, dan sudah cair atau belum.'
+			},
+			'cash-book': {
+				title: 'Buku Kas',
+				description: 'Semua uang masuk dan keluar dari semua akun kas & bank.'
+			},
+			'cash-flow': {
+				title: 'Arus Kas',
+				description: 'Uang masuk dan keluar menurut jenisnya. Transfer antar akun tidak dihitung.'
+			},
+			expenses: {
+				title: 'Biaya per Kategori',
+				description: 'Total biaya toko tiap kategori, termasuk potongan payment gateway.'
+			},
+			'tax-vat': {
+				title: 'PPN Masukan & Keluaran',
+				description:
+					'PPN penjualan dikurangi PPN pembelian per bulan. PPN penjualan hanya dihitung kalau toko PKP.'
+			},
+			'stock-low': {
+				title: 'Stok Menipis',
+				description: 'Produk aktif yang habis atau sudah mencapai batas minimum.'
+			},
+			'stock-movements': {
+				title: 'Mutasi Stok',
+				description: 'Stok awal, masuk, keluar, dan stok akhir tiap barang.'
+			},
+			'stock-slow': {
+				title: 'Barang Tidak Laku',
+				description: 'Barang yang ada stoknya tapi tidak terjual selama periode ini.'
+			},
+			'stock-expiry': {
+				title: 'Mendekati Kedaluwarsa',
+				description: 'Batch yang sudah lewat atau akan kedaluwarsa dalam 90 hari.'
+			},
+			'stock-opname': {
+				title: 'Hasil Stok Opname',
+				description: 'Barang yang jumlahnya berbeda saat dihitung, dan nilai selisihnya.'
+			},
+			'purchases-by-product': {
+				title: 'Pembelian per Produk',
+				description: 'Barang yang dibeli, yang diretur, dan rata-rata HPP-nya.'
+			}
+		},
+		columns: {
+			period: 'Periode',
+			month: 'Bulan',
+			orders: 'Pesanan',
+			items: 'Terjual',
+			goods: 'Barang',
+			discount: 'Diskon',
+			shipping: 'Ongkir',
+			total: 'Total',
+			cogs: 'HPP',
+			gross_profit: 'Laba kotor',
+			order_no: 'No. pesanan',
+			paid_at: 'Dibayar',
+			customer: 'Pelanggan',
+			status: 'Status',
+			product: 'Produk',
+			sku: 'SKU',
+			sales: 'Penjualan',
+			category: 'Kategori',
+			parent: 'Induk kategori',
+			hour: 'Jam',
+			provider: 'Sumber',
+			method: 'Metode',
+			payments: 'Pembayaran',
+			amount: 'Nilai',
+			refunds: 'Refund',
+			courier: 'Kurir',
+			service: 'Layanan',
+			province: 'Provinsi',
+			city: 'Kota',
+			flash_sale: 'Flash sale',
+			cancelled_at: 'Dibatalkan',
+			reason: 'Alasan',
+			refunded: 'Dikembalikan',
+			email: 'Email',
+			last_order: 'Pesanan terakhir',
+			reference: 'Ref. gateway',
+			payout: 'Pencairan',
+			payout_no: 'No. pencairan',
+			date: 'Tanggal',
+			account: 'Akun',
+			kind: 'Jenis',
+			number: 'Nomor',
+			notes: 'Keterangan',
+			cash_in: 'Masuk',
+			cash_out: 'Keluar',
+			net: 'Bersih',
+			entries: 'Transaksi',
+			sales_base: 'Dasar penjualan',
+			output_tax: 'PPN keluaran',
+			purchase_base: 'Dasar pembelian',
+			input_tax: 'PPN masukan',
+			tax_due: 'Kurang bayar',
+			on_hand: 'Stok',
+			reserved: 'Dipesan',
+			available: 'Tersedia',
+			minimum: 'Minimum',
+			unit: 'Satuan',
+			opening: 'Awal',
+			qty_in: 'Masuk',
+			qty_out: 'Keluar',
+			closing: 'Akhir',
+			last_sold: 'Terakhir terjual',
+			value: 'Nilai',
+			expiry: 'Kedaluwarsa',
+			days_left: 'Sisa hari',
+			batch: 'Batch',
+			warehouse: 'Gudang',
+			system: 'Tercatat',
+			counted: 'Dihitung',
+			difference: 'Selisih',
+			bought: 'Dibeli',
+			returned: 'Diretur',
+			average_cost: 'Rata-rata HPP'
+		} as Record<string, string>,
 		profit: {
 			title: 'Laba Rugi',
 			card: 'Penjualan, HPP, biaya, dan laba bersih per periode, dibanding periode sebelumnya.',
@@ -163,21 +344,25 @@ export const id = {
 		},
 		gateway: {
 			title: 'Payment Gateway',
-			card: 'Dana yang sudah cair, potongannya, dan yang diterima, per metode bayar.',
-			description: 'Potongan dari dana yang sudah cair, menurut tanggal dana masuk.',
+			card: 'Uang dari tiap gateway: dibayar pembeli, sudah cair, potongan, dan yang belum cair.',
+			description:
+				'Sumber uang per gateway dan metode. Pencairan dihitung menurut tanggal dana masuk.',
 			gross: 'Dana cair sebelum potongan',
 			fee: 'Potongan',
 			rate: (percent: string) => `${percent}% dari dana cair`,
 			net: 'Diterima di rekening',
 			waiting: 'Belum cair sekarang',
 			payouts: 'Lihat pencairan',
+			source: 'Sumber',
 			channel: 'Metode',
-			payments: 'Pembayaran',
+			received: 'Dibayar pembeli',
+			paidOut: 'Sudah cair',
+			waitingShort: 'Belum cair',
+			details: 'Lihat setiap pembayaran',
 			paymentsN: (n: number) => `${n} pembayaran`,
-			percent: 'Persen',
 			shared:
 				'Kalau satu pencairan berisi beberapa metode, potongannya dibagi menurut nilai pembayaran.',
-			empty: 'Belum ada pencairan di periode ini.'
+			empty: 'Belum ada pembayaran di periode ini.'
 		}
 	},
 	settings: {

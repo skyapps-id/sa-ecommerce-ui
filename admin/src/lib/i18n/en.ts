@@ -84,7 +84,13 @@ export const en: Messages = {
 		title: 'Reports',
 		description: 'Choose the report you want to see.',
 		back: 'Back to all reports',
-		groups: { finance: 'Finance', goods: 'Stock & Purchases' },
+		groups: {
+			sales: 'Sales',
+			finance: 'Finance',
+			goods: 'Stock',
+			purchases: 'Purchases',
+			customers: 'Customers'
+		},
 		period: 'Period',
 		badPeriod: 'Enter a start and end date, at most 366 days apart.',
 		now: 'Current',
@@ -93,6 +99,177 @@ export const en: Messages = {
 		noData: 'No data in this period yet.',
 		total: 'Total',
 		share: (percent: string) => `${percent}% of the total`,
+		groupBy: 'Group by',
+		groupings: { day: 'Day', week: 'Week', month: 'Month' },
+		weekOf: (date: string) => `Week of ${date}`,
+		snapshot: 'As of now.',
+		payoutStates: { waiting: 'Waiting', paid_out: 'Paid out', direct: 'Direct' } as Record<
+			string,
+			string
+		>,
+		tables: {
+			'sales-summary': {
+				title: 'Sales Summary',
+				description: 'Orders, items sold and gross profit per day, week or month.'
+			},
+			'sales-transactions': {
+				title: 'Transactions',
+				description: 'Every paid order, with its discount and shipping.'
+			},
+			'sales-by-product': {
+				title: 'Sales by Product',
+				description: 'What was sold, its sales, cost and gross profit.'
+			},
+			'sales-by-category': {
+				title: 'Sales by Category',
+				description: 'Sales and gross profit of each category.'
+			},
+			'sales-by-hour': {
+				title: 'Busy Hours',
+				description: 'The hours in which most orders are paid.'
+			},
+			'sales-by-method': {
+				title: 'Sales by Payment Method',
+				description: 'What shoppers paid per gateway and method, less refunds.'
+			},
+			'sales-by-courier': {
+				title: 'Sales by Courier',
+				description: 'Orders and shipping for each courier and service.'
+			},
+			'sales-by-region': {
+				title: 'Sales by Region',
+				description: 'Orders by destination province and city.'
+			},
+			'sales-flash': {
+				title: 'Flash Sale Results',
+				description: 'What flash sales sold and the gross profit.'
+			},
+			'sales-cancelled': {
+				title: 'Cancelled Orders',
+				description: 'Orders cancelled after payment, why, and what was refunded.'
+			},
+			'top-customers': { title: 'Top Customers', description: 'The customers who spend the most.' },
+			payments: {
+				title: 'Payment Details',
+				description: 'Every payment: which gateway, which method, and whether it was paid out.'
+			},
+			'cash-book': {
+				title: 'Cash Book',
+				description: 'All money in and out of every cash and bank account.'
+			},
+			'cash-flow': {
+				title: 'Cash Flow',
+				description: 'Money in and out by kind. Transfers between accounts are left out.'
+			},
+			expenses: {
+				title: 'Expenses by Category',
+				description: 'Store expenses per category, payment gateway fees included.'
+			},
+			'tax-vat': {
+				title: 'Input & Output VAT',
+				description:
+					'VAT on sales less VAT on purchases per month. Sales VAT only counts when the store is PKP.'
+			},
+			'stock-low': {
+				title: 'Low Stock',
+				description: 'Active products that ran out or reached their minimum.'
+			},
+			'stock-movements': {
+				title: 'Stock Movements',
+				description: 'Opening stock, in, out and closing stock of each item.'
+			},
+			'stock-slow': {
+				title: 'Slow-Moving Stock',
+				description: 'Items in stock that did not sell in this period.'
+			},
+			'stock-expiry': {
+				title: 'Expiring Soon',
+				description: 'Batches past their date or expiring within 90 days.'
+			},
+			'stock-opname': {
+				title: 'Stock Opname Results',
+				description: 'Items that counted differently, and what the difference is worth.'
+			},
+			'purchases-by-product': {
+				title: 'Purchases by Product',
+				description: 'What was bought and returned, and the average cost.'
+			}
+		},
+		columns: {
+			period: 'Period',
+			month: 'Month',
+			orders: 'Orders',
+			items: 'Sold',
+			goods: 'Goods',
+			discount: 'Discount',
+			shipping: 'Shipping',
+			total: 'Total',
+			cogs: 'Cost',
+			gross_profit: 'Gross profit',
+			order_no: 'Order no.',
+			paid_at: 'Paid',
+			customer: 'Customer',
+			status: 'Status',
+			product: 'Product',
+			sku: 'SKU',
+			sales: 'Sales',
+			category: 'Category',
+			parent: 'Parent category',
+			hour: 'Hour',
+			provider: 'Source',
+			method: 'Method',
+			payments: 'Payments',
+			amount: 'Amount',
+			refunds: 'Refunds',
+			courier: 'Courier',
+			service: 'Service',
+			province: 'Province',
+			city: 'City',
+			flash_sale: 'Flash sale',
+			cancelled_at: 'Cancelled',
+			reason: 'Reason',
+			refunded: 'Refunded',
+			email: 'Email',
+			last_order: 'Last order',
+			reference: 'Gateway ref.',
+			payout: 'Payout',
+			payout_no: 'Payout no.',
+			date: 'Date',
+			account: 'Account',
+			kind: 'Kind',
+			number: 'Number',
+			notes: 'Notes',
+			cash_in: 'In',
+			cash_out: 'Out',
+			net: 'Net',
+			entries: 'Entries',
+			sales_base: 'Sales base',
+			output_tax: 'Output VAT',
+			purchase_base: 'Purchase base',
+			input_tax: 'Input VAT',
+			tax_due: 'VAT due',
+			on_hand: 'On hand',
+			reserved: 'Reserved',
+			available: 'Available',
+			minimum: 'Minimum',
+			unit: 'Unit',
+			opening: 'Opening',
+			qty_in: 'In',
+			qty_out: 'Out',
+			closing: 'Closing',
+			last_sold: 'Last sold',
+			value: 'Value',
+			expiry: 'Expiry',
+			days_left: 'Days left',
+			batch: 'Batch',
+			warehouse: 'Warehouse',
+			system: 'Recorded',
+			counted: 'Counted',
+			difference: 'Difference',
+			bought: 'Bought',
+			returned: 'Returned',
+			average_cost: 'Average cost'
+		} as Record<string, string>,
 		profit: {
 			title: 'Profit & Loss',
 			card: 'Sales, cost, expenses and net profit for a period, next to the one before.',
@@ -165,20 +342,24 @@ export const en: Messages = {
 		},
 		gateway: {
 			title: 'Payment Gateway',
-			card: 'Money paid out, its fees and what you received, per payment method.',
-			description: 'Fees on money already paid out, by the date it arrived.',
+			card: 'Money from each gateway: paid by shoppers, paid out, fees and still waiting.',
+			description:
+				'Where the money comes from, per gateway and method. Payouts count on the date they arrived.',
 			gross: 'Paid out before fees',
 			fee: 'Fees',
 			rate: (percent: string) => `${percent}% of the payouts`,
 			net: 'Received in your account',
 			waiting: 'Waiting for payout now',
 			payouts: 'View payouts',
+			source: 'Source',
 			channel: 'Method',
-			payments: 'Payments',
+			received: 'Paid by shoppers',
+			paidOut: 'Paid out',
+			waitingShort: 'Waiting',
+			details: 'View every payment',
 			paymentsN: (n: number) => `${n} ${n === 1 ? 'payment' : 'payments'}`,
-			percent: 'Percent',
 			shared: 'When one payout covers several methods, its fee is shared by payment amount.',
-			empty: 'No payouts in this period yet.'
+			empty: 'No payments in this period yet.'
 		}
 	},
 	settings: {

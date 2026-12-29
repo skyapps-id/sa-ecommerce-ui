@@ -843,6 +843,14 @@ export type GatewayFeeReport = Omit<
 	'period' | 'channels'
 > & { period: ReportPeriod; channels: ChannelFees[] };
 
+export type ReportColumn = Strict<Schemas['ReportColumnResponse']>;
+export type ReportGroup = NonNullable<Schemas['TableReportResponse']['group']>;
+/** Values are text: numbers as decimals, empty when there is none. */
+export type TableReport = Omit<
+	Strict<Schemas['TableReportResponse']>,
+	'period' | 'columns' | 'pagination'
+> & { period: ReportPeriod; columns: ReportColumn[]; pagination: Pagination };
+
 // Store identity & SEO (server RFC 0013). Empty strings mean "not set".
 
 export type StoreProfile = Omit<Strict<Schemas['StoreProfileBody']>, 'translations'> & {

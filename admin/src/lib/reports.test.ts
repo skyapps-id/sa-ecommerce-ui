@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
-import { deduct, percentOf, validPeriod } from './reports';
+import { en } from './i18n/en';
+import { id } from './i18n/id';
+import { deduct, percentOf, reportCell, validPeriod } from './reports';
 
 it.each([
 	['2026-12-01', '2026-12-29', true],
@@ -24,4 +26,23 @@ it('turns a cost into a deduction', () => {
 	expect(deduct('5000')).toBe('-5000');
 	expect(deduct('-5000')).toBe('5000');
 	expect(deduct('0')).toBe('0');
+});
+
+it.each([
+	['money', '-4338.00', '-Rp 4.338'],
+	['qty', '5.500', '5,5'],
+	['date', '2026-12-29', '29 Des 2026'],
+	['provider', 'doku', 'Doku'],
+	['payout', 'waiting', 'Belum cair'],
+	['status', 'SHIPPED', 'Dikirim'],
+	['cash_kind', 'opening', 'Saldo awal'],
+	['text', '', '-']
+] as const)('shows a %s cell', (type, value, want) => {
+	expect(reportCell(type, value, id, 'id').replace(/\s/g, ' ')).toBe(want);
+});
+
+it('names a period by its grouping', () => {
+	expect(reportCell('period', '2026-12-01', id, 'id', 'month')).toBe('Desember 2026');
+	expect(reportCell('period', '2026-12-28', id, 'id', 'week')).toBe('Minggu 28 Des 2026');
+	expect(Object.keys(en.reports.columns)).toEqual(Object.keys(id.reports.columns));
 });

@@ -8,13 +8,18 @@
 	let { children }: LayoutProps = $props();
 
 	const mr = $derived(t().reports);
+	const table = $derived(
+		page.route.id === '/reports/[code]'
+			? mr.tables[page.params.code as keyof typeof mr.tables]
+			: undefined
+	);
 	const current = $derived(REPORTS.find((k) => page.url.pathname === `/reports/${k}`));
 </script>
 
-{#if current}
+{#if current || table}
 	<PageHeader
-		title={mr[current].title}
-		description={mr[current].description}
+		title={table?.title ?? (current ? mr[current].title : '')}
+		description={table?.description ?? (current ? mr[current].description : '')}
 		back={{ href: '/reports', label: mr.back }}
 	/>
 {:else}

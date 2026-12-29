@@ -1,8 +1,69 @@
-import type { ExpenseTotal, ProfitFigures, ReportPeriod } from '@sa-ecommerce/api';
+import type {
+	ExpenseTotal,
+	ProfitFigures,
+	ReportColumn,
+	ReportGroup,
+	ReportPeriod
+} from '@sa-ecommerce/api';
+import { INTL_LOCALE, type Messages } from './i18n/index';
+import { providerName } from './finance';
+import { formatDateTime, formatRupiah } from './format';
+import { formatDate, formatQty } from './stock';
 
 /** Each is a page under /reports and a key of the reports messages. */
 export const REPORTS = ['profit', 'payables', 'gateway', 'stock', 'purchases'] as const;
 export type ReportKey = (typeof REPORTS)[number];
+
+/** Reports the server builds as one table; their page is /reports/<code>. */
+export type TableReportCode = keyof Messages['reports']['tables'];
+
+export const REPORT_GROUPINGS: ReportGroup[] = ['day', 'week', 'month'];
+
+const NUMERIC: ReportColumn['type'][] = ['int', 'qty', 'money'];
+export const isNumeric = (c: ReportColumn) => NUMERIC.includes(c.type);
+
+/** One value of a table report as text; "-" when there is none. */
+export function reportCell(
+	type: ReportColumn['type'],
+	value: string | undefined,
+	m: Messages,
+	locale: 'id' | 'en',
+	group: ReportGroup = 'day'
+): string {
+	if (!value) return '-';
+	switch (type) {
+		case 'money':
+			return formatRupiah(value);
+		case 'int':
+		case 'qty':
+			return formatQty(value, locale);
+		case 'date':
+			return formatDate(value, locale);
+		case 'datetime':
+			return formatDateTime(value, locale);
+		case 'period':
+			if (group === 'month') {
+				return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+					month: 'long',
+					year: 'numeric',
+					timeZone: 'UTC'
+				}).format(new Date(value));
+			}
+			return group === 'week'
+				? m.reports.weekOf(formatDate(value, locale))
+				: formatDate(value, locale);
+		case 'status':
+			return m.orders.status[value as keyof Messages['orders']['status']] ?? value;
+		case 'provider':
+			return providerName(value);
+		case 'payout':
+			return m.reports.payoutStates[value] ?? value;
+		case 'cash_kind':
+			return m.cash.entryTypes[value] ?? value;
+		default:
+			return value;
+	}
+}
 
 /** The server's limit: a leap year (RFC 0014). */
 export const MAX_REPORT_DAYS = 366;
