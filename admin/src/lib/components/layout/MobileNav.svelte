@@ -18,10 +18,10 @@
 		<MenuIcon aria-hidden="true" />
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content align="start" class="w-56">
-		{#each navGroups as group, i (group.label)}
+		{#each navGroups as group, i (group.items[0].href)}
 			{#if i > 0}<DropdownMenu.Separator />{/if}
 			<DropdownMenu.Group>
-				<DropdownMenu.Label>{m.nav[group.label]}</DropdownMenu.Label>
+				{#if group.label}<DropdownMenu.Label>{m.nav[group.label]}</DropdownMenu.Label>{/if}
 				{#each group.items as item (item.href)}
 					{#if item.soon}
 						<DropdownMenu.Item disabled>

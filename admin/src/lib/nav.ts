@@ -5,7 +5,6 @@ import PackageIcon from '@lucide/svelte/icons/package';
 import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
 import UsersIcon from '@lucide/svelte/icons/users';
 import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
-import TruckIcon from '@lucide/svelte/icons/truck';
 import ZapIcon from '@lucide/svelte/icons/zap';
 import WarehouseIcon from '@lucide/svelte/icons/warehouse';
 import RulerIcon from '@lucide/svelte/icons/ruler';
@@ -19,12 +18,11 @@ import ReceiptIcon from '@lucide/svelte/icons/receipt';
 import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
 import HandshakeIcon from '@lucide/svelte/icons/handshake';
 import WalletIcon from '@lucide/svelte/icons/wallet';
-import PercentIcon from '@lucide/svelte/icons/percent';
 import TagsIcon from '@lucide/svelte/icons/tags';
 import BanknoteIcon from '@lucide/svelte/icons/banknote';
 import LandmarkIcon from '@lucide/svelte/icons/landmark';
 import ListChecksIcon from '@lucide/svelte/icons/list-checks';
-import CreditCardIcon from '@lucide/svelte/icons/credit-card';
+import SettingsIcon from '@lucide/svelte/icons/settings';
 import type { Messages } from './i18n/index';
 
 type NavKey = keyof Messages['nav'];
@@ -38,7 +36,8 @@ export interface NavItem {
 	soon?: boolean;
 }
 
-export const navGroups: { label: NavKey; items: NavItem[] }[] = [
+/** A group without a label shows its items without a heading. */
+export const navGroups: { label?: NavKey; items: NavItem[] }[] = [
 	{ label: 'overview', items: [{ href: '/', label: 'dashboard', icon: LayoutDashboardIcon }] },
 	{
 		label: 'masterData',
@@ -93,12 +92,8 @@ export const navGroups: { label: NavKey; items: NavItem[] }[] = [
 		]
 	},
 	{
-		label: 'settings',
-		items: [
-			{ href: '/settings/shipping', label: 'shipping', icon: TruckIcon },
-			{ href: '/settings/payments', label: 'paymentMethods', icon: CreditCardIcon },
-			{ href: '/settings/tax', label: 'tax', icon: PercentIcon }
-		]
+		// One page; its sections are tabs (routes/settings/+layout.svelte).
+		items: [{ href: '/settings', label: 'settings', icon: SettingsIcon }]
 	}
 ];
 

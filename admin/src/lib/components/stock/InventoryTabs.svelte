@@ -1,5 +1,5 @@
 <script lang="ts">
-	import SubTabs from './SubTabs.svelte';
+	import SubTabs from '#lib/components/layout/SubTabs.svelte';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const mi = $derived(t().inventory);

@@ -9,7 +9,6 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import AccountSelect from '#lib/components/finance/AccountSelect.svelte';
-	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import { api, errorMessage, fieldErrors } from '#lib/api.js';
 	import { providerName } from '#lib/finance.js';
@@ -84,8 +83,6 @@
 		}
 	}
 </script>
-
-<PageHeader title={mc.title} description={mc.description} />
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 	<Table.Root>

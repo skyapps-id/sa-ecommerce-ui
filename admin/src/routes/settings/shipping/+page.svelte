@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
+	import { beforeNavigate } from '$app/navigation';
 	import BikeIcon from '@lucide/svelte/icons/bike';
 	import ClockIcon from '@lucide/svelte/icons/clock';
 	import FlaskConicalIcon from '@lucide/svelte/icons/flask-conical';
@@ -17,7 +18,6 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import MapPicker from '#lib/components/settings/MapPicker.svelte';
 	import RegionSelect from '#lib/components/settings/RegionSelect.svelte';
 	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
@@ -99,6 +99,11 @@
 	);
 	const dirty = $derived(!!form && JSON.stringify(inputOf(form)) !== savedInput);
 
+	// Switching tabs is one click, so ask before dropping edits.
+	beforeNavigate(({ cancel, type }) => {
+		if (dirty && !save.isPending && (type === 'leave' || !confirm(m.settings.leave))) cancel();
+	});
+
 	function discard() {
 		if (!settingsQ.data) return;
 		form = formOf(settingsQ.data);
@@ -112,16 +117,14 @@
 	const body = 'p-5 sm:p-6';
 </script>
 
-<PageHeader title={ms.title} description={ms.description} />
-
 {#if settingsQ.isPending || (settingsQ.data && !form)}
-	<div class="mt-6 space-y-4">
+	<div class="space-y-4">
 		{#each { length: 3 }, i (i)}
 			<Skeleton class="h-48 w-full rounded-xl" />
 		{/each}
 	</div>
 {:else if settingsQ.isError}
-	<div class="mt-6 rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm">
+	<div class="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm">
 		<p class="text-destructive">{errorMessage(settingsQ.error)}</p>
 		<Button variant="outline" class="mt-3" onclick={() => settingsQ.refetch()}>
 			{m.common.retry}
@@ -129,7 +132,7 @@
 	</div>
 {:else if form}
 	<form
-		class="mt-6 space-y-6"
+		class="space-y-6"
 		onsubmit={(e) => {
 			e.preventDefault();
 			if (form) save.mutate(form);

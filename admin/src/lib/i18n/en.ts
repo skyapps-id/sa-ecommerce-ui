@@ -67,7 +67,6 @@ export const en: Messages = {
 		banners: 'Banners',
 		flashSales: 'Flash Sales',
 		settings: 'Settings',
-		shipping: 'Shipping',
 		purchasing: 'Purchasing',
 		purchases: 'Purchases',
 		purchaseReturns: 'Purchase Returns',
@@ -76,12 +75,19 @@ export const en: Messages = {
 		suppliers: 'Suppliers',
 		finance: 'Finance',
 		cashAccounts: 'Cash & Bank',
-		tax: 'Tax',
 		cashTransactions: 'Cash Transactions',
 		payouts: 'Payouts',
 		reconciliations: 'Bank Reconciliation',
-		expenseCategories: 'Expense Categories',
-		paymentMethods: 'Payments'
+		expenseCategories: 'Expense Categories'
+	},
+	settings: {
+		title: 'Settings',
+		tabs: 'Settings sections',
+		general: 'General',
+		shipping: 'Shipping',
+		payment: 'Payment',
+		generalHelp: 'Store-wide rules, such as tax.',
+		leave: 'You have unsaved changes. Leave without saving?'
 	},
 	dashboard: {
 		description: "Here's how your store is doing today.",
@@ -723,7 +729,6 @@ export const en: Messages = {
 		preview: 'View in store'
 	},
 	shipping: {
-		title: 'Shipping',
 		description: 'Set where orders ship from and which delivery options checkout offers.',
 		saved: 'Shipping settings saved.',
 		failed: 'Please check the highlighted fields.',
@@ -1363,7 +1368,6 @@ export const en: Messages = {
 			active: 'Can be chosen when recording an expense'
 		},
 		channels: {
-			title: 'Payment Methods',
 			description: 'Set which account each method pays into and what it costs.',
 			method: 'Method',
 			arrives: 'Money arrives',

@@ -65,7 +65,6 @@ export const id = {
 		banners: 'Banner',
 		flashSales: 'Flash Sale',
 		settings: 'Pengaturan',
-		shipping: 'Pengiriman',
 		purchasing: 'Pembelian',
 		purchases: 'Pembelian',
 		purchaseReturns: 'Retur Pembelian',
@@ -74,12 +73,19 @@ export const id = {
 		suppliers: 'Supplier',
 		finance: 'Keuangan',
 		cashAccounts: 'Kas & Bank',
-		tax: 'Pajak',
 		cashTransactions: 'Transaksi Kas',
 		payouts: 'Pencairan',
 		reconciliations: 'Rekonsiliasi Bank',
-		expenseCategories: 'Kategori Biaya',
-		paymentMethods: 'Pembayaran'
+		expenseCategories: 'Kategori Biaya'
+	},
+	settings: {
+		title: 'Pengaturan',
+		tabs: 'Bagian pengaturan',
+		general: 'Umum',
+		shipping: 'Pengiriman',
+		payment: 'Pembayaran',
+		generalHelp: 'Aturan yang berlaku untuk seluruh toko, seperti pajak.',
+		leave: 'Ada perubahan yang belum disimpan. Tinggalkan tanpa menyimpan?'
 	},
 	dashboard: {
 		description: 'Ini ringkasan toko Anda hari ini.',
@@ -725,7 +731,6 @@ export const id = {
 	},
 	/** Server field errors by the last part of the field path. */
 	shipping: {
-		title: 'Pengiriman',
 		description: 'Atur dari mana pesanan dikirim dan pilihan kurir di checkout.',
 		saved: 'Pengaturan pengiriman disimpan.',
 		failed: 'Periksa lagi isian yang ditandai.',
@@ -1372,7 +1377,6 @@ export const id = {
 			active: 'Bisa dipilih saat mencatat biaya'
 		},
 		channels: {
-			title: 'Metode Pembayaran',
 			description: 'Atur ke akun mana uang setiap metode masuk dan berapa potongannya.',
 			method: 'Metode',
 			arrives: 'Dana masuk',

@@ -26,13 +26,15 @@
 		</a>
 	</div>
 	<nav aria-label={m.layout.mainMenu} class="flex-1 space-y-6 px-3 pt-2 pb-4">
-		{#each navGroups as group (group.label)}
+		{#each navGroups as group (group.items[0].href)}
 			<div>
-				<p
-					class="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
-				>
-					{m.nav[group.label]}
-				</p>
+				{#if group.label}
+					<p
+						class="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+					>
+						{m.nav[group.label]}
+					</p>
+				{/if}
 				<ul class="space-y-0.5">
 					{#each group.items as item (item.href)}
 						<li>
