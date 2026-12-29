@@ -126,3 +126,18 @@
 	transform: rotate(-45deg);
 	transform-origin: center;
 }
+
+/*
+ * Native selects: our own chevron, inset like the text, instead of the browser
+ * arrow that hugs the right edge (same as the admin). Unlayered so it wins
+ * over the px-* utilities the selects carry.
+ */
+select:not([multiple]):not([size]) {
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.75rem center;
+	background-size: 1rem;
+	padding-right: 2.25rem;
+	text-overflow: ellipsis;
+}
