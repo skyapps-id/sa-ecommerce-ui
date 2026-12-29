@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatProblem, renderNumber } from './numbering';
+import { formatProblem, orderFormatProblem, renderNumber, renderOrderNumber } from './numbering';
 
 describe('formatProblem', () => {
 	it.each([
@@ -25,5 +25,25 @@ describe('renderNumber', () => {
 		const c = { prefix: 'PB', format: '{PREFIX}/{YYYY}/{YY}{MM}{DD}/{SEQ}', padding: 4 };
 		expect(renderNumber(c, 7, '2026-12-09')).toBe('PB/2026/261209/0007');
 		expect(renderNumber(c, 12345, '2026-12-09')).toBe('PB/2026/261209/12345');
+	});
+});
+
+describe('order numbers', () => {
+	const f = { prefix: 'SA', format: '{PREFIX}-{YY}{MM}{DD}-{RAND}', random_length: 5 };
+
+	it('shows a sample', () => {
+		expect(renderOrderNumber(f, '2026-12-29')).toBe('SA-261229-7KQ2M');
+	});
+
+	it.each([
+		[f.format, null],
+		['{RAND}', null],
+		['{YY}/{RAND}', 'characters'],
+		['{YY}', 'rand_once'],
+		['{RAND}{RAND}', 'rand_once'],
+		['{RAND}{SEQ}', 'unknown_token'],
+		['{RAND}' + 'A'.repeat(26), 'too_long']
+	])('%s: %s', (format, want) => {
+		expect(orderFormatProblem({ ...f, format })).toBe(want);
 	});
 });

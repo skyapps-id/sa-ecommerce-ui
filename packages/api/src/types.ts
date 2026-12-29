@@ -680,6 +680,8 @@ export type NumberReset = 'daily' | 'monthly' | 'yearly' | 'never';
 /** last_number is null while the current period has no number yet. */
 export type NumberFormat = Strict<Schemas['NumberConfigResponse'], 'last_number'>;
 export type NumberFormatInput = Strict<Schemas['NumberConfigRequest']>;
+/** Online orders: a random part instead of a counter. */
+export type OrderNumberFormat = Strict<Schemas['OrderNumberFormat']>;
 
 // Orders (admin)
 

@@ -5,8 +5,11 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import NumberFormatDialog from '#lib/components/settings/NumberFormatDialog.svelte';
+	import OrderNumberDialog from '#lib/components/settings/OrderNumberDialog.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import { api } from '#lib/api.js';
+	import { renderOrderNumber } from '#lib/numbering.js';
+	import { todayJakarta } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const m = $derived(t());
@@ -15,6 +18,11 @@
 	const listQ = createQuery(() => ({
 		queryKey: ['settings', 'numbering'],
 		queryFn: () => api.admin.settings.numbering()
+	}));
+
+	const orderQ = createQuery(() => ({
+		queryKey: ['settings', 'order-number'],
+		queryFn: () => api.admin.settings.orderNumber()
 	}));
 
 	const groups = $derived(
@@ -53,6 +61,7 @@
 		}))
 	);
 
+	let orderOpen = $state(false);
 	let open = $state(false);
 	let editing = $state<NumberFormat | null>(null);
 	let editingName = $state('');
@@ -63,6 +72,44 @@
 		open = true;
 	}
 </script>
+
+{#snippet group(title: string)}
+	<Table.Row class="bg-muted/40 hover:bg-muted/40">
+		<Table.Head colspan={5} scope="colgroup" class="h-9 text-xs font-medium text-muted-foreground">
+			{title}
+		</Table.Head>
+	</Table.Row>
+{/snippet}
+
+{#snippet row(name: string, format: string, reset: string, next: string, onclick: () => void)}
+	<Table.Row>
+		<Table.Cell class="font-medium whitespace-normal">
+			{name}
+			<p class="text-xs font-normal text-muted-foreground sm:hidden">
+				<span class="sr-only">{mn.reset}:</span>
+				{reset}
+			</p>
+		</Table.Cell>
+		<Table.Cell class="hidden font-mono text-xs text-muted-foreground md:table-cell">
+			{format}
+		</Table.Cell>
+		<Table.Cell class="hidden sm:table-cell">{reset}</Table.Cell>
+		<Table.Cell class="font-mono text-sm break-all whitespace-normal">
+			{next}
+		</Table.Cell>
+		<Table.Cell>
+			<Button
+				variant="ghost"
+				size="icon-sm"
+				aria-label="{mn.edit}: {name}"
+				title={mn.edit}
+				{onclick}
+			>
+				<PencilIcon aria-hidden="true" />
+			</Button>
+		</Table.Cell>
+	</Table.Row>
+{/snippet}
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 	<Table.Root>
@@ -76,53 +123,34 @@
 			</Table.Row>
 		</Table.Header>
 		<Table.Body>
-			{#if !listQ.data}
-				<TableState cols={5} pending={listQ.isPending} error={listQ.error} empty="" />
+			{#if !listQ.data || !orderQ.data}
+				<TableState
+					cols={5}
+					pending={listQ.isPending || orderQ.isPending}
+					error={listQ.error ?? orderQ.error}
+					empty=""
+				/>
 			{:else}
+				{@render group(m.nav.sales)}
+				{@render row(
+					mn.onlineOrder,
+					orderQ.data.format,
+					mn.tokens['{RAND}'],
+					renderOrderNumber(orderQ.data, todayJakarta()),
+					() => (orderOpen = true)
+				)}
 				{#each groups as g (g.title)}
-					<Table.Row class="bg-muted/40 hover:bg-muted/40">
-						<Table.Head
-							colspan={5}
-							scope="colgroup"
-							class="h-9 text-xs font-medium text-muted-foreground"
-						>
-							{g.title}
-						</Table.Head>
-					</Table.Row>
+					{@render group(g.title)}
 					{#each g.rows as { name, c } (c.doc_type)}
-						<Table.Row>
-							<Table.Cell class="font-medium whitespace-normal">
-								{name}
-								<p class="text-xs font-normal text-muted-foreground sm:hidden">
-									<span class="sr-only">{mn.reset}:</span>
-									{mn.resets[c.reset_period]}
-								</p>
-							</Table.Cell>
-							<Table.Cell class="hidden font-mono text-xs text-muted-foreground md:table-cell">
-								{c.format}
-							</Table.Cell>
-							<Table.Cell class="hidden sm:table-cell">{mn.resets[c.reset_period]}</Table.Cell>
-							<Table.Cell class="font-mono text-sm break-all whitespace-normal">
-								{c.next_preview}
-							</Table.Cell>
-							<Table.Cell>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									aria-label="{mn.edit}: {name}"
-									title={mn.edit}
-									onclick={() => edit(c, name)}
-								>
-									<PencilIcon aria-hidden="true" />
-								</Button>
-							</Table.Cell>
-						</Table.Row>
+						{@render row(name, c.format, mn.resets[c.reset_period], c.next_preview, () =>
+							edit(c, name)
+						)}
 					{/each}
 				{/each}
 			{/if}
 		</Table.Body>
 	</Table.Root>
 </div>
-<p class="mt-4 text-xs text-muted-foreground">{mn.orderNote}</p>
 
+<OrderNumberDialog bind:open={orderOpen} editing={orderQ.data ?? null} />
 <NumberFormatDialog bind:open {editing} name={editingName} />

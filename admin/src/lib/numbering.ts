@@ -1,4 +1,4 @@
-import type { NumberFormatInput, NumberReset } from '@sa-ecommerce/api';
+import type { NumberFormatInput, NumberReset, OrderNumberFormat } from '@sa-ecommerce/api';
 
 export const TOKENS = ['{PREFIX}', '{YYYY}', '{YY}', '{MM}', '{DD}', '{SEQ}'] as const;
 export const RESETS: NumberReset[] = ['daily', 'monthly', 'yearly', 'never'];
@@ -38,14 +38,46 @@ export function renderNumber(
 	seq: number,
 	date: string
 ): string {
+	return render(c.format, c.prefix, date, '{SEQ}', String(seq).padStart(c.padding, '0'));
+}
+
+function render(format: string, prefix: string, date: string, token: string, value: string) {
 	const [year, month, day] = date.split('-');
 	const values: Record<string, string> = {
-		'{PREFIX}': c.prefix,
+		'{PREFIX}': prefix,
 		'{YYYY}': year,
 		'{YY}': year.slice(2),
 		'{MM}': month,
 		'{DD}': day,
-		'{SEQ}': String(seq).padStart(c.padding, '0')
+		[token]: value
 	};
-	return c.format.replace(TOKEN, (tok) => values[tok] ?? tok);
+	return format.replace(TOKEN, (tok) => values[tok] ?? tok);
+}
+
+// Online orders: a random part instead of a counter (server RFC 0010 §10).
+
+export const ORDER_TOKENS = ['{PREFIX}', '{YYYY}', '{YY}', '{MM}', '{DD}', '{RAND}'] as const;
+export const RANDOM_LENGTHS = [5, 6, 7, 8, 9, 10];
+
+export type OrderFormatProblem = 'too_long' | 'characters' | 'unknown_token' | 'rand_once';
+
+const ORDER_TEXT = /^[A-Z0-9-]*$/;
+
+export const orderPrefixValid = (prefix: string) => ORDER_TEXT.test(prefix);
+
+/** An example of the random part. */
+export const randomSample = (length: number) => '7KQ2MX4RTB'.slice(0, length);
+
+export const renderOrderNumber = (f: OrderNumberFormat, date: string) =>
+	render(f.format, f.prefix, date, '{RAND}', randomSample(f.random_length));
+
+/** Why the server would refuse an order number format, or null. */
+export function orderFormatProblem(f: OrderNumberFormat): OrderFormatProblem | null {
+	const tokens: string[] = f.format.match(TOKEN) ?? [];
+	if (tokens.some((tok) => !(ORDER_TOKENS as readonly string[]).includes(tok)))
+		return 'unknown_token';
+	if (!ORDER_TEXT.test(f.format.replace(TOKEN, ''))) return 'characters';
+	if (tokens.filter((tok) => tok === '{RAND}').length !== 1) return 'rand_once';
+	if (f.format.length > 60 || renderOrderNumber(f, '2026-12-29').length > 30) return 'too_long';
+	return null;
 }

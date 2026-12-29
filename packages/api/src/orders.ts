@@ -12,6 +12,7 @@ import type {
 	NumberFormatInput,
 	Order,
 	OrderList,
+	OrderNumberFormat,
 	OrderTab,
 	PickupInfo,
 	PlacedOrder,
@@ -142,6 +143,9 @@ export function adminSettingsApi(request: Request) {
 		/** Tiers without an id are new. */
 		saveLoyalty: (input: LoyaltySettings) =>
 			request<LoyaltySettings>('/v1/admin/settings/loyalty', { method: 'PUT', body: input }),
+		orderNumber: () => request<OrderNumberFormat>('/v1/admin/settings/order-number'),
+		saveOrderNumber: (input: OrderNumberFormat) =>
+			request<OrderNumberFormat>('/v1/admin/settings/order-number', { method: 'PUT', body: input }),
 		numbering: () => request<NumberFormat[]>('/v1/admin/settings/numbering'),
 		saveNumbering: (docType: string, input: NumberFormatInput) =>
 			request<NumberFormat>(`/v1/admin/settings/numbering/${enc(docType)}`, {

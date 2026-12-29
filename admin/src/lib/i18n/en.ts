@@ -1181,7 +1181,8 @@ export const en: Messages = {
 			'{YY}': 'Year (2 digits)',
 			'{MM}': 'Month',
 			'{DD}': 'Day',
-			'{SEQ}': 'Sequence'
+			'{SEQ}': 'Sequence',
+			'{RAND}': 'Random code'
 		},
 		resets: {
 			daily: 'Every day',
@@ -1194,8 +1195,18 @@ export const en: Messages = {
 		increment: 'Increase by',
 		preview: 'Example',
 		note: 'Existing documents keep their numbers. The new format applies to the next document.',
+		onlineOrder: 'Online Order',
+		randomLength: 'Random code length',
+		characters: (n: number, sample: string) => `${n} characters (${sample})`,
 		orderNote:
-			'Online order numbers are not listed here. They are random on purpose, so shoppers cannot guess other orders or how many orders the store gets.',
+			'Existing orders keep their numbers. Order numbers use a random code instead of a sequence, so shoppers cannot tell how many orders the store gets.',
+		orderProblems: {
+			prefix: 'Use only letters, digits or -',
+			characters: 'Outside the codes in braces, use only letters, digits or -',
+			too_long: 'Too long. The result can have 30 characters at most.',
+			unknown_token: 'A code in braces is not known. Use the buttons above.',
+			rand_once: 'Must contain {RAND} exactly once.'
+		},
 		used: (n: string) => `Numbers up to ${n} are already used. Enter a higher one.`,
 		problems: {
 			prefix: 'Use only letters, digits, spaces or . / _ # -',

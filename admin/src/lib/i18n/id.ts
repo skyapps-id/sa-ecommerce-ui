@@ -1189,7 +1189,8 @@ export const id = {
 			'{YY}': 'Tahun (2 digit)',
 			'{MM}': 'Bulan',
 			'{DD}': 'Tanggal',
-			'{SEQ}': 'Nomor urut'
+			'{SEQ}': 'Nomor urut',
+			'{RAND}': 'Kode acak'
 		},
 		resets: {
 			daily: 'Setiap hari',
@@ -1202,8 +1203,18 @@ export const id = {
 		increment: 'Naik setiap',
 		preview: 'Contoh hasil',
 		note: 'Dokumen lama tetap memakai nomornya. Format baru berlaku untuk dokumen berikutnya.',
+		onlineOrder: 'Pesanan Online',
+		randomLength: 'Panjang kode acak',
+		characters: (n: number, sample: string) => `${n} karakter (${sample})`,
 		orderNote:
-			'Nomor pesanan online tidak ada di sini karena sengaja acak, supaya pembeli tidak bisa menebak pesanan orang lain atau jumlah pesanan toko.',
+			'Pesanan lama tetap memakai nomornya. Nomor pesanan memakai kode acak, bukan nomor urut, supaya pembeli tidak bisa menebak jumlah pesanan toko.',
+		orderProblems: {
+			prefix: 'Pakai huruf, angka, atau - saja.',
+			characters: 'Di luar kode dalam kurung, pakai huruf, angka, atau - saja.',
+			too_long: 'Terlalu panjang. Hasilnya maksimal 30 karakter.',
+			unknown_token: 'Ada kode dalam kurung yang tidak dikenal. Pakai tombol di atas.',
+			rand_once: 'Harus berisi {RAND} tepat satu kali.'
+		},
 		used: (n: string) => `Nomor sudah terpakai sampai ${n}. Isi angka yang lebih besar.`,
 		problems: {
 			prefix: 'Pakai huruf, angka, spasi, atau . / _ # - saja.',
