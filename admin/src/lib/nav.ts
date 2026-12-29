@@ -1,41 +1,54 @@
 import type { Component } from 'svelte';
 import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
-import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
-import DatabaseIcon from '@lucide/svelte/icons/database';
-import BoxesIcon from '@lucide/svelte/icons/boxes';
-import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
-import WalletIcon from '@lucide/svelte/icons/wallet';
-import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
 import ChartIcon from '@lucide/svelte/icons/chart-column';
 import SettingsIcon from '@lucide/svelte/icons/settings';
+import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
+import UsersIcon from '@lucide/svelte/icons/users';
+import TagsIcon from '@lucide/svelte/icons/tags';
+import PackageIcon from '@lucide/svelte/icons/package';
+import WarehouseIcon from '@lucide/svelte/icons/warehouse';
+import RulerIcon from '@lucide/svelte/icons/ruler';
+import TruckIcon from '@lucide/svelte/icons/truck';
+import ReceiptTextIcon from '@lucide/svelte/icons/receipt-text';
+import BoxesIcon from '@lucide/svelte/icons/boxes';
+import SlidersHorizontalIcon from '@lucide/svelte/icons/sliders-horizontal';
+import ClipboardCheckIcon from '@lucide/svelte/icons/clipboard-check';
+import ArrowLeftRightIcon from '@lucide/svelte/icons/arrow-left-right';
+import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
+import Undo2Icon from '@lucide/svelte/icons/undo-2';
+import HourglassIcon from '@lucide/svelte/icons/hourglass';
+import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
+import WalletIcon from '@lucide/svelte/icons/wallet';
+import ArrowDownUpIcon from '@lucide/svelte/icons/arrow-down-up';
+import BanknoteIcon from '@lucide/svelte/icons/banknote';
+import LandmarkIcon from '@lucide/svelte/icons/landmark';
+import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
+import ZapIcon from '@lucide/svelte/icons/zap';
 import type { Messages } from './i18n/index';
 
 type NavKey = keyof Messages['nav'];
 
-export interface NavItem {
+export interface NavLink {
 	href: string;
 	/** Key into the nav messages. */
 	label: NavKey;
+	icon: Component;
+}
+
+export interface NavItem extends NavLink {
 	/** Not built yet: shown so the menu structure is visible, but not clickable. */
 	soon?: boolean;
 }
 
-export interface NavLink {
-	href: string;
-	label: NavKey;
-	icon: Component;
-}
-
 export interface NavGroup {
 	label: NavKey;
-	icon: Component;
 	items: NavItem[];
 }
 
 /** Always visible, above the groups. */
 export const homeLink: NavLink = { href: '/', label: 'dashboard', icon: LayoutDashboardIcon };
 
-/** Always visible, above the settings. One page; it links to each report. */
+/** Always visible, below the groups. One page; it links to each report. */
 export const reportsLink: NavLink = { href: '/reports', label: 'reports', icon: ChartIcon };
 
 /** Always visible, at the foot of the sidebar. One page; its sections are tabs. */
@@ -45,60 +58,54 @@ export const settingsLink: NavLink = { href: '/settings', label: 'settings', ico
 export const navGroups: NavGroup[] = [
 	{
 		label: 'sales',
-		icon: ShoppingBagIcon,
 		items: [
-			{ href: '/orders', label: 'orders' },
-			{ href: '/customers', label: 'customers', soon: true }
+			{ href: '/orders', label: 'orders', icon: ShoppingBagIcon },
+			{ href: '/customers', label: 'customers', icon: UsersIcon, soon: true }
 		]
 	},
 	{
 		label: 'masterData',
-		icon: DatabaseIcon,
 		items: [
-			{ href: '/categories', label: 'categories' },
-			{ href: '/products', label: 'products' },
-			{ href: '/warehouses', label: 'warehouses' },
-			{ href: '/units', label: 'units' },
-			{ href: '/suppliers', label: 'suppliers' },
-			{ href: '/expense-categories', label: 'expenseCategories' }
+			{ href: '/categories', label: 'categories', icon: TagsIcon },
+			{ href: '/products', label: 'products', icon: PackageIcon },
+			{ href: '/warehouses', label: 'warehouses', icon: WarehouseIcon },
+			{ href: '/units', label: 'units', icon: RulerIcon },
+			{ href: '/suppliers', label: 'suppliers', icon: TruckIcon },
+			{ href: '/expense-categories', label: 'expenseCategories', icon: ReceiptTextIcon }
 		]
 	},
 	{
 		label: 'inventory',
-		icon: BoxesIcon,
 		items: [
-			{ href: '/stocks', label: 'stock' },
-			{ href: '/stock-adjustments', label: 'stockAdjustments' },
-			{ href: '/stock-opnames', label: 'stockOpnames' },
-			{ href: '/stock-transfers', label: 'stockTransfers' }
+			{ href: '/stocks', label: 'stock', icon: BoxesIcon },
+			{ href: '/stock-adjustments', label: 'stockAdjustments', icon: SlidersHorizontalIcon },
+			{ href: '/stock-opnames', label: 'stockOpnames', icon: ClipboardCheckIcon },
+			{ href: '/stock-transfers', label: 'stockTransfers', icon: ArrowLeftRightIcon }
 		]
 	},
 	{
 		label: 'purchasing',
-		icon: ShoppingCartIcon,
 		items: [
-			{ href: '/purchases', label: 'purchases' },
-			{ href: '/purchase-returns', label: 'purchaseReturns' },
-			{ href: '/payables', label: 'payables' },
-			{ href: '/supplier-payments', label: 'supplierPayments' }
+			{ href: '/purchases', label: 'purchases', icon: ShoppingCartIcon },
+			{ href: '/purchase-returns', label: 'purchaseReturns', icon: Undo2Icon },
+			{ href: '/payables', label: 'payables', icon: HourglassIcon },
+			{ href: '/supplier-payments', label: 'supplierPayments', icon: HandCoinsIcon }
 		]
 	},
 	{
 		label: 'finance',
-		icon: WalletIcon,
 		items: [
-			{ href: '/cash-accounts', label: 'cashAccounts' },
-			{ href: '/cash-transactions', label: 'cashTransactions' },
-			{ href: '/payouts', label: 'payouts' },
-			{ href: '/bank-reconciliations', label: 'reconciliations' }
+			{ href: '/cash-accounts', label: 'cashAccounts', icon: WalletIcon },
+			{ href: '/cash-transactions', label: 'cashTransactions', icon: ArrowDownUpIcon },
+			{ href: '/payouts', label: 'payouts', icon: BanknoteIcon },
+			{ href: '/bank-reconciliations', label: 'reconciliations', icon: LandmarkIcon }
 		]
 	},
 	{
 		label: 'storefront',
-		icon: GalleryHorizontalIcon,
 		items: [
-			{ href: '/banners', label: 'banners' },
-			{ href: '/flash-sales', label: 'flashSales' }
+			{ href: '/banners', label: 'banners', icon: GalleryHorizontalIcon },
+			{ href: '/flash-sales', label: 'flashSales', icon: ZapIcon }
 		]
 	}
 ];

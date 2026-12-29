@@ -27,12 +27,12 @@
 	});
 
 	const row =
-		'flex h-10 w-full items-center gap-3 rounded-lg px-3 font-medium transition-colors duration-150 lg:h-9';
+		'flex h-10 w-full items-center gap-3 rounded-lg px-3 font-medium transition-colors duration-150 focus-visible:-outline-offset-2 lg:h-9';
 	const idle = 'text-muted-foreground hover:bg-muted hover:text-foreground';
 	const active = 'bg-sidebar-accent text-sidebar-accent-foreground';
 </script>
 
-{#snippet topLink(link: NavLink)}
+{#snippet navLink(link: NavLink)}
 	<a
 		href={link.href}
 		aria-current={isActive(path, link.href) ? 'page' : undefined}
@@ -42,7 +42,7 @@
 			class={cn('size-4.5 shrink-0', isActive(path, link.href) && 'text-primary')}
 			aria-hidden="true"
 		/>
-		{m.nav[link.label]}
+		<span class="truncate">{m.nav[link.label]}</span>
 	</a>
 {/snippet}
 
@@ -50,7 +50,7 @@
 	<div
 		class="min-h-0 flex-1 [scrollbar-width:thin] space-y-1 overflow-y-auto overscroll-contain p-3"
 	>
-		{@render topLink(homeLink)}
+		{@render navLink(homeLink)}
 		{#each navGroups as group (group.label)}
 			<div>
 				<button
@@ -58,12 +58,11 @@
 					aria-expanded={sidebar.isOpen(group.label)}
 					aria-controls="{uid}-{group.label}"
 					onclick={() => sidebar.toggle(group.label)}
-					class={cn(row, idle, group.label === current && 'text-foreground')}
+					class={cn(
+						'mt-3 flex h-9 w-full items-center rounded-lg px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase transition-colors duration-150 hover:text-foreground lg:h-7',
+						group.label === current && 'text-foreground'
+					)}
 				>
-					<group.icon
-						class={cn('size-4.5 shrink-0', group.label === current && 'text-primary')}
-						aria-hidden="true"
-					/>
 					{m.nav[group.label]}
 					<ChevronRightIcon
 						class={cn(
@@ -82,16 +81,16 @@
 					)}
 				>
 					<div class="overflow-hidden">
-						<!-- The line runs under the middle of the group's icon. -->
-						<ul class="my-1 ml-5 space-y-0.5 border-l border-sidebar-border pl-2.25">
+						<ul class="mt-1 ml-4 space-y-0.5 border-l border-sidebar-border pl-2">
 							{#each group.items as item (item.href)}
 								<li>
 									{#if item.soon}
 										<span
-											class="flex h-10 cursor-not-allowed items-center rounded-lg px-3 text-muted-foreground/80 lg:h-8"
+											class={cn(row, 'cursor-not-allowed text-muted-foreground/80')}
 											aria-disabled="true"
 										>
-											{m.nav[item.label]}
+											<item.icon class="size-4.5 shrink-0" aria-hidden="true" />
+											<span class="truncate">{m.nav[item.label]}</span>
 											<span
 												class="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium"
 											>
@@ -99,16 +98,7 @@
 											</span>
 										</span>
 									{:else}
-										<a
-											href={item.href}
-											aria-current={isActive(path, item.href) ? 'page' : undefined}
-											class={cn(
-												'flex h-10 items-center rounded-lg px-3 transition-colors duration-150 focus-visible:-outline-offset-2 lg:h-8',
-												isActive(path, item.href) ? cn(active, 'font-semibold') : idle
-											)}
-										>
-											<span class="truncate">{m.nav[item.label]}</span>
-										</a>
+										{@render navLink(item)}
 									{/if}
 								</li>
 							{/each}
@@ -117,9 +107,9 @@
 				</div>
 			</div>
 		{/each}
+		<div class="pt-3">{@render navLink(reportsLink)}</div>
 	</div>
 	<div class="shrink-0 space-y-1 border-t border-sidebar-border p-3">
-		{@render topLink(reportsLink)}
-		{@render topLink(settingsLink)}
+		{@render navLink(settingsLink)}
 	</div>
 </nav>
