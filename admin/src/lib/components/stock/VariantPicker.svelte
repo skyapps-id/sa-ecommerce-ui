@@ -31,10 +31,14 @@
 	const resultsQ = createQuery(() => ({
 		queryKey: ['inventory', 'picker', { search, warehouseId }],
 		queryFn: () =>
-			api.admin.inventory.stock({ search, warehouse_id: warehouseId || undefined, limit: 8 }),
-		enabled: search.length > 0
+			api.admin.inventory.stock({
+				search: search || undefined,
+				warehouse_id: warehouseId || undefined,
+				limit: 20
+			}),
+		enabled: open
 	}));
-	const results = $derived(search ? (resultsQ.data?.list ?? []) : []);
+	const results = $derived(resultsQ.data?.list ?? []);
 	$effect(() => {
 		void results;
 		active = 0;
@@ -47,7 +51,28 @@
 		open = false;
 	}
 
+	let list = $state<HTMLUListElement>();
+	$effect(() => {
+		list?.children[active]?.scrollIntoView({ block: 'nearest' });
+	});
+
 	function keydown(e: KeyboardEvent) {
+		if (!open) {
+			if (e.key === 'ArrowDown') {
+				e.preventDefault();
+				open = true;
+			} else if (e.key === 'Enter') e.preventDefault();
+			return;
+		}
+		if (e.key === 'Escape') {
+			open = false;
+			return;
+		}
+		// While the list still shows the previous search, Enter would add the wrong item.
+		if (e.key === 'Enter' && input.trim() !== search) {
+			e.preventDefault();
+			return;
+		}
 		if (!results.length) return;
 		if (e.key === 'ArrowDown') {
 			e.preventDefault();
@@ -58,8 +83,6 @@
 		} else if (e.key === 'Enter') {
 			e.preventDefault();
 			pick(results[active]);
-		} else if (e.key === 'Escape') {
-			open = false;
 		}
 	}
 </script>
@@ -81,12 +104,14 @@
 		aria-autocomplete="list"
 		class="pl-8"
 		onfocus={() => (open = true)}
+		onclick={() => (open = true)}
 		oninput={() => (open = true)}
 		onblur={() => setTimeout(() => (open = false), 150)}
 		onkeydown={keydown}
 	/>
-	{#if open && search}
+	{#if open}
 		<ul
+			bind:this={list}
 			id="variant-picker-list"
 			role="listbox"
 			class="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-md border bg-popover p-1 shadow-md"
