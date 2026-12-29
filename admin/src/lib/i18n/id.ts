@@ -48,7 +48,6 @@ export const id = {
 	nav: {
 		overview: 'Ringkasan',
 		dashboard: 'Dashboard',
-		catalog: 'Katalog',
 		categories: 'Kategori',
 		products: 'Produk',
 		stock: 'Stok',
@@ -56,7 +55,9 @@ export const id = {
 		stockAdjustments: 'Penyesuaian',
 		stockOpnames: 'Stok opname',
 		stockTransfers: 'Transfer stok',
-		warehouses: 'Gudang & satuan',
+		masterData: 'Master data',
+		warehouses: 'Gudang',
+		units: 'Satuan (UoM)',
 		sales: 'Penjualan',
 		orders: 'Pesanan',
 		customers: 'Pelanggan',
@@ -318,9 +319,7 @@ export const id = {
 			ledger: 'Kartu stok',
 			adjustments: 'Penyesuaian',
 			opnames: 'Stok opname',
-			transfers: 'Transfer',
-			warehouses: 'Gudang',
-			units: 'Satuan'
+			transfers: 'Transfer'
 		},
 		searchLabel: 'Cari stok',
 		searchPlaceholder: 'Cari nama produk atau SKU',
@@ -522,6 +521,10 @@ export const id = {
 		online: 'Gudang online',
 		onlineHint: 'Pesanan dari toko online mengambil stok dari sini.',
 		setOnline: 'Jadikan gudang online',
+		heldTitle: 'Gudang online belum bisa diganti',
+		heldBody:
+			'Masih ada pesanan belum dibayar yang memesan stok di gudang online. Pesanan itu batal otomatis saat batas bayarnya lewat (24 jam), atau bisa Anda batalkan sendiri. Setelah itu, coba lagi.',
+		viewUnpaid: 'Lihat pesanan belum dibayar',
 		onlineSet: (name: string) => `Pesanan online sekarang diambil dari ${name}.`,
 		inactive: 'Nonaktif',
 		activate: 'Aktifkan',

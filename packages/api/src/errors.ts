@@ -41,7 +41,7 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		WAREHOUSE_INACTIVE: 'Gudang ini nonaktif.',
 		WAREHOUSE_NOT_EMPTY: 'Gudang masih berisi stok atau menjadi gudang online.',
 		WAREHOUSE_HAS_RESERVATIONS:
-			'Masih ada pesanan belum dibayar yang memegang stok di gudang online. Coba lagi nanti.',
+			'Masih ada pesanan belum dibayar yang memesan stok di gudang online. Tunggu sampai dibayar, kedaluwarsa, atau dibatalkan.',
 		UNIT_NOT_FOUND: 'Satuan tidak ditemukan.',
 		UNIT_CODE_TAKEN: 'Kode satuan sudah dipakai.',
 		UNIT_IN_USE: 'Satuan sedang dipakai, jadi tidak bisa diubah seperti itu.',
@@ -114,7 +114,7 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		WAREHOUSE_INACTIVE: 'This warehouse is switched off.',
 		WAREHOUSE_NOT_EMPTY: 'The warehouse still holds stock or ships online orders.',
 		WAREHOUSE_HAS_RESERVATIONS:
-			'Unpaid orders still hold stock in the online warehouse. Try again later.',
+			'Unpaid orders still hold stock in the online warehouse. Wait until they are paid, expire or are cancelled.',
 		UNIT_NOT_FOUND: 'Unit not found.',
 		UNIT_CODE_TAKEN: 'Unit code already used.',
 		UNIT_IN_USE: 'The unit is in use and cannot change like that.',

@@ -50,7 +50,6 @@ export const en: Messages = {
 	nav: {
 		overview: 'Overview',
 		dashboard: 'Dashboard',
-		catalog: 'Catalog',
 		categories: 'Categories',
 		products: 'Products',
 		stock: 'Stock',
@@ -58,7 +57,9 @@ export const en: Messages = {
 		stockAdjustments: 'Adjustments',
 		stockOpnames: 'Stock counts',
 		stockTransfers: 'Transfers',
-		warehouses: 'Warehouses & units',
+		masterData: 'Master data',
+		warehouses: 'Warehouses',
+		units: 'Units (UoM)',
 		sales: 'Sales',
 		orders: 'Orders',
 		customers: 'Customers',
@@ -318,9 +319,7 @@ export const en: Messages = {
 			ledger: 'Stock card',
 			adjustments: 'Adjustments',
 			opnames: 'Stock counts',
-			transfers: 'Transfers',
-			warehouses: 'Warehouses',
-			units: 'Units'
+			transfers: 'Transfers'
 		},
 		searchLabel: 'Search stock',
 		searchPlaceholder: 'Search product name or SKU',
@@ -523,6 +522,10 @@ export const en: Messages = {
 		online: 'Online warehouse',
 		onlineHint: 'Orders from the online store take stock from here.',
 		setOnline: 'Make online warehouse',
+		heldTitle: "Can't switch the online warehouse yet",
+		heldBody:
+			'Unpaid orders still hold stock in the online warehouse. They expire on their own once the payment deadline (24 hours) passes, or you can cancel them. Then try again.',
+		viewUnpaid: 'View unpaid orders',
 		onlineSet: (name: string) => `Online orders now take stock from ${name}.`,
 		inactive: 'Off',
 		activate: 'Switch on',

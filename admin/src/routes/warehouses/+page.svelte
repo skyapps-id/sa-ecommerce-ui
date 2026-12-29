@@ -14,8 +14,8 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import WarehouseTabs from '#lib/components/stock/WarehouseTabs.svelte';
-	import { api, errorMessage, fieldErrors } from '#lib/api.js';
+	import { goto } from '$app/navigation';
+	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
 
@@ -81,7 +81,15 @@
 			}
 			refresh();
 		} catch (err) {
-			toast.error(errorMessage(err));
+			if (err instanceof ApiError && err.code === 'WAREHOUSE_HAS_RESERVATIONS') {
+				toast.error(mw.heldTitle, {
+					description: mw.heldBody,
+					duration: 10000,
+					action: { label: mw.viewUnpaid, onClick: () => goto('/orders?status=PENDING_PAYMENT') }
+				});
+			} else {
+				toast.error(errorMessage(err));
+			}
 		} finally {
 			busy = false;
 		}
@@ -93,8 +101,6 @@
 		<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mw.add}</Button>
 	{/snippet}
 </PageHeader>
-
-<WarehouseTabs />
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 	<Table.Root>

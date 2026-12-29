@@ -13,7 +13,6 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import WarehouseTabs from '#lib/components/stock/WarehouseTabs.svelte';
 	import { api, errorMessage, fieldErrors } from '#lib/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
@@ -72,13 +71,11 @@
 	}
 </script>
 
-<PageHeader title={m.warehouses.title} description={mu.description}>
+<PageHeader title={mu.title} description={mu.description}>
 	{#snippet actions()}
 		<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mu.add}</Button>
 	{/snippet}
 </PageHeader>
-
-<WarehouseTabs />
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 	<Table.Root>
