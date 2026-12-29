@@ -236,7 +236,7 @@
 						{m.guestNote}
 					</p>
 				{/if}
-				<div class="mt-4 grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+				<div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
 					<div class="sm:col-span-2">
 						<FormField
 							id="co-name"
@@ -592,7 +592,7 @@
 {/snippet}
 
 {#snippet newAddress()}
-	<div class="mt-4 grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+	<div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
 		<label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm sm:col-span-2">
 			<input type="checkbox" bind:checked={sameRecipient} class="size-5 shrink-0 accent-primary" />
 			<span>{m.sameRecipient}</span>

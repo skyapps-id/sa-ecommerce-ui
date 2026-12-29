@@ -149,7 +149,7 @@
 			<li
 				class="grid gap-4 rounded-xl border bg-card p-3 shadow-xs sm:grid-cols-[14rem_1fr_auto] sm:items-center"
 			>
-				<div class="relative aspect-[3/1] overflow-hidden rounded-lg bg-muted">
+				<div class="relative aspect-3/1 overflow-hidden rounded-lg bg-muted">
 					<img
 						src={b.image_url}
 						alt=""

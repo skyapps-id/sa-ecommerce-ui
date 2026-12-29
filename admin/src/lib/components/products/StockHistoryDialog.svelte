@@ -104,7 +104,7 @@
 									{mh.types[r.movement_type]}
 									<span class="font-normal text-muted-foreground">· {r.warehouse_name}</span>
 								</p>
-								<p class="mt-0.5 text-xs break-words text-muted-foreground">
+								<p class="mt-0.5 text-xs wrap-break-word text-muted-foreground">
 									<time datetime={r.occurred_at}>
 										{formatDateTime(r.occurred_at, locale.current)}
 									</time>

@@ -121,7 +121,7 @@
 				bind:value={imageUrl}
 				label={mb.image}
 				help={mb.imageHelp}
-				aspect="aspect-[3/1]"
+				aspect="aspect-3/1"
 				error={fieldErrors.image_url}
 			/>
 
@@ -168,7 +168,7 @@
 					bind:value={mobileImageUrl}
 					label={mb.mobileImage}
 					help={mb.mobileImageHelp}
-					aspect="aspect-[2/1]"
+					aspect="aspect-2/1"
 					error={fieldErrors.mobile_image_url}
 				/>
 			</div>
@@ -218,14 +218,14 @@
 						bind:value={imageEn}
 						label={mb.image}
 						help={mb.imageHelp}
-						aspect="aspect-[3/1]"
+						aspect="aspect-3/1"
 					/>
 					<BannerImageField
 						id="banner-mobile-en"
 						bind:value={mobileImageEn}
 						label={mb.mobileImage}
 						help={mb.mobileImageHelp}
-						aspect="aspect-[2/1]"
+						aspect="aspect-2/1"
 					/>
 				</div>
 			</fieldset>

@@ -70,7 +70,7 @@
 
 	<section class="space-y-4" aria-labelledby="addr-sec-recipient">
 		<h3 id="addr-sec-recipient" class="text-base font-semibold">{m.sectionRecipient}</h3>
-		<div class="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+		<div class="grid gap-4 *:min-w-0 sm:grid-cols-2">
 			<FormField
 				id="addr-recipient"
 				name="recipient_name"
@@ -98,7 +98,7 @@
 
 	<section class="mt-6 space-y-4 border-t pt-6" aria-labelledby="addr-sec-address">
 		<h3 id="addr-sec-address" class="text-base font-semibold">{m.sectionAddress}</h3>
-		<div class="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+		<div class="grid gap-4 *:min-w-0 sm:grid-cols-2">
 			<div class="sm:col-span-2">
 				<RegionPicker
 					id="addr-region"

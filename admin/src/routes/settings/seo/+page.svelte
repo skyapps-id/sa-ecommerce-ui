@@ -143,8 +143,10 @@
 						<p class="text-sm font-medium">{ms.preview}</p>
 						<div class="rounded-lg border bg-muted/30 p-4">
 							<p class="text-xs text-muted-foreground">{host}</p>
-							<p class="mt-1 text-lg leading-snug break-words text-primary">{preview.title}</p>
-							<p class="mt-1 text-sm break-words text-muted-foreground">{preview.description}</p>
+							<p class="mt-1 text-lg leading-snug wrap-break-word text-primary">{preview.title}</p>
+							<p class="mt-1 text-sm wrap-break-word text-muted-foreground">
+								{preview.description}
+							</p>
 						</div>
 						<p class="text-xs text-muted-foreground">{ms.previewNote}</p>
 					</div>

@@ -39,7 +39,7 @@
 				<div {...props}>
 					<div
 						class={cn(
-							'z-50 size-2.5 translate-y-[calc(-50%_-_2px)] translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground',
+							'z-50 size-2.5 translate-y-[calc(-50%-2px)] translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground',
 							arrowClasses
 						)}
 						data-side={props['data-side']}

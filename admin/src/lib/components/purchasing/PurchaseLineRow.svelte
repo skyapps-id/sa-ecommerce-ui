@@ -150,7 +150,7 @@
 					aria-label="{mp.lineDiscount} Rp/%"
 					class={cn(
 						nativeSelect,
-						'w-[4.25rem] shrink-0 rounded-l-none border-l-0 bg-muted/40 text-muted-foreground'
+						'w-17 shrink-0 rounded-l-none border-l-0 bg-muted/40 text-muted-foreground'
 					)}
 				>
 					<option value="amount">Rp</option>

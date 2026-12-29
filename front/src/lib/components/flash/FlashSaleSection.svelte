@@ -44,7 +44,7 @@
 	<section aria-labelledby="flash-heading" class="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
 		<div class="overflow-hidden rounded-2xl border border-promo/20 bg-card">
 			<div
-				class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-gradient-to-r from-promo to-promo/80 px-4 py-3 text-promo-foreground sm:px-6"
+				class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-linear-to-r from-promo to-promo/80 px-4 py-3 text-promo-foreground sm:px-6"
 			>
 				<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 					<h2

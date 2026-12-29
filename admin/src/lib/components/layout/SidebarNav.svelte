@@ -47,9 +47,7 @@
 {/snippet}
 
 <nav aria-label={m.layout.mainMenu} class="flex min-h-0 flex-1 flex-col">
-	<div
-		class="min-h-0 flex-1 [scrollbar-width:thin] space-y-1 overflow-y-auto overscroll-contain p-3"
-	>
+	<div class="min-h-0 flex-1 scrollbar-thin space-y-1 overflow-y-auto overscroll-contain p-3">
 		{@render navLink(homeLink)}
 		{#each navGroups as group (group.label)}
 			<div>

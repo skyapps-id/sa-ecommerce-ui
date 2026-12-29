@@ -183,7 +183,7 @@
 						{#if i > 0}
 							<span
 								class={cn(
-									'absolute top-[18px] right-1/2 h-1 w-full sm:top-[26px]',
+									'absolute top-4.5 right-1/2 h-1 w-full sm:top-6.5',
 									step.done ? 'bg-primary' : 'bg-border'
 								)}
 								aria-hidden="true"
@@ -434,7 +434,7 @@
 					{#each events as e, i (e.status + e.at)}
 						<li class="relative flex gap-3 pb-5 last:pb-0">
 							{#if i < events.length - 1}
-								<span class="absolute top-5 bottom-0 left-[9px] w-px bg-border" aria-hidden="true"
+								<span class="absolute top-5 bottom-0 left-2.25 w-px bg-border" aria-hidden="true"
 								></span>
 							{/if}
 							<span class="flex w-5 shrink-0 justify-center pt-0.5" aria-hidden="true">

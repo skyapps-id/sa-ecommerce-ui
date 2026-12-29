@@ -68,7 +68,7 @@
 
 <!-- Status tabs: one row, scrolling sideways on phones. -->
 <nav aria-label={m.tabsLabel} class="rounded-t-xl border bg-card">
-	<ul class="flex [scrollbar-width:none] overflow-x-auto">
+	<ul class="flex scrollbar-none overflow-x-auto">
 		{#each TABS as tab (tab ?? 'all')}
 			<li class="flex-1">
 				<a
@@ -221,7 +221,7 @@
 		</a>
 
 		<!-- Footer: the total, and what the shopper can do next. -->
-		<div class="border-t border-dashed bg-promo/[0.03] px-4 py-4 sm:px-6">
+		<div class="border-t border-dashed bg-promo/3 px-4 py-4 sm:px-6">
 			<p class="flex items-baseline justify-end gap-2 text-sm">
 				{m.orderTotal}
 				<span class="text-2xl font-semibold text-primary tabular-nums">

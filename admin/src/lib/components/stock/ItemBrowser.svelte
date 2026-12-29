@@ -149,7 +149,7 @@
 					</option>{/each}
 			</select>
 		</div>
-		<div class="h-[26rem] max-h-full overflow-auto rounded-lg border">
+		<div class="h-104 max-h-full overflow-auto rounded-lg border">
 			<table class="w-full text-sm">
 				<thead class="sticky top-0 z-10 bg-popover text-left text-muted-foreground">
 					<tr class="border-b">

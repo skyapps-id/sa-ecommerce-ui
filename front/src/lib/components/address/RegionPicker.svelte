@@ -144,7 +144,7 @@
 		aria-describedby={shownError ? `${id}-error` : undefined}
 		onclick={toggle}
 	>
-		<span class={cn('min-w-0 break-words', summary && value ? '' : 'text-muted-foreground')}>
+		<span class={cn('min-w-0 wrap-break-word', summary && value ? '' : 'text-muted-foreground')}>
 			{summary || m.regionPlaceholder}
 		</span>
 		<ChevronDown class={cn('size-4 shrink-0 transition-transform', open && 'rotate-180')} />
@@ -159,7 +159,7 @@
 					<li class="relative">
 						{#if i < steps.length - 1}
 							<span
-								class="absolute top-[1.375rem] -bottom-[1.375rem] left-[0.6875rem] w-px bg-primary/40"
+								class="absolute top-5.5 -bottom-5.5 left-2.75 w-px bg-primary/40"
 								aria-hidden="true"
 							></span>
 						{/if}
@@ -185,7 +185,7 @@
 								<span class="block text-xs text-muted-foreground">{m.regionLevels[i]}</span>
 								<span
 									class={cn(
-										'block break-words',
+										'block wrap-break-word',
 										level === i ? 'font-semibold text-primary' : 'font-medium'
 									)}
 								>

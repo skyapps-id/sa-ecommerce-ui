@@ -378,7 +378,7 @@
 		{#if err('variants')}<p class="text-xs text-destructive">{err('variants')}</p>{/if}
 
 		<div class="relative overflow-x-auto rounded-lg border">
-			<table class="w-full min-w-[58rem] text-sm">
+			<table class="w-full min-w-232 text-sm">
 				<thead class="text-left text-sm text-muted-foreground">
 					<tr>
 						{#if hasOptions}<th class="px-1.5 py-2 font-medium">{mf.variant}</th>{/if}
@@ -440,7 +440,7 @@
 								<Input
 									bind:value={v.price}
 									inputmode="numeric"
-									class="min-w-[5.5rem] font-mono"
+									class="min-w-22 font-mono"
 									aria-label={mf.priceOf(rowLabel(v.options))}
 									aria-invalid={!!variantErr(i, 'price')}
 								/>
@@ -470,7 +470,7 @@
 									bind:value={v.compareAtPrice}
 									inputmode="numeric"
 									placeholder="-"
-									class="min-w-[5.5rem] font-mono"
+									class="min-w-22 font-mono"
 									aria-label={mf.compareAtOf(rowLabel(v.options))}
 									aria-invalid={!!variantErr(i, 'compare_at_price')}
 								/>

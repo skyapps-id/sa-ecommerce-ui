@@ -175,11 +175,11 @@
 							<Badge variant="secondary"><MapPin aria-hidden="true" />{m.pinSet}</Badge>
 						{/if}
 					</div>
-					<p class="mt-1.5 text-sm break-words">
+					<p class="mt-1.5 text-sm wrap-break-word">
 						<span class="font-semibold">{a.recipient_name}</span>
 						<span class="text-muted-foreground"><span aria-hidden="true">·</span> {a.phone}</span>
 					</p>
-					<address class="mt-1 text-sm leading-snug break-words not-italic">
+					<address class="mt-1 text-sm leading-snug wrap-break-word not-italic">
 						{#each addressLines(a) as line, i (i)}
 							<span class={cn('block', i > 0 && 'text-muted-foreground')}>{line}</span>
 						{/each}
@@ -187,7 +187,7 @@
 					{#if a.note}
 						<p class="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">
 							<NotebookPen class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-							<span class="min-w-0 break-words">{a.note}</span>
+							<span class="min-w-0 wrap-break-word">{a.note}</span>
 						</p>
 					{/if}
 					{#if needsRegion(a)}

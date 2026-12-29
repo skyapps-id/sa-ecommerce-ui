@@ -106,7 +106,7 @@
 	<div
 		bind:this={track}
 		onscroll={onScroll}
-		class="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-2xl bg-secondary [&::-webkit-scrollbar]:hidden"
+		class="flex snap-x snap-mandatory scrollbar-none overflow-x-auto overscroll-x-contain rounded-2xl bg-secondary [&::-webkit-scrollbar]:hidden"
 		aria-live={autoplay && !hovered && !focused ? 'off' : 'polite'}
 	>
 		{#each slides as b, i (b.id)}

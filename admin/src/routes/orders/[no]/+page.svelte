@@ -321,7 +321,7 @@
 						{#each history as h, i (h.created_at + i)}
 							<li class="relative">
 								<span
-									class="absolute top-1.5 -left-[1.6rem] size-2.5 rounded-full ring-4 ring-card {i ===
+									class="absolute top-1.5 left-[-1.6rem] size-2.5 rounded-full ring-4 ring-card {i ===
 									0
 										? 'bg-primary'
 										: 'bg-muted-foreground/40'}"
@@ -344,7 +344,9 @@
 									{formatDateTime(h.created_at, locale.current)} · {mo.actor[h.actor]}
 								</p>
 								{#if noteText(h.note)}
-									<p class="mt-1 text-sm break-words text-muted-foreground">{noteText(h.note)}</p>
+									<p class="mt-1 text-sm wrap-break-word text-muted-foreground">
+										{noteText(h.note)}
+									</p>
 								{/if}
 							</li>
 						{/each}

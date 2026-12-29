@@ -238,7 +238,7 @@
 				<div class="flex items-start justify-between gap-3">
 					<p class="text-sm font-medium text-muted-foreground">{metric.label}</p>
 					<span class={cn('grid size-9 place-items-center rounded-lg', metric.tone)}>
-						<metric.icon class="size-[18px]" aria-hidden="true" />
+						<metric.icon class="size-4.5" aria-hidden="true" />
 					</span>
 				</div>
 				{#if metric.loading}

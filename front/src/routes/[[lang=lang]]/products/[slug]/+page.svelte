@@ -210,7 +210,7 @@
 
 			{#if flash}
 				<div
-					class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-t-xl bg-gradient-to-r from-promo to-promo/80 px-4 py-2.5 text-promo-foreground"
+					class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-t-xl bg-linear-to-r from-promo to-promo/80 px-4 py-2.5 text-promo-foreground"
 				>
 					<p class="flex items-center gap-1.5 text-lg font-extrabold tracking-tight italic">
 						<ZapIcon class="size-5 fill-current" aria-hidden="true" />{m.flash.title}

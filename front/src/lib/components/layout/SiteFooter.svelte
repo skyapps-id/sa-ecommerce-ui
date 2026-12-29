@@ -83,12 +83,15 @@
 						<li class="flex items-start gap-2">
 							<c.icon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
 							{#if c.url}
-								<a class="min-w-0 break-words hover:text-foreground hover:underline" href={c.url}>
+								<a
+									class="min-w-0 wrap-break-word hover:text-foreground hover:underline"
+									href={c.url}
+								>
 									{#if c.name}<span class="sr-only">{c.name}:</span>{/if}
 									{c.text}
 								</a>
 							{:else}
-								<span class="min-w-0 break-words whitespace-pre-line">{c.text}</span>
+								<span class="min-w-0 wrap-break-word whitespace-pre-line">{c.text}</span>
 							{/if}
 						</li>
 					{/each}

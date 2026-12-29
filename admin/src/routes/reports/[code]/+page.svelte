@@ -167,7 +167,10 @@
 									<div class="flex justify-between gap-4">
 										<dt class="shrink-0 text-muted-foreground">{label(c.key)}</dt>
 										<dd
-											class={cn('min-w-0 text-right break-words', isNumeric(c) && 'tabular-nums')}
+											class={cn(
+												'min-w-0 text-right wrap-break-word',
+												isNumeric(c) && 'tabular-nums'
+											)}
 										>
 											{@render value(c, row[c.key])}
 										</dd>

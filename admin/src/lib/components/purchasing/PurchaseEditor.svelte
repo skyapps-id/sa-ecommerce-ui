@@ -505,7 +505,7 @@
 							aria-label="{mp.discount} Rp/%"
 							class={cn(
 								nativeSelect,
-								'w-[4.25rem] shrink-0 rounded-l-none border-l-0 bg-muted/40 text-muted-foreground'
+								'w-17 shrink-0 rounded-l-none border-l-0 bg-muted/40 text-muted-foreground'
 							)}
 						>
 							{#each DISCOUNT_KINDS as k (k)}
@@ -884,7 +884,7 @@
 					<Button onclick={() => (payOpen = true)}>{mp.pay}</Button>
 				{/if}
 			{/snippet}
-			<div class="w-full md:w-[28rem] md:max-w-[50%]">
+			<div class="w-full md:w-md md:max-w-[50%]">
 				<DocSummary actions={d.status === 'posted' ? actions : undefined}>
 					{@render totals(d)}
 				</DocSummary>
