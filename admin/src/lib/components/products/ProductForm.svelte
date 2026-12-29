@@ -19,7 +19,10 @@
 	import HistoryIcon from '@lucide/svelte/icons/history';
 	import { api, errorMessage, fieldErrors as serverFieldErrors } from '#lib/api.js';
 	import { categoryOptions } from '#lib/categories.js';
-	import { t } from '#lib/i18n/locale.svelte.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { cn } from '#lib/utils.js';
+	import { marginPct } from '#lib/purchasing.js';
+	import { formatCost } from '#lib/stock.js';
 	import {
 		MAX_OPTIONS,
 		emptyForm,
@@ -448,6 +451,23 @@
 										/>
 										{#if variantErr(i, 'price')}
 											<p class="mt-1 text-xs text-destructive">{variantErr(i, 'price')}</p>
+										{/if}
+										{#if v.lastCost}
+											<p
+												class={cn(
+													'mt-1 text-xs whitespace-nowrap',
+													(marginPct(v.price, v.lastCost) ?? 0) < 0
+														? 'text-destructive'
+														: 'text-muted-foreground'
+												)}
+											>
+												{mf.lastCost(formatCost(v.lastCost, locale.current))}{marginPct(
+													v.price,
+													v.lastCost
+												) !== null
+													? ` · ${mf.margin(String(marginPct(v.price, v.lastCost)))}`
+													: ''}
+											</p>
 										{/if}
 									</td>
 									<td class="px-3 py-2">

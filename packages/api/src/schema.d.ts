@@ -4,7175 +4,9398 @@
  */
 
 export interface paths {
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Liveness probe
-         * @description Does not touch the database.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["MessageData"];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/account": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Signed-in customer */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CustomerResponse"];
-                        };
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        /** Update profile */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description Profile */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ProfileRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CustomerResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/account/addresses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List saved addresses
-         * @description The default address comes first.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AddressListResponse"];
-                        };
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /**
-         * Add an address
-         * @description The first address becomes the default. At most 20 addresses. Region names and, when empty, the postal code come from region_code.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["AddressRequest"];
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AddressResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ADDRESS_LIMIT_REACHED */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/account/addresses/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update an address */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Address ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["AddressRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AddressResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ADDRESS_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /**
-         * Delete an address
-         * @description Deleting the default makes the newest remaining address the default.
-         */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Address ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["MessageData"];
-                        };
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ADDRESS_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/account/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** My orders */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 50) */
-                    limit?: number;
-                    /** @description to_pay, to_ship, to_receive, completed or cancelled; all when empty */
-                    tab?: string;
-                    /** @description Order number or product name */
-                    q?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["OrderListResponse"];
-                        };
-                    };
-                };
-                /** @description VALIDATION_FAILED: unknown tab */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/account/password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Change password
-         * @description Signs out every other device of this account.
-         */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description Passwords */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ChangePasswordRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["MessageData"];
-                        };
-                    };
-                };
-                /** @description VALIDATION_FAILED; details.current_password = incorrect */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Admin sign in
-         * @description Sets the httpOnly cookie sa_admin_session (path /v1/admin); call
-         *     admin endpoints with credentials included.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["LoginRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdminResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description INVALID_CREDENTIALS */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description TOO_MANY_ATTEMPTS, see Retry-After */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Admin sign out
-         * @description Ends the session in the cookie, if any, and clears the cookie.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["MessageData"];
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Signed-in admin */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdminResponse"];
-                        };
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/banners": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List banners (admin)
-         * @description Every banner, scheduled and inactive ones included, by sort order.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["BannerListResponse"];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /**
-         * Create banner
-         * @description The new banner goes last.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["BannerRequest"];
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["BannerResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/banners/reorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Reorder banners */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description Every banner id, in the new order */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["BannerReorderRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["BannerListResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/banners/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get banner (admin) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Banner ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["BannerResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        /** Update banner */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Banner ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["BannerRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["BannerResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** Delete banner */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Banner ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["MessageData"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List categories (admin) */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Name contains */
-                    search?: string;
-                    /** @description Children of this category */
-                    parent_id?: string;
-                    /** @description Only categories without a parent */
-                    top_level?: boolean;
-                    /** @description Filter by active flag */
-                    is_active?: boolean;
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CategoryListResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create category */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["CategoryRequest"];
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CategoryResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/categories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get category (admin) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Category ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CategoryResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        /** Update category */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Category ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["CategoryRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CategoryResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /**
-         * Delete category
-         * @description Categories with sub-categories cannot be deleted.
-         */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Category ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["MessageData"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/flash-sales": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List flash sales (admin)
-         * @description Recent sessions, latest start first, with items and status.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["FlashSaleListResponse"];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /**
-         * Create flash sale
-         * @description Saves the session with its items. Active sessions may not overlap (FLASH_SALE_OVERLAP).
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["FlashSaleRequest"];
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["FlashSaleResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/flash-sales/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get flash sale (admin) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Flash sale ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["FlashSaleResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        /**
-         * Update flash sale
-         * @description Once started, the start, item prices and sold items are fixed and quota cannot drop below sold (FLASH_SALE_LOCKED); an ended session cannot change.
-         */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Flash sale ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["FlashSaleRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["FlashSaleResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /**
-         * Delete flash sale
-         * @description Only a session without orders (FLASH_SALE_IN_USE); switch it off instead.
-         */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Flash sale ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["MessageData"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List orders (admin) */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description One status */
-                    status?: "PENDING_PAYMENT" | "PAID" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
-                    /** @description Only orders waiting for a refund */
-                    needs_refund?: boolean;
-                    /** @description Order number, contact name, email, phone or tracking number */
-                    q?: string;
-                    /** @description Placed on or after this day (YYYY-MM-DD, WIB) */
-                    from?: string;
-                    /** @description Placed on or before this day (YYYY-MM-DD, WIB) */
-                    to?: string;
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdminOrderListResponse"];
-                        };
-                    };
-                };
-                /** @description VALIDATION_FAILED */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders/{order_no}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get an order (admin) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Order number */
-                    order_no: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdminOrderResponse"];
-                        };
-                    };
-                };
-                /** @description ORDER_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders/{order_no}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Cancel an order (admin)
-         * @description Unpaid: the reservation is released. Paid or processing: the order is flagged for a refund, and the items go back on hand when restock is true.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Order number */
-                    order_no: string;
-                };
-                cookie?: never;
-            };
-            /** @description Reason */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["AdminCancelOrderRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdminOrderResponse"];
-                        };
-                    };
-                };
-                /** @description VALIDATION_FAILED: reason */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_INVALID_TRANSITION */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders/{order_no}/deliver": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Mark an order delivered
-         * @description SHIPPED → DELIVERED, or a pick-up order collected (PROCESSING → DELIVERED). It completes by itself after 3 days.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Order number */
-                    order_no: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdminOrderResponse"];
-                        };
-                    };
-                };
-                /** @description ORDER_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_INVALID_TRANSITION */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders/{order_no}/process": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start processing a paid order
-         * @description PAID → PROCESSING: the order is being packed (or prepared for pick-up).
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Order number */
-                    order_no: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdminOrderResponse"];
-                        };
-                    };
-                };
-                /** @description ORDER_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_INVALID_TRANSITION */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders/{order_no}/refund-done": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Mark a refund done
-         * @description Clears the "needs refund" flag once the money went back to the shopper.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Order number */
-                    order_no: string;
-                };
-                cookie?: never;
-            };
-            /** @description How it was refunded */
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["RefundDoneRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdminOrderResponse"];
-                        };
-                    };
-                };
-                /** @description ORDER_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_INVALID_TRANSITION: no refund pending */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders/{order_no}/ship": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ship an order
-         * @description PROCESSING → SHIPPED with the courier's tracking number (optional for the store's own courier). Not for pick-up orders.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Order number */
-                    order_no: string;
-                };
-                cookie?: never;
-            };
-            /** @description Tracking number */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ShipOrderRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdminOrderResponse"];
-                        };
-                    };
-                };
-                /** @description VALIDATION_FAILED: tracking_no */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_INVALID_TRANSITION */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/orders/{order_no}/shipment": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Correct the tracking number
-         * @description Only while the order is shipped.
-         */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Order number */
-                    order_no: string;
-                };
-                cookie?: never;
-            };
-            /** @description Tracking number */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateTrackingRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdminOrderResponse"];
-                        };
-                    };
-                };
-                /** @description VALIDATION_FAILED: tracking_no */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_INVALID_TRANSITION */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/products": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List products (admin) */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Name contains */
-                    search?: string;
-                    /** @description Category, including its sub-categories */
-                    category_id?: string;
-                    /** @description draft, active or archived */
-                    status?: string;
-                    /** @description newest (default), price_asc, price_desc or discount */
-                    sort?: string;
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["ProductListResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /**
-         * Create product
-         * @description Saves the product with its variants and images in one request.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["ProductRequest"];
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["ProductResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/products/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get product (admin) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Product ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["ProductResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        /**
-         * Update product
-         * @description Variants with an id are updated, new ones created, missing ones deleted.
-         *     Stock is not changed here: use stock adjustments.
-         */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Product ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["ProductRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["ProductResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /**
-         * Delete product
-         * @description Products that were ordered cannot be deleted; archive them instead.
-         */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Product ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["MessageData"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/reports/sales": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Sales report (admin dashboard)
-         * @description Sales over the last days, today included. An order counts on the day it was paid (WIB) while it is paid and not cancelled; revenue is what shoppers paid, shipping included.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Period in days (default 7) */
-                    days?: 7 | 30 | 90;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["SalesReportResponse"];
-                        };
-                    };
-                };
-                /** @description VALIDATION_FAILED: days */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/settings/shipping": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Shipping settings
-         * @description Origin, provider couriers offered, the store's own courier and pick-up; also the couriers the provider can quote.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["ShippingSettingsResponse"];
-                        };
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        /**
-         * Save shipping settings
-         * @description Region names are filled from the codes. Errors are keyed like store_courier.zones[0].price.
-         */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description Settings */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ShippingSettingsRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["ShippingSettingsResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Stock per variant
-         * @description Every variant with its stock summed over all warehouses, or one. counts and total_value cover the whole search, whatever level is chosen.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Product name or SKU */
-                    search?: string;
-                    /** @description One warehouse; empty sums all */
-                    warehouse_id?: string;
-                    /** @description Category */
-                    category_id?: string;
-                    /** @description in (something on hand), low (above 0 up to the product's minimum) or out (none available) */
-                    level?: "in" | "low" | "out";
-                    /** @description Only items with a batch expiring within expiry_warning_days (or expired) */
-                    expiring?: boolean;
-                    /** @description name (default), available (least first) or value (most first) */
-                    sort?: string;
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["StockListResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-adjustments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stock adjustments */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description draft, posted or cancelled */
-                    status?: string;
-                    /** @description Warehouse */
-                    warehouse_id?: string;
-                    /** @description Number or notes */
-                    search?: string;
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["StockDocListResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /**
-         * Create a draft adjustment
-         * @description Every line names a reason; opening and found add stock (unit_cost per line unit, required while the item has no cost), the others remove it.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["AdjustmentRequest"];
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdjustmentResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-adjustments/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stock adjustment */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Adjustment ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdjustmentResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        /** Replace a draft adjustment */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Adjustment ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["AdjustmentRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdjustmentResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** Delete a draft adjustment */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Adjustment ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-adjustments/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel a draft adjustment */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Adjustment ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdjustmentResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-adjustments/{id}/post": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post an adjustment
-         * @description Numbers it (ADJ-YYYY-NNNNN) and moves the stock; stock never goes below zero.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Adjustment ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdjustmentResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-movements": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Stock card
-         * @description Stock movements, newest first, each with the cell's stock right after it and its cost.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description One variant */
-                    variant_id?: string;
-                    /** @description One warehouse */
-                    warehouse_id?: string;
-                    /** @description receipt, issue, adjustment, return_in, return_out, transfer_in, transfer_out or reversal */
-                    type?: string;
-                    /** @description Product name, SKU, document number or notes */
-                    search?: string;
-                    /** @description Business date from (YYYY-MM-DD) */
-                    from?: string;
-                    /** @description Business date to (YYYY-MM-DD) */
-                    to?: string;
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["LedgerResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-opnames": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stock counts */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description draft, posted or cancelled */
-                    status?: string;
-                    /** @description Warehouse */
-                    warehouse_id?: string;
-                    /** @description Number or notes */
-                    search?: string;
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["StockDocListResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Start a stock count */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description Stock count */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["OpnameRequest"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["OpnameResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-opnames/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stock count */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Stock count ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["OpnameResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        /** Delete a draft stock count */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Stock count ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-opnames/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel a stock count */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Stock count ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["OpnameResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-opnames/{id}/counts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record counted quantities
-         * @description The system quantity is taken when each item is counted; counting a cell again replaces it.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Stock count ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            /** @description Counts */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["OpnameCountRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["OpnameResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-opnames/{id}/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Items to count
-         * @description Active variants in the count's scope with their stock in its warehouse (at most 200).
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Product name or SKU */
-                    search?: string;
-                    /** @description Only items not counted yet */
-                    uncounted?: boolean;
-                };
-                header?: never;
-                path: {
-                    /** @description Stock count ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["OpnameItemResponse"][];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-opnames/{id}/post": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post a stock count
-         * @description Adjusts every counted line by its difference (OPN-YYYY-NNNNN); uncounted items stay as they are.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Stock count ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["OpnameResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-transfers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stock transfers */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description draft, posted or cancelled */
-                    status?: string;
-                    /** @description Source or destination warehouse */
-                    warehouse_id?: string;
-                    /** @description Number or notes */
-                    search?: string;
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["StockDocListResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create a draft transfer */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["TransferRequest"];
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["TransferResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-transfers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stock transfer */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Transfer ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["TransferResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        /** Replace a draft transfer */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Transfer ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["TransferRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["TransferResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** Delete a draft transfer */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Transfer ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-transfers/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel a draft transfer */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Transfer ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["TransferResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/stock-transfers/{id}/post": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Post a transfer
-         * @description Moves the stock with its batch and cost (TRF-YYYY-NNNNN).
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Transfer ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["TransferResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/units": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Units of measure */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["UnitResponse"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create unit */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["UnitRequest"];
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["UnitResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/units/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update unit
-         * @description A unit in use keeps allowing decimals and stays on; a built-in unit keeps its code.
-         */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Unit ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["UnitRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["UnitResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/uploads/images": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload product image
-         * @description JPEG, PNG or WebP, at most 5 MB. Put the returned url in a product's images.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "multipart/form-data": {
-                        /**
-                         * Format: binary
-                         * @description Image
-                         */
-                        file: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["ImageUploadResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/variants": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Search variants (admin)
-         * @description Variants of products that are not archived, by product name or SKU, at most 20: for the flash sale form.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Product name or SKU */
-                    q?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["FlashVariantListResponse"];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/variants/{id}/batches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Batches of a variant
-         * @description Batches still holding stock, earliest expiry first, per warehouse.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Variant ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["BatchRowResponse"][];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/variants/{id}/stock-adjustments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Adjust a variant's stock now
-         * @description The product page's "Atur stok": makes and posts a one-line adjustment.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Variant ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            /** @description Adjustment */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["QuickAdjustRequest"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["AdjustmentResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/warehouses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Warehouses
-         * @description Every warehouse, the online one first.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["WarehouseResponse"][];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Create warehouse */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["WarehouseRequest"];
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["WarehouseResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/warehouses/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update warehouse */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Warehouse ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["WarehouseRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["WarehouseResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/warehouses/{id}/active": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Switch a warehouse on or off
-         * @description Off only when it holds no stock and online orders do not ship from it.
-         */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Warehouse ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            /** @description State */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ActiveRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["WarehouseResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/warehouses/{id}/online": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ship online orders from a warehouse
-         * @description Refused while unpaid orders still hold stock in the current online warehouse.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Warehouse ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["WarehouseResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Customer sign in */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["LoginRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CustomerSessionResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description INVALID_CREDENTIALS */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description TOO_MANY_ATTEMPTS, see Retry-After */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Customer sign out
-         * @description Ends the bearer token's session; an unknown token is not an error.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["MessageData"];
-                        };
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Customer sign up
-         * @description Creates the account and signs it in. The front server keeps the
-         *     token in its own httpOnly cookie.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            /** @description Account */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["RegisterRequest"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CustomerSessionResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description EMAIL_TAKEN */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description TOO_MANY_ATTEMPTS, see Retry-After */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/banners": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List live banners
-         * @description Active banners inside their schedule, by sort order, at most 10.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description id (default) or en */
-                    locale?: "id" | "en";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["PublicBannerListResponse"];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/carts/current": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Current cart
-         * @description Never creates a cart. Prices and stock are read now; lines that cannot be bought carry a problem. With both a bearer token and X-Cart-Token, the guest cart is merged into the account's.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description id (default) or en */
-                    locale?: "id" | "en";
-                };
-                header?: {
-                    /** @description Guest cart token */
-                    "X-Cart-Token"?: string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CartResponse"];
-                        };
-                    };
-                };
-                /** @description Unauthorized */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/carts/current/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add to cart
-         * @description Adds to what the cart holds of the variant. Without a cart, a guest cart is created and its token returned once.
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description id (default) or en */
-                    locale?: "id" | "en";
-                };
-                header?: {
-                    /** @description Guest cart token */
-                    "X-Cart-Token"?: string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            /** @description Variant and quantity */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CartAddRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CartResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description VARIANT_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description OUT_OF_STOCK (details: available, in_cart) or CART_FULL */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/carts/current/items/{variant_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Set a cart item's quantity
-         * @description 0 removes the item. Lowering is always allowed; raising is checked against stock.
-         */
-        put: {
-            parameters: {
-                query?: {
-                    /** @description id (default) or en */
-                    locale?: "id" | "en";
-                };
-                header?: {
-                    /** @description Guest cart token */
-                    "X-Cart-Token"?: string;
-                };
-                path: {
-                    /** @description Variant ID */
-                    variant_id: string;
-                };
-                cookie?: never;
-            };
-            /** @description Quantity */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CartSetRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CartResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description VARIANT_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description OUT_OF_STOCK or CART_FULL */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        /** Remove a cart item */
-        delete: {
-            parameters: {
-                query?: {
-                    /** @description id (default) or en */
-                    locale?: "id" | "en";
-                };
-                header?: {
-                    /** @description Guest cart token */
-                    "X-Cart-Token"?: string;
-                };
-                path: {
-                    /** @description Variant ID */
-                    variant_id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CartResponse"];
-                        };
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List active categories */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description id (default) or en */
-                    locale?: "id" | "en";
-                    /** @description Name contains, in any language */
-                    search?: string;
-                    /** @description Children of this category */
-                    parent_id?: string;
-                    /** @description Only categories without a parent */
-                    top_level?: boolean;
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["PublicCategoryListResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/categories/slug/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get active category by slug
-         * @description The slug may be in any language; compare it with slugs to redirect.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description id (default) or en */
-                    locale?: "id" | "en";
-                };
-                header?: never;
-                path: {
-                    /** @description Category slug */
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["PublicCategoryResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/checkout/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Place the order
-         * @description Re-prices everything on the server, reserves the stock, empties the cart and starts a payment. The same Idempotency-Key returns the same order instead of a second one.
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description Language of the page after paying: id (default) or en */
-                    locale?: "id" | "en";
-                };
-                header: {
-                    /** @description Guest cart token */
-                    "X-Cart-Token"?: string;
-                    /** @description 16 to 100 letters, digits, - or _; one per checkout attempt */
-                    "Idempotency-Key": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            /** @description Contact, destination, delivery choice and the total shown */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["PlaceOrderRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["PlaceOrderResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ADDRESS_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description CART_EMPTY, CART_NOT_READY, PRICE_CHANGED (details: total), SHIPPING_UNAVAILABLE, OUT_OF_STOCK (details: variant_id) or IDEMPOTENCY_CONFLICT */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ADDRESS_PIN_REQUIRED (details: address_id): the saved address has no map pin */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/checkout/quote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Delivery options for the cart
-         * @description Prices every way to deliver the cart: provider couriers the store offers, the store's own courier inside its areas, and pick-up. Without an address only pick-up is quoted.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description Guest cart token */
-                    "X-Cart-Token"?: string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            /** @description Saved address id (signed in) or a typed address; empty for pick-up */
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CheckoutQuoteRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["CheckoutQuoteResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ADDRESS_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description CART_EMPTY or CART_NOT_READY */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/flash-sales/current": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Current flash sale
-         * @description The running session, else the next one starting within 24 hours; flash_sale is null when neither. Sold amounts are percentages only.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description id (default) or en */
-                    locale?: "id" | "en";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["PublicFlashSaleEnvelope"];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/orders/{order_no}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get an order */
-        get: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description The order's access token (guest) */
-                    "X-Order-Token"?: string;
-                };
-                path: {
-                    /** @description Order number */
-                    order_no: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["OrderResponse"];
-                        };
-                    };
-                };
-                /** @description ORDER_NOT_FOUND, also when the token does not match */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/orders/{order_no}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Cancel an unpaid order
-         * @description Only while waiting for payment; the stock goes back.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description The order's access token (guest) */
-                    "X-Order-Token"?: string;
-                };
-                path: {
-                    /** @description Order number */
-                    order_no: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["OrderResponse"];
-                        };
-                    };
-                };
-                /** @description ORDER_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_INVALID_TRANSITION */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/orders/{order_no}/complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Confirm an order was received
-         * @description The shopper confirms a shipped or delivered order arrived; it is then completed.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: {
-                    /** @description The order's access token (guest) */
-                    "X-Order-Token"?: string;
-                };
-                path: {
-                    /** @description Order number */
-                    order_no: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["OrderResponse"];
-                        };
-                    };
-                };
-                /** @description ORDER_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_INVALID_TRANSITION */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/orders/{order_no}/pay": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Pay an order
-         * @description Returns the payment page: the pending attempt, or a new one when the last failed or expired.
-         */
-        post: {
-            parameters: {
-                query?: {
-                    /** @description Language of the page after paying */
-                    locale?: "id" | "en";
-                };
-                header?: {
-                    /** @description The order's access token (guest) */
-                    "X-Order-Token"?: string;
-                };
-                path: {
-                    /** @description Order number */
-                    order_no: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["PayOrderResponse"];
-                        };
-                    };
-                };
-                /** @description ORDER_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description ORDER_INVALID_TRANSITION or ORDER_EXPIRED */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description PAYMENT_UNAVAILABLE */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/products": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List products
-         * @description Active products of active categories with at least one active variant.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Category slug in any language, including its sub-categories */
-                    category?: string;
-                    /** @description id (default) or en */
-                    locale?: "id" | "en";
-                    /** @description Name contains, in any language */
-                    q?: string;
-                    /** @description Only products with a struck-through price */
-                    on_sale?: boolean;
-                    /** @description newest (default), price_asc, price_desc or discount */
-                    sort?: string;
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["PublicProductListResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/products/slug/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get product by slug
-         * @description The slug may be in any language; compare it with slugs to redirect.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description id (default) or en */
-                    locale?: "id" | "en";
-                };
-                header?: never;
-                path: {
-                    /** @description Product slug */
-                    slug: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["PublicProductResponse"];
-                        };
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/regions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List provinces */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["RegionListResponse"];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/regions/{code}/children": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the regions under a region
-         * @description Cities under a province, districts under a city, villages under a district. Villages carry their postal code.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /**
-                     * @description Region code
-                     * @example 31.71.01
-                     */
-                    code: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["RegionListResponse"];
-                        };
-                    };
-                };
-                /** @description REGION_NOT_FOUND */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/webhooks/payments/{provider}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Payment gateway callback
-         * @description One endpoint for every gateway adapter: the adapter named in the path verifies the signature and reads the body. Every callback is stored as received; repeats are harmless.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Gateway adapter, e.g. sandbox */
-                    provider: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"];
-                    };
-                };
-                /** @description PAYMENT_AMOUNT_MISMATCH or unreadable body */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description PAYMENT_SIGNATURE_INVALID */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description unknown provider or invoice */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
+	'/health': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Liveness probe
+		 * @description Does not touch the database.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/account': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Signed-in customer */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CustomerResponse'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Update profile */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Profile */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ProfileRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CustomerResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/account/addresses': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List saved addresses
+		 * @description The default address comes first.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AddressListResponse'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Add an address
+		 * @description The first address becomes the default. At most 20 addresses. Region names and, when empty, the postal code come from region_code.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['AddressRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AddressResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ADDRESS_LIMIT_REACHED */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/account/addresses/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update an address */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Address ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['AddressRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AddressResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ADDRESS_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/**
+		 * Delete an address
+		 * @description Deleting the default makes the newest remaining address the default.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Address ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ADDRESS_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/account/orders': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** My orders */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 50) */
+					limit?: number;
+					/** @description to_pay, to_ship, to_receive, completed or cancelled; all when empty */
+					tab?: string;
+					/** @description Order number or product name */
+					q?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OrderListResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: unknown tab */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/account/password': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Change password
+		 * @description Signs out every other device of this account.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Passwords */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ChangePasswordRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED; details.current_password = incorrect */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/auth/login': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Admin sign in
+		 * @description Sets the httpOnly cookie sa_admin_session (path /v1/admin); call
+		 *     admin endpoints with credentials included.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['LoginRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description INVALID_CREDENTIALS */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TOO_MANY_ATTEMPTS, see Retry-After */
+				429: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/auth/logout': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Admin sign out
+		 * @description Ends the session in the cookie, if any, and clears the cookie.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/auth/me': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Signed-in admin */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminResponse'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/banners': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List banners (admin)
+		 * @description Every banner, scheduled and inactive ones included, by sort order.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BannerListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Create banner
+		 * @description The new banner goes last.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['BannerRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BannerResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/banners/reorder': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Reorder banners */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Every banner id, in the new order */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['BannerReorderRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BannerListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/banners/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get banner (admin) */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Banner ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BannerResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Update banner */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Banner ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['BannerRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BannerResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/** Delete banner */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Banner ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/cash-accounts': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Cash & bank accounts */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Only active accounts */
+					active?: boolean;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CashAccountResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Create a cash or bank account
+		 * @description The opening balance becomes the account's first entry.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['CashAccountRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CashAccountResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/cash-accounts/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Edit a cash or bank account
+		 * @description The type cannot change once the account has entries; the balance never changes here.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Account ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['CashAccountRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CashAccountResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/cash-accounts/{id}/active': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Switch an account on or off
+		 * @description Only an account holding 0 can be switched off.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Account ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['ActiveRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CashAccountResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/cash-accounts/{id}/entries': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Cash book of an account
+		 * @description Entries newest first, each with the balance after it.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description From date (yyyy-mm-dd) */
+					from?: string;
+					/** @description To date (yyyy-mm-dd) */
+					to?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 50, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Account ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CashEntryListResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/categories': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List categories (admin) */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Name contains */
+					search?: string;
+					/** @description Children of this category */
+					parent_id?: string;
+					/** @description Only categories without a parent */
+					top_level?: boolean;
+					/** @description Filter by active flag */
+					is_active?: boolean;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CategoryListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Create category */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['CategoryRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CategoryResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/categories/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get category (admin) */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Category ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CategoryResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Update category */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Category ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['CategoryRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CategoryResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/**
+		 * Delete category
+		 * @description Categories with sub-categories cannot be deleted.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Category ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/flash-sales': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List flash sales (admin)
+		 * @description Recent sessions, latest start first, with items and status.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['FlashSaleListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Create flash sale
+		 * @description Saves the session with its items. Active sessions may not overlap (FLASH_SALE_OVERLAP).
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['FlashSaleRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['FlashSaleResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/flash-sales/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get flash sale (admin) */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Flash sale ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['FlashSaleResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/**
+		 * Update flash sale
+		 * @description Once started, the start, item prices and sold items are fixed and quota cannot drop below sold (FLASH_SALE_LOCKED); an ended session cannot change.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Flash sale ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['FlashSaleRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['FlashSaleResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/**
+		 * Delete flash sale
+		 * @description Only a session without orders (FLASH_SALE_IN_USE); switch it off instead.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Flash sale ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List orders (admin) */
+		get: {
+			parameters: {
+				query?: {
+					/** @description One status */
+					status?:
+						| 'PENDING_PAYMENT'
+						| 'PAID'
+						| 'PROCESSING'
+						| 'SHIPPED'
+						| 'DELIVERED'
+						| 'COMPLETED'
+						| 'EXPIRED'
+						| 'CANCELLED';
+					/** @description Only orders waiting for a refund */
+					needs_refund?: boolean;
+					/** @description Order number, contact name, email, phone or tracking number */
+					q?: string;
+					/** @description Placed on or after this day (YYYY-MM-DD, WIB) */
+					from?: string;
+					/** @description Placed on or before this day (YYYY-MM-DD, WIB) */
+					to?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderListResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders/{order_no}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get an order (admin) */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders/{order_no}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Cancel an order (admin)
+		 * @description Unpaid: the reservation is released. Paid or processing: the order is flagged for a refund, and the items go back on hand when restock is true.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			/** @description Reason */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['AdminCancelOrderRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: reason */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders/{order_no}/deliver': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Mark an order delivered
+		 * @description SHIPPED → DELIVERED, or a pick-up order collected (PROCESSING → DELIVERED). It completes by itself after 3 days.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders/{order_no}/process': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Start processing a paid order
+		 * @description PAID → PROCESSING: the order is being packed (or prepared for pick-up).
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders/{order_no}/refund-done': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Mark a refund done
+		 * @description Clears the "needs refund" flag once the money went back to the shopper.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			/** @description How it was refunded */
+			requestBody?: {
+				content: {
+					'application/json': components['schemas']['RefundDoneRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION: no refund pending */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders/{order_no}/ship': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Ship an order
+		 * @description PROCESSING → SHIPPED with the courier's tracking number (optional for the store's own courier). Not for pick-up orders.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			/** @description Tracking number */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ShipOrderRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: tracking_no */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders/{order_no}/shipment': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Correct the tracking number
+		 * @description Only while the order is shipped.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			/** @description Tracking number */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['UpdateTrackingRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: tracking_no */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/payables': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Payables
+		 * @description What the store owes per supplier: total, overdue and due within 7 days.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PayablesResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/products': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List products (admin) */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Name contains */
+					search?: string;
+					/** @description Category, including its sub-categories */
+					category_id?: string;
+					/** @description draft, active or archived */
+					status?: string;
+					/** @description newest (default), price_asc, price_desc or discount */
+					sort?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProductListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Create product
+		 * @description Saves the product with its variants and images in one request.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['ProductRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProductResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/products/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get product (admin) */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Product ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProductResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/**
+		 * Update product
+		 * @description Variants with an id are updated, new ones created, missing ones deleted.
+		 *     Stock is not changed here: use stock adjustments.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Product ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['ProductRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProductResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/**
+		 * Delete product
+		 * @description Products that were ordered cannot be deleted; archive them instead.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Product ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/purchase-returns': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Purchase returns */
+		get: {
+			parameters: {
+				query?: {
+					/** @description draft, posted or cancelled */
+					status?: string;
+					/** @description Warehouse */
+					warehouse_id?: string;
+					/** @description Number, supplier or notes */
+					search?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseReturnListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Create a draft purchase return */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['PurchaseReturnRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseReturnResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/purchase-returns/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Purchase return */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Return ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseReturnResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Replace a draft purchase return */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Return ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['PurchaseReturnRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseReturnResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/** Delete a draft purchase return */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Return ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/purchase-returns/{id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Cancel a draft purchase return */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Return ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseReturnResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/purchase-returns/{id}/post': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Post a purchase return
+		 * @description Numbers it (RB-YYYY-NNNNN), sends the stock out at its cost, then cuts the debt or records the refund.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Return ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseReturnResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/purchases': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Purchases */
+		get: {
+			parameters: {
+				query?: {
+					/** @description draft, posted, cancelled or voided */
+					status?: string;
+					/** @description Supplier */
+					supplier_id?: string;
+					/** @description unpaid, partial or paid */
+					pay_status?: string;
+					/** @description Posted purchases still owed, oldest due first */
+					open?: boolean;
+					/** @description Number, supplier invoice, supplier or notes */
+					search?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Create a draft purchase */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['PurchaseRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/purchases/calculate': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Price a purchase
+		 * @description Computes every amount and cost exactly as posting would, without saving (RFC 0011 §3).
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['PurchaseRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/purchases/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Purchase */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Purchase ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Replace a draft purchase */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Purchase ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['PurchaseRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/** Delete a draft purchase */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Purchase ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/purchases/{id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Cancel a draft purchase */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Purchase ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/purchases/{id}/post': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Post a purchase
+		 * @description Numbers it (PB-YYYY-NNNNN), receives the stock at its computed cost, and pays a cash purchase at once. price_alerts lists items now sold below cost.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Purchase ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/purchases/{id}/void': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Void a posted purchase
+		 * @description Takes the stock back out at its cost and returns a cash purchase's money. Refused once other payments exist (PURCHASE_HAS_PAYMENTS) or the stock was used (PURCHASE_STOCK_USED).
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Purchase ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['VoidRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/reports/sales': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Sales report (admin dashboard)
+		 * @description Sales over the last days, today included. An order counts on the day it was paid (WIB) while it is paid and not cancelled; revenue is what shoppers paid, shipping included.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Period in days (default 7) */
+					days?: 7 | 30 | 90;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['SalesReportResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: days */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/settings/shipping': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Shipping settings
+		 * @description Origin, provider couriers offered, the store's own courier and pick-up; also the couriers the provider can quote.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ShippingSettingsResponse'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/**
+		 * Save shipping settings
+		 * @description Region names are filled from the codes. Errors are keyed like store_courier.zones[0].price.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Settings */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ShippingSettingsRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ShippingSettingsResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/settings/tax': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Store tax status */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TaxSettingsResponse'];
+						};
+					};
+				};
+			};
+		};
+		/**
+		 * Save the store tax status
+		 * @description PKP stores credit input VAT, so it stays out of the cost of purchased stock.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Tax status */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['TaxSettingsRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TaxSettingsResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Stock per variant
+		 * @description Every variant with its stock summed over all warehouses, or one. counts and total_value cover the whole search, whatever level is chosen.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Product name or SKU */
+					search?: string;
+					/** @description One warehouse; empty sums all */
+					warehouse_id?: string;
+					/** @description Category */
+					category_id?: string;
+					/** @description in (something on hand), low (above 0 up to the product's minimum) or out (none available) */
+					level?: 'in' | 'low' | 'out';
+					/** @description Only items with a batch expiring within expiry_warning_days (or expired) */
+					expiring?: boolean;
+					/** @description name (default), available (least first) or value (most first) */
+					sort?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['StockListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-adjustments': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Stock adjustments */
+		get: {
+			parameters: {
+				query?: {
+					/** @description draft, posted or cancelled */
+					status?: string;
+					/** @description Warehouse */
+					warehouse_id?: string;
+					/** @description Number or notes */
+					search?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['StockDocListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Create a draft adjustment
+		 * @description Every line names a reason; opening and found add stock (unit_cost per line unit, required while the item has no cost), the others remove it.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['AdjustmentRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdjustmentResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-adjustments/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Stock adjustment */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Adjustment ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdjustmentResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Replace a draft adjustment */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Adjustment ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['AdjustmentRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdjustmentResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/** Delete a draft adjustment */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Adjustment ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-adjustments/{id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Cancel a draft adjustment */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Adjustment ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdjustmentResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-adjustments/{id}/post': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Post an adjustment
+		 * @description Numbers it (ADJ-YYYY-NNNNN) and moves the stock; stock never goes below zero.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Adjustment ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdjustmentResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-movements': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Stock card
+		 * @description Stock movements, newest first, each with the cell's stock right after it and its cost.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description One variant */
+					variant_id?: string;
+					/** @description One warehouse */
+					warehouse_id?: string;
+					/** @description receipt, issue, adjustment, return_in, return_out, transfer_in, transfer_out or reversal */
+					type?: string;
+					/** @description Product name, SKU, document number or notes */
+					search?: string;
+					/** @description Business date from (YYYY-MM-DD) */
+					from?: string;
+					/** @description Business date to (YYYY-MM-DD) */
+					to?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-opnames': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Stock counts */
+		get: {
+			parameters: {
+				query?: {
+					/** @description draft, posted or cancelled */
+					status?: string;
+					/** @description Warehouse */
+					warehouse_id?: string;
+					/** @description Number or notes */
+					search?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['StockDocListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Start a stock count */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Stock count */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['OpnameRequest'];
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OpnameResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-opnames/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Stock count */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Stock count ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OpnameResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		/** Delete a draft stock count */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Stock count ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-opnames/{id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Cancel a stock count */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Stock count ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OpnameResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-opnames/{id}/counts': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Record counted quantities
+		 * @description The system quantity is taken when each item is counted; counting a cell again replaces it.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Stock count ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Counts */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['OpnameCountRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OpnameResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-opnames/{id}/items': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Items to count
+		 * @description Active variants in the count's scope with their stock in its warehouse (at most 200).
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Product name or SKU */
+					search?: string;
+					/** @description Only items not counted yet */
+					uncounted?: boolean;
+				};
+				header?: never;
+				path: {
+					/** @description Stock count ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OpnameItemResponse'][];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-opnames/{id}/post': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Post a stock count
+		 * @description Adjusts every counted line by its difference (OPN-YYYY-NNNNN); uncounted items stay as they are.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Stock count ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OpnameResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-transfers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Stock transfers */
+		get: {
+			parameters: {
+				query?: {
+					/** @description draft, posted or cancelled */
+					status?: string;
+					/** @description Source or destination warehouse */
+					warehouse_id?: string;
+					/** @description Number or notes */
+					search?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['StockDocListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Create a draft transfer */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['TransferRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TransferResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-transfers/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Stock transfer */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Transfer ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TransferResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Replace a draft transfer */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Transfer ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['TransferRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TransferResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/** Delete a draft transfer */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Transfer ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-transfers/{id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Cancel a draft transfer */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Transfer ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TransferResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-transfers/{id}/post': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Post a transfer
+		 * @description Moves the stock with its batch and cost (TRF-YYYY-NNNNN).
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Transfer ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TransferResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/supplier-payments': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Supplier payments */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Supplier */
+					supplier_id?: string;
+					/** @description Number, reference or supplier */
+					search?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['SupplierPaymentListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Pay a supplier
+		 * @description Posted at once (BH-YYYY-NNNNN): money leaves the cash account and the allocated purchases are paid. Never more than is owed.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Payment */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['SupplierPaymentRequest'];
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['SupplierPaymentResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/supplier-payments/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Supplier payment */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Payment ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['SupplierPaymentResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/supplier-payments/{id}/void': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Void a supplier payment
+		 * @description Releases its allocations and returns the money to its account.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Payment ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['VoidRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['SupplierPaymentResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/suppliers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Suppliers */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Name, code, phone or contact */
+					search?: string;
+					/** @description true or false; empty lists all */
+					active?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['SupplierListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Create a supplier */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['SupplierRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['SupplierResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/suppliers/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Supplier */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Supplier ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['SupplierResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Edit a supplier */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Supplier ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['SupplierRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['SupplierResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/**
+		 * Delete a supplier
+		 * @description Only a supplier without documents; otherwise SUPPLIER_IN_USE.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Supplier ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/suppliers/{id}/active': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Switch a supplier on or off
+		 * @description A supplier switched off is not offered on new documents.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Supplier ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['ActiveRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['SupplierResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/units': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Units of measure */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['UnitResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Create unit */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['UnitRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['UnitResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/units/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Update unit
+		 * @description A unit in use keeps allowing decimals and stays on; a built-in unit keeps its code.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Unit ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['UnitRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['UnitResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/uploads/images': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Upload product image
+		 * @description JPEG, PNG or WebP, at most 5 MB. Put the returned url in a product's images.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: {
+				content: {
+					'multipart/form-data': {
+						/**
+						 * Format: binary
+						 * @description Image
+						 */
+						file: string;
+					};
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImageUploadResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/variants': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Search variants (admin)
+		 * @description Variants of products that are not archived, by product name or SKU, at most 20: for the flash sale form.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Product name or SKU */
+					q?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['FlashVariantListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/variants/{id}/batches': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Batches of a variant
+		 * @description Batches still holding stock, earliest expiry first, per warehouse.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Variant ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BatchRowResponse'][];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/variants/{id}/stock-adjustments': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Adjust a variant's stock now
+		 * @description The product page's "Atur stok": makes and posts a one-line adjustment.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Variant ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Adjustment */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['QuickAdjustRequest'];
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdjustmentResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/warehouses': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Warehouses
+		 * @description Every warehouse, the online one first.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['WarehouseResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Create warehouse */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['WarehouseRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['WarehouseResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/warehouses/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update warehouse */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Warehouse ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['WarehouseRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['WarehouseResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/warehouses/{id}/active': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Switch a warehouse on or off
+		 * @description Off only when it holds no stock and online orders do not ship from it.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Warehouse ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description State */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ActiveRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['WarehouseResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/warehouses/{id}/online': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Ship online orders from a warehouse
+		 * @description Refused while unpaid orders still hold stock in the current online warehouse.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Warehouse ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['WarehouseResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/login': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Customer sign in */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['LoginRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CustomerSessionResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description INVALID_CREDENTIALS */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TOO_MANY_ATTEMPTS, see Retry-After */
+				429: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/logout': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Customer sign out
+		 * @description Ends the bearer token's session; an unknown token is not an error.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/register': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Customer sign up
+		 * @description Creates the account and signs it in. The front server keeps the
+		 *     token in its own httpOnly cookie.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Account */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['RegisterRequest'];
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CustomerSessionResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description EMAIL_TAKEN */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TOO_MANY_ATTEMPTS, see Retry-After */
+				429: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/banners': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List live banners
+		 * @description Active banners inside their schedule, by sort order, at most 10.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PublicBannerListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/carts/current': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Current cart
+		 * @description Never creates a cart. Prices and stock are read now; lines that cannot be bought carry a problem. With both a bearer token and X-Cart-Token, the guest cart is merged into the account's.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: {
+					/** @description Guest cart token */
+					'X-Cart-Token'?: string;
+				};
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CartResponse'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/carts/current/items': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Add to cart
+		 * @description Adds to what the cart holds of the variant. Without a cart, a guest cart is created and its token returned once.
+		 */
+		post: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: {
+					/** @description Guest cart token */
+					'X-Cart-Token'?: string;
+				};
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Variant and quantity */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['CartAddRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CartResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description VARIANT_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description OUT_OF_STOCK (details: available, in_cart) or CART_FULL */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/carts/current/items/{variant_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Set a cart item's quantity
+		 * @description 0 removes the item. Lowering is always allowed; raising is checked against stock.
+		 */
+		put: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: {
+					/** @description Guest cart token */
+					'X-Cart-Token'?: string;
+				};
+				path: {
+					/** @description Variant ID */
+					variant_id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Quantity */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['CartSetRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CartResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description VARIANT_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description OUT_OF_STOCK or CART_FULL */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/** Remove a cart item */
+		delete: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: {
+					/** @description Guest cart token */
+					'X-Cart-Token'?: string;
+				};
+				path: {
+					/** @description Variant ID */
+					variant_id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CartResponse'];
+						};
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/categories': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List active categories */
+		get: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+					/** @description Name contains, in any language */
+					search?: string;
+					/** @description Children of this category */
+					parent_id?: string;
+					/** @description Only categories without a parent */
+					top_level?: boolean;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PublicCategoryListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/categories/slug/{slug}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get active category by slug
+		 * @description The slug may be in any language; compare it with slugs to redirect.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: never;
+				path: {
+					/** @description Category slug */
+					slug: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PublicCategoryResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/checkout/orders': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Place the order
+		 * @description Re-prices everything on the server, reserves the stock, empties the cart and starts a payment. The same Idempotency-Key returns the same order instead of a second one.
+		 */
+		post: {
+			parameters: {
+				query?: {
+					/** @description Language of the page after paying: id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header: {
+					/** @description Guest cart token */
+					'X-Cart-Token'?: string;
+					/** @description 16 to 100 letters, digits, - or _; one per checkout attempt */
+					'Idempotency-Key': string;
+				};
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Contact, destination, delivery choice and the total shown */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['PlaceOrderRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PlaceOrderResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ADDRESS_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description CART_EMPTY, CART_NOT_READY, PRICE_CHANGED (details: total), SHIPPING_UNAVAILABLE, OUT_OF_STOCK (details: variant_id) or IDEMPOTENCY_CONFLICT */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ADDRESS_PIN_REQUIRED (details: address_id): the saved address has no map pin */
+				422: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/checkout/quote': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Delivery options for the cart
+		 * @description Prices every way to deliver the cart: provider couriers the store offers, the store's own courier inside its areas, and pick-up. Without an address only pick-up is quoted.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: {
+					/** @description Guest cart token */
+					'X-Cart-Token'?: string;
+				};
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Saved address id (signed in) or a typed address; empty for pick-up */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['CheckoutQuoteRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CheckoutQuoteResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ADDRESS_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description CART_EMPTY or CART_NOT_READY */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/flash-sales/current': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Current flash sale
+		 * @description The running session, else the next one starting within 24 hours; flash_sale is null when neither. Sold amounts are percentages only.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PublicFlashSaleEnvelope'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/orders/{order_no}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get an order */
+		get: {
+			parameters: {
+				query?: never;
+				header?: {
+					/** @description The order's access token (guest) */
+					'X-Order-Token'?: string;
+				};
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OrderResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND, also when the token does not match */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/orders/{order_no}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Cancel an unpaid order
+		 * @description Only while waiting for payment; the stock goes back.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: {
+					/** @description The order's access token (guest) */
+					'X-Order-Token'?: string;
+				};
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OrderResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/orders/{order_no}/complete': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Confirm an order was received
+		 * @description The shopper confirms a shipped or delivered order arrived; it is then completed.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: {
+					/** @description The order's access token (guest) */
+					'X-Order-Token'?: string;
+				};
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OrderResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/orders/{order_no}/pay': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Pay an order
+		 * @description Returns the payment page: the pending attempt, or a new one when the last failed or expired.
+		 */
+		post: {
+			parameters: {
+				query?: {
+					/** @description Language of the page after paying */
+					locale?: 'id' | 'en';
+				};
+				header?: {
+					/** @description The order's access token (guest) */
+					'X-Order-Token'?: string;
+				};
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PayOrderResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION or ORDER_EXPIRED */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description PAYMENT_UNAVAILABLE */
+				503: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/products': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List products
+		 * @description Active products of active categories with at least one active variant.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Category slug in any language, including its sub-categories */
+					category?: string;
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+					/** @description Name contains, in any language */
+					q?: string;
+					/** @description Only products with a struck-through price */
+					on_sale?: boolean;
+					/** @description newest (default), price_asc, price_desc or discount */
+					sort?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PublicProductListResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/products/slug/{slug}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get product by slug
+		 * @description The slug may be in any language; compare it with slugs to redirect.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: never;
+				path: {
+					/** @description Product slug */
+					slug: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PublicProductResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/regions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List provinces */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['RegionListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/regions/{code}/children': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List the regions under a region
+		 * @description Cities under a province, districts under a city, villages under a district. Villages carry their postal code.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/**
+					 * @description Region code
+					 * @example 31.71.01
+					 */
+					code: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['RegionListResponse'];
+						};
+					};
+				};
+				/** @description REGION_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/webhooks/payments/{provider}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Payment gateway callback
+		 * @description One endpoint for every gateway adapter: the adapter named in the path verifies the signature and reads the body. Every callback is stored as received; repeats are harmless.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Gateway adapter, e.g. sandbox */
+					provider: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'];
+					};
+				};
+				/** @description PAYMENT_AMOUNT_MISMATCH or unreadable body */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description PAYMENT_SIGNATURE_INVALID */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description unknown provider or invoice */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        ActiveRequest: {
-            is_active?: boolean;
-        };
-        AddressListResponse: {
-            list?: components["schemas"]["AddressResponse"][];
-        };
-        AddressRequest: {
-            address_line: string;
-            /**
-             * @description IsDefault makes this the default address; the default cannot be unset
-             *     directly, only replaced.
-             */
-            is_default?: boolean;
-            label: string;
-            /** @description Latitude and Longitude are the optional map pin: send both or neither. */
-            latitude?: number;
-            longitude?: number;
-            note?: string;
-            phone: string;
-            /** @description PostalCode defaults to the village's postal code when empty. */
-            postal_code?: string;
-            recipient_name: string;
-            /**
-             * @description RegionCode is the village (kelurahan/desa) from /v1/regions; the server
-             *     fills in the province, city, district and village names.
-             * @example 31.71.01.1001
-             */
-            region_code: string;
-        };
-        AddressResponse: {
-            address_line?: string;
-            city?: string;
-            district?: string;
-            id?: string;
-            is_default?: boolean;
-            label?: string;
-            latitude?: number;
-            longitude?: number;
-            note?: string;
-            phone?: string;
-            postal_code?: string;
-            province?: string;
-            recipient_name?: string;
-            /** @description RegionCode is empty only on addresses saved before regions existed. */
-            region_code?: string;
-            updated_at?: string;
-            village?: string;
-        };
-        AdjustmentLineResponse: {
-            batch_id?: string;
-            /** @example 12 */
-            factor?: string;
-            id?: string;
-            item?: components["schemas"]["DocItemResponse"];
-            notes?: string;
-            /**
-             * @description Qty is signed, in the line's unit.
-             * @example -2
-             */
-            qty?: string;
-            reason?: string;
-            unit_cost?: string;
-            unit_id?: string;
-            variant_id?: string;
-        };
-        AdjustmentRequest: {
-            /**
-             * @description BusinessDate defaults to today (yyyy-mm-dd); not in the future.
-             * @example 2026-12-29
-             */
-            business_date?: string;
-            lines: components["schemas"]["StockLineRequest"][];
-            notes?: string;
-            warehouse_id: string;
-        };
-        AdjustmentResponse: {
-            business_date?: string;
-            created_at?: string;
-            created_name?: string;
-            id?: string;
-            lines?: components["schemas"]["AdjustmentLineResponse"][];
-            notes?: string;
-            /** @example ADJ-2026-00002 */
-            number?: string;
-            posted_at?: string;
-            posted_name?: string;
-            /**
-             * @description Status: draft can change; posted moved the stock; cancelled never will.
-             * @enum {string}
-             */
-            status?: "draft" | "posted" | "cancelled";
-            warehouse?: string;
-            warehouse_id?: string;
-        };
-        AdminCancelOrderRequest: {
-            /** @example Stok rusak */
-            reason: string;
-            /** @description Restock puts a paid order's items back on hand. */
-            restock?: boolean;
-        };
-        AdminOrderHistoryResponse: {
-            /**
-             * @description Actor is system, customer or admin.
-             * @enum {string}
-             */
-            actor?: "system" | "customer" | "admin";
-            actor_id?: string;
-            created_at?: string;
-            from_status?: string;
-            note?: string;
-            to_status?: string;
-        };
-        AdminOrderListResponse: {
-            /** @description Counts has every status, whatever the filter. */
-            counts?: {
-                [key: string]: number;
-            };
-            list?: components["schemas"]["AdminOrderResponse"][];
-            /** @description NeedsRefund counts orders waiting for a refund. */
-            needs_refund?: number;
-            pagination?: components["schemas"]["HasMorePaginationMeta"];
-        };
-        AdminOrderResponse: {
-            address?: components["schemas"]["OrderAddressResponse"];
-            admin_history?: components["schemas"]["AdminOrderHistoryResponse"][];
-            cancel_reason?: string;
-            cancelled_at?: string;
-            completed_at?: string;
-            contact_name?: string;
-            courier_code?: string;
-            courier_name?: string;
-            created_at?: string;
-            customer_id?: string;
-            /** @description DeliveredAt is also when a pick-up order was collected. */
-            delivered_at?: string;
-            discount?: string;
-            email?: string;
-            expires_at?: string;
-            /** @description History is every status the order has had, oldest first. */
-            history?: components["schemas"]["OrderHistoryResponse"][];
-            /** @description IsPickup: the shopper collects the order at the store. */
-            is_pickup?: boolean;
-            items?: components["schemas"]["OrderItemResponse"][];
-            /** @description NeedsRefund: money was received that must go back. */
-            needs_refund?: boolean;
-            /** @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking. */
-            next_actions?: string[];
-            note?: string;
-            /** @example SA-261228-7KQ2M */
-            order_no?: string;
-            paid_at?: string;
-            /** @description Payment is the latest attempt, if any. */
-            payment?: components["schemas"]["PaymentResponse"];
-            phone?: string;
-            /** @description Pickup is where to collect a pick-up order (the store's current details); only on the order page. */
-            pickup?: components["schemas"]["PickupResponse"];
-            processing_at?: string;
-            service_code?: string;
-            service_name?: string;
-            shipment?: components["schemas"]["ShipmentResponse"];
-            shipped_at?: string;
-            shipping_cost?: string;
-            shipping_etd?: string;
-            /** @enum {string} */
-            status?: "PENDING_PAYMENT" | "PAID" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
-            subtotal?: string;
-            total?: string;
-            total_weight_gram?: number;
-        };
-        AdminResponse: {
-            email?: string;
-            id?: string;
-            last_login_at?: string;
-            name?: string;
-        };
-        BannerListResponse: {
-            list?: components["schemas"]["BannerResponse"][];
-        };
-        BannerReorderRequest: {
-            /** @description IDs lists every banner, in the new order. */
-            ids: string[];
-        };
-        BannerRequest: {
-            ends_at?: string;
-            image_url: string;
-            /** @description IsActive defaults to true. */
-            is_active?: boolean;
-            /** @description LinkURL is a store path such as /categories/sepatu, or an http(s) URL. */
-            link_url?: string;
-            mobile_image_url?: string;
-            /** @description StartsAt and EndsAt are RFC 3339 times; null leaves that side open. */
-            starts_at?: string;
-            /** @description Title is also the image's alt text. */
-            title: string;
-            /**
-             * @description Translations by language other than id, e.g. {"en": {...}}; empty
-             *     fields fall back to id.
-             */
-            translations?: {
-                [key: string]: components["schemas"]["BannerTranslationRequest"];
-            };
-        };
-        BannerResponse: {
-            created_at?: string;
-            ends_at?: string;
-            id?: string;
-            image_url?: string;
-            is_active?: boolean;
-            /** @description IsLive says whether the storefront shows it now: active and in schedule. */
-            is_live?: boolean;
-            link_url?: string;
-            mobile_image_url?: string;
-            sort_order?: number;
-            starts_at?: string;
-            title?: string;
-            translations?: {
-                [key: string]: components["schemas"]["BannerTranslationResponse"];
-            };
-            updated_at?: string;
-        };
-        BannerTranslationRequest: {
-            image_url?: string;
-            mobile_image_url?: string;
-            title?: string;
-        };
-        BannerTranslationResponse: {
-            image_url?: string;
-            mobile_image_url?: string;
-            title?: string;
-        };
-        BatchRowResponse: {
-            batch_code?: string;
-            expired?: boolean;
-            /** @example 2027-06-30 */
-            expiry_date?: string;
-            id?: string;
-            on_hand?: string;
-            received_date?: string;
-            reserved?: string;
-            warehouse_id?: string;
-            warehouse_name?: string;
-        };
-        CartAddRequest: {
-            /** @example 1 */
-            quantity?: number;
-            variant_id: string;
-        };
-        CartItemResponse: {
-            /** @example 99000 */
-            compare_at_price?: string;
-            /**
-             * @description FlashSale is set while the line is priced at a flash price: price is
-             *     then the flash price, compare_at_price the normal one (RFC 0009 §4).
-             */
-            flash_sale?: components["schemas"]["PublicFlashOfferResponse"];
-            image_url?: string;
-            /** @example 150000 */
-            line_total?: string;
-            /** @description MaxQuantity is the most this line may hold now (stock, at most 99); 0 when it cannot be bought. */
-            max_quantity?: number;
-            options?: {
-                [key: string]: string;
-            };
-            /** @example 75000 */
-            price?: string;
-            /**
-             * @description Problem is empty when the line can be bought as it stands. flash_limit:
-             *     more than the flash sale allows; lower it to max_quantity.
-             * @enum {string}
-             */
-            problem?: "" | "unavailable" | "out_of_stock" | "insufficient_stock" | "flash_limit";
-            product_id?: string;
-            product_name?: string;
-            product_slug?: string;
-            quantity?: number;
-            sku?: string;
-            variant_id?: string;
-            /** @example M / Merah */
-            variant_label?: string;
-        };
-        CartResponse: {
-            has_problems?: boolean;
-            /** @description ItemCount counts pieces, problem lines included (for the cart badge). */
-            item_count?: number;
-            items?: components["schemas"]["CartItemResponse"][];
-            /**
-             * @description Subtotal and WeightGram count only lines without a problem.
-             * @example 150000
-             */
-            subtotal?: string;
-            /**
-             * @description Token is present only when this call created a guest cart: send it back
-             *     as X-Cart-Token from now on.
-             */
-            token?: string;
-            weight_gram?: number;
-        };
-        CartSetRequest: {
-            /**
-             * @description Quantity 0 removes the item.
-             * @example 2
-             */
-            quantity?: number;
-        };
-        CategoryListResponse: {
-            list?: components["schemas"]["CategoryResponse"][];
-            pagination?: components["schemas"]["HasMorePaginationMeta"];
-        };
-        CategoryRefResponse: {
-            id?: string;
-            name?: string;
-            slug?: string;
-        };
-        CategoryRequest: {
-            /** @description IsActive defaults to true. */
-            is_active?: boolean;
-            name: string;
-            parent_id?: string;
-            /** @description Slug is generated from the name when empty. */
-            slug?: string;
-            sort_order?: number;
-            /**
-             * @description Translations by language other than id, e.g. {"en": {...}}; an empty
-             *     name removes the translation.
-             */
-            translations?: {
-                [key: string]: components["schemas"]["CategoryTranslationRequest"];
-            };
-        };
-        CategoryResponse: {
-            created_at?: string;
-            id?: string;
-            is_active?: boolean;
-            name?: string;
-            parent_id?: string;
-            slug?: string;
-            sort_order?: number;
-            /** @description Translations always has an object; missing languages fall back to id. */
-            translations?: {
-                [key: string]: components["schemas"]["CategoryTranslationResponse"];
-            };
-            updated_at?: string;
-        };
-        CategoryTranslationRequest: {
-            name?: string;
-            /** @description Slug is generated from the name when empty. */
-            slug?: string;
-        };
-        CategoryTranslationResponse: {
-            name?: string;
-            slug?: string;
-        };
-        ChangePasswordRequest: {
-            /** @description CurrentPassword is ignored for accounts without a password (Google). */
-            current_password?: string;
-            new_password: string;
-        };
-        CheckoutAddressRequest: {
-            address_line: string;
-            latitude?: number;
-            longitude?: number;
-            note?: string;
-            phone: string;
-            postal_code?: string;
-            recipient_name: string;
-            /**
-             * @description RegionCode is the village from /v1/regions.
-             * @example 31.71.01.1001
-             */
-            region_code: string;
-        };
-        CheckoutQuoteRequest: {
-            address?: components["schemas"]["CheckoutAddressRequest"];
-            address_id?: string;
-        };
-        CheckoutQuoteResponse: {
-            options?: components["schemas"]["ShippingOptionResponse"][];
-            /** @description Pickup is set when collecting at the store is offered. */
-            pickup?: components["schemas"]["PickupResponse"];
-            /** @example 150000 */
-            subtotal?: string;
-            weight_gram?: number;
-        };
-        CourierResponse: {
-            code?: string;
-            name?: string;
-        };
-        CustomerResponse: {
-            avatar_url?: string;
-            created_at?: string;
-            email?: string;
-            email_verified?: boolean;
-            /**
-             * @description HasPassword is false for accounts that only sign in with Google; they
-             *     set a password without confirming the current one.
-             */
-            has_password?: boolean;
-            id?: string;
-            name?: string;
-            phone?: string;
-        };
-        CustomerSessionResponse: {
-            customer?: components["schemas"]["CustomerResponse"];
-            expires_at?: string;
-            token?: string;
-        };
-        DocItemResponse: {
-            batch_code?: string;
-            expiry_date?: string;
-            lot_tracked?: boolean;
-            product_id?: string;
-            product_name?: string;
-            sku?: string;
-            unit_code?: string;
-            variant_label?: string;
-        };
-        ErrorBody: {
-            code?: string;
-            details?: {
-                [key: string]: string;
-            };
-            message?: string;
-        };
-        ErrorResponse: {
-            error?: components["schemas"]["ErrorBody"];
-        };
-        FlashSaleItemRequest: {
-            /**
-             * @description FlashPrice in whole rupiah as a decimal string, below the normal price.
-             * @example 49000
-             */
-            flash_price: string;
-            /**
-             * @description PerCustomerLimit null means no limit; with one, only signed-in shoppers
-             *     get the flash price.
-             * @example 2
-             */
-            per_customer_limit?: number;
-            /** @example 50 */
-            quota?: number;
-            variant_id: string;
-        };
-        FlashSaleItemResponse: {
-            /** @description Available is the variant's stock that is not reserved. */
-            available?: number;
-            /** @example 49000 */
-            flash_price?: string;
-            /** @description ForSale is false when the product, variant or category is off sale. */
-            for_sale?: boolean;
-            id?: string;
-            image_url?: string;
-            per_customer_limit?: number;
-            /**
-             * @description Price is the variant's normal price now.
-             * @example 75000
-             */
-            price?: string;
-            product_id?: string;
-            product_name?: string;
-            quota?: number;
-            sku?: string;
-            sold?: number;
-            variant_id?: string;
-            variant_label?: string;
-        };
-        FlashSaleListResponse: {
-            list?: components["schemas"]["FlashSaleResponse"][];
-            /** @description ServerTime lets the admin compare schedules with the server's clock. */
-            server_time?: string;
-        };
-        FlashSaleRequest: {
-            ends_at: string;
-            /** @description IsActive defaults to true; false stops a running session at once. */
-            is_active?: boolean;
-            items: components["schemas"]["FlashSaleItemRequest"][];
-            /** @description StartsAt and EndsAt are RFC 3339 times. */
-            starts_at: string;
-            /** @description Title is for the admin only, e.g. "Flash sale 12.12 siang". */
-            title: string;
-        };
-        FlashSaleResponse: {
-            created_at?: string;
-            ends_at?: string;
-            id?: string;
-            is_active?: boolean;
-            item_count?: number;
-            items?: components["schemas"]["FlashSaleItemResponse"][];
-            quota?: number;
-            sold?: number;
-            starts_at?: string;
-            /**
-             * @description Status is computed at the server's time.
-             * @enum {string}
-             */
-            status?: "scheduled" | "live" | "ended" | "inactive";
-            title?: string;
-            updated_at?: string;
-        };
-        FlashVariantListResponse: {
-            list?: components["schemas"]["FlashVariantResponse"][];
-        };
-        FlashVariantResponse: {
-            available?: number;
-            /** @description ForSale is false when the product, variant or category is off sale. */
-            for_sale?: boolean;
-            image_url?: string;
-            /** @example 75000 */
-            price?: string;
-            product_id?: string;
-            product_name?: string;
-            /** @enum {string} */
-            product_status?: "draft" | "active" | "archived";
-            sku?: string;
-            variant_id?: string;
-            variant_label?: string;
-        };
-        HasMorePaginationMeta: {
-            has_more?: boolean;
-            limit?: number;
-            page?: number;
-        };
-        ImageUploadResponse: {
-            url?: string;
-        };
-        LedgerResponse: {
-            list?: components["schemas"]["LedgerRowResponse"][];
-            pagination?: components["schemas"]["HasMorePaginationMeta"];
-        };
-        LedgerRowResponse: {
-            /**
-             * @description BalanceAfter is the stock of the cell (variant × warehouse × batch) after the movement.
-             * @example 36
-             */
-            balance_after?: string;
-            batch_code?: string;
-            /** @example 2026-12-29 */
-            business_date?: string;
-            id?: string;
-            /** @enum {string} */
-            movement_type?: "receipt" | "issue" | "adjustment" | "return_in" | "return_out" | "transfer_in" | "transfer_out" | "reversal";
-            notes?: string;
-            occurred_at?: string;
-            product_id?: string;
-            product_name?: string;
-            /**
-             * @description Qty is signed, in UnitCode; QtyBase is signed, in the base unit.
-             * @example -2
-             */
-            qty?: string;
-            /** @example -24 */
-            qty_base?: string;
-            reference_id?: string;
-            /** @example ADJ-2026-00002 */
-            reference_number?: string;
-            /** @description ReferenceType is order, stock_adjustment, stock_opname or stock_transfer. */
-            reference_type?: string;
-            reversal_of_id?: string;
-            sku?: string;
-            /**
-             * @description TotalCost is signed like the quantity.
-             * @example -108000
-             */
-            total_cost?: string;
-            /** @example DUS */
-            unit_code?: string;
-            /** @example 4500 */
-            unit_cost?: string;
-            user_name?: string;
-            variant_id?: string;
-            variant_label?: string;
-            warehouse_id?: string;
-            warehouse_name?: string;
-        };
-        LoginRequest: {
-            email: string;
-            password: string;
-        };
-        MessageData: {
-            message?: string;
-        };
-        OpnameCountRequest: {
-            /** @description Lines are counted quantities; counting a cell again replaces it. */
-            lines?: components["schemas"]["StockLineRequest"][];
-            /** @description Remove lists line ids to drop. */
-            remove?: string[];
-        };
-        OpnameItemResponse: {
-            counted?: boolean;
-            lot_tracked?: boolean;
-            /** @description OnHand is the stock in the opname's warehouse now, in the base unit. */
-            on_hand?: string;
-            product_name?: string;
-            sku?: string;
-            unit_code?: string;
-            unit_id?: string;
-            variant_id?: string;
-            variant_label?: string;
-        };
-        OpnameLineResponse: {
-            batch_id?: string;
-            counted_at?: string;
-            counted_qty?: string;
-            diff?: string;
-            factor?: string;
-            id?: string;
-            item?: components["schemas"]["DocItemResponse"];
-            /** @description SystemQty, CountedQty and Diff are in the base unit; SystemQty is the stock when counted. */
-            system_qty?: string;
-            unit_cost?: string;
-            unit_id?: string;
-            variant_id?: string;
-        };
-        OpnameRequest: {
-            /** @example 2026-12-29 */
-            business_date?: string;
-            category_id?: string;
-            notes?: string;
-            /**
-             * @description Scope: all items, one category (category_id), or items picked while counting.
-             * @enum {string}
-             */
-            scope: "all" | "category" | "items";
-            warehouse_id: string;
-        };
-        OpnameResponse: {
-            business_date?: string;
-            category_id?: string;
-            category_name?: string;
-            created_at?: string;
-            created_name?: string;
-            id?: string;
-            lines?: components["schemas"]["OpnameLineResponse"][];
-            notes?: string;
-            /** @example ADJ-2026-00002 */
-            number?: string;
-            posted_at?: string;
-            posted_name?: string;
-            /** @enum {string} */
-            scope?: "all" | "category" | "items";
-            /**
-             * @description Status: draft can change; posted moved the stock; cancelled never will.
-             * @enum {string}
-             */
-            status?: "draft" | "posted" | "cancelled";
-            warehouse?: string;
-            warehouse_id?: string;
-        };
-        OrderAddressResponse: {
-            address_line?: string;
-            city?: string;
-            district?: string;
-            latitude?: number;
-            longitude?: number;
-            note?: string;
-            phone?: string;
-            postal_code?: string;
-            province?: string;
-            recipient_name?: string;
-            village?: string;
-        };
-        OrderHistoryResponse: {
-            at?: string;
-            /** @enum {string} */
-            status?: "PENDING_PAYMENT" | "PAID" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
-        };
-        OrderItemResponse: {
-            image_url?: string;
-            /** @example 150000 */
-            line_total?: string;
-            /** @example 75000 */
-            price?: string;
-            product_id?: string;
-            product_name?: string;
-            product_slug?: string;
-            quantity?: number;
-            sku?: string;
-            variant_id?: string;
-            variant_label?: string;
-        };
-        OrderListResponse: {
-            /** @description Counts has every tab (to_pay, to_ship, to_receive, completed, cancelled), whatever the filter. */
-            counts?: {
-                [key: string]: number;
-            };
-            list?: components["schemas"]["OrderResponse"][];
-            pagination?: components["schemas"]["HasMorePaginationMeta"];
-        };
-        OrderResponse: {
-            address?: components["schemas"]["OrderAddressResponse"];
-            cancel_reason?: string;
-            cancelled_at?: string;
-            completed_at?: string;
-            contact_name?: string;
-            courier_code?: string;
-            courier_name?: string;
-            created_at?: string;
-            /** @description DeliveredAt is also when a pick-up order was collected. */
-            delivered_at?: string;
-            discount?: string;
-            email?: string;
-            expires_at?: string;
-            /** @description History is every status the order has had, oldest first. */
-            history?: components["schemas"]["OrderHistoryResponse"][];
-            /** @description IsPickup: the shopper collects the order at the store. */
-            is_pickup?: boolean;
-            items?: components["schemas"]["OrderItemResponse"][];
-            note?: string;
-            /** @example SA-261228-7KQ2M */
-            order_no?: string;
-            paid_at?: string;
-            /** @description Payment is the latest attempt, if any. */
-            payment?: components["schemas"]["PaymentResponse"];
-            phone?: string;
-            /** @description Pickup is where to collect a pick-up order (the store's current details); only on the order page. */
-            pickup?: components["schemas"]["PickupResponse"];
-            processing_at?: string;
-            service_code?: string;
-            service_name?: string;
-            shipment?: components["schemas"]["ShipmentResponse"];
-            shipped_at?: string;
-            shipping_cost?: string;
-            shipping_etd?: string;
-            /** @enum {string} */
-            status?: "PENDING_PAYMENT" | "PAID" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "COMPLETED" | "EXPIRED" | "CANCELLED";
-            subtotal?: string;
-            total?: string;
-            total_weight_gram?: number;
-        };
-        PayOrderResponse: {
-            redirect_url?: string;
-        };
-        PaymentResponse: {
-            expires_at?: string;
-            method?: string;
-            paid_at?: string;
-            /** @description RedirectURL is the payment page, while the attempt is pending. */
-            redirect_url?: string;
-            /** @enum {string} */
-            status?: "pending" | "paid" | "failed" | "expired";
-        };
-        PickupResponse: {
-            address?: string;
-            hours?: string;
-            instructions?: string;
-            name?: string;
-        };
-        PlaceOrderRequest: {
-            address?: components["schemas"]["CheckoutAddressRequest"];
-            address_id?: string;
-            contact_name: string;
-            courier_code: string;
-            email: string;
-            /**
-             * @description ExpectedTotal is the total shown to the shopper; PRICE_CHANGED when it differs.
-             * @example 168000
-             */
-            expected_total: string;
-            note?: string;
-            phone: string;
-            service_code: string;
-        };
-        PlaceOrderResponse: {
-            /** @description AccessToken opens the order without signing in: keep it (X-Order-Token). */
-            access_token?: string;
-            order?: components["schemas"]["OrderResponse"];
-            /**
-             * @description RedirectURL is the payment page; empty when the gateway could not be
-             *     reached (pay later from the order page).
-             */
-            redirect_url?: string;
-        };
-        ProductImageRequest: {
-            alt?: string;
-            url: string;
-        };
-        ProductImageResponse: {
-            alt?: string;
-            url?: string;
-        };
-        ProductListResponse: {
-            list?: components["schemas"]["ProductSummaryResponse"][];
-            pagination?: components["schemas"]["HasMorePaginationMeta"];
-        };
-        ProductRequest: {
-            category_id: string;
-            /**
-             * @description CostMethod defaults to average; it and IsLotTracked lock once stock has moved.
-             * @enum {string}
-             */
-            cost_method?: "average" | "fifo";
-            description?: string;
-            images?: components["schemas"]["ProductImageRequest"][];
-            is_lot_tracked?: boolean;
-            /**
-             * @description MinStockQty is where the stock counts as low; null uses 5.
-             * @example 10
-             */
-            min_stock_qty?: string;
-            name: string;
-            /** @description OptionNames such as ["Ukuran","Warna"]; empty for a product with one variant. */
-            option_names?: string[];
-            /** @description Slug is generated from the name when empty. */
-            slug?: string;
-            /**
-             * @description Status defaults to draft.
-             * @enum {string}
-             */
-            status?: "draft" | "active" | "archived";
-            /**
-             * @description Translations by language other than id, e.g. {"en": {...}}; an empty
-             *     translation is dropped.
-             */
-            translations?: {
-                [key: string]: components["schemas"]["ProductTranslationRequest"];
-            };
-            variants: components["schemas"]["ProductVariantRequest"][];
-        };
-        ProductResponse: {
-            category?: components["schemas"]["CategoryRefResponse"];
-            category_id?: string;
-            /** @enum {string} */
-            cost_method?: "average" | "fifo";
-            created_at?: string;
-            description?: string;
-            /** @description HasMovements: stock has moved, so cost_method, is_lot_tracked and unit_id are locked. */
-            has_movements?: boolean;
-            id?: string;
-            images?: components["schemas"]["ProductImageResponse"][];
-            is_lot_tracked?: boolean;
-            min_stock_qty?: string;
-            name?: string;
-            option_names?: string[];
-            slug?: string;
-            /** @enum {string} */
-            status?: "draft" | "active" | "archived";
-            /** @description Translations always has an object; missing languages fall back to id. */
-            translations?: {
-                [key: string]: components["schemas"]["ProductTranslationResponse"];
-            };
-            updated_at?: string;
-            variants?: components["schemas"]["ProductVariantResponse"][];
-        };
-        ProductSummaryResponse: {
-            available?: number;
-            category?: components["schemas"]["CategoryRefResponse"];
-            /** @example 99000 */
-            compare_at_price?: string;
-            created_at?: string;
-            id?: string;
-            image_url?: string;
-            name?: string;
-            /** @example 85000 */
-            price_max?: string;
-            /** @example 75000 */
-            price_min?: string;
-            slug?: string;
-            /** @enum {string} */
-            status?: "draft" | "active" | "archived";
-            updated_at?: string;
-            variant_count?: number;
-        };
-        ProductTranslationRequest: {
-            description?: string;
-            name?: string;
-            /** @description OptionNames translate option_names by position; empty keeps them. */
-            option_names?: string[];
-            /** @description Slug is generated from the name when empty. */
-            slug?: string;
-        };
-        ProductTranslationResponse: {
-            description?: string;
-            name?: string;
-            option_names?: string[];
-            slug?: string;
-        };
-        ProductVariantRequest: {
-            /**
-             * @description CompareAtPrice is the struck-through price; null or greater than price.
-             * @example 99000
-             */
-            compare_at_price?: string;
-            /** @description ID of an existing variant to update; empty creates a variant. */
-            id?: string;
-            /**
-             * @description InitialCost per base unit for InitialStock; empty means 0.
-             * @example 45000
-             */
-            initial_cost?: string;
-            /**
-             * @description InitialStock applies to new variants only, posted as an opening
-             *     adjustment in the online warehouse; use stock adjustments later.
-             */
-            initial_stock?: number;
-            /** @description IsActive defaults to true. */
-            is_active?: boolean;
-            /** @description Options maps every option name to a value, e.g. {"Ukuran":"M"}. */
-            options?: {
-                [key: string]: string;
-            };
-            /**
-             * @description Price in rupiah as a decimal string, e.g. "75000".
-             * @example 75000
-             */
-            price: string;
-            sku: string;
-            /** @description UnitID is the base unit stock is counted in; empty keeps it (PCS for a new variant). */
-            unit_id?: string;
-            /** @description Units are other units for stock documents and purchases, e.g. DUS = 12. */
-            units?: components["schemas"]["VariantUnitRequest"][];
-            weight_gram: number;
-        };
-        ProductVariantResponse: {
-            available?: number;
-            /** @example 99000 */
-            compare_at_price?: string;
-            id?: string;
-            is_active?: boolean;
-            label?: string;
-            options?: {
-                [key: string]: string;
-            };
-            /** @example 75000 */
-            price?: string;
-            sku?: string;
-            /** @description StockOnHand, StockReserved and Available are the online warehouse, in whole base units. */
-            stock_on_hand?: number;
-            stock_reserved?: number;
-            /** @example PCS */
-            unit_code?: string;
-            unit_id?: string;
-            units?: components["schemas"]["VariantUnitResponse"][];
-            weight_gram?: number;
-        };
-        ProfileRequest: {
-            name: string;
-            /** @description Phone is optional; empty removes it. */
-            phone?: string;
-        };
-        PublicBannerListResponse: {
-            list?: components["schemas"]["PublicBannerResponse"][];
-        };
-        PublicBannerResponse: {
-            id?: string;
-            image_url?: string;
-            link_url?: string;
-            /** @description MobileImageURL is null when the desktop image serves phones too. */
-            mobile_image_url?: string;
-            title?: string;
-        };
-        PublicCategoryListResponse: {
-            list?: components["schemas"]["PublicCategoryResponse"][];
-            pagination?: components["schemas"]["HasMorePaginationMeta"];
-        };
-        PublicCategoryResponse: {
-            id?: string;
-            name?: string;
-            parent_id?: string;
-            slug?: string;
-            slugs?: {
-                [key: string]: string;
-            };
-            sort_order?: number;
-            updated_at?: string;
-        };
-        PublicFlashOfferResponse: {
-            ends_at?: string;
-            /** @description PerCustomerLimit null means no limit; with one, the shopper must sign in. */
-            per_customer_limit?: number;
-            sold_percent?: number;
-        };
-        PublicFlashSaleEnvelope: {
-            flash_sale?: components["schemas"]["PublicFlashSaleResponse"];
-        };
-        PublicFlashSaleItemResponse: {
-            /** @example 49000 */
-            flash_price?: string;
-            image_url?: string;
-            /**
-             * @description Price is the struck-through price: the normal price, or the compare-at price when higher.
-             * @example 75000
-             */
-            price?: string;
-            product_id?: string;
-            product_name?: string;
-            product_slug?: string;
-            slugs?: {
-                [key: string]: string;
-            };
-            /** @description SoldOut: the quota is used up, or no stock is left. */
-            sold_out?: boolean;
-            sold_percent?: number;
-            variant_id?: string;
-            variant_label?: string;
-        };
-        PublicFlashSaleResponse: {
-            ends_at?: string;
-            items?: components["schemas"]["PublicFlashSaleItemResponse"][];
-            /** @description Live is false for the next session, shown before it starts. */
-            live?: boolean;
-            /** @description ServerTime drives the countdown, not the device clock. */
-            server_time?: string;
-            starts_at?: string;
-        };
-        PublicProductListResponse: {
-            list?: components["schemas"]["PublicProductSummaryResponse"][];
-            pagination?: components["schemas"]["HasMorePaginationMeta"];
-        };
-        PublicProductResponse: {
-            category?: components["schemas"]["CategoryRefResponse"];
-            description?: string;
-            id?: string;
-            images?: components["schemas"]["ProductImageResponse"][];
-            name?: string;
-            option_names?: string[];
-            slug?: string;
-            /** @description Slugs maps every language to the slug, for language links and hreflang. */
-            slugs?: {
-                [key: string]: string;
-            };
-            updated_at?: string;
-            variants?: components["schemas"]["PublicProductVariantResponse"][];
-        };
-        PublicProductSummaryResponse: {
-            category?: components["schemas"]["CategoryRefResponse"];
-            /** @example 99000 */
-            compare_at_price?: string;
-            /** @description FlashEndsAt is set while a variant sells at a flash price; prices already count it. */
-            flash_ends_at?: string;
-            id?: string;
-            image_url?: string;
-            in_stock?: boolean;
-            name?: string;
-            /** @example 85000 */
-            price_max?: string;
-            /** @example 75000 */
-            price_min?: string;
-            slug?: string;
-            slugs?: {
-                [key: string]: string;
-            };
-        };
-        PublicProductVariantResponse: {
-            /** @example 99000 */
-            compare_at_price?: string;
-            /**
-             * @description FlashSale is set while a flash price applies: price is then the flash
-             *     price, and compare_at_price the normal one (RFC 0009).
-             */
-            flash_sale?: components["schemas"]["PublicFlashOfferResponse"];
-            id?: string;
-            in_stock?: boolean;
-            label?: string;
-            /** @description LowStock means only a few are left ("sisa sedikit"). */
-            low_stock?: boolean;
-            options?: {
-                [key: string]: string;
-            };
-            /** @example 75000 */
-            price?: string;
-            sku?: string;
-            weight_gram?: number;
-        };
-        QuickAdjustRequest: {
-            batch_code?: string;
-            batch_id?: string;
-            /** @example 2027-06-30 */
-            expiry_date?: string;
-            notes?: string;
-            /** @example 5 */
-            qty: string;
-            /** @enum {string} */
-            reason: "opening" | "found" | "loss" | "damage" | "scrap" | "expiry";
-            /**
-             * @description UnitCost per unit for stock coming in; required while the item has no cost yet.
-             * @example 54000
-             */
-            unit_cost?: string;
-            unit_id?: string;
-            /** @description WarehouseID defaults to the online warehouse. */
-            warehouse_id?: string;
-        };
-        RefundDoneRequest: {
-            /** @example Transfer BCA 28/12 */
-            note?: string;
-        };
-        RegionListResponse: {
-            list?: components["schemas"]["RegionResponse"][];
-        };
-        RegionResponse: {
-            /** @example 31.71.01.1001 */
-            code?: string;
-            /** @description Latitude and Longitude are the centre of a province or city (levels 1, 2). */
-            latitude?: number;
-            /**
-             * @example 4
-             * @enum {integer}
-             */
-            level?: 1 | 2 | 3 | 4;
-            longitude?: number;
-            /** @example Gambir */
-            name?: string;
-            /**
-             * @description PostalCode is set on villages (level 4).
-             * @example 10110
-             */
-            postal_code?: string;
-        };
-        RegisterRequest: {
-            email: string;
-            name: string;
-            password: string;
-            phone?: string;
-        };
-        SalesDayResponse: {
-            /**
-             * @description Date is the day in WIB.
-             * @example 2026-12-29
-             */
-            date?: string;
-            /** @example 4 */
-            items?: number;
-            /** @example 3 */
-            orders?: number;
-            /** @example 350000 */
-            revenue?: string;
-        };
-        SalesReportResponse: {
-            daily?: components["schemas"]["SalesDayResponse"][];
-            /**
-             * @example 7
-             * @enum {integer}
-             */
-            days?: 7 | 30 | 90;
-            /** @description From and To bound the period, [from, to), midnight WIB. */
-            from?: string;
-            period?: components["schemas"]["SalesTotalsResponse"];
-            /** @description Previous is the same number of days just before the period. */
-            previous?: components["schemas"]["SalesTotalsResponse"];
-            to?: string;
-            today?: components["schemas"]["SalesTotalsResponse"];
-            top_products?: components["schemas"]["TopProductResponse"][];
-            yesterday?: components["schemas"]["SalesTotalsResponse"];
-        };
-        SalesTotalsResponse: {
-            /**
-             * @description AverageOrder is revenue per order, whole rupiah.
-             * @example 104167
-             */
-            average_order?: string;
-            /** @example 18 */
-            items?: number;
-            /** @example 12 */
-            orders?: number;
-            /** @example 1250000 */
-            revenue?: string;
-        };
-        ShipOrderRequest: {
-            note?: string;
-            /**
-             * @description TrackingNo is required unless the store's own courier delivers.
-             * @example KLT2612280001
-             */
-            tracking_no?: string;
-        };
-        ShipmentResponse: {
-            courier_code?: string;
-            courier_name?: string;
-            service_name?: string;
-            /**
-             * @description TrackingNo may be empty for the store's own courier.
-             * @example KLT2612280001
-             */
-            tracking_no?: string;
-        };
-        ShippingOptionResponse: {
-            /** @example kilat */
-            courier_code?: string;
-            /** @example Kilat Express (sandbox) */
-            courier_name?: string;
-            /**
-             * @description Etd is in days, e.g. "2-3"; free text for the store's own courier.
-             * @example 2-3
-             */
-            etd?: string;
-            /**
-             * @description Kind is provider, store (the store's own courier) or pickup.
-             * @enum {string}
-             */
-            kind?: "provider" | "store" | "pickup";
-            /** @example 18000 */
-            price?: string;
-            /** @example REG */
-            service_code?: string;
-            /** @example Reguler */
-            service_name?: string;
-        };
-        ShippingOriginRequest: {
-            address_line?: string;
-            contact_name?: string;
-            latitude?: number;
-            longitude?: number;
-            phone?: string;
-            postal_code?: string;
-            /** @example 32.73.01.1001 */
-            region_code?: string;
-        };
-        ShippingOriginResponse: {
-            address_line?: string;
-            city?: string;
-            contact_name?: string;
-            district?: string;
-            latitude?: number;
-            longitude?: number;
-            phone?: string;
-            postal_code?: string;
-            province?: string;
-            region_code?: string;
-            village?: string;
-        };
-        ShippingSettingsRequest: {
-            /** @description EnabledCouriers are provider courier codes to offer; empty offers all. */
-            enabled_couriers?: string[];
-            origin?: components["schemas"]["ShippingOriginRequest"];
-            pickup?: components["schemas"]["StorePickupRequest"];
-            store_courier?: components["schemas"]["StoreCourierRequest"];
-        };
-        ShippingSettingsResponse: {
-            couriers?: components["schemas"]["CourierResponse"][];
-            enabled_couriers?: string[];
-            origin?: components["schemas"]["ShippingOriginResponse"];
-            pickup?: components["schemas"]["StorePickupResponse"];
-            /**
-             * @description Provider is the courier rate adapter in use; Couriers what it can quote.
-             * @example sandbox
-             */
-            provider?: string;
-            store_courier?: components["schemas"]["StoreCourierResponse"];
-        };
-        StockCountsResponse: {
-            all?: number;
-            /** @description In: rows with something on hand. */
-            in?: number;
-            low?: number;
-            out?: number;
-        };
-        StockDocListResponse: {
-            list?: components["schemas"]["StockDocSummaryResponse"][];
-            pagination?: components["schemas"]["HasMorePaginationMeta"];
-        };
-        StockDocSummaryResponse: {
-            business_date?: string;
-            created_at?: string;
-            created_name?: string;
-            dest?: string;
-            id?: string;
-            lines?: number;
-            notes?: string;
-            number?: string;
-            posted_at?: string;
-            /** @enum {string} */
-            status?: "draft" | "posted" | "cancelled";
-            /** @description Warehouse is the source of a transfer; Dest its destination ("" otherwise). */
-            warehouse?: string;
-        };
-        StockLineRequest: {
-            batch_code?: string;
-            /** @description Lot-tracked products: an existing batch_id, or batch_code (+ expiry_date for a new batch). */
-            batch_id?: string;
-            /** @example 2027-06-30 */
-            expiry_date?: string;
-            notes?: string;
-            /**
-             * @description Qty in the line's unit, a decimal string above 0 (0 allowed in a stock count).
-             * @example 2
-             */
-            qty: string;
-            /**
-             * @description Reason (adjustments only): opening and found add stock; loss, damage, scrap and expiry remove it.
-             * @enum {string}
-             */
-            reason?: "opening" | "found" | "loss" | "damage" | "scrap" | "expiry";
-            /**
-             * @description UnitCost per line unit for stock coming in; empty uses the average cost.
-             * @example 54000
-             */
-            unit_cost?: string;
-            /** @description UnitID defaults to the variant's base unit. */
-            unit_id?: string;
-            variant_id: string;
-        };
-        StockListResponse: {
-            counts?: components["schemas"]["StockCountsResponse"];
-            /** @description ExpiryWarningDays is how far ahead the expiring filter looks. */
-            expiry_warning_days?: number;
-            list?: components["schemas"]["StockRowResponse"][];
-            pagination?: components["schemas"]["HasMorePaginationMeta"];
-            /**
-             * @description TotalValue is the value of every row matching the search, all pages.
-             * @example 12500000
-             */
-            total_value?: string;
-        };
-        StockRowResponse: {
-            /** @example 10 */
-            available?: string;
-            /**
-             * @description AvgCost is the value per base unit on hand; Value is on hand × cost.
-             * @example 45000
-             */
-            avg_cost?: string;
-            /** @enum {string} */
-            cost_method?: "average" | "fifo";
-            image_url?: string;
-            is_active?: boolean;
-            lot_tracked?: boolean;
-            /**
-             * @description MinStock is where the stock counts as low.
-             * @example 5
-             */
-            min_stock?: string;
-            /** @description NearestExpiry is the earliest expiry of a batch with stock (yyyy-mm-dd). */
-            nearest_expiry?: string;
-            /** @example 12 */
-            on_hand?: string;
-            product_id?: string;
-            product_name?: string;
-            product_status?: string;
-            /** @example 2 */
-            reserved?: string;
-            sku?: string;
-            /** @example PCS */
-            unit_code?: string;
-            /** @example 540000 */
-            value?: string;
-            variant_id?: string;
-            /** @description VariantLabel joins option values, e.g. "M / Merah"; empty for a single variant. */
-            variant_label?: string;
-        };
-        StoreCourierRequest: {
-            enabled?: boolean;
-            max_weight_gram?: number;
-            name?: string;
-            zones?: components["schemas"]["StoreCourierZoneRequest"][];
-        };
-        StoreCourierResponse: {
-            enabled?: boolean;
-            max_weight_gram?: number;
-            name?: string;
-            zones?: components["schemas"]["StoreCourierZoneResponse"][];
-        };
-        StoreCourierZoneRequest: {
-            /** @example Hari ini */
-            etd?: string;
-            /** @example 10000 */
-            price: string;
-            /**
-             * @description RegionCode is a province, city, district or village code.
-             * @example 32.73
-             */
-            region_code: string;
-        };
-        StoreCourierZoneResponse: {
-            etd?: string;
-            /** @description Name is the area's name, filled by the server. */
-            name?: string;
-            price?: string;
-            region_code?: string;
-        };
-        StorePickupRequest: {
-            address?: string;
-            enabled?: boolean;
-            hours?: string;
-            instructions?: string;
-            name?: string;
-        };
-        StorePickupResponse: {
-            address?: string;
-            enabled?: boolean;
-            hours?: string;
-            instructions?: string;
-            name?: string;
-        };
-        SuccessResponse: {
-            data?: unknown;
-        };
-        TopProductResponse: {
-            image_url?: string;
-            /** @example Bola Basket */
-            name?: string;
-            product_id?: string;
-            /** @example 7 */
-            quantity?: number;
-            /** @example 903000 */
-            revenue?: string;
-            /** @example bola-basket */
-            slug?: string;
-        };
-        TransferLineResponse: {
-            batch_id?: string;
-            factor?: string;
-            id?: string;
-            item?: components["schemas"]["DocItemResponse"];
-            qty?: string;
-            /** @description UnitCost per base unit, set when posted. */
-            unit_cost?: string;
-            unit_id?: string;
-            variant_id?: string;
-        };
-        TransferRequest: {
-            /** @example 2026-12-29 */
-            business_date?: string;
-            dest_warehouse_id: string;
-            lines: components["schemas"]["StockLineRequest"][];
-            notes?: string;
-            source_warehouse_id: string;
-        };
-        TransferResponse: {
-            business_date?: string;
-            created_at?: string;
-            created_name?: string;
-            dest_warehouse?: string;
-            dest_warehouse_id?: string;
-            id?: string;
-            lines?: components["schemas"]["TransferLineResponse"][];
-            notes?: string;
-            /** @example ADJ-2026-00002 */
-            number?: string;
-            posted_at?: string;
-            posted_name?: string;
-            source_warehouse?: string;
-            source_warehouse_id?: string;
-            /**
-             * @description Status: draft can change; posted moved the stock; cancelled never will.
-             * @enum {string}
-             */
-            status?: "draft" | "posted" | "cancelled";
-        };
-        UnitRequest: {
-            allow_decimal?: boolean;
-            /** @example DUS */
-            code: string;
-            /** @description IsActive defaults to true. */
-            is_active?: boolean;
-            /** @example Dus */
-            name: string;
-        };
-        UnitResponse: {
-            allow_decimal?: boolean;
-            code?: string;
-            id?: string;
-            /** @description InUse: a variant counts in it, so it cannot be switched off. */
-            in_use?: boolean;
-            is_active?: boolean;
-            is_system?: boolean;
-            name?: string;
-        };
-        UpdateTrackingRequest: {
-            tracking_no?: string;
-        };
-        VariantUnitRequest: {
-            /**
-             * @description Factor is how many base units one holds, a decimal string above 1.
-             * @example 12
-             */
-            factor: string;
-            unit_id: string;
-        };
-        VariantUnitResponse: {
-            allow_decimal?: boolean;
-            /** @example 12 */
-            factor?: string;
-            unit_code?: string;
-            unit_id?: string;
-            unit_name?: string;
-        };
-        WarehouseRequest: {
-            address?: string;
-            /** @example TOKO1 */
-            code: string;
-            name: string;
-        };
-        WarehouseResponse: {
-            address?: string;
-            code?: string;
-            created_at?: string;
-            has_movement?: boolean;
-            /** @description HasStock: it still holds or reserves stock, so it cannot be switched off. */
-            has_stock?: boolean;
-            id?: string;
-            is_active?: boolean;
-            /** @description IsOnline: online orders reserve and ship from this warehouse. */
-            is_online?: boolean;
-            is_system?: boolean;
-            name?: string;
-        };
-    };
-    responses: never;
-    parameters: never;
-    requestBodies: {
-        /** @description Transfer */
-        TransferRequest: {
-            content: {
-                "application/json": components["schemas"]["TransferRequest"];
-            };
-        };
-        /** @description Address */
-        AddressRequest: {
-            content: {
-                "application/json": components["schemas"]["AddressRequest"];
-            };
-        };
-        /** @description Unit */
-        UnitRequest: {
-            content: {
-                "application/json": components["schemas"]["UnitRequest"];
-            };
-        };
-        /** @description Category */
-        CategoryRequest: {
-            content: {
-                "application/json": components["schemas"]["CategoryRequest"];
-            };
-        };
-        /** @description Flash sale */
-        FlashSaleRequest: {
-            content: {
-                "application/json": components["schemas"]["FlashSaleRequest"];
-            };
-        };
-        /** @description Product */
-        ProductRequest: {
-            content: {
-                "application/json": components["schemas"]["ProductRequest"];
-            };
-        };
-        /** @description Credentials */
-        LoginRequest: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
-            };
-        };
-        /** @description Banner */
-        BannerRequest: {
-            content: {
-                "application/json": components["schemas"]["BannerRequest"];
-            };
-        };
-        /** @description Adjustment */
-        AdjustmentRequest: {
-            content: {
-                "application/json": components["schemas"]["AdjustmentRequest"];
-            };
-        };
-        /** @description Warehouse */
-        WarehouseRequest: {
-            content: {
-                "application/json": components["schemas"]["WarehouseRequest"];
-            };
-        };
-    };
-    headers: never;
-    pathItems: never;
+	schemas: {
+		ActiveRequest: {
+			is_active?: boolean;
+		};
+		AddressListResponse: {
+			list?: components['schemas']['AddressResponse'][];
+		};
+		AddressRequest: {
+			address_line: string;
+			/**
+			 * @description IsDefault makes this the default address; the default cannot be unset
+			 *     directly, only replaced.
+			 */
+			is_default?: boolean;
+			label: string;
+			/** @description Latitude and Longitude are the optional map pin: send both or neither. */
+			latitude?: number;
+			longitude?: number;
+			note?: string;
+			phone: string;
+			/** @description PostalCode defaults to the village's postal code when empty. */
+			postal_code?: string;
+			recipient_name: string;
+			/**
+			 * @description RegionCode is the village (kelurahan/desa) from /v1/regions; the server
+			 *     fills in the province, city, district and village names.
+			 * @example 31.71.01.1001
+			 */
+			region_code: string;
+		};
+		AddressResponse: {
+			address_line?: string;
+			city?: string;
+			district?: string;
+			id?: string;
+			is_default?: boolean;
+			label?: string;
+			latitude?: number;
+			longitude?: number;
+			note?: string;
+			phone?: string;
+			postal_code?: string;
+			province?: string;
+			recipient_name?: string;
+			/** @description RegionCode is empty only on addresses saved before regions existed. */
+			region_code?: string;
+			updated_at?: string;
+			village?: string;
+		};
+		AdjustmentLineResponse: {
+			batch_id?: string;
+			/** @example 12 */
+			factor?: string;
+			id?: string;
+			item?: components['schemas']['DocItemResponse'];
+			notes?: string;
+			/**
+			 * @description Qty is signed, in the line's unit.
+			 * @example -2
+			 */
+			qty?: string;
+			reason?: string;
+			unit_cost?: string;
+			unit_id?: string;
+			variant_id?: string;
+		};
+		AdjustmentRequest: {
+			/**
+			 * @description BusinessDate defaults to today (yyyy-mm-dd); not in the future.
+			 * @example 2026-12-29
+			 */
+			business_date?: string;
+			lines: components['schemas']['StockLineRequest'][];
+			notes?: string;
+			warehouse_id: string;
+		};
+		AdjustmentResponse: {
+			business_date?: string;
+			created_at?: string;
+			created_name?: string;
+			id?: string;
+			lines?: components['schemas']['AdjustmentLineResponse'][];
+			notes?: string;
+			/** @example ADJ-2026-00002 */
+			number?: string;
+			posted_at?: string;
+			posted_name?: string;
+			/**
+			 * @description Status: draft can change; posted moved the stock; cancelled never will.
+			 * @enum {string}
+			 */
+			status?: 'draft' | 'posted' | 'cancelled';
+			warehouse?: string;
+			warehouse_id?: string;
+		};
+		AdminCancelOrderRequest: {
+			/** @example Stok rusak */
+			reason: string;
+			/** @description Restock puts a paid order's items back on hand. */
+			restock?: boolean;
+		};
+		AdminOrderHistoryResponse: {
+			/**
+			 * @description Actor is system, customer or admin.
+			 * @enum {string}
+			 */
+			actor?: 'system' | 'customer' | 'admin';
+			actor_id?: string;
+			created_at?: string;
+			from_status?: string;
+			note?: string;
+			to_status?: string;
+		};
+		AdminOrderListResponse: {
+			/** @description Counts has every status, whatever the filter. */
+			counts?: {
+				[key: string]: number;
+			};
+			list?: components['schemas']['AdminOrderResponse'][];
+			/** @description NeedsRefund counts orders waiting for a refund. */
+			needs_refund?: number;
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		AdminOrderResponse: {
+			address?: components['schemas']['OrderAddressResponse'];
+			admin_history?: components['schemas']['AdminOrderHistoryResponse'][];
+			cancel_reason?: string;
+			cancelled_at?: string;
+			completed_at?: string;
+			contact_name?: string;
+			courier_code?: string;
+			courier_name?: string;
+			created_at?: string;
+			customer_id?: string;
+			/** @description DeliveredAt is also when a pick-up order was collected. */
+			delivered_at?: string;
+			discount?: string;
+			email?: string;
+			expires_at?: string;
+			/** @description History is every status the order has had, oldest first. */
+			history?: components['schemas']['OrderHistoryResponse'][];
+			/** @description IsPickup: the shopper collects the order at the store. */
+			is_pickup?: boolean;
+			items?: components['schemas']['OrderItemResponse'][];
+			/** @description NeedsRefund: money was received that must go back. */
+			needs_refund?: boolean;
+			/** @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking. */
+			next_actions?: string[];
+			note?: string;
+			/** @example SA-261228-7KQ2M */
+			order_no?: string;
+			paid_at?: string;
+			/** @description Payment is the latest attempt, if any. */
+			payment?: components['schemas']['PaymentResponse'];
+			phone?: string;
+			/** @description Pickup is where to collect a pick-up order (the store's current details); only on the order page. */
+			pickup?: components['schemas']['PickupResponse'];
+			processing_at?: string;
+			service_code?: string;
+			service_name?: string;
+			shipment?: components['schemas']['ShipmentResponse'];
+			shipped_at?: string;
+			shipping_cost?: string;
+			shipping_etd?: string;
+			/** @enum {string} */
+			status?:
+				| 'PENDING_PAYMENT'
+				| 'PAID'
+				| 'PROCESSING'
+				| 'SHIPPED'
+				| 'DELIVERED'
+				| 'COMPLETED'
+				| 'EXPIRED'
+				| 'CANCELLED';
+			subtotal?: string;
+			total?: string;
+			total_weight_gram?: number;
+		};
+		AdminResponse: {
+			email?: string;
+			id?: string;
+			last_login_at?: string;
+			name?: string;
+		};
+		BannerListResponse: {
+			list?: components['schemas']['BannerResponse'][];
+		};
+		BannerReorderRequest: {
+			/** @description IDs lists every banner, in the new order. */
+			ids: string[];
+		};
+		BannerRequest: {
+			ends_at?: string;
+			image_url: string;
+			/** @description IsActive defaults to true. */
+			is_active?: boolean;
+			/** @description LinkURL is a store path such as /categories/sepatu, or an http(s) URL. */
+			link_url?: string;
+			mobile_image_url?: string;
+			/** @description StartsAt and EndsAt are RFC 3339 times; null leaves that side open. */
+			starts_at?: string;
+			/** @description Title is also the image's alt text. */
+			title: string;
+			/**
+			 * @description Translations by language other than id, e.g. {"en": {...}}; empty
+			 *     fields fall back to id.
+			 */
+			translations?: {
+				[key: string]: components['schemas']['BannerTranslationRequest'];
+			};
+		};
+		BannerResponse: {
+			created_at?: string;
+			ends_at?: string;
+			id?: string;
+			image_url?: string;
+			is_active?: boolean;
+			/** @description IsLive says whether the storefront shows it now: active and in schedule. */
+			is_live?: boolean;
+			link_url?: string;
+			mobile_image_url?: string;
+			sort_order?: number;
+			starts_at?: string;
+			title?: string;
+			translations?: {
+				[key: string]: components['schemas']['BannerTranslationResponse'];
+			};
+			updated_at?: string;
+		};
+		BannerTranslationRequest: {
+			image_url?: string;
+			mobile_image_url?: string;
+			title?: string;
+		};
+		BannerTranslationResponse: {
+			image_url?: string;
+			mobile_image_url?: string;
+			title?: string;
+		};
+		BatchRowResponse: {
+			batch_code?: string;
+			expired?: boolean;
+			/** @example 2027-06-30 */
+			expiry_date?: string;
+			id?: string;
+			on_hand?: string;
+			received_date?: string;
+			reserved?: string;
+			warehouse_id?: string;
+			warehouse_name?: string;
+		};
+		CartAddRequest: {
+			/** @example 1 */
+			quantity?: number;
+			variant_id: string;
+		};
+		CartItemResponse: {
+			/** @example 99000 */
+			compare_at_price?: string;
+			/**
+			 * @description FlashSale is set while the line is priced at a flash price: price is
+			 *     then the flash price, compare_at_price the normal one (RFC 0009 §4).
+			 */
+			flash_sale?: components['schemas']['PublicFlashOfferResponse'];
+			image_url?: string;
+			/** @example 150000 */
+			line_total?: string;
+			/** @description MaxQuantity is the most this line may hold now (stock, at most 99); 0 when it cannot be bought. */
+			max_quantity?: number;
+			options?: {
+				[key: string]: string;
+			};
+			/** @example 75000 */
+			price?: string;
+			/**
+			 * @description Problem is empty when the line can be bought as it stands. flash_limit:
+			 *     more than the flash sale allows; lower it to max_quantity.
+			 * @enum {string}
+			 */
+			problem?: '' | 'unavailable' | 'out_of_stock' | 'insufficient_stock' | 'flash_limit';
+			product_id?: string;
+			product_name?: string;
+			product_slug?: string;
+			quantity?: number;
+			sku?: string;
+			variant_id?: string;
+			/** @example M / Merah */
+			variant_label?: string;
+		};
+		CartResponse: {
+			has_problems?: boolean;
+			/** @description ItemCount counts pieces, problem lines included (for the cart badge). */
+			item_count?: number;
+			items?: components['schemas']['CartItemResponse'][];
+			/**
+			 * @description Subtotal and WeightGram count only lines without a problem.
+			 * @example 150000
+			 */
+			subtotal?: string;
+			/**
+			 * @description Token is present only when this call created a guest cart: send it back
+			 *     as X-Cart-Token from now on.
+			 */
+			token?: string;
+			weight_gram?: number;
+		};
+		CartSetRequest: {
+			/**
+			 * @description Quantity 0 removes the item.
+			 * @example 2
+			 */
+			quantity?: number;
+		};
+		CashAccountRequest: {
+			account_holder?: string;
+			account_number?: string;
+			bank_name?: string;
+			/** @example BCA */
+			code: string;
+			/** @example Rekening BCA */
+			name: string;
+			/**
+			 * @description OpeningBalance is read only when creating.
+			 * @example 0
+			 */
+			opening_balance?: string;
+			/**
+			 * @description Type: cash is physical money and never goes below 0.
+			 * @enum {string}
+			 */
+			type: 'cash' | 'bank' | 'ewallet';
+		};
+		CashAccountResponse: {
+			account_holder?: string;
+			account_number?: string;
+			balance?: string;
+			bank_name?: string;
+			code?: string;
+			/** @description HasEntries: the type can no longer change. */
+			has_entries?: boolean;
+			id?: string;
+			is_active?: boolean;
+			is_system?: boolean;
+			name?: string;
+			/** @enum {string} */
+			type?: 'cash' | 'bank' | 'ewallet';
+		};
+		CashEntryListResponse: {
+			list?: components['schemas']['CashEntryResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		CashEntryResponse: {
+			/** @description Amount is signed: money in is positive. */
+			amount?: string;
+			balance_after?: string;
+			business_date?: string;
+			entry_type?: string;
+			id?: string;
+			notes?: string;
+			occurred_at?: string;
+			reference_id?: string;
+			reference_number?: string;
+			reference_type?: string;
+			user_name?: string;
+		};
+		CategoryListResponse: {
+			list?: components['schemas']['CategoryResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		CategoryRefResponse: {
+			id?: string;
+			name?: string;
+			slug?: string;
+		};
+		CategoryRequest: {
+			/** @description IsActive defaults to true. */
+			is_active?: boolean;
+			name: string;
+			parent_id?: string;
+			/** @description Slug is generated from the name when empty. */
+			slug?: string;
+			sort_order?: number;
+			/**
+			 * @description Translations by language other than id, e.g. {"en": {...}}; an empty
+			 *     name removes the translation.
+			 */
+			translations?: {
+				[key: string]: components['schemas']['CategoryTranslationRequest'];
+			};
+		};
+		CategoryResponse: {
+			created_at?: string;
+			id?: string;
+			is_active?: boolean;
+			name?: string;
+			parent_id?: string;
+			slug?: string;
+			sort_order?: number;
+			/** @description Translations always has an object; missing languages fall back to id. */
+			translations?: {
+				[key: string]: components['schemas']['CategoryTranslationResponse'];
+			};
+			updated_at?: string;
+		};
+		CategoryTranslationRequest: {
+			name?: string;
+			/** @description Slug is generated from the name when empty. */
+			slug?: string;
+		};
+		CategoryTranslationResponse: {
+			name?: string;
+			slug?: string;
+		};
+		ChangePasswordRequest: {
+			/** @description CurrentPassword is ignored for accounts without a password (Google). */
+			current_password?: string;
+			new_password: string;
+		};
+		CheckoutAddressRequest: {
+			address_line: string;
+			latitude?: number;
+			longitude?: number;
+			note?: string;
+			phone: string;
+			postal_code?: string;
+			recipient_name: string;
+			/**
+			 * @description RegionCode is the village from /v1/regions.
+			 * @example 31.71.01.1001
+			 */
+			region_code: string;
+		};
+		CheckoutQuoteRequest: {
+			address?: components['schemas']['CheckoutAddressRequest'];
+			address_id?: string;
+		};
+		CheckoutQuoteResponse: {
+			options?: components['schemas']['ShippingOptionResponse'][];
+			/** @description Pickup is set when collecting at the store is offered. */
+			pickup?: components['schemas']['PickupResponse'];
+			/** @example 150000 */
+			subtotal?: string;
+			weight_gram?: number;
+		};
+		CourierResponse: {
+			code?: string;
+			name?: string;
+		};
+		CustomerResponse: {
+			avatar_url?: string;
+			created_at?: string;
+			email?: string;
+			email_verified?: boolean;
+			/**
+			 * @description HasPassword is false for accounts that only sign in with Google; they
+			 *     set a password without confirming the current one.
+			 */
+			has_password?: boolean;
+			id?: string;
+			name?: string;
+			phone?: string;
+		};
+		CustomerSessionResponse: {
+			customer?: components['schemas']['CustomerResponse'];
+			expires_at?: string;
+			token?: string;
+		};
+		DocItemResponse: {
+			batch_code?: string;
+			expiry_date?: string;
+			lot_tracked?: boolean;
+			product_id?: string;
+			product_name?: string;
+			sku?: string;
+			unit_code?: string;
+			variant_label?: string;
+		};
+		ErrorBody: {
+			code?: string;
+			details?: {
+				[key: string]: string;
+			};
+			message?: string;
+		};
+		ErrorResponse: {
+			error?: components['schemas']['ErrorBody'];
+		};
+		FlashSaleItemRequest: {
+			/**
+			 * @description FlashPrice in whole rupiah as a decimal string, below the normal price.
+			 * @example 49000
+			 */
+			flash_price: string;
+			/**
+			 * @description PerCustomerLimit null means no limit; with one, only signed-in shoppers
+			 *     get the flash price.
+			 * @example 2
+			 */
+			per_customer_limit?: number;
+			/** @example 50 */
+			quota?: number;
+			variant_id: string;
+		};
+		FlashSaleItemResponse: {
+			/** @description Available is the variant's stock that is not reserved. */
+			available?: number;
+			/** @example 49000 */
+			flash_price?: string;
+			/** @description ForSale is false when the product, variant or category is off sale. */
+			for_sale?: boolean;
+			id?: string;
+			image_url?: string;
+			per_customer_limit?: number;
+			/**
+			 * @description Price is the variant's normal price now.
+			 * @example 75000
+			 */
+			price?: string;
+			product_id?: string;
+			product_name?: string;
+			quota?: number;
+			sku?: string;
+			sold?: number;
+			variant_id?: string;
+			variant_label?: string;
+		};
+		FlashSaleListResponse: {
+			list?: components['schemas']['FlashSaleResponse'][];
+			/** @description ServerTime lets the admin compare schedules with the server's clock. */
+			server_time?: string;
+		};
+		FlashSaleRequest: {
+			ends_at: string;
+			/** @description IsActive defaults to true; false stops a running session at once. */
+			is_active?: boolean;
+			items: components['schemas']['FlashSaleItemRequest'][];
+			/** @description StartsAt and EndsAt are RFC 3339 times. */
+			starts_at: string;
+			/** @description Title is for the admin only, e.g. "Flash sale 12.12 siang". */
+			title: string;
+		};
+		FlashSaleResponse: {
+			created_at?: string;
+			ends_at?: string;
+			id?: string;
+			is_active?: boolean;
+			item_count?: number;
+			items?: components['schemas']['FlashSaleItemResponse'][];
+			quota?: number;
+			sold?: number;
+			starts_at?: string;
+			/**
+			 * @description Status is computed at the server's time.
+			 * @enum {string}
+			 */
+			status?: 'scheduled' | 'live' | 'ended' | 'inactive';
+			title?: string;
+			updated_at?: string;
+		};
+		FlashVariantListResponse: {
+			list?: components['schemas']['FlashVariantResponse'][];
+		};
+		FlashVariantResponse: {
+			available?: number;
+			/** @description ForSale is false when the product, variant or category is off sale. */
+			for_sale?: boolean;
+			image_url?: string;
+			/** @example 75000 */
+			price?: string;
+			product_id?: string;
+			product_name?: string;
+			/** @enum {string} */
+			product_status?: 'draft' | 'active' | 'archived';
+			sku?: string;
+			variant_id?: string;
+			variant_label?: string;
+		};
+		HasMorePaginationMeta: {
+			has_more?: boolean;
+			limit?: number;
+			page?: number;
+		};
+		ImageUploadResponse: {
+			url?: string;
+		};
+		LedgerResponse: {
+			list?: components['schemas']['LedgerRowResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		LedgerRowResponse: {
+			/**
+			 * @description BalanceAfter is the stock of the cell (variant × warehouse × batch) after the movement.
+			 * @example 36
+			 */
+			balance_after?: string;
+			batch_code?: string;
+			/** @example 2026-12-29 */
+			business_date?: string;
+			id?: string;
+			/** @enum {string} */
+			movement_type?:
+				| 'receipt'
+				| 'issue'
+				| 'adjustment'
+				| 'return_in'
+				| 'return_out'
+				| 'transfer_in'
+				| 'transfer_out'
+				| 'reversal';
+			notes?: string;
+			occurred_at?: string;
+			product_id?: string;
+			product_name?: string;
+			/**
+			 * @description Qty is signed, in UnitCode; QtyBase is signed, in the base unit.
+			 * @example -2
+			 */
+			qty?: string;
+			/** @example -24 */
+			qty_base?: string;
+			reference_id?: string;
+			/** @example ADJ-2026-00002 */
+			reference_number?: string;
+			/** @description ReferenceType is order, stock_adjustment, stock_opname or stock_transfer. */
+			reference_type?: string;
+			reversal_of_id?: string;
+			sku?: string;
+			/**
+			 * @description TotalCost is signed like the quantity.
+			 * @example -108000
+			 */
+			total_cost?: string;
+			/** @example DUS */
+			unit_code?: string;
+			/** @example 4500 */
+			unit_cost?: string;
+			user_name?: string;
+			variant_id?: string;
+			variant_label?: string;
+			warehouse_id?: string;
+			warehouse_name?: string;
+		};
+		LoginRequest: {
+			email: string;
+			password: string;
+		};
+		MessageData: {
+			message?: string;
+		};
+		OpnameCountRequest: {
+			/** @description Lines are counted quantities; counting a cell again replaces it. */
+			lines?: components['schemas']['StockLineRequest'][];
+			/** @description Remove lists line ids to drop. */
+			remove?: string[];
+		};
+		OpnameItemResponse: {
+			counted?: boolean;
+			lot_tracked?: boolean;
+			/** @description OnHand is the stock in the opname's warehouse now, in the base unit. */
+			on_hand?: string;
+			product_name?: string;
+			sku?: string;
+			unit_code?: string;
+			unit_id?: string;
+			variant_id?: string;
+			variant_label?: string;
+		};
+		OpnameLineResponse: {
+			batch_id?: string;
+			counted_at?: string;
+			counted_qty?: string;
+			diff?: string;
+			factor?: string;
+			id?: string;
+			item?: components['schemas']['DocItemResponse'];
+			/** @description SystemQty, CountedQty and Diff are in the base unit; SystemQty is the stock when counted. */
+			system_qty?: string;
+			unit_cost?: string;
+			unit_id?: string;
+			variant_id?: string;
+		};
+		OpnameRequest: {
+			/** @example 2026-12-29 */
+			business_date?: string;
+			category_id?: string;
+			notes?: string;
+			/**
+			 * @description Scope: all items, one category (category_id), or items picked while counting.
+			 * @enum {string}
+			 */
+			scope: 'all' | 'category' | 'items';
+			warehouse_id: string;
+		};
+		OpnameResponse: {
+			business_date?: string;
+			category_id?: string;
+			category_name?: string;
+			created_at?: string;
+			created_name?: string;
+			id?: string;
+			lines?: components['schemas']['OpnameLineResponse'][];
+			notes?: string;
+			/** @example ADJ-2026-00002 */
+			number?: string;
+			posted_at?: string;
+			posted_name?: string;
+			/** @enum {string} */
+			scope?: 'all' | 'category' | 'items';
+			/**
+			 * @description Status: draft can change; posted moved the stock; cancelled never will.
+			 * @enum {string}
+			 */
+			status?: 'draft' | 'posted' | 'cancelled';
+			warehouse?: string;
+			warehouse_id?: string;
+		};
+		OrderAddressResponse: {
+			address_line?: string;
+			city?: string;
+			district?: string;
+			latitude?: number;
+			longitude?: number;
+			note?: string;
+			phone?: string;
+			postal_code?: string;
+			province?: string;
+			recipient_name?: string;
+			village?: string;
+		};
+		OrderHistoryResponse: {
+			at?: string;
+			/** @enum {string} */
+			status?:
+				| 'PENDING_PAYMENT'
+				| 'PAID'
+				| 'PROCESSING'
+				| 'SHIPPED'
+				| 'DELIVERED'
+				| 'COMPLETED'
+				| 'EXPIRED'
+				| 'CANCELLED';
+		};
+		OrderItemResponse: {
+			image_url?: string;
+			/** @example 150000 */
+			line_total?: string;
+			/** @example 75000 */
+			price?: string;
+			product_id?: string;
+			product_name?: string;
+			product_slug?: string;
+			quantity?: number;
+			sku?: string;
+			variant_id?: string;
+			variant_label?: string;
+		};
+		OrderListResponse: {
+			/** @description Counts has every tab (to_pay, to_ship, to_receive, completed, cancelled), whatever the filter. */
+			counts?: {
+				[key: string]: number;
+			};
+			list?: components['schemas']['OrderResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		OrderResponse: {
+			address?: components['schemas']['OrderAddressResponse'];
+			cancel_reason?: string;
+			cancelled_at?: string;
+			completed_at?: string;
+			contact_name?: string;
+			courier_code?: string;
+			courier_name?: string;
+			created_at?: string;
+			/** @description DeliveredAt is also when a pick-up order was collected. */
+			delivered_at?: string;
+			discount?: string;
+			email?: string;
+			expires_at?: string;
+			/** @description History is every status the order has had, oldest first. */
+			history?: components['schemas']['OrderHistoryResponse'][];
+			/** @description IsPickup: the shopper collects the order at the store. */
+			is_pickup?: boolean;
+			items?: components['schemas']['OrderItemResponse'][];
+			note?: string;
+			/** @example SA-261228-7KQ2M */
+			order_no?: string;
+			paid_at?: string;
+			/** @description Payment is the latest attempt, if any. */
+			payment?: components['schemas']['PaymentResponse'];
+			phone?: string;
+			/** @description Pickup is where to collect a pick-up order (the store's current details); only on the order page. */
+			pickup?: components['schemas']['PickupResponse'];
+			processing_at?: string;
+			service_code?: string;
+			service_name?: string;
+			shipment?: components['schemas']['ShipmentResponse'];
+			shipped_at?: string;
+			shipping_cost?: string;
+			shipping_etd?: string;
+			/** @enum {string} */
+			status?:
+				| 'PENDING_PAYMENT'
+				| 'PAID'
+				| 'PROCESSING'
+				| 'SHIPPED'
+				| 'DELIVERED'
+				| 'COMPLETED'
+				| 'EXPIRED'
+				| 'CANCELLED';
+			subtotal?: string;
+			total?: string;
+			total_weight_gram?: number;
+		};
+		PayOrderResponse: {
+			redirect_url?: string;
+		};
+		PayableResponse: {
+			debt?: string;
+			due_soon?: string;
+			invoices?: number;
+			next_due?: string;
+			/** @description Overdue is past its due date; DueSoon falls due within 7 days. */
+			overdue?: string;
+			supplier?: string;
+			supplier_code?: string;
+			supplier_id?: string;
+		};
+		PayablesResponse: {
+			debt?: string;
+			due_soon?: string;
+			list?: components['schemas']['PayableResponse'][];
+			overdue?: string;
+		};
+		PaymentAllocationRequest: {
+			amount: string;
+			purchase_id: string;
+		};
+		PaymentAllocationResponse: {
+			amount?: string;
+			number?: string;
+			purchase_id?: string;
+		};
+		PaymentResponse: {
+			expires_at?: string;
+			method?: string;
+			paid_at?: string;
+			/** @description RedirectURL is the payment page, while the attempt is pending. */
+			redirect_url?: string;
+			/** @enum {string} */
+			status?: 'pending' | 'paid' | 'failed' | 'expired';
+		};
+		PickupResponse: {
+			address?: string;
+			hours?: string;
+			instructions?: string;
+			name?: string;
+		};
+		PlaceOrderRequest: {
+			address?: components['schemas']['CheckoutAddressRequest'];
+			address_id?: string;
+			contact_name: string;
+			courier_code: string;
+			email: string;
+			/**
+			 * @description ExpectedTotal is the total shown to the shopper; PRICE_CHANGED when it differs.
+			 * @example 168000
+			 */
+			expected_total: string;
+			note?: string;
+			phone: string;
+			service_code: string;
+		};
+		PlaceOrderResponse: {
+			/** @description AccessToken opens the order without signing in: keep it (X-Order-Token). */
+			access_token?: string;
+			order?: components['schemas']['OrderResponse'];
+			/**
+			 * @description RedirectURL is the payment page; empty when the gateway could not be
+			 *     reached (pay later from the order page).
+			 */
+			redirect_url?: string;
+		};
+		PriceAlertResponse: {
+			/** @description NewCost is this purchase's cost per base unit. */
+			new_cost?: string;
+			/** @description OldCost is the previous purchase price per base unit (before VAT), if it rose. */
+			old_cost?: string;
+			price?: string;
+			product_id?: string;
+			product_name?: string;
+			sku?: string;
+			variant_id?: string;
+			variant_label?: string;
+		};
+		ProductImageRequest: {
+			alt?: string;
+			url: string;
+		};
+		ProductImageResponse: {
+			alt?: string;
+			url?: string;
+		};
+		ProductListResponse: {
+			list?: components['schemas']['ProductSummaryResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		ProductRequest: {
+			category_id: string;
+			/**
+			 * @description CostMethod defaults to average; it and IsLotTracked lock once stock has moved.
+			 * @enum {string}
+			 */
+			cost_method?: 'average' | 'fifo';
+			description?: string;
+			images?: components['schemas']['ProductImageRequest'][];
+			is_lot_tracked?: boolean;
+			/**
+			 * @description MinStockQty is where the stock counts as low; null uses 5.
+			 * @example 10
+			 */
+			min_stock_qty?: string;
+			name: string;
+			/** @description OptionNames such as ["Ukuran","Warna"]; empty for a product with one variant. */
+			option_names?: string[];
+			/** @description Slug is generated from the name when empty. */
+			slug?: string;
+			/**
+			 * @description Status defaults to draft.
+			 * @enum {string}
+			 */
+			status?: 'draft' | 'active' | 'archived';
+			/**
+			 * @description Translations by language other than id, e.g. {"en": {...}}; an empty
+			 *     translation is dropped.
+			 */
+			translations?: {
+				[key: string]: components['schemas']['ProductTranslationRequest'];
+			};
+			variants: components['schemas']['ProductVariantRequest'][];
+		};
+		ProductResponse: {
+			category?: components['schemas']['CategoryRefResponse'];
+			category_id?: string;
+			/** @enum {string} */
+			cost_method?: 'average' | 'fifo';
+			created_at?: string;
+			description?: string;
+			/** @description HasMovements: stock has moved, so cost_method, is_lot_tracked and unit_id are locked. */
+			has_movements?: boolean;
+			id?: string;
+			images?: components['schemas']['ProductImageResponse'][];
+			is_lot_tracked?: boolean;
+			min_stock_qty?: string;
+			name?: string;
+			option_names?: string[];
+			slug?: string;
+			/** @enum {string} */
+			status?: 'draft' | 'active' | 'archived';
+			/** @description Translations always has an object; missing languages fall back to id. */
+			translations?: {
+				[key: string]: components['schemas']['ProductTranslationResponse'];
+			};
+			updated_at?: string;
+			variants?: components['schemas']['ProductVariantResponse'][];
+		};
+		ProductSummaryResponse: {
+			available?: number;
+			category?: components['schemas']['CategoryRefResponse'];
+			/** @example 99000 */
+			compare_at_price?: string;
+			created_at?: string;
+			id?: string;
+			image_url?: string;
+			name?: string;
+			/** @example 85000 */
+			price_max?: string;
+			/** @example 75000 */
+			price_min?: string;
+			slug?: string;
+			/** @enum {string} */
+			status?: 'draft' | 'active' | 'archived';
+			updated_at?: string;
+			variant_count?: number;
+		};
+		ProductTranslationRequest: {
+			description?: string;
+			name?: string;
+			/** @description OptionNames translate option_names by position; empty keeps them. */
+			option_names?: string[];
+			/** @description Slug is generated from the name when empty. */
+			slug?: string;
+		};
+		ProductTranslationResponse: {
+			description?: string;
+			name?: string;
+			option_names?: string[];
+			slug?: string;
+		};
+		ProductVariantRequest: {
+			/**
+			 * @description CompareAtPrice is the struck-through price; null or greater than price.
+			 * @example 99000
+			 */
+			compare_at_price?: string;
+			/** @description ID of an existing variant to update; empty creates a variant. */
+			id?: string;
+			/**
+			 * @description InitialCost per base unit for InitialStock; empty means 0.
+			 * @example 45000
+			 */
+			initial_cost?: string;
+			/**
+			 * @description InitialStock applies to new variants only, posted as an opening
+			 *     adjustment in the online warehouse; use stock adjustments later.
+			 */
+			initial_stock?: number;
+			/** @description IsActive defaults to true. */
+			is_active?: boolean;
+			/** @description Options maps every option name to a value, e.g. {"Ukuran":"M"}. */
+			options?: {
+				[key: string]: string;
+			};
+			/**
+			 * @description Price in rupiah as a decimal string, e.g. "75000".
+			 * @example 75000
+			 */
+			price: string;
+			sku: string;
+			/** @description UnitID is the base unit stock is counted in; empty keeps it (PCS for a new variant). */
+			unit_id?: string;
+			/** @description Units are other units for stock documents and purchases, e.g. DUS = 12. */
+			units?: components['schemas']['VariantUnitRequest'][];
+			weight_gram: number;
+		};
+		ProductVariantResponse: {
+			available?: number;
+			/** @example 99000 */
+			compare_at_price?: string;
+			id?: string;
+			is_active?: boolean;
+			label?: string;
+			/** @description LastPurchaseCost is the last purchase price per base unit before VAT (RFC 0011); null before any purchase. */
+			last_purchase_cost?: string;
+			options?: {
+				[key: string]: string;
+			};
+			/** @example 75000 */
+			price?: string;
+			sku?: string;
+			/** @description StockOnHand, StockReserved and Available are the online warehouse, in whole base units. */
+			stock_on_hand?: number;
+			stock_reserved?: number;
+			/** @example PCS */
+			unit_code?: string;
+			unit_id?: string;
+			units?: components['schemas']['VariantUnitResponse'][];
+			weight_gram?: number;
+		};
+		ProfileRequest: {
+			name: string;
+			/** @description Phone is optional; empty removes it. */
+			phone?: string;
+		};
+		PublicBannerListResponse: {
+			list?: components['schemas']['PublicBannerResponse'][];
+		};
+		PublicBannerResponse: {
+			id?: string;
+			image_url?: string;
+			link_url?: string;
+			/** @description MobileImageURL is null when the desktop image serves phones too. */
+			mobile_image_url?: string;
+			title?: string;
+		};
+		PublicCategoryListResponse: {
+			list?: components['schemas']['PublicCategoryResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		PublicCategoryResponse: {
+			id?: string;
+			name?: string;
+			parent_id?: string;
+			slug?: string;
+			slugs?: {
+				[key: string]: string;
+			};
+			sort_order?: number;
+			updated_at?: string;
+		};
+		PublicFlashOfferResponse: {
+			ends_at?: string;
+			/** @description PerCustomerLimit null means no limit; with one, the shopper must sign in. */
+			per_customer_limit?: number;
+			sold_percent?: number;
+		};
+		PublicFlashSaleEnvelope: {
+			flash_sale?: components['schemas']['PublicFlashSaleResponse'];
+		};
+		PublicFlashSaleItemResponse: {
+			/** @example 49000 */
+			flash_price?: string;
+			image_url?: string;
+			/**
+			 * @description Price is the struck-through price: the normal price, or the compare-at price when higher.
+			 * @example 75000
+			 */
+			price?: string;
+			product_id?: string;
+			product_name?: string;
+			product_slug?: string;
+			slugs?: {
+				[key: string]: string;
+			};
+			/** @description SoldOut: the quota is used up, or no stock is left. */
+			sold_out?: boolean;
+			sold_percent?: number;
+			variant_id?: string;
+			variant_label?: string;
+		};
+		PublicFlashSaleResponse: {
+			ends_at?: string;
+			items?: components['schemas']['PublicFlashSaleItemResponse'][];
+			/** @description Live is false for the next session, shown before it starts. */
+			live?: boolean;
+			/** @description ServerTime drives the countdown, not the device clock. */
+			server_time?: string;
+			starts_at?: string;
+		};
+		PublicProductListResponse: {
+			list?: components['schemas']['PublicProductSummaryResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		PublicProductResponse: {
+			category?: components['schemas']['CategoryRefResponse'];
+			description?: string;
+			id?: string;
+			images?: components['schemas']['ProductImageResponse'][];
+			name?: string;
+			option_names?: string[];
+			slug?: string;
+			/** @description Slugs maps every language to the slug, for language links and hreflang. */
+			slugs?: {
+				[key: string]: string;
+			};
+			updated_at?: string;
+			variants?: components['schemas']['PublicProductVariantResponse'][];
+		};
+		PublicProductSummaryResponse: {
+			category?: components['schemas']['CategoryRefResponse'];
+			/** @example 99000 */
+			compare_at_price?: string;
+			/** @description FlashEndsAt is set while a variant sells at a flash price; prices already count it. */
+			flash_ends_at?: string;
+			id?: string;
+			image_url?: string;
+			in_stock?: boolean;
+			name?: string;
+			/** @example 85000 */
+			price_max?: string;
+			/** @example 75000 */
+			price_min?: string;
+			slug?: string;
+			slugs?: {
+				[key: string]: string;
+			};
+		};
+		PublicProductVariantResponse: {
+			/** @example 99000 */
+			compare_at_price?: string;
+			/**
+			 * @description FlashSale is set while a flash price applies: price is then the flash
+			 *     price, and compare_at_price the normal one (RFC 0009).
+			 */
+			flash_sale?: components['schemas']['PublicFlashOfferResponse'];
+			id?: string;
+			in_stock?: boolean;
+			label?: string;
+			/** @description LowStock means only a few are left ("sisa sedikit"). */
+			low_stock?: boolean;
+			options?: {
+				[key: string]: string;
+			};
+			/** @example 75000 */
+			price?: string;
+			sku?: string;
+			weight_gram?: number;
+		};
+		PurchaseLineRequest: {
+			/** @description Lot-tracked products: batch code, plus expiry for a new batch. */
+			batch_code?: string;
+			/**
+			 * @description BonusQty is free from the supplier: stock without cost.
+			 * @example 0
+			 */
+			bonus_qty?: string;
+			/** @enum {string} */
+			discount_kind?: 'amount' | 'percent';
+			/** @example 0 */
+			discount_value?: string;
+			/** @example 2027-06-30 */
+			expiry_date?: string;
+			/**
+			 * @description Qty bought, in the line's unit.
+			 * @example 10
+			 */
+			qty: string;
+			/**
+			 * @description TaxRate defaults to the store's purchase tax rate.
+			 * @example 11
+			 */
+			tax_rate?: string;
+			/** @description UnitID defaults to the variant's base unit. */
+			unit_id?: string;
+			/**
+			 * @description UnitPrice per line unit, before VAT unless the invoice includes it.
+			 * @example 12000
+			 */
+			unit_price: string;
+			variant_id: string;
+		};
+		PurchaseLineResponse: {
+			batch_code?: string;
+			bonus_qty?: string;
+			discount_kind?: string;
+			discount_value?: string;
+			expiry_date?: string;
+			factor?: string;
+			id?: string;
+			item?: components['schemas']['DocItemResponse'];
+			/** @description LineAmount is after the line's and its share of the invoice discount. */
+			line_amount?: string;
+			qty?: string;
+			shipping_amount?: string;
+			tax_amount?: string;
+			tax_rate?: string;
+			/** @description UnitCostBase is the cost per base unit the stock enters at. */
+			unit_cost_base?: string;
+			unit_id?: string;
+			unit_price?: string;
+			variant_id?: string;
+		};
+		PurchaseListResponse: {
+			list?: components['schemas']['PurchaseSummaryResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		PurchasePaymentResponse: {
+			amount?: string;
+			business_date?: string;
+			method?: string;
+			number?: string;
+			payment_id?: string;
+			status?: string;
+		};
+		PurchaseRequest: {
+			/** @example 2026-12-29 */
+			business_date?: string;
+			cash_account_id?: string;
+			/** @enum {string} */
+			discount_kind?: 'amount' | 'percent';
+			/** @example 0 */
+			discount_value?: string;
+			/** @example 2027-01-28 */
+			due_date?: string;
+			lines: components['schemas']['PurchaseLineRequest'][];
+			notes?: string;
+			/**
+			 * @description PaymentType: cash is paid at posting from cash_account_id; credit becomes debt due on due_date.
+			 * @enum {string}
+			 */
+			payment_type: 'cash' | 'credit';
+			/** @example 0 */
+			shipping_amount?: string;
+			/** @description SupplierID is optional for cash purchases, required for credit. */
+			supplier_id?: string;
+			supplier_invoice_no?: string;
+			/** @description TaxInvoiceAmount is the VAT on the supplier's tax invoice, if it differs by rounding. */
+			tax_invoice_amount?: string;
+			/**
+			 * @description TaxMode is how the supplier's invoice shows VAT.
+			 * @enum {string}
+			 */
+			tax_mode?: 'none' | 'included' | 'excluded';
+			warehouse_id: string;
+		};
+		PurchaseResponse: {
+			business_date?: string;
+			cash_account?: string;
+			cash_account_id?: string;
+			created_at?: string;
+			created_name?: string;
+			discount_amount?: string;
+			discount_kind?: string;
+			discount_value?: string;
+			due_date?: string;
+			id?: string;
+			lines?: components['schemas']['PurchaseLineResponse'][];
+			notes?: string;
+			/** @example PB-2026-00001 */
+			number?: string;
+			paid_amount?: string;
+			/** @enum {string} */
+			pay_status?: 'unpaid' | 'partial' | 'paid';
+			/** @enum {string} */
+			payment_type?: 'cash' | 'credit';
+			payments?: components['schemas']['PurchasePaymentResponse'][];
+			posted_at?: string;
+			posted_name?: string;
+			/** @description PriceAlerts follow posting: items sold below the new cost, or bought dearer than before. */
+			price_alerts?: components['schemas']['PriceAlertResponse'][];
+			shipping_amount?: string;
+			/**
+			 * @description Status: draft can change; posted received the stock; voided was reversed.
+			 * @enum {string}
+			 */
+			status?: 'draft' | 'posted' | 'cancelled' | 'voided';
+			subtotal_amount?: string;
+			supplier?: string;
+			supplier_id?: string;
+			supplier_invoice_no?: string;
+			tax_adjustment?: string;
+			tax_amount?: string;
+			tax_enabled?: boolean;
+			tax_invoice_amount?: string;
+			/** @enum {string} */
+			tax_mode?: 'none' | 'included' | 'excluded';
+			total_amount?: string;
+			void_reason?: string;
+			voided_at?: string;
+			voided_name?: string;
+			warehouse?: string;
+			warehouse_id?: string;
+			/** @description Warnings do not stop saving, e.g. a supplier invoice number used before. */
+			warnings?: string[];
+		};
+		PurchaseReturnLineRequest: {
+			batch_id?: string;
+			/** @example 2 */
+			qty: string;
+			unit_id?: string;
+			/** @description UnitValue per line unit; empty uses the purchase's cost, else the last purchase price. */
+			unit_value?: string;
+			variant_id: string;
+		};
+		PurchaseReturnLineResponse: {
+			batch_id?: string;
+			factor?: string;
+			id?: string;
+			item?: components['schemas']['DocItemResponse'];
+			line_amount?: string;
+			qty?: string;
+			unit_cost_base?: string;
+			unit_id?: string;
+			unit_value?: string;
+			variant_id?: string;
+		};
+		PurchaseReturnListResponse: {
+			list?: components['schemas']['PurchaseReturnSummaryResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		PurchaseReturnRequest: {
+			/** @example 2026-12-29 */
+			business_date?: string;
+			lines: components['schemas']['PurchaseReturnLineRequest'][];
+			notes?: string;
+			purchase_id?: string;
+			refund_cash_account_id?: string;
+			/**
+			 * @description Settlement: reduce_debt cuts the debt, cash_refund puts money in refund_cash_account_id, replacement waits for goods.
+			 * @enum {string}
+			 */
+			settlement: 'reduce_debt' | 'cash_refund' | 'replacement';
+			supplier_id: string;
+			warehouse_id: string;
+		};
+		PurchaseReturnResponse: {
+			business_date?: string;
+			/** @description CogsAmount is the cost of the stock that went out. */
+			cogs_amount?: string;
+			created_at?: string;
+			created_name?: string;
+			id?: string;
+			lines?: components['schemas']['PurchaseReturnLineResponse'][];
+			notes?: string;
+			/** @example RB-2026-00001 */
+			number?: string;
+			posted_at?: string;
+			posted_name?: string;
+			purchase_id?: string;
+			purchase_number?: string;
+			refund_cash_account?: string;
+			refund_cash_account_id?: string;
+			/** @enum {string} */
+			settlement?: 'reduce_debt' | 'cash_refund' | 'replacement';
+			/** @enum {string} */
+			status?: 'draft' | 'posted' | 'cancelled';
+			supplier?: string;
+			supplier_id?: string;
+			supplier_payment_id?: string;
+			total_amount?: string;
+			warehouse?: string;
+			warehouse_id?: string;
+		};
+		PurchaseReturnSummaryResponse: {
+			business_date?: string;
+			created_at?: string;
+			id?: string;
+			lines?: number;
+			number?: string;
+			/** @enum {string} */
+			settlement?: 'reduce_debt' | 'cash_refund' | 'replacement';
+			/** @enum {string} */
+			status?: 'draft' | 'posted' | 'cancelled';
+			supplier?: string;
+			total_amount?: string;
+			warehouse?: string;
+		};
+		PurchaseSummaryResponse: {
+			business_date?: string;
+			created_at?: string;
+			due_date?: string;
+			id?: string;
+			lines?: number;
+			number?: string;
+			paid_amount?: string;
+			/** @enum {string} */
+			pay_status?: 'unpaid' | 'partial' | 'paid';
+			/** @enum {string} */
+			payment_type?: 'cash' | 'credit';
+			/** @enum {string} */
+			status?: 'draft' | 'posted' | 'cancelled' | 'voided';
+			supplier?: string;
+			supplier_invoice_no?: string;
+			total_amount?: string;
+			warehouse?: string;
+		};
+		QuickAdjustRequest: {
+			batch_code?: string;
+			batch_id?: string;
+			/** @example 2027-06-30 */
+			expiry_date?: string;
+			notes?: string;
+			/** @example 5 */
+			qty: string;
+			/** @enum {string} */
+			reason: 'opening' | 'found' | 'loss' | 'damage' | 'scrap' | 'expiry';
+			/**
+			 * @description UnitCost per unit for stock coming in; required while the item has no cost yet.
+			 * @example 54000
+			 */
+			unit_cost?: string;
+			unit_id?: string;
+			/** @description WarehouseID defaults to the online warehouse. */
+			warehouse_id?: string;
+		};
+		RefundDoneRequest: {
+			/** @example Transfer BCA 28/12 */
+			note?: string;
+		};
+		RegionListResponse: {
+			list?: components['schemas']['RegionResponse'][];
+		};
+		RegionResponse: {
+			/** @example 31.71.01.1001 */
+			code?: string;
+			/** @description Latitude and Longitude are the centre of a province or city (levels 1, 2). */
+			latitude?: number;
+			/**
+			 * @example 4
+			 * @enum {integer}
+			 */
+			level?: 1 | 2 | 3 | 4;
+			longitude?: number;
+			/** @example Gambir */
+			name?: string;
+			/**
+			 * @description PostalCode is set on villages (level 4).
+			 * @example 10110
+			 */
+			postal_code?: string;
+		};
+		RegisterRequest: {
+			email: string;
+			name: string;
+			password: string;
+			phone?: string;
+		};
+		SalesDayResponse: {
+			/**
+			 * @description Date is the day in WIB.
+			 * @example 2026-12-29
+			 */
+			date?: string;
+			/** @example 4 */
+			items?: number;
+			/** @example 3 */
+			orders?: number;
+			/** @example 350000 */
+			revenue?: string;
+		};
+		SalesReportResponse: {
+			daily?: components['schemas']['SalesDayResponse'][];
+			/**
+			 * @example 7
+			 * @enum {integer}
+			 */
+			days?: 7 | 30 | 90;
+			/** @description From and To bound the period, [from, to), midnight WIB. */
+			from?: string;
+			period?: components['schemas']['SalesTotalsResponse'];
+			/** @description Previous is the same number of days just before the period. */
+			previous?: components['schemas']['SalesTotalsResponse'];
+			to?: string;
+			today?: components['schemas']['SalesTotalsResponse'];
+			top_products?: components['schemas']['TopProductResponse'][];
+			yesterday?: components['schemas']['SalesTotalsResponse'];
+		};
+		SalesTotalsResponse: {
+			/**
+			 * @description AverageOrder is revenue per order, whole rupiah.
+			 * @example 104167
+			 */
+			average_order?: string;
+			/** @example 18 */
+			items?: number;
+			/** @example 12 */
+			orders?: number;
+			/** @example 1250000 */
+			revenue?: string;
+		};
+		ShipOrderRequest: {
+			note?: string;
+			/**
+			 * @description TrackingNo is required unless the store's own courier delivers.
+			 * @example KLT2612280001
+			 */
+			tracking_no?: string;
+		};
+		ShipmentResponse: {
+			courier_code?: string;
+			courier_name?: string;
+			service_name?: string;
+			/**
+			 * @description TrackingNo may be empty for the store's own courier.
+			 * @example KLT2612280001
+			 */
+			tracking_no?: string;
+		};
+		ShippingOptionResponse: {
+			/** @example kilat */
+			courier_code?: string;
+			/** @example Kilat Express (sandbox) */
+			courier_name?: string;
+			/**
+			 * @description Etd is in days, e.g. "2-3"; free text for the store's own courier.
+			 * @example 2-3
+			 */
+			etd?: string;
+			/**
+			 * @description Kind is provider, store (the store's own courier) or pickup.
+			 * @enum {string}
+			 */
+			kind?: 'provider' | 'store' | 'pickup';
+			/** @example 18000 */
+			price?: string;
+			/** @example REG */
+			service_code?: string;
+			/** @example Reguler */
+			service_name?: string;
+		};
+		ShippingOriginRequest: {
+			address_line?: string;
+			contact_name?: string;
+			latitude?: number;
+			longitude?: number;
+			phone?: string;
+			postal_code?: string;
+			/** @example 32.73.01.1001 */
+			region_code?: string;
+		};
+		ShippingOriginResponse: {
+			address_line?: string;
+			city?: string;
+			contact_name?: string;
+			district?: string;
+			latitude?: number;
+			longitude?: number;
+			phone?: string;
+			postal_code?: string;
+			province?: string;
+			region_code?: string;
+			village?: string;
+		};
+		ShippingSettingsRequest: {
+			/** @description EnabledCouriers are provider courier codes to offer; empty offers all. */
+			enabled_couriers?: string[];
+			origin?: components['schemas']['ShippingOriginRequest'];
+			pickup?: components['schemas']['StorePickupRequest'];
+			store_courier?: components['schemas']['StoreCourierRequest'];
+		};
+		ShippingSettingsResponse: {
+			couriers?: components['schemas']['CourierResponse'][];
+			enabled_couriers?: string[];
+			origin?: components['schemas']['ShippingOriginResponse'];
+			pickup?: components['schemas']['StorePickupResponse'];
+			/**
+			 * @description Provider is the courier rate adapter in use; Couriers what it can quote.
+			 * @example sandbox
+			 */
+			provider?: string;
+			store_courier?: components['schemas']['StoreCourierResponse'];
+		};
+		StockCountsResponse: {
+			all?: number;
+			/** @description In: rows with something on hand. */
+			in?: number;
+			low?: number;
+			out?: number;
+		};
+		StockDocListResponse: {
+			list?: components['schemas']['StockDocSummaryResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		StockDocSummaryResponse: {
+			business_date?: string;
+			created_at?: string;
+			created_name?: string;
+			dest?: string;
+			id?: string;
+			lines?: number;
+			notes?: string;
+			number?: string;
+			posted_at?: string;
+			/** @enum {string} */
+			status?: 'draft' | 'posted' | 'cancelled';
+			/** @description Warehouse is the source of a transfer; Dest its destination ("" otherwise). */
+			warehouse?: string;
+		};
+		StockLineRequest: {
+			batch_code?: string;
+			/** @description Lot-tracked products: an existing batch_id, or batch_code (+ expiry_date for a new batch). */
+			batch_id?: string;
+			/** @example 2027-06-30 */
+			expiry_date?: string;
+			notes?: string;
+			/**
+			 * @description Qty in the line's unit, a decimal string above 0 (0 allowed in a stock count).
+			 * @example 2
+			 */
+			qty: string;
+			/**
+			 * @description Reason (adjustments only): opening and found add stock; loss, damage, scrap and expiry remove it.
+			 * @enum {string}
+			 */
+			reason?: 'opening' | 'found' | 'loss' | 'damage' | 'scrap' | 'expiry';
+			/**
+			 * @description UnitCost per line unit for stock coming in; empty uses the average cost.
+			 * @example 54000
+			 */
+			unit_cost?: string;
+			/** @description UnitID defaults to the variant's base unit. */
+			unit_id?: string;
+			variant_id: string;
+		};
+		StockListResponse: {
+			counts?: components['schemas']['StockCountsResponse'];
+			/** @description ExpiryWarningDays is how far ahead the expiring filter looks. */
+			expiry_warning_days?: number;
+			list?: components['schemas']['StockRowResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+			/**
+			 * @description TotalValue is the value of every row matching the search, all pages.
+			 * @example 12500000
+			 */
+			total_value?: string;
+		};
+		StockRowResponse: {
+			/** @example 10 */
+			available?: string;
+			/**
+			 * @description AvgCost is the value per base unit on hand; Value is on hand × cost.
+			 * @example 45000
+			 */
+			avg_cost?: string;
+			/** @enum {string} */
+			cost_method?: 'average' | 'fifo';
+			image_url?: string;
+			is_active?: boolean;
+			lot_tracked?: boolean;
+			/**
+			 * @description MinStock is where the stock counts as low.
+			 * @example 5
+			 */
+			min_stock?: string;
+			/** @description NearestExpiry is the earliest expiry of a batch with stock (yyyy-mm-dd). */
+			nearest_expiry?: string;
+			/** @example 12 */
+			on_hand?: string;
+			product_id?: string;
+			product_name?: string;
+			product_status?: string;
+			/** @example 2 */
+			reserved?: string;
+			sku?: string;
+			/** @example PCS */
+			unit_code?: string;
+			/** @example 540000 */
+			value?: string;
+			variant_id?: string;
+			/** @description VariantLabel joins option values, e.g. "M / Merah"; empty for a single variant. */
+			variant_label?: string;
+		};
+		StoreCourierRequest: {
+			enabled?: boolean;
+			max_weight_gram?: number;
+			name?: string;
+			zones?: components['schemas']['StoreCourierZoneRequest'][];
+		};
+		StoreCourierResponse: {
+			enabled?: boolean;
+			max_weight_gram?: number;
+			name?: string;
+			zones?: components['schemas']['StoreCourierZoneResponse'][];
+		};
+		StoreCourierZoneRequest: {
+			/** @example Hari ini */
+			etd?: string;
+			/** @example 10000 */
+			price: string;
+			/**
+			 * @description RegionCode is a province, city, district or village code.
+			 * @example 32.73
+			 */
+			region_code: string;
+		};
+		StoreCourierZoneResponse: {
+			etd?: string;
+			/** @description Name is the area's name, filled by the server. */
+			name?: string;
+			price?: string;
+			region_code?: string;
+		};
+		StorePickupRequest: {
+			address?: string;
+			enabled?: boolean;
+			hours?: string;
+			instructions?: string;
+			name?: string;
+		};
+		StorePickupResponse: {
+			address?: string;
+			enabled?: boolean;
+			hours?: string;
+			instructions?: string;
+			name?: string;
+		};
+		SuccessResponse: {
+			data?: unknown;
+		};
+		SupplierListResponse: {
+			list?: components['schemas']['SupplierResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		SupplierPaymentListResponse: {
+			list?: components['schemas']['SupplierPaymentResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		SupplierPaymentRequest: {
+			/** @description Allocations must add up to amount; empty pays the oldest due first. */
+			allocations?: components['schemas']['PaymentAllocationRequest'][];
+			/** @example 500000 */
+			amount: string;
+			/** @example 2026-12-29 */
+			business_date?: string;
+			cash_account_id: string;
+			/** @description ClientID makes the request idempotent: sending it again returns the same payment. */
+			client_id: string;
+			/** @enum {string} */
+			method: 'cash' | 'transfer' | 'other';
+			notes?: string;
+			reference?: string;
+			supplier_id: string;
+		};
+		SupplierPaymentResponse: {
+			allocations?: components['schemas']['PaymentAllocationResponse'][];
+			amount?: string;
+			business_date?: string;
+			cash_account?: string;
+			cash_account_id?: string;
+			created_at?: string;
+			created_name?: string;
+			id?: string;
+			/**
+			 * @description Method return is made by a purchase return (no money moves).
+			 * @enum {string}
+			 */
+			method?: 'cash' | 'transfer' | 'other' | 'return';
+			notes?: string;
+			/** @example BH-2026-00001 */
+			number?: string;
+			reference?: string;
+			/** @enum {string} */
+			status?: 'posted' | 'voided';
+			supplier?: string;
+			supplier_id?: string;
+			void_reason?: string;
+			voided_at?: string;
+		};
+		SupplierRequest: {
+			address?: string;
+			bank_account_name?: string;
+			bank_account_no?: string;
+			bank_name?: string;
+			/** @description Code: empty numbers it SUP-0001. */
+			code?: string;
+			contact_name?: string;
+			email?: string;
+			name: string;
+			notes?: string;
+			payment_term_days?: number;
+			phone?: string;
+			tax_id?: string;
+		};
+		SupplierResponse: {
+			address?: string;
+			bank_account_name?: string;
+			bank_account_no?: string;
+			bank_name?: string;
+			code?: string;
+			contact_name?: string;
+			/** @description Debt is what the store still owes on posted purchases. */
+			debt?: string;
+			email?: string;
+			id?: string;
+			is_active?: boolean;
+			name?: string;
+			notes?: string;
+			payment_term_days?: number;
+			phone?: string;
+			tax_id?: string;
+		};
+		TaxSettingsRequest: {
+			/** @example 11 */
+			purchase_tax_rate: string;
+			/** @description TaxEnabled: the store is PKP, so input VAT is credited and stays out of cost. */
+			tax_enabled?: boolean;
+		};
+		TaxSettingsResponse: {
+			purchase_tax_rate?: string;
+			tax_enabled?: boolean;
+		};
+		TopProductResponse: {
+			image_url?: string;
+			/** @example Bola Basket */
+			name?: string;
+			product_id?: string;
+			/** @example 7 */
+			quantity?: number;
+			/** @example 903000 */
+			revenue?: string;
+			/** @example bola-basket */
+			slug?: string;
+		};
+		TransferLineResponse: {
+			batch_id?: string;
+			factor?: string;
+			id?: string;
+			item?: components['schemas']['DocItemResponse'];
+			qty?: string;
+			/** @description UnitCost per base unit, set when posted. */
+			unit_cost?: string;
+			unit_id?: string;
+			variant_id?: string;
+		};
+		TransferRequest: {
+			/** @example 2026-12-29 */
+			business_date?: string;
+			dest_warehouse_id: string;
+			lines: components['schemas']['StockLineRequest'][];
+			notes?: string;
+			source_warehouse_id: string;
+		};
+		TransferResponse: {
+			business_date?: string;
+			created_at?: string;
+			created_name?: string;
+			dest_warehouse?: string;
+			dest_warehouse_id?: string;
+			id?: string;
+			lines?: components['schemas']['TransferLineResponse'][];
+			notes?: string;
+			/** @example ADJ-2026-00002 */
+			number?: string;
+			posted_at?: string;
+			posted_name?: string;
+			source_warehouse?: string;
+			source_warehouse_id?: string;
+			/**
+			 * @description Status: draft can change; posted moved the stock; cancelled never will.
+			 * @enum {string}
+			 */
+			status?: 'draft' | 'posted' | 'cancelled';
+		};
+		UnitRequest: {
+			allow_decimal?: boolean;
+			/** @example DUS */
+			code: string;
+			/** @description IsActive defaults to true. */
+			is_active?: boolean;
+			/** @example Dus */
+			name: string;
+		};
+		UnitResponse: {
+			allow_decimal?: boolean;
+			code?: string;
+			id?: string;
+			/** @description InUse: a variant counts in it, so it cannot be switched off. */
+			in_use?: boolean;
+			is_active?: boolean;
+			is_system?: boolean;
+			name?: string;
+		};
+		UpdateTrackingRequest: {
+			tracking_no?: string;
+		};
+		VariantUnitRequest: {
+			/**
+			 * @description Factor is how many base units one holds, a decimal string above 1.
+			 * @example 12
+			 */
+			factor: string;
+			unit_id: string;
+		};
+		VariantUnitResponse: {
+			allow_decimal?: boolean;
+			/** @example 12 */
+			factor?: string;
+			unit_code?: string;
+			unit_id?: string;
+			unit_name?: string;
+		};
+		VoidRequest: {
+			reason: string;
+		};
+		WarehouseRequest: {
+			address?: string;
+			/** @example TOKO1 */
+			code: string;
+			name: string;
+		};
+		WarehouseResponse: {
+			address?: string;
+			code?: string;
+			created_at?: string;
+			has_movement?: boolean;
+			/** @description HasStock: it still holds or reserves stock, so it cannot be switched off. */
+			has_stock?: boolean;
+			id?: string;
+			is_active?: boolean;
+			/** @description IsOnline: online orders reserve and ship from this warehouse. */
+			is_online?: boolean;
+			is_system?: boolean;
+			name?: string;
+		};
+	};
+	responses: never;
+	parameters: never;
+	requestBodies: {
+		/** @description Transfer */
+		TransferRequest: {
+			content: {
+				'application/json': components['schemas']['TransferRequest'];
+			};
+		};
+		/** @description Address */
+		AddressRequest: {
+			content: {
+				'application/json': components['schemas']['AddressRequest'];
+			};
+		};
+		/** @description Unit */
+		UnitRequest: {
+			content: {
+				'application/json': components['schemas']['UnitRequest'];
+			};
+		};
+		/** @description Category */
+		CategoryRequest: {
+			content: {
+				'application/json': components['schemas']['CategoryRequest'];
+			};
+		};
+		/** @description Flash sale */
+		FlashSaleRequest: {
+			content: {
+				'application/json': components['schemas']['FlashSaleRequest'];
+			};
+		};
+		/** @description Product */
+		ProductRequest: {
+			content: {
+				'application/json': components['schemas']['ProductRequest'];
+			};
+		};
+		/** @description Account */
+		CashAccountRequest: {
+			content: {
+				'application/json': components['schemas']['CashAccountRequest'];
+			};
+		};
+		/** @description Credentials */
+		LoginRequest: {
+			content: {
+				'application/json': components['schemas']['LoginRequest'];
+			};
+		};
+		/** @description Banner */
+		BannerRequest: {
+			content: {
+				'application/json': components['schemas']['BannerRequest'];
+			};
+		};
+		/** @description Active */
+		ActiveRequest: {
+			content: {
+				'application/json': components['schemas']['ActiveRequest'];
+			};
+		};
+		/** @description Return */
+		PurchaseReturnRequest: {
+			content: {
+				'application/json': components['schemas']['PurchaseReturnRequest'];
+			};
+		};
+		/** @description Purchase */
+		PurchaseRequest: {
+			content: {
+				'application/json': components['schemas']['PurchaseRequest'];
+			};
+		};
+		/** @description Reason */
+		VoidRequest: {
+			content: {
+				'application/json': components['schemas']['VoidRequest'];
+			};
+		};
+		/** @description Adjustment */
+		AdjustmentRequest: {
+			content: {
+				'application/json': components['schemas']['AdjustmentRequest'];
+			};
+		};
+		/** @description Supplier */
+		SupplierRequest: {
+			content: {
+				'application/json': components['schemas']['SupplierRequest'];
+			};
+		};
+		/** @description Warehouse */
+		WarehouseRequest: {
+			content: {
+				'application/json': components['schemas']['WarehouseRequest'];
+			};
+		};
+	};
+	headers: never;
+	pathItems: never;
 }
 export type $defs = Record<string, never>;
 export type operations = Record<string, never>;

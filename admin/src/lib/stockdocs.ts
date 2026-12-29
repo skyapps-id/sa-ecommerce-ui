@@ -18,6 +18,12 @@ export function docHref(type: string, id: string, number: string): string | null
 			return `/stock-opnames/${id}`;
 		case 'stock_transfer':
 			return `/stock-transfers/${id}`;
+		case 'purchase':
+			return `/purchases/${id}`;
+		case 'purchase_return':
+			return `/purchase-returns/${id}`;
+		case 'supplier_payment':
+			return `/supplier-payments?focus=${id}`;
 	}
 	return null;
 }

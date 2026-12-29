@@ -18,6 +18,7 @@ describe('stock helpers', () => {
 		expect(formatSigned('5')).toBe('+5');
 		expect(formatSigned('0')).toBe('0');
 		expect(formatCost('214285.7143').replace(/\s/g, ' ')).toBe('Rp 214.285,71');
+		expect(formatCost('9000', 'en').replace(/\s/g, ' ')).toBe('Rp 9.000');
 	});
 
 	it('names a variant after its product', () => {

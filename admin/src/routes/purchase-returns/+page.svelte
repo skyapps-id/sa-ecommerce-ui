@@ -1,0 +1,170 @@
+<script lang="ts">
+	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import PlusIcon from '@lucide/svelte/icons/plus';
+	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+	import type { DocStatus } from '@sa-ecommerce/api';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import { api, errorMessage } from '#lib/api.js';
+	import { formatRupiah } from '#lib/format.js';
+	import { docBadge, formatDate, nativeSelect } from '#lib/stock.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { cn } from '#lib/utils.js';
+
+	const m = $derived(t());
+	const mr = $derived(m.purchaseReturns);
+	const md = $derived(m.stockDocs);
+	const LIMIT = 20;
+	const COLS = 4;
+	const STATUSES: DocStatus[] = ['draft', 'posted', 'cancelled'];
+
+	let searchInput = $state('');
+	let search = $state('');
+	let status = $state<DocStatus | ''>('');
+	let page = $state(1);
+	$effect(() => {
+		const v = searchInput.trim();
+		const timer = setTimeout(() => {
+			if (v !== search) {
+				search = v;
+				page = 1;
+			}
+		}, 300);
+		return () => clearTimeout(timer);
+	});
+
+	const listQ = createQuery(() => ({
+		queryKey: ['purchasing', 'returns', { search, status, page }],
+		queryFn: () =>
+			api.admin.purchasing.returns.list({
+				search: search || undefined,
+				status: status || undefined,
+				page,
+				limit: LIMIT
+			}),
+		placeholderData: keepPreviousData
+	}));
+	const rows = $derived(listQ.data?.list ?? []);
+	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
+</script>
+
+<PageHeader title={mr.title} description={mr.description}>
+	{#snippet actions()}
+		<Button href="/purchase-returns/new"><PlusIcon aria-hidden="true" />{mr.add}</Button>
+	{/snippet}
+</PageHeader>
+
+<div class="flex flex-wrap items-center gap-3">
+	<div class="relative w-full sm:max-w-xs">
+		<label for="pr-search" class="sr-only">{md.searchPlaceholder}</label>
+		<SearchIcon
+			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+			aria-hidden="true"
+		/>
+		<Input
+			id="pr-search"
+			type="search"
+			bind:value={searchInput}
+			placeholder={md.searchPlaceholder}
+			class="pl-8"
+		/>
+	</div>
+	<label for="pr-status" class="sr-only">{md.statusLabel}</label>
+	<select
+		id="pr-status"
+		bind:value={status}
+		onchange={() => (page = 1)}
+		class={cn(nativeSelect, 'max-sm:w-full')}
+	>
+		<option value="">{md.allStatuses}</option>
+		{#each STATUSES as s (s)}<option value={s}>{md.status[s]}</option>{/each}
+	</select>
+</div>
+
+<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
+	<Table.Root>
+		<Table.Header>
+			<Table.Row>
+				<Table.Head>{md.number}</Table.Head>
+				<Table.Head class="hidden md:table-cell">{m.purchasing.supplier}</Table.Head>
+				<Table.Head class="hidden sm:table-cell">{mr.settlement}</Table.Head>
+				<Table.Head class="text-right">{mr.total}</Table.Head>
+			</Table.Row>
+		</Table.Header>
+		<Table.Body>
+			{#if listQ.isPending}
+				{#each { length: 5 }, i (i)}
+					<Table.Row>
+						<Table.Cell colspan={COLS}><Skeleton class="h-9 w-full" /></Table.Cell>
+					</Table.Row>
+				{/each}
+			{:else if listQ.isError}
+				<Table.Row>
+					<Table.Cell colspan={COLS} class="py-10 text-center text-destructive">
+						{errorMessage(listQ.error)}
+					</Table.Cell>
+				</Table.Row>
+			{:else if rows.length === 0}
+				<Table.Row>
+					<Table.Cell colspan={COLS} class="py-10 text-center text-muted-foreground">
+						{search || status ? mr.noMatch : mr.empty}
+					</Table.Cell>
+				</Table.Row>
+			{:else}
+				{#each rows as r (r.id)}
+					<Table.Row class="relative">
+						<Table.Cell class="whitespace-normal">
+							<a
+								href="/purchase-returns/{r.id}"
+								class="font-mono font-medium after:absolute after:inset-0 hover:underline"
+							>
+								{r.number ?? md.draftNumber}
+							</a>
+							<span class="ml-2">
+								<Badge variant={docBadge[r.status]}>{md.status[r.status]}</Badge>
+							</span>
+							<p class="mt-0.5 text-xs text-muted-foreground">
+								{formatDate(r.business_date, locale.current)} · {r.warehouse} · {md.linesN(r.lines)}
+							</p>
+							<p class="text-xs md:hidden">{r.supplier}</p>
+							<p class="text-xs text-muted-foreground sm:hidden">{mr.settlements[r.settlement]}</p>
+						</Table.Cell>
+						<Table.Cell class="hidden whitespace-normal md:table-cell">{r.supplier}</Table.Cell>
+						<Table.Cell class="hidden sm:table-cell">{mr.settlements[r.settlement]}</Table.Cell>
+						<Table.Cell class="text-right font-medium whitespace-nowrap tabular-nums">
+							{formatRupiah(r.total_amount)}
+						</Table.Cell>
+					</Table.Row>
+				{/each}
+			{/if}
+		</Table.Body>
+	</Table.Root>
+</div>
+
+<nav aria-label={m.common.pagination} class="flex items-center justify-end gap-2">
+	<span class="text-muted-foreground">{m.common.page(page)}</span>
+	<Button
+		variant="outline"
+		size="icon-sm"
+		disabled={page === 1}
+		onclick={() => (page -= 1)}
+		aria-label={m.common.previousPage}
+	>
+		<ChevronLeftIcon aria-hidden="true" />
+	</Button>
+	<Button
+		variant="outline"
+		size="icon-sm"
+		disabled={!hasMore}
+		onclick={() => (page += 1)}
+		aria-label={m.common.nextPage}
+	>
+		<ChevronRightIcon aria-hidden="true" />
+	</Button>
+</nav>

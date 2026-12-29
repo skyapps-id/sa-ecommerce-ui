@@ -18,7 +18,9 @@ describe('stock document lines', () => {
 	it('links ledger references to their documents', () => {
 		expect(docHref('order', 'x', 'SA-1')).toBe('/orders/SA-1');
 		expect(docHref('stock_transfer', 't1', 'TRF-1')).toBe('/stock-transfers/t1');
-		expect(docHref('purchase', 'p', 'P')).toBeNull();
+		expect(docHref('purchase', 'p', 'P')).toBe('/purchases/p');
+		expect(docHref('purchase_return', 'r', 'RB')).toBe('/purchase-returns/r');
+		expect(docHref('cash_account', 'c', 'K')).toBeNull();
 	});
 
 	it('sends a new batch with cost for incoming adjustment lines', () => {

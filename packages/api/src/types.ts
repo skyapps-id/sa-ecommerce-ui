@@ -59,7 +59,7 @@ export type ProductSort = 'newest' | 'price_asc' | 'price_desc' | 'discount';
 export type ProductImage = Strict<Schemas['ProductImageResponse']>;
 
 export type ProductVariant = Omit<
-	Strict<Schemas['ProductVariantResponse'], 'compare_at_price'>,
+	Strict<Schemas['ProductVariantResponse'], 'compare_at_price' | 'last_purchase_cost'>,
 	'options' | 'units'
 > & { options: Record<string, string>; units: VariantUnit[] };
 
@@ -218,6 +218,149 @@ export interface StockDocQuery {
 	page?: number;
 	limit?: number;
 }
+
+// Purchasing & cash accounts (server RFC 0011, RFC 0012 §1). Money is a
+// decimal string of whole rupiah; unit prices may carry 2 decimals.
+
+export type CashAccountType = 'cash' | 'bank' | 'ewallet';
+export type CashAccount = Omit<Strict<Schemas['CashAccountResponse']>, 'type'> & {
+	type: CashAccountType;
+};
+export type CashAccountInput = Omit<Schemas['CashAccountRequest'], 'type'> & {
+	type: CashAccountType;
+};
+export type CashEntry = Strict<Schemas['CashEntryResponse'], 'reference_id'>;
+export interface CashEntryQuery {
+	from?: string;
+	to?: string;
+	page?: number;
+	limit?: number;
+}
+export type TaxSettings = Strict<Schemas['TaxSettingsResponse']>;
+
+export type Supplier = Strict<Schemas['SupplierResponse']>;
+export type SupplierInput = Schemas['SupplierRequest'];
+export interface SupplierQuery {
+	search?: string;
+	active?: boolean;
+	page?: number;
+	limit?: number;
+}
+
+export type DiscountKind = 'amount' | 'percent';
+export type TaxMode = 'none' | 'included' | 'excluded';
+export type PaymentType = 'cash' | 'credit';
+export type PurchaseStatus = 'draft' | 'posted' | 'cancelled' | 'voided';
+export type PayStatus = 'unpaid' | 'partial' | 'paid';
+export type PaymentMethod = 'cash' | 'transfer' | 'other' | 'return';
+export type ReturnSettlement = 'reduce_debt' | 'cash_refund' | 'replacement';
+
+export type PurchaseLineInput = Omit<Schemas['PurchaseLineRequest'], 'discount_kind'> & {
+	discount_kind?: DiscountKind;
+};
+export type PurchaseInput = Omit<
+	Schemas['PurchaseRequest'],
+	'lines' | 'discount_kind' | 'tax_mode' | 'payment_type'
+> & {
+	lines: PurchaseLineInput[];
+	discount_kind?: DiscountKind;
+	tax_mode?: TaxMode;
+	payment_type: PaymentType;
+};
+export type PurchaseLine = Omit<
+	Strict<Schemas['PurchaseLineResponse'], 'expiry_date'>,
+	'item' | 'discount_kind'
+> & { item: DocItem; discount_kind: DiscountKind };
+export type PurchasePayment = Omit<Strict<Schemas['PurchasePaymentResponse']>, 'method'> & {
+	method: PaymentMethod;
+};
+export type PriceAlert = Strict<Schemas['PriceAlertResponse'], 'old_cost'>;
+export type Purchase = Omit<
+	Strict<
+		Schemas['PurchaseResponse'],
+		| 'number'
+		| 'supplier_id'
+		| 'tax_invoice_amount'
+		| 'cash_account_id'
+		| 'due_date'
+		| 'posted_at'
+		| 'voided_at'
+	>,
+	| 'status'
+	| 'discount_kind'
+	| 'tax_mode'
+	| 'payment_type'
+	| 'pay_status'
+	| 'lines'
+	| 'payments'
+	| 'price_alerts'
+> & {
+	status: PurchaseStatus;
+	discount_kind: DiscountKind;
+	tax_mode: TaxMode;
+	payment_type: PaymentType;
+	pay_status: PayStatus;
+	lines: PurchaseLine[];
+	payments: PurchasePayment[];
+	price_alerts: PriceAlert[];
+};
+export type PurchaseSummary = Omit<
+	Strict<Schemas['PurchaseSummaryResponse'], 'number' | 'due_date'>,
+	'status' | 'payment_type' | 'pay_status'
+> & { status: PurchaseStatus; payment_type: PaymentType; pay_status: PayStatus };
+export interface PurchaseQuery {
+	status?: PurchaseStatus;
+	supplier_id?: string;
+	pay_status?: PayStatus;
+	open?: boolean;
+	search?: string;
+	page?: number;
+	limit?: number;
+}
+
+export type Payable = Strict<Schemas['PayableResponse'], 'next_due'>;
+export interface Payables {
+	list: Payable[];
+	debt: string;
+	overdue: string;
+	due_soon: string;
+}
+export type SupplierPaymentInput = Omit<Schemas['SupplierPaymentRequest'], 'method'> & {
+	method: Exclude<PaymentMethod, 'return'>;
+};
+export type SupplierPayment = Omit<
+	Strict<Schemas['SupplierPaymentResponse'], 'supplier_id' | 'cash_account_id' | 'voided_at'>,
+	'method' | 'status' | 'allocations'
+> & {
+	method: PaymentMethod;
+	status: 'posted' | 'voided';
+	allocations: Strict<Schemas['PaymentAllocationResponse']>[];
+};
+export interface SupplierPaymentQuery {
+	supplier_id?: string;
+	search?: string;
+	page?: number;
+	limit?: number;
+}
+
+export type PurchaseReturnInput = Omit<Schemas['PurchaseReturnRequest'], 'settlement'> & {
+	settlement: ReturnSettlement;
+};
+export type PurchaseReturnLine = Omit<
+	Strict<Schemas['PurchaseReturnLineResponse'], 'batch_id' | 'unit_cost_base'>,
+	'item'
+> & { item: DocItem };
+export type PurchaseReturn = Omit<
+	Strict<
+		Schemas['PurchaseReturnResponse'],
+		'number' | 'purchase_id' | 'refund_cash_account_id' | 'supplier_payment_id' | 'posted_at'
+	>,
+	'status' | 'settlement' | 'lines'
+> & { status: DocStatus; settlement: ReturnSettlement; lines: PurchaseReturnLine[] };
+export type PurchaseReturnSummary = Omit<
+	Strict<Schemas['PurchaseReturnSummaryResponse'], 'number'>,
+	'status' | 'settlement'
+> & { status: DocStatus; settlement: ReturnSettlement };
 
 export interface ProductListQuery {
 	search?: string;

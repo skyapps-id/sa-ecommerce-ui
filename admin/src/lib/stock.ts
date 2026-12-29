@@ -25,11 +25,14 @@ export function formatSigned(value: string | number, locale: Locale = 'id'): str
 	return n > 0 ? `+${formatQty(n, locale)}` : `−${formatQty(-n, locale)}`;
 }
 
-/** A cost per unit in rupiah, keeping cents when there are any: "Rp 214.285,71". */
+/**
+ * A cost per unit in rupiah, keeping cents when there are any: "Rp 214.285,71".
+ * Rupiah reads the Indonesian way in both languages, like formatRupiah.
+ */
 export function formatCost(value: string | number, locale: Locale = 'id'): string {
 	let f = costFormats.get(locale);
 	if (!f) {
-		f = new Intl.NumberFormat(INTL_LOCALE[locale], {
+		f = new Intl.NumberFormat('id-ID', {
 			style: 'currency',
 			currency: 'IDR',
 			minimumFractionDigits: 0,

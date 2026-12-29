@@ -13,6 +13,13 @@ import BoxesIcon from '@lucide/svelte/icons/boxes';
 import ClipboardPenIcon from '@lucide/svelte/icons/clipboard-pen';
 import ClipboardCheckIcon from '@lucide/svelte/icons/clipboard-check';
 import ArrowLeftRightIcon from '@lucide/svelte/icons/arrow-left-right';
+import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
+import Undo2Icon from '@lucide/svelte/icons/undo-2';
+import ReceiptIcon from '@lucide/svelte/icons/receipt';
+import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
+import HandshakeIcon from '@lucide/svelte/icons/handshake';
+import WalletIcon from '@lucide/svelte/icons/wallet';
+import PercentIcon from '@lucide/svelte/icons/percent';
 import type { Messages } from './i18n/index';
 
 type NavKey = keyof Messages['nav'];
@@ -34,7 +41,8 @@ export const navGroups: { label: NavKey; items: NavItem[] }[] = [
 			{ href: '/categories', label: 'categories', icon: FolderTreeIcon },
 			{ href: '/products', label: 'products', icon: PackageIcon },
 			{ href: '/warehouses', label: 'warehouses', icon: WarehouseIcon },
-			{ href: '/units', label: 'units', icon: RulerIcon }
+			{ href: '/units', label: 'units', icon: RulerIcon },
+			{ href: '/suppliers', label: 'suppliers', icon: HandshakeIcon }
 		]
 	},
 	{
@@ -45,6 +53,19 @@ export const navGroups: { label: NavKey; items: NavItem[] }[] = [
 			{ href: '/stock-opnames', label: 'stockOpnames', icon: ClipboardCheckIcon },
 			{ href: '/stock-transfers', label: 'stockTransfers', icon: ArrowLeftRightIcon }
 		]
+	},
+	{
+		label: 'purchasing',
+		items: [
+			{ href: '/purchases', label: 'purchases', icon: ShoppingCartIcon },
+			{ href: '/purchase-returns', label: 'purchaseReturns', icon: Undo2Icon },
+			{ href: '/payables', label: 'payables', icon: ReceiptIcon },
+			{ href: '/supplier-payments', label: 'supplierPayments', icon: HandCoinsIcon }
+		]
+	},
+	{
+		label: 'finance',
+		items: [{ href: '/cash-accounts', label: 'cashAccounts', icon: WalletIcon }]
 	},
 	{
 		label: 'storefront',
@@ -62,7 +83,10 @@ export const navGroups: { label: NavKey; items: NavItem[] }[] = [
 	},
 	{
 		label: 'settings',
-		items: [{ href: '/settings/shipping', label: 'shipping', icon: TruckIcon }]
+		items: [
+			{ href: '/settings/shipping', label: 'shipping', icon: TruckIcon },
+			{ href: '/settings/tax', label: 'tax', icon: PercentIcon }
+		]
 	}
 ];
 

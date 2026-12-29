@@ -39,6 +39,8 @@ export interface VariantRow {
 	isActive: boolean;
 	stockOnHand?: number;
 	stockReserved?: number;
+	/** Net purchase price per base unit from the latest purchase (server RFC 0011). */
+	lastCost?: string | null;
 }
 
 /** English content of the product (server RFC 0005); empty fields fall back to Indonesian. */
@@ -210,7 +212,8 @@ export function formFromProduct(p: Product): ProductForm {
 			units: v.units.map((u) => ({ unitId: u.unit_id, factor: u.factor })),
 			isActive: v.is_active,
 			stockOnHand: v.stock_on_hand,
-			stockReserved: v.stock_reserved
+			stockReserved: v.stock_reserved,
+			lastCost: v.last_purchase_cost
 		})),
 		images: p.images.map((i) => ({ url: i.url, alt: i.alt })),
 		costMethod: p.cost_method,
