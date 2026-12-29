@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Seo from '#lib/components/Seo.svelte';
+	import LoyaltyCard from '#lib/components/account/LoyaltyCard.svelte';
 	import FormAlert from '#lib/components/form/FormAlert.svelte';
 	import FormField from '#lib/components/form/FormField.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -36,6 +37,8 @@
 <Seo title={m.title} noindex />
 
 <div class="space-y-6">
+	{#if data.loyalty?.enabled}<LoyaltyCard loyalty={data.loyalty} />{/if}
+
 	<Card.Root>
 		<Card.Header>
 			<Card.Title><h1 class="text-xl font-semibold">{m.profileTitle}</h1></Card.Title>

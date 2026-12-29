@@ -76,6 +76,16 @@ export const en: Messages = {
 		passwordChanged: 'Password changed. Your other devices have been signed out.',
 		saving: 'Saving…'
 	},
+	loyalty: {
+		title: 'Your tier',
+		points: (year: number) => `points in ${year}`,
+		progress: 'Progress to the next tier',
+		toNext: (points: string, tier: string) => `${points} points to ${tier}`,
+		top: 'You are at the highest tier.',
+		rule: (amount: string) =>
+			`1 point for every ${amount} spent, added when an order is completed.`,
+		resets: (date: string) => `Points start again from 0 on ${date}.`
+	},
 	addresses: {
 		title: 'Saved addresses',
 		intro: 'Used at checkout.',

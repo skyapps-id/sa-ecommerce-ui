@@ -362,7 +362,18 @@
 					<Card.Description>{order.customer_id ? mo.member : mo.guest}</Card.Description>
 				</Card.Header>
 				<Card.Content class="text-sm leading-relaxed">
-					<p class="font-medium">{order.contact_name}</p>
+					{#if order.customer_id}
+						<p>
+							<a
+								href="/customers/{order.customer_id}"
+								class="font-medium text-primary hover:underline"
+							>
+								{order.contact_name}
+							</a>
+						</p>
+					{:else}
+						<p class="font-medium">{order.contact_name}</p>
+					{/if}
 					<p><a href="mailto:{order.email}" class="break-all hover:underline">{order.email}</a></p>
 					<p><a href="tel:{order.phone}" class="hover:underline">{order.phone}</a></p>
 				</Card.Content>

@@ -1,6 +1,7 @@
 import { accountApi, adminAuthApi, authApi } from './auth';
 import { adminBannersApi, bannersApi } from './banners';
 import { cartsApi } from './carts';
+import { adminCustomersApi } from './customers';
 import { adminCategoriesApi, categoriesApi } from './categories';
 import { adminFlashSalesApi, flashSalesApi } from './flashsales';
 import { createRequest, type ClientOptions } from './client';
@@ -42,6 +43,7 @@ export function createApi(opts: ClientOptions) {
 			banners: adminBannersApi(request),
 			settings: adminSettingsApi(request),
 			orders: adminOrdersApi(request),
+			customers: adminCustomersApi(request),
 			flashSales: adminFlashSalesApi(request),
 			reports: adminReportsApi(request),
 			inventory: adminInventoryApi(request),

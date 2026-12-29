@@ -4,7 +4,16 @@ import { failureOf, secret, text } from '#lib/forms.js';
 import { customerApi } from '#lib/server/api.js';
 import { forgetCartCount } from '#lib/server/cart.js';
 import { clearSession } from '#lib/server/session.js';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
+
+/** The profile still opens when points cannot be read. */
+export const load: PageServerLoad = async (event) => {
+	try {
+		return { loyalty: await customerApi(event).account.loyalty() };
+	} catch {
+		return { loyalty: null };
+	}
+};
 
 export const actions: Actions = {
 	profile: async (event) => {

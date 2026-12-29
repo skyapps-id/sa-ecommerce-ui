@@ -353,6 +353,53 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/account/loyalty': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** My points and tier */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LoyaltyStatusResponse'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/account/orders': {
 		parameters: {
 			query?: never;
@@ -2517,6 +2564,118 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/customers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List customers (admin)
+		 * @description Shoppers with an account, newest first. Guests are only on their orders.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Name, email or phone */
+					q?: string;
+					/** @description Any of these loyalty tier ids, comma separated; empty for all */
+					tier?: string[];
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminCustomerListResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/customers/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get a customer (admin)
+		 * @description Profile, addresses, order totals and loyalty. Their orders: /v1/admin/orders?customer_id=.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Customer id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminCustomerResponse'];
+						};
+					};
+				};
+				/** @description CUSTOMER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/expense-categories': {
 		parameters: {
 			query?: never;
@@ -2925,6 +3084,8 @@ export interface paths {
 					)[];
 					/** @description Only orders waiting for a refund */
 					needs_refund?: boolean;
+					/** @description Only this customer's orders */
+					customer_id?: string;
 					/** @description Order number, contact name, email, phone or tracking number */
 					q?: string;
 					/** @description Placed on or after this day (YYYY-MM-DD, WIB) */
@@ -5037,6 +5198,83 @@ export interface paths {
 			};
 		};
 		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/settings/loyalty': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Loyalty settings */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LoyaltySettingsBody'];
+						};
+					};
+				};
+			};
+		};
+		/**
+		 * Save loyalty settings
+		 * @description The rate applies to orders completed from now on; tier limits apply at once. One tier must start at 0 points. Errors are keyed like tiers[0].name.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Settings */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['LoyaltySettingsBody'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LoyaltySettingsBody'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
 		post?: never;
 		delete?: never;
 		options?: never;
@@ -9340,6 +9578,43 @@ export interface components {
 			/** @description Restock puts a paid order's items back on hand. */
 			restock?: boolean;
 		};
+		AdminCustomerListResponse: {
+			list?: components['schemas']['AdminCustomerRow'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		AdminCustomerResponse: {
+			addresses?: components['schemas']['AddressResponse'][];
+			avatar_url?: string;
+			created_at?: string;
+			email?: string;
+			email_verified?: boolean;
+			/**
+			 * @description HasPassword is false for accounts that only sign in with Google; they
+			 *     set a password without confirming the current one.
+			 */
+			has_password?: boolean;
+			id?: string;
+			last_login_at?: string;
+			last_order_at?: string;
+			loyalty?: components['schemas']['LoyaltyStatusResponse'];
+			name?: string;
+			/** @description OrderCount and TotalSpent cover paid orders that were not cancelled. */
+			order_count?: number;
+			phone?: string;
+			total_spent?: string;
+		};
+		AdminCustomerRow: {
+			created_at?: string;
+			email?: string;
+			id?: string;
+			last_order_at?: string;
+			name?: string;
+			phone?: string;
+			/** @description Points of the current year. */
+			points?: number;
+			/** @description Tier is null while loyalty is off. */
+			tier?: components['schemas']['LoyaltyTierBody'];
+		};
 		AdminOrderHistoryResponse: {
 			/**
 			 * @description Actor is system, customer or admin.
@@ -10133,6 +10408,35 @@ export interface components {
 		LoginRequest: {
 			email: string;
 			password: string;
+		};
+		LoyaltySettingsBody: {
+			/**
+			 * @description AmountPerPoint is how many rupiah of goods earn one point.
+			 * @example 10000
+			 */
+			amount_per_point?: string;
+			enabled?: boolean;
+			tiers?: components['schemas']['LoyaltyTierBody'][];
+		};
+		LoyaltyStatusResponse: {
+			amount_per_point?: string;
+			enabled?: boolean;
+			/** @description NextTier is null at the highest tier. */
+			next_tier?: components['schemas']['LoyaltyTierBody'];
+			points?: number;
+			/**
+			 * @description ResetsOn is the day (WIB) points count from 0 again.
+			 * @example 2027-01-01
+			 */
+			resets_on?: string;
+			tier?: components['schemas']['LoyaltyTierBody'];
+			year?: number;
+		};
+		LoyaltyTierBody: {
+			/** @description ID is empty for a new tier; the server assigns it and it never changes. */
+			id?: string;
+			min_points?: number;
+			name?: string;
 		};
 		MessageData: {
 			message?: string;

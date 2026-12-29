@@ -7,6 +7,7 @@ import type {
 	AdminOrderListQuery,
 	CheckoutDestination,
 	CheckoutQuote,
+	LoyaltySettings,
 	Order,
 	OrderList,
 	OrderTab,
@@ -134,6 +135,10 @@ export function adminSettingsApi(request: Request) {
 			request<StoreProfile>('/v1/admin/settings/store', { method: 'PUT', body: input }),
 		seo: () => request<StoreSeo>('/v1/admin/settings/seo'),
 		saveSeo: (input: StoreSeo) =>
-			request<StoreSeo>('/v1/admin/settings/seo', { method: 'PUT', body: input })
+			request<StoreSeo>('/v1/admin/settings/seo', { method: 'PUT', body: input }),
+		loyalty: () => request<LoyaltySettings>('/v1/admin/settings/loyalty'),
+		/** Tiers without an id are new. */
+		saveLoyalty: (input: LoyaltySettings) =>
+			request<LoyaltySettings>('/v1/admin/settings/loyalty', { method: 'PUT', body: input })
 	};
 }

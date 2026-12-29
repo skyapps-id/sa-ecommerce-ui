@@ -74,6 +74,15 @@ export const id = {
 		passwordChanged: 'Password diganti. Perangkat lain sudah dikeluarkan.',
 		saving: 'Menyimpan…'
 	},
+	loyalty: {
+		title: 'Golongan Anda',
+		points: (year: number) => `poin ${year}`,
+		progress: 'Menuju golongan berikutnya',
+		toNext: (points: string, tier: string) => `${points} poin lagi ke ${tier}`,
+		top: 'Anda sudah di golongan tertinggi.',
+		rule: (amount: string) => `1 poin tiap belanja ${amount}, masuk saat pesanan selesai.`,
+		resets: (date: string) => `Poin mulai lagi dari 0 pada ${date}.`
+	},
 	addresses: {
 		title: 'Alamat tersimpan',
 		intro: 'Dipakai saat checkout.',

@@ -646,6 +646,34 @@ export interface OrderList extends ListResult<Order> {
 	counts: Record<OrderTab, number>;
 }
 
+// Customers and loyalty (server RFC 0015)
+
+export type LoyaltyTier = Strict<Schemas['LoyaltyTierBody']>;
+export type LoyaltySettings = Omit<Strict<Schemas['LoyaltySettingsBody']>, 'tiers'> & {
+	tiers: LoyaltyTier[];
+};
+/** Where a customer stands this year; next_tier is null at the top. */
+export type LoyaltyStatus = Omit<Strict<Schemas['LoyaltyStatusResponse']>, 'tier' | 'next_tier'> & {
+	tier: LoyaltyTier | null;
+	next_tier: LoyaltyTier | null;
+};
+export type AdminCustomerRow = Omit<
+	Strict<Schemas['AdminCustomerRow'], 'phone' | 'last_order_at'>,
+	'tier'
+> & {
+	/** Null while loyalty is off. */
+	tier: LoyaltyTier | null;
+};
+export type AdminCustomer = Customer & {
+	last_login_at: string | null;
+	/** Paid orders that were not cancelled. */
+	order_count: number;
+	total_spent: string;
+	last_order_at: string | null;
+	addresses: Address[];
+	loyalty: LoyaltyStatus;
+};
+
 // Orders (admin)
 
 export type OrderActor = 'system' | 'customer' | 'admin';
@@ -683,6 +711,7 @@ export type RefundDoneInput = Omit<Schemas['RefundDoneRequest'], 'via'> & {
 export interface AdminOrderListQuery {
 	status?: OrderStatus[];
 	needs_refund?: boolean;
+	customer_id?: string;
 	/** Order number, contact name, email, phone or tracking number. */
 	q?: string;
 	/** YYYY-MM-DD (WIB), inclusive. */

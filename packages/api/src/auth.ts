@@ -7,6 +7,7 @@ import type {
 	Customer,
 	CustomerSession,
 	LoginInput,
+	LoyaltyStatus,
 	ProfileInput,
 	RegisterInput
 } from './types';
@@ -32,6 +33,8 @@ export function authApi(request: Request) {
 export function accountApi(request: Request) {
 	return {
 		get: () => request<Customer>('/v1/account'),
+		/** Points and tier of the current year. */
+		loyalty: () => request<LoyaltyStatus>('/v1/account/loyalty'),
 		update: (input: ProfileInput) =>
 			request<Customer>('/v1/account', { method: 'PUT', body: input }),
 		/** Signs out every other device of the account. */
