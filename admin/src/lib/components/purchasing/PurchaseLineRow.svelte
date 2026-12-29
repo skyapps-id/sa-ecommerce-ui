@@ -61,7 +61,7 @@
 	</div>
 
 	<div
-		class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_1fr_1.4fr] xl:grid-cols-[0.8fr_0.9fr_0.7fr_1.2fr_1.3fr]"
+		class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_1fr_1.4fr] lg:grid-cols-[0.8fr_0.9fr_0.7fr_1.2fr_1.3fr]"
 	>
 		<div class="space-y-1">
 			<label for="{id}-qty" class={label}>{mp.qty}</label>
@@ -107,7 +107,7 @@
 				aria-invalid={!!err('unit_price')}
 			/>
 		</div>
-		<div class="col-span-2 space-y-1 sm:col-span-4 xl:col-span-1">
+		<div class="col-span-2 space-y-1 sm:col-span-4 lg:col-span-1">
 			<label for="{id}-disc" class={label}>{mp.lineDiscount}</label>
 			<div class="flex">
 				<select

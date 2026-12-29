@@ -314,8 +314,126 @@
 {:else if id && docQ.isError}
 	<p class="text-destructive">{notFound ? mp.notFound : errorMessage(docQ.error)}</p>
 {:else if editable}
-	<div class="grid gap-4 lg:grid-cols-[1fr_22rem]">
+	<div class="space-y-4">
+		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mp.supplier}>
+			{#if doc}
+				<div class="mb-3">
+					<Badge variant={purchaseBadge[doc.status]}>{mp.status[doc.status]}</Badge>
+				</div>
+			{/if}
+			<div class="grid gap-x-6 gap-y-4 md:grid-cols-2">
+				<div class="space-y-4">
+					<div class="space-y-1.5">
+						<Label for="pur-supplier">{mp.supplier}</Label>
+						<select
+							id="pur-supplier"
+							bind:value={f.supplierId}
+							class="{nativeSelect} w-full"
+							aria-invalid={!!errors.supplier_id}
+						>
+							<option value="">{mp.noSupplier}</option>
+							{#each suppliers as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+						</select>
+						{@render fieldError('supplier_id')}
+					</div>
+					<div class="space-y-1.5">
+						<Label for="pur-invoice">{mp.invoiceNo}</Label>
+						<Input id="pur-invoice" bind:value={f.invoiceNo} maxlength={64} class="font-mono" />
+					</div>
+					<div class="grid grid-cols-2 gap-3">
+						<div class="space-y-1.5">
+							<Label for="pur-warehouse">{mp.warehouse}</Label>
+							<select id="pur-warehouse" bind:value={f.warehouseId} class="{nativeSelect} w-full">
+								{#each warehouses as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
+							</select>
+						</div>
+						<div class="space-y-1.5">
+							<Label for="pur-date">{mp.date}</Label>
+							<Input id="pur-date" type="date" bind:value={f.date} max={today} />
+						</div>
+					</div>
+				</div>
+				<div class="space-y-4">
+					<fieldset class="space-y-2">
+						<legend class="text-sm font-medium">{mp.paymentType}</legend>
+						<div class="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+							{#each PAYMENT_TYPES as pt (pt)}
+								<label
+									class={cn(
+										'flex h-9 cursor-pointer items-center justify-center rounded-md text-sm font-medium transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring',
+										f.paymentType === pt ? 'bg-background shadow-xs' : 'text-muted-foreground'
+									)}
+								>
+									<input type="radio" class="sr-only" bind:group={f.paymentType} value={pt} />
+									{mp.paymentTypes[pt]}
+								</label>
+							{/each}
+						</div>
+					</fieldset>
+					{#if f.paymentType === 'cash'}
+						<div class="space-y-1.5">
+							<Label for="pur-account">{mp.cashAccount}</Label>
+							<select
+								id="pur-account"
+								bind:value={f.cashAccountId}
+								class="{nativeSelect} w-full"
+								aria-invalid={!!errors.cash_account_id}
+							>
+								{#each accounts as a (a.id)}
+									<option value={a.id}>{a.name} · {formatRupiah(a.balance)}</option>
+								{/each}
+							</select>
+							{@render fieldError('cash_account_id')}
+						</div>
+					{:else}
+						<div class="space-y-1.5">
+							<Label for="pur-due">{mp.dueDate}</Label>
+							<Input
+								id="pur-due"
+								type="date"
+								bind:value={f.dueDate}
+								min={f.date}
+								aria-describedby="pur-due-hint"
+							/>
+							<p id="pur-due-hint" class="text-xs text-muted-foreground">
+								{errors.due_date
+									? mp.fieldErrors.due_date
+									: shown?.due_date && !f.dueDate
+										? `${mp.dueOn(formatDate(shown.due_date, locale.current))}${supplier ? ` (${m.suppliers.termN(supplier.payment_term_days)})` : ''}`
+										: mp.dueHint}
+							</p>
+						</div>
+					{/if}
+					<div class="space-y-1.5">
+						<Label for="pur-tax">{mp.taxMode}</Label>
+						<select id="pur-tax" bind:value={f.taxMode} class="{nativeSelect} w-full">
+							{#each TAX_MODES as tm (tm)}<option value={tm}>{mp.taxModes[tm]}</option>{/each}
+						</select>
+						{#if f.taxMode !== 'none' && taxQ.data}
+							<p class="text-xs text-muted-foreground">
+								{taxQ.data.purchase_tax_rate}% · {pkp ? mp.pkp : mp.notPkp}
+							</p>
+						{/if}
+					</div>
+					{#if f.taxMode !== 'none'}
+						<div class="space-y-1.5">
+							<Label for="pur-taxinv">{mp.taxInvoice}</Label>
+							<Input
+								id="pur-taxinv"
+								inputmode="numeric"
+								bind:value={f.taxInvoice}
+								class="font-mono"
+								aria-describedby="pur-taxinv-hint"
+							/>
+							<p id="pur-taxinv-hint" class="text-xs text-muted-foreground">{mp.taxInvoiceHint}</p>
+						</div>
+					{/if}
+				</div>
+			</div>
+		</section>
+
 		<section class="space-y-3" aria-label={mp.lines}>
+			<h2 class="font-semibold">{mp.lines}</h2>
 			<VariantPicker warehouseId={f.warehouseId} onpick={add} disabled={busy} />
 			{#if f.lines.length === 0}
 				<p class="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
@@ -337,150 +455,42 @@
 			{#if errors.lines}<p class="text-sm text-destructive">{errors.lines}</p>{/if}
 		</section>
 
-		<aside class="space-y-4 lg:sticky lg:top-4 lg:self-start">
+		<div class="grid gap-4 md:grid-cols-2">
 			<div class="space-y-4 rounded-xl border bg-card p-4 shadow-xs">
-				{#if doc}
-					<Badge variant={purchaseBadge[doc.status]}>{mp.status[doc.status]}</Badge>
-				{/if}
-				<div class="space-y-1.5">
-					<Label for="pur-supplier">{mp.supplier}</Label>
-					<select
-						id="pur-supplier"
-						bind:value={f.supplierId}
-						class="{nativeSelect} w-full"
-						aria-invalid={!!errors.supplier_id}
-					>
-						<option value="">{mp.noSupplier}</option>
-						{#each suppliers as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
-					</select>
-					{@render fieldError('supplier_id')}
-				</div>
-				<div class="space-y-1.5">
-					<Label for="pur-invoice">{mp.invoiceNo}</Label>
-					<Input id="pur-invoice" bind:value={f.invoiceNo} maxlength={64} class="font-mono" />
-				</div>
-				<div class="grid grid-cols-2 gap-3">
+				<div class="grid gap-4 sm:grid-cols-2">
 					<div class="space-y-1.5">
-						<Label for="pur-warehouse">{mp.warehouse}</Label>
-						<select id="pur-warehouse" bind:value={f.warehouseId} class="{nativeSelect} w-full">
-							{#each warehouses as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
-						</select>
-					</div>
-					<div class="space-y-1.5">
-						<Label for="pur-date">{mp.date}</Label>
-						<Input id="pur-date" type="date" bind:value={f.date} max={today} />
-					</div>
-				</div>
-
-				<fieldset class="space-y-2">
-					<legend class="text-sm font-medium">{mp.paymentType}</legend>
-					<div class="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
-						{#each PAYMENT_TYPES as pt (pt)}
-							<label
-								class={cn(
-									'flex h-9 cursor-pointer items-center justify-center rounded-md text-sm font-medium transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring',
-									f.paymentType === pt ? 'bg-background shadow-xs' : 'text-muted-foreground'
-								)}
+						<Label for="pur-disc">{mp.discount}</Label>
+						<div class="flex">
+							<select
+								bind:value={f.discountKind}
+								aria-label={mp.discount}
+								class="{nativeSelect} w-[4.5rem] shrink-0 rounded-r-none border-r-0"
 							>
-								<input type="radio" class="sr-only" bind:group={f.paymentType} value={pt} />
-								{mp.paymentTypes[pt]}
-							</label>
-						{/each}
+								{#each DISCOUNT_KINDS as k (k)}
+									<option value={k}>{k === 'amount' ? 'Rp' : '%'}</option>
+								{/each}
+							</select>
+							<Input
+								id="pur-disc"
+								inputmode="decimal"
+								bind:value={f.discount}
+								placeholder="0"
+								class="rounded-l-none font-mono"
+							/>
+						</div>
 					</div>
-				</fieldset>
-				{#if f.paymentType === 'cash'}
 					<div class="space-y-1.5">
-						<Label for="pur-account">{mp.cashAccount}</Label>
-						<select
-							id="pur-account"
-							bind:value={f.cashAccountId}
-							class="{nativeSelect} w-full"
-							aria-invalid={!!errors.cash_account_id}
-						>
-							{#each accounts as a (a.id)}
-								<option value={a.id}>{a.name} · {formatRupiah(a.balance)}</option>
-							{/each}
-						</select>
-						{@render fieldError('cash_account_id')}
-					</div>
-				{:else}
-					<div class="space-y-1.5">
-						<Label for="pur-due">{mp.dueDate}</Label>
+						<Label for="pur-ship">{mp.shipping}</Label>
 						<Input
-							id="pur-due"
-							type="date"
-							bind:value={f.dueDate}
-							min={f.date}
-							aria-describedby="pur-due-hint"
-						/>
-						<p id="pur-due-hint" class="text-xs text-muted-foreground">
-							{errors.due_date
-								? mp.fieldErrors.due_date
-								: shown?.due_date && !f.dueDate
-									? `${mp.dueOn(formatDate(shown.due_date, locale.current))}${supplier ? ` (${m.suppliers.termN(supplier.payment_term_days)})` : ''}`
-									: mp.dueHint}
-						</p>
-					</div>
-				{/if}
-			</div>
-
-			<div class="space-y-4 rounded-xl border bg-card p-4 shadow-xs">
-				<div class="space-y-1.5">
-					<Label for="pur-tax">{mp.taxMode}</Label>
-					<select id="pur-tax" bind:value={f.taxMode} class="{nativeSelect} w-full">
-						{#each TAX_MODES as tm (tm)}<option value={tm}>{mp.taxModes[tm]}</option>{/each}
-					</select>
-					{#if f.taxMode !== 'none' && taxQ.data}
-						<p class="text-xs text-muted-foreground">
-							{taxQ.data.purchase_tax_rate}% · {pkp ? mp.pkp : mp.notPkp}
-						</p>
-					{/if}
-				</div>
-				{#if f.taxMode !== 'none'}
-					<div class="space-y-1.5">
-						<Label for="pur-taxinv">{mp.taxInvoice}</Label>
-						<Input
-							id="pur-taxinv"
+							id="pur-ship"
 							inputmode="numeric"
-							bind:value={f.taxInvoice}
-							class="font-mono"
-							aria-describedby="pur-taxinv-hint"
-						/>
-						<p id="pur-taxinv-hint" class="text-xs text-muted-foreground">{mp.taxInvoiceHint}</p>
-					</div>
-				{/if}
-				<div class="space-y-1.5">
-					<Label for="pur-disc">{mp.discount}</Label>
-					<div class="flex">
-						<select
-							bind:value={f.discountKind}
-							aria-label={mp.discount}
-							class="{nativeSelect} w-[4.5rem] shrink-0 rounded-r-none border-r-0"
-						>
-							{#each DISCOUNT_KINDS as k (k)}
-								<option value={k}>{k === 'amount' ? 'Rp' : '%'}</option>
-							{/each}
-						</select>
-						<Input
-							id="pur-disc"
-							inputmode="decimal"
-							bind:value={f.discount}
+							bind:value={f.shipping}
 							placeholder="0"
-							class="rounded-l-none font-mono"
+							class="font-mono"
+							aria-describedby="pur-ship-hint"
 						/>
+						<p id="pur-ship-hint" class="text-xs text-muted-foreground">{mp.shippingHint}</p>
 					</div>
-				</div>
-				<div class="space-y-1.5">
-					<Label for="pur-ship">{mp.shipping}</Label>
-					<Input
-						id="pur-ship"
-						inputmode="numeric"
-						bind:value={f.shipping}
-						placeholder="0"
-						class="font-mono"
-						aria-describedby="pur-ship-hint"
-					/>
-					<p id="pur-ship-hint" class="text-xs text-muted-foreground">{mp.shippingHint}</p>
 				</div>
 				<div class="space-y-1.5">
 					<Label for="pur-notes">{mp.notes}</Label>
@@ -494,7 +504,10 @@
 				</div>
 			</div>
 
-			<div class="space-y-3 rounded-xl border bg-card p-4 shadow-xs" aria-live="polite">
+			<div
+				class="space-y-3 rounded-xl border bg-card p-4 shadow-xs md:self-start"
+				aria-live="polite"
+			>
 				{#if shown}
 					{@render totals(shown)}
 					{#each shown.warnings as w (w)}
@@ -505,36 +518,31 @@
 				{:else}
 					<p class="text-sm text-muted-foreground">{pricing ? mp.calculating : mp.previewHint}</p>
 				{/if}
-				<div class="flex flex-col gap-2 pt-1">
-					<Button onclick={() => (postOpen = true)} disabled={busy || f.lines.length === 0}>
-						{mp.post}
-					</Button>
-					<Button variant="outline" onclick={saveDraft} disabled={busy || f.lines.length === 0}>
-						{mp.saveDraft}
-					</Button>
+				<div class="flex flex-wrap items-center gap-2 border-t pt-3">
 					{#if id}
-						<div class="flex gap-2">
-							<Button
-								variant="ghost"
-								class="flex-1"
-								disabled={busy}
-								onclick={() => (cancelOpen = true)}
-							>
-								{mp.cancelDoc}
-							</Button>
-							<Button
-								variant="ghost"
-								class="flex-1 text-destructive hover:text-destructive"
-								disabled={busy}
-								onclick={() => (deleteOpen = true)}
-							>
-								{mp.deleteDoc}
-							</Button>
-						</div>
+						<Button variant="ghost" disabled={busy} onclick={() => (cancelOpen = true)}>
+							{mp.cancelDoc}
+						</Button>
+						<Button
+							variant="ghost"
+							class="text-destructive hover:text-destructive"
+							disabled={busy}
+							onclick={() => (deleteOpen = true)}
+						>
+							{mp.deleteDoc}
+						</Button>
 					{/if}
+					<div class="ml-auto flex gap-2">
+						<Button variant="outline" onclick={saveDraft} disabled={busy || f.lines.length === 0}>
+							{mp.saveDraft}
+						</Button>
+						<Button onclick={() => (postOpen = true)} disabled={busy || f.lines.length === 0}>
+							{mp.post}
+						</Button>
+					</div>
 				</div>
 			</div>
-		</aside>
+		</div>
 	</div>
 {:else if doc}
 	{@render detail(doc)}
