@@ -64,6 +64,13 @@ export const navGroups: NavGroup[] = [
 		]
 	},
 	{
+		label: 'storefront',
+		items: [
+			{ href: '/banners', label: 'banners', icon: GalleryHorizontalIcon },
+			{ href: '/flash-sales', label: 'flashSales', icon: ZapIcon }
+		]
+	},
+	{
 		label: 'masterData',
 		items: [
 			{ href: '/categories', label: 'categories', icon: TagsIcon },
@@ -99,13 +106,6 @@ export const navGroups: NavGroup[] = [
 			{ href: '/cash-transactions', label: 'cashTransactions', icon: ArrowDownUpIcon },
 			{ href: '/payouts', label: 'payouts', icon: BanknoteIcon },
 			{ href: '/bank-reconciliations', label: 'reconciliations', icon: LandmarkIcon }
-		]
-	},
-	{
-		label: 'storefront',
-		items: [
-			{ href: '/banners', label: 'banners', icon: GalleryHorizontalIcon },
-			{ href: '/flash-sales', label: 'flashSales', icon: ZapIcon }
 		]
 	}
 ];
