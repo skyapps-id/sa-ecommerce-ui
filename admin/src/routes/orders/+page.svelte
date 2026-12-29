@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+	import BanIcon from '@lucide/svelte/icons/ban';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
@@ -36,6 +37,7 @@
 	// The filter lives in the URL so a reload or the back button keeps it.
 	let status = $state<OrderStatus[]>((url.get('status') ?? '').split(',').filter(isOrderStatus));
 	let refundOnly = $state(url.get('needs_refund') === 'true');
+	let cancelOnly = $state(url.get('cancel_requested') === 'true');
 	let searchInput = $state(url.get('q') ?? '');
 	let search = $state(url.get('q') ?? '');
 	let from = $state(url.get('from') ?? '');
@@ -57,6 +59,7 @@
 		const q = new URLSearchParams();
 		if (status.length) q.set('status', status.join(','));
 		if (refundOnly) q.set('needs_refund', 'true');
+		if (cancelOnly) q.set('cancel_requested', 'true');
 		if (search) q.set('q', search);
 		if (from) q.set('from', from);
 		if (to) q.set('to', to);
@@ -69,11 +72,12 @@
 	});
 
 	const listQ = createQuery(() => ({
-		queryKey: ['orders', 'list', { status, refundOnly, search, from, to, page }],
+		queryKey: ['orders', 'list', { status, refundOnly, cancelOnly, search, from, to, page }],
 		queryFn: () =>
 			api.admin.orders.list({
 				status,
 				needs_refund: refundOnly,
+				cancel_requested: cancelOnly,
 				q: search,
 				from: from || undefined,
 				to: to || undefined,
@@ -86,7 +90,10 @@
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
 	const counts = $derived(listQ.data?.counts);
 	const refundCount = $derived(listQ.data?.needs_refund ?? 0);
-	const filtered = $derived(!!(status.length || refundOnly || search || from || to));
+	const cancelCount = $derived(listQ.data?.cancel_requests ?? 0);
+	const showRefund = $derived(refundCount > 0 || refundOnly);
+	const showCancel = $derived(cancelCount > 0 || cancelOnly);
+	const filtered = $derived(!!(status.length || refundOnly || cancelOnly || search || from || to));
 
 	const statusText = (o: Pick<AdminOrder, 'status' | 'is_pickup'>) =>
 		(o.is_pickup && mo.pickupStatus[o.status as keyof typeof mo.pickupStatus]) ||
@@ -95,7 +102,7 @@
 
 <PageHeader title={mo.title} description={mo.description} />
 
-<div class="grid grid-cols-2 gap-3 xl:flex">
+<div class="grid grid-cols-2 gap-3 xl:flex xl:flex-wrap">
 	<div class="relative col-span-full xl:flex-1">
 		<label for="order-search" class="sr-only">{mo.searchLabel}</label>
 		<SearchIcon
@@ -120,25 +127,48 @@
 		label={mo.statusFilter}
 		allLabel={m.stockDocs.allStatuses}
 		onchange={() => (page = 1)}
-		class="w-full xl:w-44 {refundCount > 0 || refundOnly ? '' : 'max-xl:col-span-full'}"
+		class="w-full xl:w-44 {showRefund === showCancel ? 'max-xl:col-span-full' : ''}"
 	/>
-	{#if refundCount > 0 || refundOnly}
-		<Button
-			variant={refundOnly ? 'secondary' : 'outline'}
-			aria-pressed={refundOnly}
-			class="text-destructive hover:text-destructive"
-			onclick={() => {
-				refundOnly = !refundOnly;
-				page = 1;
-			}}
-		>
-			<TriangleAlertIcon aria-hidden="true" />
-			{mo.needsRefund}
-			<span class="rounded-full bg-destructive/10 px-1.5 text-xs tabular-nums">
-				{refundCount}
-			</span>
-		</Button>
-	{/if}
+	<!-- Side by side they would squeeze the search: then they take a row of their own. -->
+	<div
+		class={showRefund && showCancel
+			? 'contents xl:order-last xl:flex xl:w-full xl:gap-3'
+			: 'contents'}
+	>
+		{#if showCancel}
+			<Button
+				variant={cancelOnly ? 'secondary' : 'outline'}
+				aria-pressed={cancelOnly}
+				onclick={() => {
+					cancelOnly = !cancelOnly;
+					page = 1;
+				}}
+			>
+				<BanIcon aria-hidden="true" />
+				{mo.cancelRequested}
+				<span class="rounded-full bg-muted px-1.5 text-xs tabular-nums">
+					{cancelCount >= 100 ? '99+' : cancelCount}
+				</span>
+			</Button>
+		{/if}
+		{#if showRefund}
+			<Button
+				variant={refundOnly ? 'secondary' : 'outline'}
+				aria-pressed={refundOnly}
+				class="text-destructive hover:text-destructive"
+				onclick={() => {
+					refundOnly = !refundOnly;
+					page = 1;
+				}}
+			>
+				<TriangleAlertIcon aria-hidden="true" />
+				{mo.needsRefund}
+				<span class="rounded-full bg-destructive/10 px-1.5 text-xs tabular-nums">
+					{refundCount}
+				</span>
+			</Button>
+		{/if}
+	</div>
 	<div class="col-span-full flex items-center gap-2">
 		<Input
 			type="date"
@@ -209,6 +239,9 @@
 						</div>
 						<div class="flex flex-col items-end gap-1">
 							<Badge variant={statusVariant(o.status)}>{statusText(o)}</Badge>
+							{#if o.cancel_request?.status === 'pending'}
+								<Badge variant="warning">{mo.cancelRequested}</Badge>
+							{/if}
 							{#if o.needs_refund}
 								<Badge variant="destructive">{mo.needsRefund}</Badge>
 							{/if}
@@ -305,6 +338,9 @@
 						<Table.Cell>
 							<div class="flex flex-col items-start gap-1">
 								<Badge variant={statusVariant(o.status)}>{statusText(o)}</Badge>
+								{#if o.cancel_request?.status === 'pending'}
+									<Badge variant="warning">{mo.cancelRequested}</Badge>
+								{/if}
 								{#if o.needs_refund}
 									<Badge variant="destructive">{mo.needsRefund}</Badge>
 								{/if}

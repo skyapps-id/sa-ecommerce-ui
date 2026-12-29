@@ -166,6 +166,8 @@
 					{#if tab === 'to_pay'}
 						<ClockIcon class="size-4" aria-hidden="true" />
 						{m.payBefore(formatDateTime(o.expires_at, locale))}
+					{:else if o.cancel_request?.status === 'pending'}
+						<ClockIcon class="size-4" aria-hidden="true" />{m.requestPending}
 					{:else if o.is_pickup && tab === 'to_ship'}
 						<StoreIcon class="size-4" aria-hidden="true" />{m.pickupHint}
 					{:else if tab === 'to_ship'}

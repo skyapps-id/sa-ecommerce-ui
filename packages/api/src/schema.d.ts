@@ -3084,6 +3084,8 @@ export interface paths {
 					)[];
 					/** @description Only orders waiting for a refund */
 					needs_refund?: boolean;
+					/** @description Only orders whose shopper asked to cancel and waits for an answer */
+					cancel_requested?: boolean;
 					/** @description Only this customer's orders */
 					customer_id?: string;
 					/** @description Order number, contact name, email, phone or tracking number */
@@ -3259,6 +3261,149 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/orders/{order_no}/cancel-request/approve': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Approve a shopper's cancel request
+		 * @description Cancels the order with the shopper's reason and flags it for a refund; the items go back on hand when restock is true.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			/** @description What happens to the stock */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ApproveCancelRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION: no request waiting */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders/{order_no}/cancel-request/reject': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Refuse a shopper's cancel request
+		 * @description The order goes on and the shopper reads the reason. They cannot ask again.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			/** @description Why, shown to the shopper */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['RejectCancelRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: reason */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION: no request waiting */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/orders/{order_no}/deliver': {
 		parameters: {
 			query?: never;
@@ -3304,7 +3449,7 @@ export interface paths {
 						'application/json': components['schemas']['ErrorResponse'];
 					};
 				};
-				/** @description ORDER_INVALID_TRANSITION */
+				/** @description ORDER_INVALID_TRANSITION, CANCEL_REQUEST_PENDING */
 				409: {
 					headers: {
 						[name: string]: unknown;
@@ -3518,7 +3663,7 @@ export interface paths {
 						'application/json': components['schemas']['ErrorResponse'];
 					};
 				};
-				/** @description ORDER_INVALID_TRANSITION */
+				/** @description ORDER_INVALID_TRANSITION, CANCEL_REQUEST_PENDING */
 				409: {
 					headers: {
 						[name: string]: unknown;
@@ -9184,8 +9329,8 @@ export interface paths {
 		get?: never;
 		put?: never;
 		/**
-		 * Cancel an unpaid order
-		 * @description Only while waiting for payment; the stock goes back.
+		 * Cancel an order, or ask to
+		 * @description Unpaid: cancelled, the stock goes back. Paid but not processed: cancelled and flagged for a refund. Being packed (PROCESSING): the order keeps its status and gets a pending cancel_request for the store to answer; the store may refuse once, and that is final. Later it can no longer be cancelled. reason is required once the order is paid.
 		 */
 		post: {
 			parameters: {
@@ -9200,7 +9345,12 @@ export interface paths {
 				};
 				cookie?: never;
 			};
-			requestBody?: never;
+			/** @description Why */
+			requestBody?: {
+				content: {
+					'application/json': components['schemas']['CancelOrderRequest'];
+				};
+			};
 			responses: {
 				/** @description OK */
 				200: {
@@ -9213,6 +9363,15 @@ export interface paths {
 						};
 					};
 				};
+				/** @description VALIDATION_FAILED: reason */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
 				/** @description ORDER_NOT_FOUND */
 				404: {
 					headers: {
@@ -9222,7 +9381,7 @@ export interface paths {
 						'application/json': components['schemas']['ErrorResponse'];
 					};
 				};
-				/** @description ORDER_INVALID_TRANSITION */
+				/** @description ORDER_INVALID_TRANSITION or CANCEL_REQUEST_REJECTED */
 				409: {
 					headers: {
 						[name: string]: unknown;
@@ -9298,6 +9457,60 @@ export interface paths {
 				};
 			};
 		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/orders/{order_no}/events': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Follow an order's changes
+		 * @description A server-sent event stream: a "change" event each time the order's status, payment, shipment or cancel request changes. It carries no data; read the order again. The stream ends by itself after half an hour, and the browser reconnects.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: {
+					/** @description The order's access token (guest) */
+					'X-Order-Token'?: string;
+				};
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description event: change */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'text/event-stream': string;
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'text/event-stream': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -9877,6 +10090,8 @@ export interface components {
 			to_status?: string;
 		};
 		AdminOrderListResponse: {
+			/** @description CancelRequests waiting for an answer; 100 means 100 or more. */
+			cancel_requests?: number;
 			/** @description Counts has every status, whatever the filter. */
 			counts?: {
 				[key: string]: number;
@@ -9890,6 +10105,8 @@ export interface components {
 			address?: components['schemas']['OrderAddressResponse'];
 			admin_history?: components['schemas']['AdminOrderHistoryResponse'][];
 			cancel_reason?: string;
+			/** @description CancelRequest: the shopper asked to cancel while the order was being packed. */
+			cancel_request?: components['schemas']['CancelRequestResponse'];
 			cancelled_at?: string;
 			completed_at?: string;
 			contact_name?: string;
@@ -9911,7 +10128,10 @@ export interface components {
 			money?: components['schemas']['OrderMoneyResponse'];
 			/** @description NeedsRefund: money was received that must go back. */
 			needs_refund?: boolean;
-			/** @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking. */
+			/**
+			 * @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking;
+			 *     or approve_cancel and reject_cancel while the shopper waits for an answer.
+			 */
 			next_actions?: string[];
 			note?: string;
 			/** @example SA-261228-7KQ2M */
@@ -9948,6 +10168,10 @@ export interface components {
 			id?: string;
 			last_login_at?: string;
 			name?: string;
+		};
+		ApproveCancelRequest: {
+			/** @description Restock puts the items back on hand. */
+			restock?: boolean;
 		};
 		BankReconciliationListResponse: {
 			list?: components['schemas']['BankReconciliationResponse'][];
@@ -10049,6 +10273,22 @@ export interface components {
 			reserved?: string;
 			warehouse_id?: string;
 			warehouse_name?: string;
+		};
+		CancelOrderRequest: {
+			/**
+			 * @description Reason is required once the order is paid.
+			 * @example Ingin mengubah alamat
+			 */
+			reason?: string;
+		};
+		CancelRequestResponse: {
+			/** @description Answer is why the store refused. */
+			answer?: string;
+			created_at?: string;
+			decided_at?: string;
+			reason?: string;
+			/** @enum {string} */
+			status?: 'pending' | 'approved' | 'rejected';
 		};
 		CartAddRequest: {
 			/** @example 1 */
@@ -10860,6 +11100,8 @@ export interface components {
 		OrderResponse: {
 			address?: components['schemas']['OrderAddressResponse'];
 			cancel_reason?: string;
+			/** @description CancelRequest: the shopper asked to cancel while the order was being packed. */
+			cancel_request?: components['schemas']['CancelRequestResponse'];
 			cancelled_at?: string;
 			completed_at?: string;
 			contact_name?: string;
@@ -11815,6 +12057,10 @@ export interface components {
 			name: string;
 			password: string;
 			phone?: string;
+		};
+		RejectCancelRequest: {
+			/** @example Paket sudah diserahkan ke kurir */
+			reason: string;
 		};
 		ReportColumnResponse: {
 			/** @example total */

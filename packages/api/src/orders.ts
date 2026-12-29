@@ -69,9 +69,15 @@ export function ordersApi(request: Request) {
 	return {
 		get: (orderNo: string, orderToken?: string | null) =>
 			request<Order>(`/v1/orders/${enc(orderNo)}`, { headers: headers(orderToken) }),
-		cancel: (orderNo: string, orderToken?: string | null) =>
+		/**
+		 * Cancels an order that is not being packed yet; later it only asks, and
+		 * the order comes back with a pending cancel_request. reason is required
+		 * once the order is paid.
+		 */
+		cancel: (orderNo: string, orderToken?: string | null, reason?: string) =>
 			request<Order>(`/v1/orders/${enc(orderNo)}/cancel`, {
 				method: 'POST',
+				body: { reason: reason ?? '' },
 				headers: headers(orderToken)
 			}),
 		/**
@@ -114,7 +120,8 @@ export function adminOrdersApi(request: Request) {
 				query: {
 					...q,
 					q: q.q || undefined,
-					needs_refund: q.needs_refund ? 'true' : undefined
+					needs_refund: q.needs_refund ? 'true' : undefined,
+					cancel_requested: q.cancel_requested ? 'true' : undefined
 				}
 			}),
 		get: (orderNo: string) => request<AdminOrder>(path(orderNo)),
@@ -130,6 +137,12 @@ export function adminOrdersApi(request: Request) {
 		/** SHIPPED → DELIVERED, or a pick-up order collected. */
 		deliver: (orderNo: string) => post(orderNo, '/deliver'),
 		cancel: (orderNo: string, input: AdminCancelOrderInput) => post(orderNo, '/cancel', input),
+		/** Cancels as the shopper asked; restock puts the items back on hand. */
+		approveCancel: (orderNo: string, restock: boolean) =>
+			post(orderNo, '/cancel-request/approve', { restock }),
+		/** The order goes on; the shopper reads the reason. */
+		rejectCancel: (orderNo: string, reason: string) =>
+			post(orderNo, '/cancel-request/reject', { reason }),
 		refundDone: (orderNo: string, input: RefundDoneInput) => post(orderNo, '/refund-done', input)
 	};
 }

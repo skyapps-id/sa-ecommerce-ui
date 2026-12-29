@@ -19,12 +19,14 @@
 	import Truck from '@lucide/svelte/icons/truck';
 	import Wallet from '@lucide/svelte/icons/wallet';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import CancelDialog from './CancelDialog.svelte';
 	import PaymentCode from './PaymentCode.svelte';
 	import PaymentMethods from './PaymentMethods.svelte';
 	import Countdown from '#lib/components/flash/Countdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatDateTime, formatRupiah, formatShortDateTime } from '#lib/format.js';
 	import { currentLocale, href, store, t } from '#lib/i18n/page.js';
+	import { watchOrder } from '#lib/order-events.js';
 	import { isClosed, orderEvents, orderSteps, type StepKey } from '#lib/order.js';
 	import { cn } from '#lib/utils.js';
 
@@ -37,7 +39,10 @@
 		/** Opened without an account: only this browser can open it again. */
 		guest: boolean;
 		/** The page's form result (pay, cancel or complete). */
-		form: { code?: string; cancelled?: boolean; completed?: boolean } | null | undefined;
+		form:
+			| { code?: string; cancelled?: boolean; requested?: boolean; completed?: boolean }
+			| null
+			| undefined;
 		/** Where "back" goes; none on the guest page. */
 		backHref?: string;
 	}
@@ -137,7 +142,10 @@
 		};
 	};
 	let confirmCancel = $state(false);
-	let cancelling = $state(false);
+	/** Paid but not sent: cancelled at once, or by asking once it is being packed. */
+	const canCancel = $derived(
+		order.status === 'PAID' || (order.status === 'PROCESSING' && !order.cancel_request)
+	);
 
 	const reload = () => invalidate('app:order');
 	async function refresh() {
@@ -161,20 +169,12 @@
 	const choosing = $derived(methods.length > 0 && (!open?.method || changing));
 	const choice = $derived(picked || open?.method || methods[0]?.code || '');
 
-	// The payment lands on the server: look again now and then, and as soon as
-	// the shopper comes back to this tab.
-	const waiting = $derived(open !== null);
+	// Payment, packing, shipping and the store's answers all happen elsewhere:
+	// the server says when to look again.
+	const orderNo = $derived(order.order_no);
+	const live = $derived(order.status !== 'COMPLETED' && order.status !== 'CANCELLED');
 	$effect(() => {
-		if (!waiting) return;
-		const look = () => {
-			if (document.visibilityState === 'visible') reload();
-		};
-		const timer = setInterval(look, 5000);
-		document.addEventListener('visibilitychange', look);
-		return () => {
-			clearInterval(timer);
-			document.removeEventListener('visibilitychange', look);
-		};
+		if (live) return watchOrder(orderNo, reload);
 	});
 
 	const addressText = $derived.by(() => {
@@ -188,6 +188,9 @@
 
 {#if form?.cancelled}
 	<p role="status" class="sr-only">{m.cancelled}</p>
+{/if}
+{#if form?.requested}
+	<p role="status" class="sr-only">{m.requested}</p>
 {/if}
 {#if form?.completed}
 	<p role="status" class="sr-only">{m.receivedDone}</p>
@@ -400,9 +403,34 @@
 								{m.closedOn(formatDateTime(events[0].at, locale))}
 							</span>
 						{/if}
+						{#if order.status === 'CANCELLED' && order.paid_at}
+							<span class="mt-1 block text-muted-foreground">{m.refundText}</span>
+						{/if}
 					</span>
 				</p>
 			{:else}
+				{#if order.cancel_request?.status === 'pending'}
+					<div class="mb-4 flex items-start gap-3 rounded-lg border bg-card p-3 text-sm">
+						<Clock class="mt-0.5 size-5 shrink-0 text-promo" aria-hidden="true" />
+						<div class="min-w-0">
+							<p class="font-semibold">{m.requestPending}</p>
+							<p class="mt-0.5 text-muted-foreground">{m.requestPendingText}</p>
+							<p class="mt-1 wrap-break-word text-muted-foreground">
+								{m.requestReason}: {order.cancel_request.reason}
+							</p>
+						</div>
+					</div>
+				{:else if order.cancel_request?.status === 'rejected' && order.status !== 'COMPLETED'}
+					<div class="mb-4 flex items-start gap-3 rounded-lg border bg-card p-3 text-sm">
+						<Info class="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+						<div class="min-w-0">
+							<p class="font-semibold">{m.requestRejected}</p>
+							<p class="mt-0.5 wrap-break-word text-muted-foreground">
+								{m.requestAnswer}: {order.cancel_request.answer}
+							</p>
+						</div>
+					</div>
+				{/if}
 				<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 					<p class="flex items-start gap-3 text-sm">
 						<Info class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
@@ -442,6 +470,16 @@
 								disabled={refreshing}
 							>
 								<RefreshCw class={refreshing ? 'animate-spin' : ''} aria-hidden="true" />{m.refresh}
+							</Button>
+						{/if}
+						{#if canCancel}
+							<Button
+								type="button"
+								variant="ghost"
+								class="w-full text-muted-foreground"
+								onclick={() => (confirmCancel = true)}
+							>
+								{order.status === 'PROCESSING' ? m.ask : m.cancel}
 							</Button>
 						{/if}
 					</div>
@@ -681,45 +719,7 @@
 	</li>
 {/snippet}
 
-<AlertDialog.Root
-	bind:open={
-		() => confirmCancel,
-		(open) => {
-			if (!cancelling) confirmCancel = open;
-		}
-	}
->
-	<AlertDialog.Content>
-		<AlertDialog.Header>
-			<AlertDialog.Title>{m.cancelTitle}</AlertDialog.Title>
-			<AlertDialog.Description>{m.cancelText}</AlertDialog.Description>
-		</AlertDialog.Header>
-		<form
-			method="post"
-			action="?/cancel"
-			{@attach enhance(() => {
-				cancelling = true;
-				return async ({ update }) => {
-					await update();
-					cancelling = false;
-					confirmCancel = false;
-				};
-			})}
-		>
-			<AlertDialog.Footer>
-				<AlertDialog.Cancel disabled={cancelling}>{m.keep}</AlertDialog.Cancel>
-				<Button
-					type="submit"
-					class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-					disabled={cancelling}
-				>
-					{#if cancelling}<LoaderCircle class="animate-spin" aria-hidden="true" />{m.cancelling}
-					{:else}{m.cancel}{/if}
-				</Button>
-			</AlertDialog.Footer>
-		</form>
-	</AlertDialog.Content>
-</AlertDialog.Root>
+<CancelDialog bind:open={confirmCancel} {order} />
 
 <AlertDialog.Root
 	bind:open={

@@ -435,6 +435,31 @@ export const id = {
 		},
 		cancelTitle: 'Batalkan pesanan ini?',
 		cancelText: 'Stok yang disimpan untukmu akan dilepas. Pesanan tidak bisa dibuka lagi.',
+		askTitle: 'Ajukan pembatalan?',
+		askText:
+			'Pesanan sudah dikemas, jadi penjual perlu menyetujui dulu. Kalau disetujui, uangmu dikembalikan. Pengajuan hanya bisa sekali.',
+		cancelPaidText:
+			'Pesanan belum diproses, jadi langsung dibatalkan. Uangmu dikembalikan oleh penjual.',
+		ask: 'Ajukan pembatalan',
+		askSubmit: 'Kirim pengajuan',
+		asking: 'Mengirim…',
+		reasonLabel: 'Alasan pembatalan',
+		reasonOther: 'Tulis alasanmu',
+		reasons: {
+			address: 'Ingin mengubah alamat pengiriman',
+			items: 'Ingin mengubah produk atau jumlahnya',
+			mind: 'Berubah pikiran',
+			slow: 'Prosesnya terlalu lama',
+			other: 'Alasan lain'
+		},
+		requested: 'Pengajuan pembatalan terkirim.',
+		requestPending: 'Menunggu persetujuan batal',
+		requestPendingText:
+			'Penjual akan menyetujui atau menolak. Pesanan tidak dikirim sebelum ada jawaban.',
+		requestReason: 'Alasanmu',
+		requestRejected: 'Penjual menolak pembatalan',
+		requestAnswer: 'Alasan penjual',
+		refundText: 'Pembayaranmu dikembalikan oleh penjual.',
 		keep: 'Jangan batalkan',
 		cancelling: 'Membatalkan…',
 		cancelled: 'Pesanan dibatalkan.',

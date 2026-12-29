@@ -1258,6 +1258,27 @@ export const en: Messages = {
 		to: 'To date',
 		clearDates: 'Clear dates',
 		needsRefund: 'Needs refund',
+		cancelRequested: 'Cancel requested',
+		cancelRequest: {
+			requestTitle: 'The buyer asked to cancel',
+			requestHelp: 'Approve or reject first. The order cannot be shipped before you answer.',
+			requestReason: "Buyer's reason",
+			approve: 'Approve cancellation',
+			reject: 'Reject',
+			approveTitle: 'Approve Cancellation?',
+			approveText:
+				'The order is cancelled and moves to "Needs refund". The money is returned by hand.',
+			rejectTitle: 'Reject Cancellation?',
+			rejectText: 'The order goes on and the buyer cannot ask again.',
+			rejectReason: 'Reason for rejecting',
+			rejectReasonHelp: 'The buyer reads this on their order page.',
+			rejectReasonPlaceholder: 'E.g. the parcel is packed and ready for the courier',
+			rejectReasonRequired: 'Enter a reason.',
+			rejectConfirm: 'Reject cancellation',
+			back: 'Back',
+			approved: 'Order cancelled.',
+			rejected: 'Cancel request rejected.'
+		},
 		none: 'No orders yet.',
 		noMatch: 'No orders match.',
 		orderNo: 'Order no.',
@@ -1384,7 +1405,9 @@ export const en: Messages = {
 		actor: { system: 'System', customer: 'Buyer', admin: 'Admin' },
 		historyNote: {
 			refund: 'Flagged for refund',
-			tracking: 'Tracking number changed'
+			tracking: 'Tracking number changed',
+			cancelAsked: 'Buyer asked to cancel',
+			cancelRejected: 'Cancel request rejected'
 		}
 	},
 	purchasing: {

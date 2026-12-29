@@ -624,6 +624,13 @@ export interface OrderHistoryEntry {
 }
 /** The courier carrying the order; tracking_no may be empty for the store's own courier. */
 export type Shipment = Strict<Schemas['ShipmentResponse']>;
+/** The shopper asked to cancel while the order was being packed; answer is why the store refused. */
+export type CancelRequest = Omit<
+	Strict<Schemas['CancelRequestResponse'], 'decided_at'>,
+	'status'
+> & {
+	status: 'pending' | 'approved' | 'rejected';
+};
 export type Order = Omit<
 	Strict<
 		Schemas['OrderResponse'],
@@ -637,13 +644,14 @@ export type Order = Omit<
 		| 'payment'
 		| 'shipment'
 	>,
-	'status' | 'items' | 'address' | 'payment' | 'history' | 'pickup' | 'shipment'
+	'status' | 'items' | 'address' | 'payment' | 'history' | 'pickup' | 'shipment' | 'cancel_request'
 > & {
 	status: OrderStatus;
 	items: OrderItem[];
 	address: OrderAddress | null;
 	payment: OrderPayment | null;
 	shipment: Shipment | null;
+	cancel_request: CancelRequest | null;
 	/** Every status the order has had, oldest first. */
 	history: OrderHistoryEntry[];
 	/** Where to collect a pick-up order; only on the order page. */
@@ -696,7 +704,14 @@ export type OrderNumberFormat = Strict<Schemas['OrderNumberFormat']>;
 
 export type OrderActor = 'system' | 'customer' | 'admin';
 export type AdminOrderAction =
-	'process' | 'ship' | 'deliver' | 'cancel' | 'refund_done' | 'edit_tracking';
+	| 'process'
+	| 'ship'
+	| 'deliver'
+	| 'cancel'
+	| 'refund_done'
+	| 'edit_tracking'
+	| 'approve_cancel'
+	| 'reject_cancel';
 /** One history row with who made it and the staff note. */
 export interface AdminOrderHistoryEntry {
 	from_status: OrderStatus | null;
@@ -729,6 +744,8 @@ export type RefundDoneInput = Omit<Schemas['RefundDoneRequest'], 'via'> & {
 export interface AdminOrderListQuery {
 	status?: OrderStatus[];
 	needs_refund?: boolean;
+	/** Only orders whose shopper asked to cancel and waits for an answer. */
+	cancel_requested?: boolean;
 	customer_id?: string;
 	/** Order number, contact name, email, phone or tracking number. */
 	q?: string;
@@ -742,6 +759,8 @@ export interface AdminOrderList extends ListResult<AdminOrder> {
 	/** Every status, whatever the filter. */
 	counts: Record<OrderStatus, number>;
 	needs_refund: number;
+	/** Cancel requests waiting for an answer; 100 means 100 or more. */
+	cancel_requests: number;
 }
 export interface ShipOrderInput {
 	/** Required unless the store's own courier delivers. */

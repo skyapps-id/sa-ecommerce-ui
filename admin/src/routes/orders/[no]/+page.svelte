@@ -21,6 +21,7 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import CancelOrderDialog from '#lib/components/orders/CancelOrderDialog.svelte';
+	import CancelRequestDialog from '#lib/components/orders/CancelRequestDialog.svelte';
 	import RefundDialog from '#lib/components/orders/RefundDialog.svelte';
 	import TrackingDialog from '#lib/components/orders/TrackingDialog.svelte';
 	import { api, errorMessage } from '#lib/api.js';
@@ -54,6 +55,8 @@
 	let trackingMode = $state<'ship' | 'edit'>('ship');
 	let cancelOpen = $state(false);
 	let refundOpen = $state(false);
+	let answerOpen = $state(false);
+	let answerMode = $state<'approve' | 'reject'>('approve');
 
 	const step = createMutation(() => ({
 		mutationFn: (s: Step) =>
@@ -94,7 +97,8 @@
 
 	const nextStep = $derived.by(() => {
 		const o = order;
-		if (!o) return '';
+		// The cancel request's own banner says what to do.
+		if (!o || can(o, 'approve_cancel')) return '';
 		switch (o.status) {
 			case 'PAID':
 			case 'SHIPPED':
@@ -119,7 +123,10 @@
 	const noteText = (note: string) =>
 		SILENT_NOTES.has(note)
 			? ''
-			: note.replace(/^(tracking number|refund done|needs refund|paid|paid after expiry): ?/, '');
+			: note.replace(
+					/^(tracking number|refund done|needs refund|cancel requested|cancel rejected|paid|paid after expiry): ?/,
+					''
+				);
 
 	const history = $derived([...(order?.admin_history ?? [])].reverse());
 
@@ -222,6 +229,47 @@
 			<span class="text-sm text-muted-foreground">{nextStep}</span>
 		{/if}
 	</div>
+
+	{#if can(order, 'approve_cancel') && order.cancel_request}
+		<div
+			class="flex flex-col gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+			role="status"
+		>
+			<div class="flex min-w-0 gap-3">
+				<TriangleAlertIcon
+					class="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-400"
+					aria-hidden="true"
+				/>
+				<div class="min-w-0">
+					<p class="font-medium">{mo.cancelRequest.requestTitle}</p>
+					<p class="mt-0.5 text-sm wrap-break-word">
+						{mo.cancelRequest.requestReason}: {order.cancel_request.reason}
+					</p>
+					<p class="mt-0.5 text-sm text-muted-foreground">{mo.cancelRequest.requestHelp}</p>
+				</div>
+			</div>
+			<div class="flex shrink-0 gap-2 max-sm:*:flex-1">
+				<Button
+					variant="outline"
+					onclick={() => {
+						answerMode = 'reject';
+						answerOpen = true;
+					}}
+				>
+					{mo.cancelRequest.reject}
+				</Button>
+				<Button
+					variant="destructive"
+					onclick={() => {
+						answerMode = 'approve';
+						answerOpen = true;
+					}}
+				>
+					{mo.cancelRequest.approve}
+				</Button>
+			</div>
+		</div>
+	{/if}
 
 	{#if order.needs_refund}
 		<div
@@ -335,7 +383,11 @@
 												? mo.historyNote.tracking
 												: h.note.startsWith('refund done')
 													? mo.actions.refund_done
-													: historyText(order, h.to_status)}
+													: h.note.startsWith('cancel requested')
+														? mo.historyNote.cancelAsked
+														: h.note.startsWith('cancel rejected')
+															? mo.historyNote.cancelRejected
+															: historyText(order, h.to_status)}
 									{:else}
 										{historyText(order, h.to_status)}
 									{/if}
@@ -526,5 +578,12 @@
 
 	<TrackingDialog bind:open={shipOpen} {order} mode={trackingMode} onDone={updated} />
 	<CancelOrderDialog bind:open={cancelOpen} {order} onDone={updated} />
+	<CancelRequestDialog
+		bind:open={answerOpen}
+		{order}
+		mode={answerMode}
+		onDone={updated}
+		onStale={() => orderQ.refetch()}
+	/>
 	<RefundDialog bind:open={refundOpen} {order} onDone={updated} />
 {/if}

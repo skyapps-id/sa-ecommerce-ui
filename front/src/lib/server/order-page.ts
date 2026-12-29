@@ -21,7 +21,7 @@ export async function paymentOptions(event: RequestEvent): Promise<PaymentOption
 /** One order, as the shopper may see it: signed in, or by the token in this browser. */
 export async function loadOrder(event: OrderEvent & { depends: (dep: `app:${string}`) => void }) {
 	const { params, cookies, locals } = event;
-	// The page reads the order again while it waits for the payment.
+	// The page reads the order again when the server says it changed.
 	event.depends('app:order');
 	// Status changes with payment: never cached.
 	event.setHeaders({ 'cache-control': 'private, no-store' });
@@ -67,12 +67,21 @@ export const orderActions = {
 	},
 	cancel: async (event: OrderEvent) => {
 		const { params, cookies } = event;
+		const form = await event.request.formData();
+		// "Other" sends its own words.
+		const reason = text(form, 'reason_other').trim() || text(form, 'reason');
 		try {
-			await customerApi(event).orders.cancel(params.no, orderToken(cookies, params.no));
+			const order = await customerApi(event).orders.cancel(
+				params.no,
+				orderToken(cookies, params.no),
+				reason.slice(0, 300)
+			);
+			// While it is packed the store has to agree first.
+			const cancelled = order.status === 'CANCELLED';
+			return { action: 'cancel' as const, cancelled, requested: !cancelled };
 		} catch (e) {
 			return failure(e, 'cancel');
 		}
-		return { action: 'cancel' as const, cancelled: true };
 	},
 	/** The shopper confirms the order arrived. */
 	complete: async (event: OrderEvent) => {

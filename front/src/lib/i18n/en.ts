@@ -439,6 +439,31 @@ export const en: Messages = {
 		},
 		cancelTitle: 'Cancel this order?',
 		cancelText: 'The stock held for you will be released. The order cannot be reopened.',
+		askTitle: 'Ask to cancel?',
+		askText:
+			'The order is being packed, so the seller has to agree first. If they do, your money is returned. You can only ask once.',
+		cancelPaidText:
+			'The order has not been processed, so it is cancelled right away. The seller returns your money.',
+		ask: 'Ask to cancel',
+		askSubmit: 'Send request',
+		asking: 'Sending…',
+		reasonLabel: 'Reason for cancelling',
+		reasonOther: 'Write your reason',
+		reasons: {
+			address: 'I want to change the delivery address',
+			items: 'I want to change the items or quantity',
+			mind: 'I changed my mind',
+			slow: 'It is taking too long',
+			other: 'Another reason'
+		},
+		requested: 'Cancellation request sent.',
+		requestPending: 'Waiting for cancel approval',
+		requestPendingText:
+			'The seller will approve or decline. The order is not shipped before they answer.',
+		requestReason: 'Your reason',
+		requestRejected: 'The seller declined to cancel',
+		requestAnswer: "Seller's reason",
+		refundText: 'The seller returns your payment.',
 		keep: 'Keep order',
 		cancelling: 'Cancelling…',
 		cancelled: 'Order cancelled.',

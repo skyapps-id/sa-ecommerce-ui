@@ -1266,6 +1266,26 @@ export const id = {
 		to: 'Sampai tanggal',
 		clearDates: 'Hapus tanggal',
 		needsRefund: 'Perlu refund',
+		cancelRequested: 'Minta batal',
+		cancelRequest: {
+			requestTitle: 'Pembeli meminta batal',
+			requestHelp: 'Setujui atau tolak dulu. Pesanan belum bisa dikirim sebelum dijawab.',
+			requestReason: 'Alasan pembeli',
+			approve: 'Setujui pembatalan',
+			reject: 'Tolak',
+			approveTitle: 'Setujui Pembatalan?',
+			approveText: 'Pesanan dibatalkan dan masuk daftar "Perlu refund". Uang dikembalikan manual.',
+			rejectTitle: 'Tolak Pembatalan?',
+			rejectText: 'Pesanan dilanjutkan dan pembeli tidak bisa meminta batal lagi.',
+			rejectReason: 'Alasan penolakan',
+			rejectReasonHelp: 'Dibaca pembeli di halaman pesanannya.',
+			rejectReasonPlaceholder: 'Mis. paket sudah dibungkus dan siap diambil kurir',
+			rejectReasonRequired: 'Isi alasan penolakan.',
+			rejectConfirm: 'Tolak pembatalan',
+			back: 'Kembali',
+			approved: 'Pesanan dibatalkan.',
+			rejected: 'Permintaan batal ditolak.'
+		},
 		none: 'Belum ada pesanan.',
 		noMatch: 'Tidak ada pesanan yang cocok.',
 		orderNo: 'No. pesanan',
@@ -1394,7 +1414,9 @@ export const id = {
 		actor: { system: 'Sistem', customer: 'Pembeli', admin: 'Admin' },
 		historyNote: {
 			refund: 'Ditandai perlu refund',
-			tracking: 'Resi diubah'
+			tracking: 'Resi diubah',
+			cancelAsked: 'Pembeli meminta batal',
+			cancelRejected: 'Permintaan batal ditolak'
 		}
 	},
 	purchasing: {

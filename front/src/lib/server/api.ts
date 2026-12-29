@@ -10,6 +10,27 @@ export function serverApi(fetch: typeof globalThis.fetch) {
 type CustomerEvent = Pick<RequestEvent, 'fetch' | 'locals' | 'getClientAddress'>;
 
 /**
+ * An API response as it comes, for a stream the typed client cannot read.
+ * It ends when the shopper's browser goes away (signal).
+ */
+export function customerStream(
+	event: CustomerEvent,
+	path: string,
+	init: { headers?: Record<string, string>; signal: AbortSignal }
+): Promise<Response> {
+	const token = event.locals.sessionToken;
+	return fetch(API_BASE_URL.replace(/\/+$/, '') + path, {
+		signal: init.signal,
+		headers: {
+			Accept: 'text/event-stream',
+			'X-Forwarded-For': clientAddress(event),
+			...(token ? { Authorization: `Bearer ${token}` } : {}),
+			...init.headers
+		}
+	});
+}
+
+/**
  * Client for sign-in and account calls: sends the session token, and the
  * shopper's address so the API's login limits count shoppers, not this server.
  */
