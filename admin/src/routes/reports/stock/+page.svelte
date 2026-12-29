@@ -1,0 +1,51 @@
+<script lang="ts">
+	import { createQuery } from '@tanstack/svelte-query';
+	import type { StockValueRow } from '@sa-ecommerce/api';
+	import ReportStat from '#lib/components/reports/ReportStat.svelte';
+	import ShareList from '#lib/components/reports/ShareList.svelte';
+	import { api, errorMessage } from '#lib/api.js';
+	import { formatRupiah } from '#lib/format.js';
+	import { formatQty } from '#lib/stock.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+
+	const mr = $derived(t().reports);
+	const ms = $derived(mr.stock);
+
+	const q = createQuery(() => ({
+		queryKey: ['reports', 'stock-value'],
+		queryFn: () => api.admin.reports.stockValue()
+	}));
+	const r = $derived(q.data);
+	const share = (rows: StockValueRow[] | undefined) =>
+		rows?.map((x) => ({
+			id: x.id,
+			label: x.parent ? `${x.parent} › ${x.name}` : x.name,
+			note: ms.variantsN(x.variants),
+			amount: x.value
+		}));
+</script>
+
+{#if q.isError}
+	<p role="alert" class="text-destructive">{errorMessage(q.error)}</p>
+{:else}
+	<div class="grid gap-3 sm:grid-cols-3">
+		<ReportStat label={ms.value} value={r && formatRupiah(r.total)} />
+		<ReportStat label={ms.variants} value={r && formatQty(r.variants, locale.current)} />
+		<ReportStat
+			label={ms.uncosted}
+			value={r && formatQty(r.uncosted, locale.current)}
+			tone={r && r.uncosted > 0 ? 'text-warning-text' : ''}
+		>
+			{ms.uncostedHelp}
+		</ReportStat>
+	</div>
+
+	{@render list('by-warehouse', ms.byWarehouse, share(r?.warehouses))}
+	{@render list('by-category', ms.byCategory, share(r?.categories))}
+{/if}
+
+{#snippet list(id: string, title: string, rows: ReturnType<typeof share>)}
+	<ShareList wide {id} {title} {rows} total={r?.total ?? '0'}>
+		{#snippet empty()}{ms.empty}{/snippet}
+	</ShareList>
+{/snippet}

@@ -54,5 +54,6 @@ it('turns a period into dates, across a year end', () => {
 	expect(periodRange('week', '2027-01-03')).toEqual({ from: '2026-12-28', to: '2027-01-03' });
 	expect(periodRange('month', '2026-12-29')).toEqual({ from: '2026-12-01', to: '2026-12-29' });
 	expect(periodRange('lastMonth', '2027-01-15')).toEqual({ from: '2026-12-01', to: '2026-12-31' });
+	expect(periodRange('year', '2026-12-29')).toEqual({ from: '2026-01-01', to: '2026-12-29' });
 	expect(periodRange('all', '2026-12-29')).toEqual({ from: '', to: '' });
 });

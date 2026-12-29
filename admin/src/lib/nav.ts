@@ -6,6 +6,7 @@ import BoxesIcon from '@lucide/svelte/icons/boxes';
 import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
 import WalletIcon from '@lucide/svelte/icons/wallet';
 import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
+import ChartIcon from '@lucide/svelte/icons/chart-column';
 import SettingsIcon from '@lucide/svelte/icons/settings';
 import type { Messages } from './i18n/index';
 
@@ -33,6 +34,9 @@ export interface NavGroup {
 
 /** Always visible, above the groups. */
 export const homeLink: NavLink = { href: '/', label: 'dashboard', icon: LayoutDashboardIcon };
+
+/** Always visible, above the settings. One page; it links to each report. */
+export const reportsLink: NavLink = { href: '/reports', label: 'reports', icon: ChartIcon };
 
 /** Always visible, at the foot of the sidebar. One page; its sections are tabs. */
 export const settingsLink: NavLink = { href: '/settings', label: 'settings', icon: SettingsIcon };

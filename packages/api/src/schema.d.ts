@@ -4668,6 +4668,212 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/reports/gateway-fees': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Payment gateway fees per method
+		 * @description Fees of the payouts received in the period; a payout with several methods shares its fee by amount.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description First date, yyyy-mm-dd (default: the 1st of this month) */
+					from?: string;
+					/** @description Last date, yyyy-mm-dd (default today); at most 366 days */
+					to?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['GatewayFeeReportResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: from, to */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/reports/payable-aging': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Supplier debt by age
+		 * @description Unpaid purchases today, by days overdue.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PayableAgingReportResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/reports/profit': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Profit and loss
+		 * @description Orders paid in the period (WIB) and not cancelled, their cost, other income and expenses, next to the period of the same length before (RFC 0014 §1).
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description First date, yyyy-mm-dd (default: the 1st of this month) */
+					from?: string;
+					/** @description Last date, yyyy-mm-dd (default today); at most 366 days */
+					to?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProfitReportResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: from, to */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/reports/purchases': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Purchases per supplier
+		 * @description Posted purchases and returns by document date.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description First date, yyyy-mm-dd (default: the 1st of this month) */
+					from?: string;
+					/** @description Last date, yyyy-mm-dd (default today); at most 366 days */
+					to?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurchaseReportResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: from, to */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/reports/sales': {
 		parameters: {
 			query?: never;
@@ -4709,6 +4915,47 @@ export interface paths {
 					};
 					content: {
 						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/reports/stock-value': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Stock value now
+		 * @description Stock on hand at cost, per warehouse and per category.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['StockValueReportResponse'];
+						};
 					};
 				};
 			};
@@ -9418,6 +9665,22 @@ export interface components {
 			current_password?: string;
 			new_password: string;
 		};
+		ChannelFeesResponse: {
+			/** @example QRIS (Doku) */
+			channel?: string;
+			channel_id?: string;
+			/** @example 10500 */
+			fee?: string;
+			/** @example 1500000 */
+			gross?: string;
+			/** @example 1489500 */
+			net?: string;
+			/**
+			 * @description Payments paid out in the period.
+			 * @example 12
+			 */
+			payments?: number;
+		};
 		CheckoutAddressRequest: {
 			address_line: string;
 			latitude?: number;
@@ -9537,6 +9800,20 @@ export interface components {
 			expires_at?: string;
 			token?: string;
 		};
+		DebtAgingResponse: {
+			/** @example 1000000 */
+			not_due?: string;
+			/** @example 0 */
+			over_90?: string;
+			/** @example 500000 */
+			to_30?: string;
+			/** @example 0 */
+			to_60?: string;
+			/** @example 0 */
+			to_90?: string;
+			/** @example 1500000 */
+			total?: string;
+		};
 		DocItemResponse: {
 			batch_code?: string;
 			expiry_date?: string;
@@ -9569,6 +9846,18 @@ export interface components {
 			/** @description Locked: bank reconciliation books here, so it stays on. */
 			locked?: boolean;
 			name?: string;
+		};
+		ExpenseTotalResponse: {
+			/** @example 250000 */
+			amount?: string;
+			category_id?: string;
+			/** @example Iklan & Promosi */
+			name?: string;
+			/**
+			 * @description SystemKey is empty for the admin's own categories.
+			 * @example ads
+			 */
+			system_key?: string;
 		};
 		FlashSaleItemRequest: {
 			/**
@@ -9659,6 +9948,17 @@ export interface components {
 			sku?: string;
 			variant_id?: string;
 			variant_label?: string;
+		};
+		GatewayFeeReportResponse: {
+			/** @description Channels are the most expensive first. */
+			channels?: components['schemas']['ChannelFeesResponse'][];
+			/** @example 10500 */
+			fee?: string;
+			/** @example 1500000 */
+			gross?: string;
+			/** @example 1489500 */
+			net?: string;
+			period?: components['schemas']['PeriodResponse'];
 		};
 		HasMorePaginationMeta: {
 			has_more?: boolean;
@@ -9916,6 +10216,11 @@ export interface components {
 		PayOrderResponse: {
 			redirect_url?: string;
 		};
+		PayableAgingReportResponse: {
+			/** @description Suppliers are the biggest debt first. */
+			suppliers?: components['schemas']['SupplierDebtResponse'][];
+			total?: components['schemas']['DebtAgingResponse'];
+		};
 		PayableResponse: {
 			debt?: string;
 			due_soon?: string;
@@ -9980,6 +10285,12 @@ export interface components {
 			redirect_url?: string;
 			/** @enum {string} */
 			status?: 'pending' | 'paid' | 'failed' | 'expired';
+		};
+		PeriodResponse: {
+			/** @example 2026-12-01 */
+			from?: string;
+			/** @example 2026-12-29 */
+			to?: string;
 		};
 		PickupResponse: {
 			address?: string;
@@ -10200,6 +10511,70 @@ export interface components {
 			/** @description Phone is optional; empty removes it. */
 			phone?: string;
 		};
+		ProfitFiguresResponse: {
+			/**
+			 * @description CashDifference is negative when cash counts came up short.
+			 * @example 0
+			 */
+			cash_difference?: string;
+			/** @example 900000 */
+			cogs?: string;
+			/** @example 0 */
+			discount?: string;
+			/** @description ExpenseCategories are the biggest first. */
+			expense_categories?: components['schemas']['ExpenseTotalResponse'][];
+			/** @example 250000 */
+			expenses?: string;
+			/**
+			 * @description Goods is before order discounts and without shipping.
+			 * @example 1500000
+			 */
+			goods?: string;
+			/** @example 600000 */
+			gross_profit?: string;
+			/** @example 425000 */
+			net_profit?: string;
+			/** @example 1500000 */
+			net_sales?: string;
+			/** @example 12 */
+			orders?: number;
+			/** @example 0 */
+			other_income?: string;
+			/**
+			 * @description OutputTax is the VAT inside the prices; 0 unless the store is PKP.
+			 * @example 0
+			 */
+			output_tax?: string;
+			/**
+			 * @description ReturnDifference is what suppliers gave back for returned goods less their cost.
+			 * @example 0
+			 */
+			return_difference?: string;
+			/**
+			 * @description Shipping is what shoppers paid for delivery.
+			 * @example 90000
+			 */
+			shipping?: string;
+			/**
+			 * @description StockDifference is negative for stock lost, damaged or expired.
+			 * @example -15000
+			 */
+			stock_difference?: string;
+			/**
+			 * @description UncostedOrders have an item without a cost: cogs is too low.
+			 * @example 0
+			 */
+			uncosted_orders?: number;
+		};
+		ProfitReportResponse: {
+			now?: components['schemas']['ProfitFiguresResponse'];
+			period?: components['schemas']['PeriodResponse'];
+			previous?: components['schemas']['ProfitFiguresResponse'];
+			/** @description Previous is the period of the same length just before. */
+			previous_period?: components['schemas']['PeriodResponse'];
+			/** @description TaxEnabled: the store is PKP, so output_tax is taken out. */
+			tax_enabled?: boolean;
+		};
 		PublicBannerListResponse: {
 			list?: components['schemas']['PublicBannerResponse'][];
 		};
@@ -10414,6 +10789,36 @@ export interface components {
 			number?: string;
 			payment_id?: string;
 			status?: string;
+		};
+		PurchaseReportResponse: {
+			/** @example 600000 */
+			cash?: string;
+			/** @example 5000000 */
+			credit?: string;
+			/** @example 0 */
+			discount?: string;
+			/** @example 9 */
+			invoices?: number;
+			more_suppliers?: boolean;
+			period?: components['schemas']['PeriodResponse'];
+			/**
+			 * @description Returns is the value of goods sent back in the period.
+			 * @example 100000
+			 */
+			returns?: string;
+			/** @example 50000 */
+			shipping?: string;
+			/** @example 5000000 */
+			subtotal?: string;
+			/** @description Suppliers are the biggest first, at most 100. */
+			suppliers?: components['schemas']['SupplierPurchasesResponse'][];
+			/**
+			 * @description Tax is the VAT on the invoices, inside total.
+			 * @example 550000
+			 */
+			tax?: string;
+			/** @example 5600000 */
+			total?: string;
 		};
 		PurchaseRequest: {
 			/** @example 2026-12-29 */
@@ -10918,6 +11323,36 @@ export interface components {
 			/** @description VariantLabel joins option values, e.g. "M / Merah"; empty for a single variant. */
 			variant_label?: string;
 		};
+		StockValueReportResponse: {
+			categories?: components['schemas']['StockValueRowResponse'][];
+			/** @example 1250000 */
+			total?: string;
+			/**
+			 * @description Uncosted variants have stock but no cost, so they count as 0.
+			 * @example 3
+			 */
+			uncosted?: number;
+			/** @example 34 */
+			variants?: number;
+			warehouses?: components['schemas']['StockValueRowResponse'][];
+		};
+		StockValueRowResponse: {
+			id?: string;
+			/** @example Gudang Utama */
+			name?: string;
+			/**
+			 * @description Parent is the parent category; empty for warehouses and top categories.
+			 * @example
+			 */
+			parent?: string;
+			/** @example 1250000 */
+			value?: string;
+			/**
+			 * @description Variants with stock on hand.
+			 * @example 34
+			 */
+			variants?: number;
+		};
 		StoreCourierRequest: {
 			enabled?: boolean;
 			max_weight_gram?: number;
@@ -11009,6 +11444,14 @@ export interface components {
 		SuccessResponse: {
 			data?: unknown;
 		};
+		SupplierDebtResponse: {
+			debt?: components['schemas']['DebtAgingResponse'];
+			/** @example 2 */
+			invoices?: number;
+			/** @example PT Sumber Makmur */
+			supplier?: string;
+			supplier_id?: string;
+		};
 		SupplierListResponse: {
 			list?: components['schemas']['SupplierResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
@@ -11057,6 +11500,18 @@ export interface components {
 			supplier_id?: string;
 			void_reason?: string;
 			voided_at?: string;
+		};
+		SupplierPurchasesResponse: {
+			/** @example 4 */
+			invoices?: number;
+			/** @example 100000 */
+			returns?: string;
+			/** @example PT Sumber Makmur */
+			supplier?: string;
+			/** @description SupplierID and Supplier are empty for purchases without a supplier. */
+			supplier_id?: string;
+			/** @example 2400000 */
+			total?: string;
 		};
 		SupplierRequest: {
 			address?: string;

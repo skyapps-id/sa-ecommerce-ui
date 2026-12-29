@@ -41,7 +41,7 @@ export function byDate(items: ClearingItem[]): { date: string; items: ClearingIt
 /** "doku" -> "Doku". */
 export const providerName = (p: string) => p.charAt(0).toUpperCase() + p.slice(1);
 
-export type Period = 'all' | 'today' | 'week' | 'month' | 'lastMonth';
+export type Period = 'all' | 'today' | 'week' | 'month' | 'lastMonth' | 'year';
 
 /** First and last business date of a period; "" leaves that side open. */
 export function periodRange(period: Period, today: string): { from: string; to: string } {
@@ -55,6 +55,8 @@ export function periodRange(period: Period, today: string): { from: string; to: 
 			return { from: iso(m - 1, d - 6), to: today };
 		case 'month':
 			return { from: iso(m - 1, 1), to: today };
+		case 'year':
+			return { from: `${y}-01-01`, to: today };
 		case 'lastMonth':
 			return { from: iso(m - 2, 1), to: iso(m - 1, 0) };
 		default:

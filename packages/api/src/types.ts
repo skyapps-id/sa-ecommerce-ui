@@ -809,6 +809,40 @@ export type SalesReport = Omit<
 	top_products: TopProduct[];
 };
 
+// Reports by period (server RFC 0014)
+export type ReportPeriod = Strict<Schemas['PeriodResponse']>;
+export type ExpenseTotal = Strict<Schemas['ExpenseTotalResponse']>;
+export type ProfitFigures = Omit<Strict<Schemas['ProfitFiguresResponse']>, 'expense_categories'> & {
+	expense_categories: ExpenseTotal[];
+};
+export type ProfitReport = {
+	period: ReportPeriod;
+	now: ProfitFigures;
+	previous_period: ReportPeriod;
+	previous: ProfitFigures;
+	tax_enabled: boolean;
+};
+export type StockValueRow = Strict<Schemas['StockValueRowResponse']>;
+export type StockValueReport = Omit<
+	Strict<Schemas['StockValueReportResponse']>,
+	'warehouses' | 'categories'
+> & { warehouses: StockValueRow[]; categories: StockValueRow[] };
+export type SupplierPurchases = Strict<Schemas['SupplierPurchasesResponse']>;
+export type PurchaseReport = Omit<
+	Strict<Schemas['PurchaseReportResponse']>,
+	'period' | 'suppliers'
+> & { period: ReportPeriod; suppliers: SupplierPurchases[] };
+export type DebtAging = Strict<Schemas['DebtAgingResponse']>;
+export type SupplierDebt = Omit<Strict<Schemas['SupplierDebtResponse']>, 'debt'> & {
+	debt: DebtAging;
+};
+export type PayableAgingReport = { total: DebtAging; suppliers: SupplierDebt[] };
+export type ChannelFees = Strict<Schemas['ChannelFeesResponse']>;
+export type GatewayFeeReport = Omit<
+	Strict<Schemas['GatewayFeeReportResponse']>,
+	'period' | 'channels'
+> & { period: ReportPeriod; channels: ChannelFees[] };
+
 // Store identity & SEO (server RFC 0013). Empty strings mean "not set".
 
 export type StoreProfile = Omit<Strict<Schemas['StoreProfileBody']>, 'translations'> & {

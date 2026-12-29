@@ -1,0 +1,24 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import { REPORTS } from '#lib/reports.js';
+	import { t } from '#lib/i18n/locale.svelte.js';
+	import type { LayoutProps } from './$types';
+
+	let { children }: LayoutProps = $props();
+
+	const mr = $derived(t().reports);
+	const current = $derived(REPORTS.find((k) => page.url.pathname === `/reports/${k}`));
+</script>
+
+{#if current}
+	<PageHeader
+		title={mr[current].title}
+		description={mr[current].description}
+		back={{ href: '/reports', label: mr.back }}
+	/>
+{:else}
+	<PageHeader title={mr.title} description={mr.description} />
+{/if}
+
+{@render children()}

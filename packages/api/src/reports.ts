@@ -1,10 +1,30 @@
 import type { Request } from './client';
-import type { SalesReport, SalesReportDays } from './types';
+import type {
+	GatewayFeeReport,
+	PayableAgingReport,
+	ProfitReport,
+	PurchaseReport,
+	ReportPeriod,
+	SalesReport,
+	SalesReportDays,
+	StockValueReport
+} from './types';
 
 export function adminReportsApi(request: Request) {
 	return {
 		/** Sales over the last days, today included (WIB). */
 		sales: (days: SalesReportDays = 7) =>
-			request<SalesReport>('/v1/admin/reports/sales', { query: { days } })
+			request<SalesReport>('/v1/admin/reports/sales', { query: { days } }),
+		// Server RFC 0014. Periods are business dates (WIB), both included, at most 366 days.
+		profit: (query: ReportPeriod) =>
+			request<ProfitReport>('/v1/admin/reports/profit', { query: { ...query } }),
+		purchases: (query: ReportPeriod) =>
+			request<PurchaseReport>('/v1/admin/reports/purchases', { query: { ...query } }),
+		gatewayFees: (query: ReportPeriod) =>
+			request<GatewayFeeReport>('/v1/admin/reports/gateway-fees', { query: { ...query } }),
+		/** As of now. */
+		stockValue: () => request<StockValueReport>('/v1/admin/reports/stock-value'),
+		/** As of today. */
+		payableAging: () => request<PayableAgingReport>('/v1/admin/reports/payable-aging')
 	};
 }

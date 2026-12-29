@@ -7,6 +7,7 @@
 		homeLink,
 		isActive,
 		navGroups,
+		reportsLink,
 		settingsLink,
 		type NavLink
 	} from '#lib/nav.js';
@@ -117,7 +118,8 @@
 			</div>
 		{/each}
 	</div>
-	<div class="shrink-0 border-t border-sidebar-border p-3">
+	<div class="shrink-0 space-y-1 border-t border-sidebar-border p-3">
+		{@render topLink(reportsLink)}
 		{@render topLink(settingsLink)}
 	</div>
 </nav>
