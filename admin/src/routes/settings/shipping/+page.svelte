@@ -86,6 +86,8 @@
 
 	/** Field keys of zone i, as the server names them. */
 	const zone = (i: number) => `store_courier.zones[${i}]`;
+	/** Columns of the zones table on wide screens: #, area, fee, ETD, remove. */
+	const zoneCols = 'xl:grid-cols-[1.75rem_minmax(0,1fr)_9rem_9rem_2.25rem]';
 
 	// Compared as the server would receive it, so row keys don't count.
 	const savedInput = $derived(
@@ -310,77 +312,97 @@
 							{ms.noZones}
 						</p>
 					{:else}
-						<ol class="mt-4 space-y-3">
-							{#each form.store.zones as z, i (z.key)}
-								<li class="rounded-lg border bg-muted/30 p-3 sm:p-4">
-									<div class="mb-3 flex items-center justify-between gap-2">
+						<!-- Wide screens: one table, the labels in its header. Narrow: a card per area. -->
+						<div class="mt-4 overflow-hidden rounded-lg border">
+							<div
+								class="hidden gap-3 border-b bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground xl:grid {zoneCols}"
+								aria-hidden="true"
+							>
+								<span class="text-center">#</span>
+								<span>{ms.zoneArea}</span>
+								<span>{ms.zonePrice}</span>
+								<span>{ms.zoneEtd}</span>
+							</div>
+							<ol class="divide-y">
+								{#each form.store.zones as z, i (z.key)}
+									<li
+										class="grid grid-cols-[1.75rem_minmax(0,1fr)_2.25rem] items-center gap-3 p-4 xl:items-start {zoneCols}"
+									>
 										<span
-											class="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+											class="col-start-1 row-start-1 grid size-7 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary tabular-nums xl:mt-1.5"
 										>
-											<span
-												class="grid size-6 place-items-center rounded-full bg-primary/10 text-primary tabular-nums"
-											>
-												{i + 1}
-											</span>
+											{i + 1}
+										</span>
+										<span class="col-start-2 row-start-1 text-sm font-medium xl:hidden">
 											{ms.zoneArea}
+											{i + 1}
 										</span>
 										<Button
 											type="button"
 											variant="ghost"
 											size="icon"
-											class="-my-1 size-8 text-muted-foreground hover:text-destructive"
+											class="col-start-3 row-start-1 size-9 justify-self-end text-muted-foreground hover:text-destructive xl:col-start-5 xl:mt-0.5"
 											aria-label={ms.removeZone(i + 1)}
 											onclick={() => form?.store.zones.splice(i, 1)}
 										>
 											<Trash2Icon aria-hidden="true" />
 										</Button>
-									</div>
-									<RegionSelect
-										id="zone-{z.key}"
-										bind:value={z.region_code}
-										invalid={!!err(`${zone(i)}.region_code`)}
-									/>
-									{@render fieldError(`zone-${z.key}-region`, `${zone(i)}.region_code`)}
-									<div class="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
-										<div class="space-y-1.5">
-											<Label for="zone-{z.key}-price" class="text-xs text-muted-foreground">
-												{ms.zonePrice}
-											</Label>
-											<div class="relative">
-												<span
-													class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground"
-													aria-hidden="true"
+										<div class="col-span-3 xl:col-span-1 xl:col-start-2 xl:row-start-1">
+											<RegionSelect
+												id="zone-{z.key}"
+												class="xl:grid-cols-2"
+												bind:value={z.region_code}
+												invalid={!!err(`${zone(i)}.region_code`)}
+											/>
+											{@render fieldError(`zone-${z.key}-region`, `${zone(i)}.region_code`)}
+										</div>
+										<div class="col-span-3 grid grid-cols-2 gap-2 xl:contents">
+											<div class="space-y-1.5 xl:col-start-3 xl:row-start-1">
+												<Label
+													for="zone-{z.key}-price"
+													class="text-xs text-muted-foreground xl:sr-only"
 												>
-													Rp
-												</span>
+													{ms.zonePrice}
+												</Label>
+												<div class="relative">
+													<span
+														class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground"
+														aria-hidden="true"
+													>
+														Rp
+													</span>
+													<Input
+														id="zone-{z.key}-price"
+														bind:value={z.price}
+														inputmode="numeric"
+														placeholder="0"
+														class="pl-9 tabular-nums"
+														aria-invalid={!!err(`${zone(i)}.price`)}
+													/>
+												</div>
+												{@render fieldError(`zone-${z.key}-price`, `${zone(i)}.price`)}
+											</div>
+											<div class="space-y-1.5 xl:col-start-4 xl:row-start-1">
+												<Label
+													for="zone-{z.key}-etd"
+													class="text-xs text-muted-foreground xl:sr-only"
+												>
+													{ms.zoneEtd}
+												</Label>
 												<Input
-													id="zone-{z.key}-price"
-													bind:value={z.price}
-													inputmode="numeric"
-													placeholder="0"
-													class="pl-9 tabular-nums"
-													aria-invalid={!!err(`${zone(i)}.price`)}
+													id="zone-{z.key}-etd"
+													bind:value={z.etd}
+													maxlength={30}
+													placeholder={ms.zoneEtdPlaceholder}
+													aria-invalid={!!err(`${zone(i)}.etd`)}
 												/>
+												{@render fieldError(`zone-${z.key}-etd`, `${zone(i)}.etd`)}
 											</div>
 										</div>
-										<div class="space-y-1.5">
-											<Label for="zone-{z.key}-etd" class="text-xs text-muted-foreground">
-												{ms.zoneEtd}
-											</Label>
-											<Input
-												id="zone-{z.key}-etd"
-												bind:value={z.etd}
-												maxlength={30}
-												placeholder={ms.zoneEtdPlaceholder}
-												aria-invalid={!!err(`${zone(i)}.etd`)}
-											/>
-										</div>
-									</div>
-									{@render fieldError(`zone-${z.key}-price`, `${zone(i)}.price`)}
-									{@render fieldError(`zone-${z.key}-etd`, `${zone(i)}.etd`)}
-								</li>
-							{/each}
-						</ol>
+									</li>
+								{/each}
+							</ol>
+						</div>
 					{/if}
 				</div>
 			</div>

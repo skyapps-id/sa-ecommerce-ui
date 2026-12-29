@@ -39,6 +39,8 @@
 		onvillage?: (village: Region) => void;
 		/** Out: the chosen city's centre as [lat, lng], e.g. to aim a map. */
 		center?: [number, number] | null;
+		/** Extra classes for the grid, e.g. to change its columns. */
+		class?: string;
 	}
 
 	let {
@@ -48,7 +50,8 @@
 		invalid,
 		describedby,
 		onvillage,
-		center = $bindable(null)
+		center = $bindable(null),
+		class: klass
 	}: Props = $props();
 
 	const m = $derived(t().shipping);
@@ -95,27 +98,31 @@
 	}
 </script>
 
-<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4" role="group" aria-describedby={describedby}>
+<!-- Every level keeps its slot, disabled until its parent is chosen, so rows line up. -->
+<div
+	class={cn('grid gap-2 sm:grid-cols-2 xl:grid-cols-4', klass)}
+	role="group"
+	aria-describedby={describedby}
+>
 	{#each lists as list, i (i)}
-		{#if i === 0 || list}
-			<select
-				id={i === 0 ? id : `${id}-${i}`}
-				aria-label={m.choose(m.levels[i])}
-				aria-invalid={invalid ? true : undefined}
-				value={codes[i] ?? ''}
-				onchange={(e) => choose(i, e.currentTarget.value)}
-				class={cn(
-					'h-10 w-full min-w-0 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30',
-					!codes[i] && 'text-muted-foreground'
-				)}
-			>
-				<option value="">
-					{i === 0 || village ? m.choose(m.levels[i]) : m.any(m.levels[i])}
-				</option>
-				{#each list ?? [] as r (r.code)}
-					<option value={r.code}>{r.name}</option>
-				{/each}
-			</select>
-		{/if}
+		<select
+			id={i === 0 ? id : `${id}-${i}`}
+			aria-label={m.choose(m.levels[i])}
+			aria-invalid={invalid ? true : undefined}
+			disabled={i > 0 && !list}
+			value={codes[i] ?? ''}
+			onchange={(e) => choose(i, e.currentTarget.value)}
+			class={cn(
+				'h-10 w-full min-w-0 truncate rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive dark:bg-input/30',
+				!codes[i] && 'text-muted-foreground'
+			)}
+		>
+			<option value="">
+				{i === 0 || village ? m.choose(m.levels[i]) : m.any(m.levels[i])}
+			</option>
+			{#each list ?? [] as r (r.code)}
+				<option value={r.code}>{r.name}</option>
+			{/each}
+		</select>
 	{/each}
 </div>
