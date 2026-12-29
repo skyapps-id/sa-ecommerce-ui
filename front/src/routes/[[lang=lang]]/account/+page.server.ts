@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { localizePath, localeFromParam } from '#lib/i18n/index.js';
-import { failureOf, secret, text } from '#lib/forms.js';
+import { failureOf, text } from '#lib/forms.js';
 import { customerApi } from '#lib/server/api.js';
 import { forgetCartCount } from '#lib/server/cart.js';
 import { clearSession } from '#lib/server/session.js';
@@ -22,22 +22,9 @@ export const actions: Actions = {
 		try {
 			await customerApi(event).account.update(values);
 		} catch (e) {
-			return fail(400, { form: 'profile' as const, values, ...failureOf(e) });
+			return fail(400, { values, ...failureOf(e) });
 		}
-		return { form: 'profile' as const, saved: true };
-	},
-
-	password: async (event) => {
-		const data = await event.request.formData();
-		try {
-			await customerApi(event).account.changePassword({
-				current_password: secret(data, 'current_password'),
-				new_password: secret(data, 'new_password')
-			});
-		} catch (e) {
-			return fail(400, { form: 'password' as const, ...failureOf(e) });
-		}
-		return { form: 'password' as const, saved: true };
+		return { saved: true };
 	},
 
 	logout: async (event) => {
