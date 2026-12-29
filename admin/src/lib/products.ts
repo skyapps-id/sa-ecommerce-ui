@@ -25,6 +25,8 @@ export interface VariantRow {
 	id?: string;
 	options: Record<string, string>;
 	sku: string;
+	/** Manufacturer's barcode; optional. */
+	barcode: string;
 	price: string;
 	compareAtPrice: string;
 	weightGram: string;
@@ -142,6 +144,7 @@ export function syncVariants(
 		return {
 			options: combo,
 			sku: suggestSku(skuBase, combo, names),
+			barcode: '',
 			price: template?.price ?? '',
 			compareAtPrice: '',
 			weightGram: template?.weightGram ?? '',
@@ -167,6 +170,7 @@ export function emptyForm(): ProductForm {
 			{
 				options: {},
 				sku: '',
+				barcode: '',
 				price: '',
 				compareAtPrice: '',
 				weightGram: '',
@@ -203,6 +207,7 @@ export function formFromProduct(p: Product): ProductForm {
 			id: v.id,
 			options: { ...v.options },
 			sku: v.sku,
+			barcode: v.barcode,
 			price: v.price,
 			compareAtPrice: v.compare_at_price ?? '',
 			weightGram: String(v.weight_gram),
@@ -251,6 +256,7 @@ export function toProductInput(f: ProductForm): ProductInput {
 		variants: f.variants.map((v) => ({
 			id: v.id,
 			sku: v.sku.trim(),
+			barcode: v.barcode.trim(),
 			options: v.options,
 			price: parseRupiahInput(v.price),
 			compare_at_price: v.compareAtPrice.trim() ? parseRupiahInput(v.compareAtPrice) : null,
@@ -287,7 +293,10 @@ export interface StockTarget {
  */
 export function fieldText(key: string, reason: string, m: Messages['fields']): string {
 	const field = key.replace(/^.*\./, '').replace(/\[\d+\]$/, '');
-	if (reason === 'taken') return field === 'sku' ? m.skuTaken : m.productTaken;
+	if (reason === 'taken') {
+		if (field === 'barcode') return m.barcodeTaken;
+		return field === 'sku' ? m.skuTaken : m.productTaken;
+	}
 	const text = m[field as keyof Messages['fields']];
 	return text ?? m.fallback;
 }

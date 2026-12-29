@@ -26,7 +26,14 @@
 		nativeSelect,
 		todayJakarta
 	} from '#lib/stock.js';
-	import { lineFrom, newLine, toLineInput, unitsOf, type DocLine } from '#lib/stockdocs.js';
+	import {
+		bumpLine,
+		lineFrom,
+		newLine,
+		toLineInput,
+		unitsOf,
+		type DocLine
+	} from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
 	type Doc = StockAdjustment | StockTransfer;
@@ -108,9 +115,12 @@
 		).then((ls) => (lines = ls));
 	});
 
-	async function add(row: StockRow) {
+	async function add(row: StockRow, scanned = false) {
 		const p = await productOf(row.product_id);
-		lines.push(newLine(row, unitsOf(p, row.variant_id, row.unit_code)));
+		if (scanned && bumpLine(lines, row.variant_id)) return;
+		const line = newLine(row, unitsOf(p, row.variant_id, row.unit_code));
+		if (scanned) line.qty = '1';
+		lines.push(line);
 	}
 
 	function localErrors(e: unknown): Record<string, string> {

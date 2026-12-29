@@ -45,7 +45,7 @@
 		nativeSelect,
 		todayJakarta
 	} from '#lib/stock.js';
-	import { unitsOf } from '#lib/stockdocs.js';
+	import { bumpLine, unitsOf } from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
 
@@ -162,14 +162,16 @@
 		).then((ls) => (f.lines = ls));
 	});
 
-	async function add(row: StockRow) {
+	async function add(row: StockRow, scanned = false) {
 		const p = await productOf(row.product_id);
+		if (scanned && bumpLine(f.lines, row.variant_id)) return;
 		const v = p?.variants.find((x) => x.id === row.variant_id);
 		const line = newPurchaseLine(
 			row,
 			unitsOf(p, row.variant_id, row.unit_code),
 			v?.last_purchase_cost ?? null
 		);
+		if (scanned) line.qty = '1';
 		f.lines.push(line);
 	}
 
@@ -341,7 +343,6 @@
 							? mp.calculating
 							: ''
 	);
-	const grandTotal = $derived(preview ? preview.total_amount : String(estimate));
 	const today = todayJakarta();
 </script>
 
@@ -604,12 +605,6 @@
 		<div
 			class="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:-mx-8 lg:px-8"
 		>
-			<div class="min-w-0">
-				<p class="text-xs text-muted-foreground">
-					{mp.total}{preview ? '' : ` (${mp.estimate})`} · {mp.linesN(f.lines.length)}
-				</p>
-				<p class="text-xl font-semibold tabular-nums">{formatRupiah(grandTotal)}</p>
-			</div>
 			<div class="ml-auto flex flex-wrap items-center gap-2">
 				{#if id}
 					<Button variant="ghost" disabled={busy} onclick={() => (cancelOpen = true)}>

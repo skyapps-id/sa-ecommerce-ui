@@ -68,6 +68,23 @@ export function unitsOf(
 	];
 }
 
+/**
+ * Counts one more of a scanned item on the line that already holds it in its
+ * base unit, which is what a barcode stands for. False when there is none, or
+ * its quantity is not a number.
+ */
+export function bumpLine(
+	lines: { variantId: string; units: UnitChoice[]; unitId: string; qty: string }[],
+	variantId: string
+): boolean {
+	const line = lines.find((l) => l.variantId === variantId && l.unitId === (l.units[0]?.id ?? ''));
+	if (!line) return false;
+	const qty = line.qty.trim() ? decimalInput(line.qty) : '0';
+	if (!qty) return false;
+	line.qty = String(Number(qty) + 1);
+	return true;
+}
+
 export function newLine(
 	row: StockRow,
 	units: UnitChoice[],

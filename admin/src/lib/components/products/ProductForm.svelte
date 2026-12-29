@@ -176,6 +176,12 @@
 
 	const err = (key: string) => errors[key];
 	const variantErr = (i: number, field: string) => errors[`variants[${i}].${field}`];
+	/** A scanner ends with Enter: go to the next variant instead of saving the form. */
+	function barcodeKey(e: KeyboardEvent, i: number) {
+		if (e.key !== 'Enter') return;
+		e.preventDefault();
+		document.querySelector<HTMLInputElement>(`[data-barcode="${i + 1}"]`)?.focus();
+	}
 	const statuses: ProductStatus[] = ['draft', 'active', 'archived'];
 </script>
 
@@ -400,11 +406,12 @@
 				{#if err('variants')}<p class="text-xs text-destructive">{err('variants')}</p>{/if}
 
 				<div class="relative overflow-x-auto rounded-lg border">
-					<table class="w-full min-w-[60rem] text-sm">
+					<table class="w-full min-w-[70rem] text-sm">
 						<thead class="bg-muted/50 text-left text-xs text-muted-foreground">
 							<tr>
 								{#if hasOptions}<th class="px-3 py-2 font-medium">{mf.variant}</th>{/if}
 								<th class="px-3 py-2 font-medium">{mf.sku}</th>
+								<th class="px-3 py-2 font-medium">{mf.barcode}</th>
 								<th class="px-3 py-2 font-medium">{mf.priceRp}</th>
 								<th class="px-3 py-2 font-medium">{mf.compareAt}</th>
 								<th class="px-3 py-2 font-medium">{mf.weightG}</th>
@@ -439,6 +446,22 @@
 										/>
 										{#if variantErr(i, 'sku')}
 											<p class="mt-1 text-xs text-destructive">{variantErr(i, 'sku')}</p>
+										{/if}
+									</td>
+									<td class="px-3 py-2">
+										<Input
+											bind:value={v.barcode}
+											inputmode="numeric"
+											maxlength={14}
+											placeholder="-"
+											class="h-10 min-w-36 font-mono text-xs"
+											data-barcode={i}
+											aria-label={mf.barcodeOf(rowLabel(v.options))}
+											aria-invalid={!!variantErr(i, 'barcode')}
+											onkeydown={(e) => barcodeKey(e, i)}
+										/>
+										{#if variantErr(i, 'barcode')}
+											<p class="mt-1 text-xs text-destructive">{variantErr(i, 'barcode')}</p>
 										{/if}
 									</td>
 									<td class="px-3 py-2">

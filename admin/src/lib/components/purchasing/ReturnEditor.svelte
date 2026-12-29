@@ -37,7 +37,7 @@
 		stockName,
 		todayJakarta
 	} from '#lib/stock.js';
-	import { unitsOf } from '#lib/stockdocs.js';
+	import { bumpLine, unitsOf } from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
 
@@ -161,9 +161,12 @@
 		).then((ls) => (lines = ls));
 	});
 
-	async function add(row: StockRow) {
+	async function add(row: StockRow, scanned = false) {
 		const p = await productOf(row.product_id);
-		lines.push(newReturnLine(row, unitsOf(p, row.variant_id, row.unit_code)));
+		if (scanned && bumpLine(lines, row.variant_id)) return;
+		const line = newReturnLine(row, unitsOf(p, row.variant_id, row.unit_code));
+		if (scanned) line.qty = '1';
+		lines.push(line);
 	}
 
 	async function addFromPurchase(l: PurchaseLine) {

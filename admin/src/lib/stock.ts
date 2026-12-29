@@ -108,5 +108,10 @@ export function decimalInput(s: string): string {
 	return /^\d+(\.\d+)?$/.test(v) ? v : '';
 }
 
+/** Product barcode format (EAN-8, UPC-A, EAN-13, ITF-14), as the server's pkg/barcode. */
+export function isBarcode(s: string): boolean {
+	return /^(\d{8}|\d{12,14})$/.test(s);
+}
+
 export const nativeSelect =
 	'h-10 rounded-md border border-input bg-transparent pr-8 pl-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 dark:bg-input/30';

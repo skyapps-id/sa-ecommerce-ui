@@ -5,6 +5,7 @@ import {
 	formatCost,
 	formatQty,
 	formatSigned,
+	isBarcode,
 	stockLevel,
 	stockName,
 	todayJakarta
@@ -50,5 +51,14 @@ describe('stock helpers', () => {
 
 	it('takes the business day in Jakarta', () => {
 		expect(todayJakarta(new Date('2026-12-28T18:00:00Z'))).toBe('2026-12-29');
+	});
+});
+
+describe('isBarcode', () => {
+	it('takes 8, 12, 13 or 14 digits only', () => {
+		for (const s of ['12345670', '036000291452', '8991234567890', '18991234567897'])
+			expect(isBarcode(s)).toBe(true);
+		for (const s of ['', '1234567', '123456789', 'PRH-019-1', '89912345678AB'])
+			expect(isBarcode(s)).toBe(false);
 	});
 });

@@ -3554,7 +3554,7 @@ export interface paths {
 		get: {
 			parameters: {
 				query?: {
-					/** @description Product name or SKU */
+					/** @description Product name or SKU; 8, 12, 13 or 14 digits match a barcode exactly */
 					search?: string;
 					/** @description One warehouse; empty sums all */
 					warehouse_id?: string;
@@ -8330,6 +8330,11 @@ export interface components {
 		};
 		ProductVariantRequest: {
 			/**
+			 * @description Barcode is the manufacturer's code, 8, 12, 13 or 14 digits; empty without one.
+			 * @example 8991234567890
+			 */
+			barcode?: string;
+			/**
 			 * @description CompareAtPrice is the struck-through price; null or greater than price.
 			 * @example 99000
 			 */
@@ -8366,6 +8371,8 @@ export interface components {
 		};
 		ProductVariantResponse: {
 			available?: number;
+			/** @description Barcode is empty without one. */
+			barcode?: string;
 			/** @example 99000 */
 			compare_at_price?: string;
 			id?: string;
@@ -9013,6 +9020,8 @@ export interface components {
 			 * @example 45000
 			 */
 			avg_cost?: string;
+			/** @description Barcode is empty without one. */
+			barcode?: string;
 			/** @enum {string} */
 			cost_method?: 'average' | 'fifo';
 			image_url?: string;

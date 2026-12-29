@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StockRow } from '@sa-ecommerce/api';
-import { docHref, newLine, toLineInput } from './stockdocs';
+import { bumpLine, docHref, newLine, toLineInput } from './stockdocs';
 
 const row = {
 	variant_id: 'v1',
@@ -59,5 +59,30 @@ describe('stock document lines', () => {
 			qty: '1.5',
 			batch_id: 'b1'
 		});
+	});
+});
+
+describe('bumpLine', () => {
+	const units = [
+		{ id: 'pcs', code: 'PCS', factor: '1' },
+		{ id: 'dus', code: 'DUS', factor: '12' }
+	];
+	it('adds one to the line in the base unit', () => {
+		const lines = [
+			{ variantId: 'a', units, unitId: 'dus', qty: '2' },
+			{ variantId: 'a', units, unitId: 'pcs', qty: '' }
+		];
+		expect(bumpLine(lines, 'a')).toBe(true);
+		expect(bumpLine(lines, 'a')).toBe(true);
+		expect(lines.map((l) => l.qty)).toEqual(['2', '2']);
+	});
+	it('leaves other lines alone', () => {
+		const lines = [
+			{ variantId: 'a', units, unitId: 'dus', qty: '2' },
+			{ variantId: 'b', units, unitId: 'pcs', qty: 'x' }
+		];
+		expect(bumpLine(lines, 'a')).toBe(false);
+		expect(bumpLine(lines, 'b')).toBe(false);
+		expect(lines.map((l) => l.qty)).toEqual(['2', 'x']);
 	});
 });

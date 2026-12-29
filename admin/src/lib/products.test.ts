@@ -20,6 +20,7 @@ const enFields = messages('en').fields;
 const row = (options: Record<string, string>, extra: Partial<VariantRow> = {}): VariantRow => ({
 	options,
 	sku: 'X',
+	barcode: '',
 	price: '75000',
 	compareAtPrice: '',
 	weightGram: '200',
@@ -229,5 +230,13 @@ describe('fieldText', () => {
 			'Already used by another product.'
 		);
 		expect(fieldText('translations.en.option_names[0]', 'x', enFields)).toBe(enFields.option_names);
+	});
+});
+
+describe('barcode', () => {
+	it('is trimmed for the server and reports a conflict', () => {
+		const f = { ...emptyForm(), variants: [row({}, { barcode: ' 8991234567890 ' })] };
+		expect(toProductInput(f).variants[0].barcode).toBe('8991234567890');
+		expect(fieldText('variants[0].barcode', 'taken', idFields)).toBe(idFields.barcodeTaken);
 	});
 });
