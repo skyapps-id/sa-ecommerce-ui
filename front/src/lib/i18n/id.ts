@@ -293,6 +293,8 @@ export const id = {
 		description: 'Deskripsi',
 		images: 'Gambar produk',
 		specs: 'Spesifikasi',
+		specsAll: (n: number) => `Lihat semua ${n} spesifikasi`,
+		specsLess: 'Tampilkan lebih sedikit',
 		showImage: (n: number) => `Tampilkan gambar ${n}`,
 		unavailable: '(habis)',
 		metaFallback: (name: string, site: string) => `Beli ${name} di ${site}.`

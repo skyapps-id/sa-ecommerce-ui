@@ -297,6 +297,8 @@ export const en: Messages = {
 		description: 'Description',
 		images: 'Product images',
 		specs: 'Specifications',
+		specsAll: (n: number) => `Show all ${n} specifications`,
+		specsLess: 'Show less',
 		showImage: (n: number) => `Show image ${n}`,
 		unavailable: '(sold out)',
 		metaFallback: (name: string, site: string) => `Buy ${name} at ${site}.`

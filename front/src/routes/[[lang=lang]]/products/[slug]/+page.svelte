@@ -10,7 +10,7 @@
 	import Countdown from '#lib/components/flash/Countdown.svelte';
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
 	import ProductGallery from '#lib/components/product/ProductGallery.svelte';
-	import SpecList from '#lib/components/product/SpecList.svelte';
+	import ProductDetails from '#lib/components/product/ProductDetails.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { discountPercent, formatRupiah } from '#lib/format.js';
@@ -173,9 +173,14 @@
 	</nav>
 
 	<div class="mt-6 grid gap-8 md:grid-cols-2 lg:gap-12">
-		{#key p.id}<ProductGallery images={p.images} name={p.name} />{/key}
+		<!-- The photos stay in view beside the details, where the screen fits them whole. -->
+		<div
+			class="min-w-0 self-start md:[@media(min-height:52rem)]:sticky md:[@media(min-height:52rem)]:top-20"
+		>
+			{#key p.id}<ProductGallery images={p.images} name={p.name} />{/key}
+		</div>
 
-		<div>
+		<div class="min-w-0">
 			<h1 class="text-2xl font-bold sm:text-3xl">{p.name}</h1>
 
 			{#if flash}
@@ -355,15 +360,9 @@
 				</div>
 			</form>
 
-			{#if p.description}
-				<section class="mt-10">
-					<h2 class="text-lg font-semibold">{m.product.description}</h2>
-					<p class="mt-2 whitespace-pre-line text-muted-foreground">{p.description}</p>
-				</section>
-			{/if}
+			{#key p.id}<ProductDetails specs={p.specs} description={p.description} />{/key}
 		</div>
 	</div>
-	{#if p.specs.length}<SpecList specs={p.specs} class="mt-10" />{/if}
 </div>
 
 {#if toastAt}

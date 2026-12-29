@@ -5,7 +5,7 @@
 	import History from '@lucide/svelte/icons/history';
 	import Seo from '#lib/components/Seo.svelte';
 	import ProductGallery from '#lib/components/product/ProductGallery.svelte';
-	import SpecList from '#lib/components/product/SpecList.svelte';
+	import ProductDetails from '#lib/components/product/ProductDetails.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
@@ -68,7 +68,12 @@
 	</section>
 
 	<div class="mt-6 grid gap-8 md:grid-cols-2 lg:gap-12">
-		{#key item.sku}<ProductGallery images={item.images} name={item.name} />{/key}
+		<!-- The photos stay in view beside the details, where the screen fits them whole. -->
+		<div
+			class="min-w-0 self-start md:[@media(min-height:52rem)]:sticky md:[@media(min-height:52rem)]:top-20"
+		>
+			{#key item.sku}<ProductGallery images={item.images} name={item.name} />{/key}
+		</div>
 
 		<div class="min-w-0">
 			{#if item.category}<p class="text-sm text-muted-foreground">{item.category}</p>{/if}
@@ -98,19 +103,12 @@
 				{@render fact(m.itemSubtotal, formatRupiah(item.line_total))}
 			</dl>
 
-			{#if item.description}
-				<section class="mt-8">
-					<h2 class="text-lg font-semibold">{t().product.description}</h2>
-					<p class="mt-2 wrap-break-word whitespace-pre-line text-muted-foreground">
-						{item.description}
-					</p>
-				</section>
-			{:else if !item.is_complete}
+			<ProductDetails specs={item.specs} description={item.description} />
+			{#if !item.description && !item.is_complete}
 				<p class="mt-6 text-sm text-muted-foreground">{s.incomplete}</p>
 			{/if}
 		</div>
 	</div>
-	{#if item.specs.length}<SpecList specs={item.specs} class="mt-10" />{/if}
 </div>
 
 {#snippet fact(label: string, value: string)}
