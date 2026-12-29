@@ -336,6 +336,7 @@ export const en: Messages = {
 		product: 'Product',
 		onHand: 'In stock',
 		reserved: 'Reserved',
+		reservedHint: 'Stock held by unpaid orders. Available = in stock − reserved.',
 		available: 'Available',
 		avgCost: 'Cost',
 		value: 'Value',

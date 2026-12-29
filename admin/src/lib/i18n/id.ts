@@ -336,6 +336,7 @@ export const id = {
 		product: 'Produk',
 		onHand: 'Stok',
 		reserved: 'Dipesan',
+		reservedHint: 'Stok yang dipegang pesanan belum dibayar. Tersedia = stok − dipesan.',
 		available: 'Tersedia',
 		avgCost: 'HPP',
 		value: 'Nilai',

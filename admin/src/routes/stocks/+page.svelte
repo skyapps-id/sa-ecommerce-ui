@@ -38,7 +38,7 @@
 	const mi = $derived(m.inventory);
 
 	const LIMIT = 20;
-	const COLS = 7;
+	const COLS = 8;
 
 	let searchInput = $state('');
 	let search = $state('');
@@ -214,6 +214,9 @@
 				<Table.Head class="w-14"><span class="sr-only">{m.products.image}</span></Table.Head>
 				<Table.Head>{mi.product}</Table.Head>
 				<Table.Head class="hidden text-right md:table-cell">{mi.onHand}</Table.Head>
+				<Table.Head class="hidden text-right md:table-cell" title={mi.reservedHint}>
+					{mi.reserved}
+				</Table.Head>
 				<Table.Head class="text-right">{mi.available}</Table.Head>
 				<Table.Head class="hidden text-right lg:table-cell">{mi.avgCost}</Table.Head>
 				<Table.Head class="hidden text-right md:table-cell">{mi.value}</Table.Head>
@@ -312,12 +315,14 @@
 		</Table.Cell>
 		<Table.Cell class="hidden text-right tabular-nums md:table-cell">
 			{formatQty(s.on_hand, locale.current)}
-			{#if Number(s.reserved) > 0}
-				<p class="text-xs text-muted-foreground">
-					{mi.reserved}
-					{formatQty(s.reserved, locale.current)}
-				</p>
-			{/if}
+		</Table.Cell>
+		<Table.Cell
+			class={cn(
+				'hidden text-right tabular-nums md:table-cell',
+				Number(s.reserved) > 0 ? 'font-medium text-warning-text' : 'text-muted-foreground'
+			)}
+		>
+			{formatQty(s.reserved, locale.current)}
 		</Table.Cell>
 		<Table.Cell class="text-right">
 			<div class="flex items-center justify-end gap-2">
