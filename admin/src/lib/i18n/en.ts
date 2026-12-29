@@ -55,7 +55,7 @@ export const en: Messages = {
 		stock: 'Stock',
 		inventory: 'Inventory',
 		stockAdjustments: 'Adjustments',
-		stockOpnames: 'Stock counts',
+		stockOpnames: 'Stock opnames',
 		stockTransfers: 'Transfers',
 		masterData: 'Master data',
 		warehouses: 'Warehouses',
@@ -318,7 +318,7 @@ export const en: Messages = {
 			stock: 'Stock',
 			ledger: 'Stock card',
 			adjustments: 'Adjustments',
-			opnames: 'Stock counts',
+			opnames: 'Stock opnames',
 			transfers: 'Transfers'
 		},
 		searchLabel: 'Search stock',
@@ -387,7 +387,7 @@ export const en: Messages = {
 		refs: {
 			order: 'Order',
 			stock_adjustment: 'Adjustment',
-			stock_opname: 'Stock count',
+			stock_opname: 'Stock opname',
 			stock_transfer: 'Transfer'
 		} as Record<string, string>,
 		balance: (qty: string) => `balance ${qty}`,
@@ -470,18 +470,18 @@ export const en: Messages = {
 		title1: (no: string) => `Adjustment ${no}`
 	},
 	opnames: {
-		title: 'Stock counts',
+		title: 'Stock opnames',
 		description:
 			'Count physical stock per warehouse. Posting turns the differences into adjustments.',
-		add: 'Start a count',
-		newTitle: 'Start a stock count',
-		title1: (no: string) => `Stock count ${no}`,
+		add: 'Start an opname',
+		newTitle: 'Start a stock opname',
+		title1: (no: string) => `Stock opname ${no}`,
 		scope: 'Scope',
 		scopes: { all: 'All items', category: 'One category', items: 'Chosen items' },
 		category: 'Category',
 		pickCategory: 'Choose a category',
 		start: 'Start counting',
-		started: 'Stock count started.',
+		started: 'Stock opname started.',
 		toCount: 'Items to count',
 		uncountedOnly: 'Not counted yet',
 		system: 'System',
