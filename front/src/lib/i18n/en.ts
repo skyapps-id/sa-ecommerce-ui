@@ -369,22 +369,16 @@ export const en: Messages = {
 			completed: 'Completed',
 			cancelled: 'Cancelled'
 		},
+		activeTitle: 'In Progress',
+		pastTitle: 'Past Orders',
 		tabsLabel: 'Order status',
 		searchLabel: 'Search orders',
 		searchPlaceholder: 'Search by order number or product name',
-		orderTotal: 'Order total:',
+		orderTotal: 'Order total',
 		noResults: 'No matching orders',
 		noResultsHelp: 'Try other words, or look under All.',
 		emptyTab: 'No orders here yet',
-		statusHint: {
-			to_pay: 'Complete the payment before the deadline',
-			to_ship: 'The seller is preparing your order',
-			to_receive: 'Your order is on its way',
-			completed: 'Order completed',
-			cancelled: 'This order did not go ahead'
-		},
-		pickupHint: 'Store pick-up',
-		listTitle: 'My orders',
+		listTitle: 'My Orders',
 		title: (no: string) => `Order ${no}`,
 		status: {
 			PENDING_PAYMENT: 'Awaiting payment',
@@ -490,7 +484,6 @@ export const en: Messages = {
 		emptyHelp: 'Orders you place will show up here.',
 		more: 'Load more',
 		moreItems: (n: number) => `+${n} more ${n === 1 ? 'item' : 'items'}`,
-		detail: 'View details',
 		backToOrders: 'Back to my orders',
 		orderNo: 'Order no.',
 		headline: {

@@ -55,3 +55,24 @@ export function formatShortDateTime(iso: string, locale: 'id' | 'en'): string {
 	);
 	return `${p.day}-${p.month}-${p.year} ${p.hour}${locale === 'id' ? '.' : ':'}${p.minute}`;
 }
+
+const dateOnly = {
+	id: new Intl.DateTimeFormat('id-ID', {
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+		timeZone: 'Asia/Jakarta'
+	}),
+	en: new Intl.DateTimeFormat('en-GB', {
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+		timeZone: 'Asia/Jakarta'
+	})
+};
+
+/** "28 Des 2026", on the store's calendar. */
+export function formatDate(iso: string, locale: 'id' | 'en'): string {
+	const d = new Date(iso);
+	return Number.isNaN(d.getTime()) ? '' : dateOnly[locale].format(d);
+}

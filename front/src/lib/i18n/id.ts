@@ -364,22 +364,16 @@ export const id = {
 			completed: 'Selesai',
 			cancelled: 'Dibatalkan'
 		},
+		activeTitle: 'Sedang Berjalan',
+		pastTitle: 'Riwayat Belanja',
 		tabsLabel: 'Status pesanan',
 		searchLabel: 'Cari pesanan',
 		searchPlaceholder: 'Cari nomor pesanan atau nama produk',
-		orderTotal: 'Total Pesanan:',
+		orderTotal: 'Total belanja',
 		noResults: 'Tidak ada pesanan yang cocok',
-		noResultsHelp: 'Coba kata lain, atau lihat tab Semua.',
+		noResultsHelp: 'Coba kata lain, atau pilih Semua.',
 		emptyTab: 'Belum ada pesanan di sini',
-		statusHint: {
-			to_pay: 'Selesaikan pembayaran sebelum batas waktu',
-			to_ship: 'Penjual sedang menyiapkan pesananmu',
-			to_receive: 'Pesanan sedang dalam perjalanan',
-			completed: 'Pesanan selesai',
-			cancelled: 'Pesanan tidak dilanjutkan'
-		},
-		pickupHint: 'Ambil di toko',
-		listTitle: 'Pesanan saya',
+		listTitle: 'Pesanan Saya',
 		title: (no: string) => `Pesanan ${no}`,
 		status: {
 			PENDING_PAYMENT: 'Menunggu pembayaran',
@@ -486,7 +480,6 @@ export const id = {
 		emptyHelp: 'Pesanan yang kamu buat akan muncul di sini.',
 		more: 'Muat lebih banyak',
 		moreItems: (n: number) => `+${n} produk lain`,
-		detail: 'Lihat detail',
 		backToOrders: 'Kembali ke pesanan saya',
 		orderNo: 'No. pesanan',
 		headline: {

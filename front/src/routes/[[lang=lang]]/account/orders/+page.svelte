@@ -1,20 +1,18 @@
 <script lang="ts">
-	import type { Order, OrderTab } from '@sa-ecommerce/api';
-	import ClockIcon from '@lucide/svelte/icons/clock';
+	import type { Order, OrderStatus, OrderTab } from '@sa-ecommerce/api';
+	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 	import ImageIcon from '@lucide/svelte/icons/image';
-	import PackageIcon from '@lucide/svelte/icons/package';
 	import ReceiptTextIcon from '@lucide/svelte/icons/receipt-text';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
-	import StoreIcon from '@lucide/svelte/icons/store';
-	import TruckIcon from '@lucide/svelte/icons/truck';
-	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
-	import CircleXIcon from '@lucide/svelte/icons/circle-x';
+	import OrderSteps from '#lib/components/order/OrderSteps.svelte';
+	import OrderStatusIcon from '#lib/components/order/OrderStatusIcon.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import { formatDateTime, formatRupiah } from '#lib/format.js';
+	import { formatDate, formatDateTime, formatRupiah } from '#lib/format.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
+	import { isClosed } from '#lib/order.js';
 	import { cn } from '#lib/utils.js';
 	import type { PageProps } from './$types';
 
@@ -35,6 +33,20 @@
 	// Only tabs that wait on someone show how many orders they hold.
 	const COUNTED: OrderTab[] = ['to_pay', 'to_ship', 'to_receive'];
 
+	/** The status whose icon stands for a tab. */
+	const TAB_ICON: Record<OrderTab, OrderStatus> = {
+		to_pay: 'PENDING_PAYMENT',
+		to_ship: 'PROCESSING',
+		to_receive: 'SHIPPED',
+		completed: 'COMPLETED',
+		cancelled: 'CANCELLED'
+	};
+
+	const isPast = (o: Order) => o.status === 'COMPLETED' || isClosed(o.status);
+	/** Orders still going come first and large; the rest is history. */
+	const active = $derived(data.orders.filter((o) => !isPast(o)));
+	const past = $derived(data.orders.filter(isPast));
+
 	function tabHref(tab: OrderTab | null): string {
 		const p = new URLSearchParams();
 		if (tab) p.set('tab', tab);
@@ -50,41 +62,65 @@
 		return `${listPath}?${p}`;
 	}
 
-	const TAB_OF: Record<Order['status'], OrderTab> = {
-		PENDING_PAYMENT: 'to_pay',
-		PAID: 'to_ship',
-		PROCESSING: 'to_ship',
-		SHIPPED: 'to_receive',
-		DELIVERED: 'to_receive',
-		COMPLETED: 'completed',
-		EXPIRED: 'cancelled',
-		CANCELLED: 'cancelled'
-	};
+	/** Where the order stands, in the words of its own page. */
+	function headline(o: Order): string {
+		const pickup = m.pickupHeadline[o.status as keyof typeof m.pickupHeadline];
+		return (o.is_pickup && pickup) || m.headline[o.status];
+	}
 </script>
 
 <Seo title={m.listTitle} noindex />
 
-<h1 class="sr-only">{m.listTitle}</h1>
+<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+	<h1 class="text-2xl font-semibold">{m.listTitle}</h1>
+	<!-- Search, within the current tab. -->
+	<form method="get" action={listPath} role="search" class="relative w-full sm:w-80">
+		{#if data.tab}<input type="hidden" name="tab" value={data.tab} />{/if}
+		<label for="order-search" class="sr-only">{m.searchLabel}</label>
+		<SearchIcon
+			class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+			aria-hidden="true"
+		/>
+		<Input
+			id="order-search"
+			name="q"
+			type="search"
+			value={data.q}
+			maxlength={100}
+			placeholder={m.searchPlaceholder}
+			class="bg-card pl-9"
+		/>
+	</form>
+</div>
 
-<!-- Status tabs: one row, scrolling sideways on phones. -->
-<nav aria-label={m.tabsLabel} class="rounded-t-xl border bg-card">
-	<ul class="flex scrollbar-none overflow-x-auto">
+<!-- One row, scrolling sideways on phones. -->
+<nav aria-label={m.tabsLabel} class="mt-4 max-md:-mx-4 sm:max-md:-mx-6">
+	<ul class="flex scrollbar-none gap-2 overflow-x-auto max-md:px-4 sm:max-md:px-6">
 		{#each TABS as tab (tab ?? 'all')}
-			<li class="flex-1">
+			<li class="shrink-0">
 				<a
 					href={tabHref(tab)}
 					aria-current={data.tab === tab ? 'page' : undefined}
 					data-sveltekit-noscroll
 					class={cn(
-						'flex h-12 min-w-24 items-center justify-center gap-1 border-b-2 px-3 text-sm whitespace-nowrap transition-colors',
+						'flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors',
 						data.tab === tab
-							? 'border-primary font-semibold text-primary'
-							: 'border-transparent text-foreground hover:text-primary'
+							? 'border-primary bg-primary text-primary-foreground'
+							: 'bg-card hover:border-primary hover:text-primary'
 					)}
 				>
+					{#if tab}<OrderStatusIcon status={TAB_ICON[tab]} pickup={false} class="size-4" />
+					{:else}<LayoutGrid class="size-4" aria-hidden="true" />{/if}
 					{tab ? m.tabs[tab] : m.tabs.all}
 					{#if tab && COUNTED.includes(tab) && data.counts[tab] > 0}
-						<span class="text-primary tabular-nums">({data.counts[tab]})</span>
+						<span
+							class={cn(
+								'grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-semibold tabular-nums',
+								data.tab === tab ? 'bg-card text-primary' : 'bg-secondary text-primary'
+							)}
+						>
+							{data.counts[tab]}
+						</span>
 					{/if}
 				</a>
 			</li>
@@ -92,27 +128,10 @@
 	</ul>
 </nav>
 
-<!-- Search, within the current tab. -->
-<form method="get" action={listPath} role="search" class="relative mt-3">
-	{#if data.tab}<input type="hidden" name="tab" value={data.tab} />{/if}
-	<label for="order-search" class="sr-only">{m.searchLabel}</label>
-	<SearchIcon
-		class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
-		aria-hidden="true"
-	/>
-	<Input
-		id="order-search"
-		name="q"
-		type="search"
-		value={data.q}
-		maxlength={100}
-		placeholder={m.searchPlaceholder}
-		class="h-11 rounded-lg border-transparent bg-card pl-12 shadow-none md:h-10"
-	/>
-</form>
-
 {#if data.orders.length === 0}
-	<div class="mt-3 flex flex-col items-center gap-3 rounded-xl bg-card px-6 py-16 text-center">
+	<div
+		class="mt-4 flex flex-col items-center gap-3 rounded-2xl border bg-card px-6 py-16 text-center"
+	>
 		<span class="grid size-16 place-items-center rounded-full bg-secondary text-primary">
 			<ReceiptTextIcon class="size-8" aria-hidden="true" />
 		</span>
@@ -130,11 +149,24 @@
 		{/if}
 	</div>
 {:else}
-	<ul class="mt-3 space-y-3">
-		{#each data.orders as o (o.order_no)}
-			{@render card(o, TAB_OF[o.status])}
-		{/each}
-	</ul>
+	{#if active.length > 0}
+		<section class="mt-6" aria-labelledby="sec-active">
+			<h2 id="sec-active" class="text-lg font-semibold">{m.activeTitle}</h2>
+			<ul class="mt-3 space-y-4">
+				{#each active as o (o.order_no)}
+					{@render activeCard(o, o.status === 'PENDING_PAYMENT')}
+				{/each}
+			</ul>
+		</section>
+	{/if}
+	{#if past.length > 0}
+		<section class="mt-8" aria-labelledby="sec-past">
+			<h2 id="sec-past" class="text-lg font-semibold">{m.pastTitle}</h2>
+			<ul class="mt-3 grid gap-4 lg:grid-cols-2">
+				{#each past as o (o.order_no)}{@render pastCard(o)}{/each}
+			</ul>
+		</section>
+	{/if}
 	{#if data.hasMore}
 		<div class="mt-4 text-center">
 			<Button href={moreHref()} variant="outline" data-sveltekit-noscroll>{m.more}</Button>
@@ -142,104 +174,132 @@
 	{/if}
 {/if}
 
-{#snippet card(o: Order, tab: OrderTab)}
-	<li class="overflow-hidden rounded-xl bg-card shadow-xs">
-		<!-- Header: which order, and where it stands. -->
-		<div
-			class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-4 py-3 sm:px-6"
-		>
-			<div class="flex min-w-0 items-center gap-2 text-sm">
-				<span class="font-semibold">{o.order_no}</span>
-				<span class="text-muted-foreground">· {formatDateTime(o.created_at, locale)}</span>
-			</div>
-			<div class="flex items-center gap-3 text-sm">
-				<span
-					class={cn(
-						'hidden items-center gap-1.5 sm:flex',
-						tab === 'to_pay'
-							? 'text-promo'
-							: tab === 'cancelled'
-								? 'text-muted-foreground'
-								: 'text-emerald-700 dark:text-emerald-400'
-					)}
-				>
-					{#if tab === 'to_pay'}
-						<ClockIcon class="size-4" aria-hidden="true" />
-						{m.payBefore(formatDateTime(o.expires_at, locale))}
+{#snippet photo(o: Order, size: string)}
+	<span class={cn('relative block shrink-0 overflow-hidden rounded-xl', size)}>
+		{#if o.items[0].image_url}
+			<img
+				src={o.items[0].image_url}
+				alt=""
+				loading="lazy"
+				class="size-full object-cover transition-transform duration-200 group-hover:scale-105"
+			/>
+		{:else}
+			<span class="grid size-full place-items-center text-muted-foreground">
+				<ImageIcon class="size-7" aria-hidden="true" />
+			</span>
+		{/if}
+		{#if o.items.length > 1}
+			<span
+				class="absolute right-1.5 bottom-1.5 rounded-md bg-foreground px-1.5 py-0.5 text-xs font-semibold text-background"
+				aria-hidden="true"
+			>
+				+{o.items.length - 1}
+			</span>
+		{/if}
+	</span>
+{/snippet}
+
+{#snippet bought(o: Order)}
+	<p class="line-clamp-1 font-semibold">{o.items[0].product_name}</p>
+	<p class="text-muted-foreground tabular-nums">
+		{[o.items[0].variant_label, m.qtyTimes(o.items[0].quantity, formatRupiah(o.items[0].price))]
+			.filter(Boolean)
+			.join(' · ')}
+		{#if o.items.length > 1}<span class="sr-only">{m.moreItems(o.items.length - 1)}</span>{/if}
+	</p>
+{/snippet}
+
+<!-- The whole card opens the order. -->
+{#snippet orderLink(o: Order, text: string)}
+	<a
+		href={href(`/account/orders/${o.order_no}`)}
+		class="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+	>
+		{text}{#if text !== o.order_no}<span class="sr-only"> {o.order_no}</span>{/if}
+	</a>
+{/snippet}
+
+{#snippet activeCard(o: Order, pending: boolean)}
+	<li
+		class={cn(
+			'group relative rounded-2xl p-4 transition-shadow duration-200 hover:shadow-lg sm:p-6',
+			pending ? 'bg-orange-50' : 'bg-secondary'
+		)}
+	>
+		<div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+			<div class="flex min-w-0 flex-1 basis-72 items-center gap-4 sm:gap-5">
+				{@render photo(o, 'size-24 bg-card sm:size-28')}
+				<div class="min-w-0 text-sm">
+					<h3 class="text-lg leading-snug font-semibold sm:text-xl">
+						{@render orderLink(o, headline(o))}
+					</h3>
+					{#if pending}
+						<p class="font-semibold text-promo">
+							{m.payBefore(formatDateTime(o.expires_at, locale))}
+						</p>
 					{:else if o.cancel_request?.status === 'pending'}
-						<ClockIcon class="size-4" aria-hidden="true" />{m.requestPending}
-					{:else if o.is_pickup && tab === 'to_ship'}
-						<StoreIcon class="size-4" aria-hidden="true" />{m.pickupHint}
-					{:else if tab === 'to_ship'}
-						<PackageIcon class="size-4" aria-hidden="true" />{m.statusHint.to_ship}
-					{:else if tab === 'to_receive'}
-						<TruckIcon class="size-4" aria-hidden="true" />{m.statusHint.to_receive}
-					{:else if tab === 'completed'}
-						<CircleCheckIcon class="size-4" aria-hidden="true" />{m.statusHint.completed}
-					{:else}
-						<CircleXIcon class="size-4" aria-hidden="true" />{m.statusHint.cancelled}
+						<p class="font-semibold text-promo">{m.requestPending}</p>
 					{/if}
-				</span>
-				<span
-					class={cn(
-						'border-l pl-3 font-semibold uppercase max-sm:border-0 max-sm:pl-0',
-						tab === 'to_pay'
-							? 'text-promo'
-							: tab === 'cancelled'
-								? 'text-muted-foreground'
-								: 'text-primary'
-					)}
-				>
-					{m.status[o.status]}
-				</span>
+					<div class="mt-2">{@render bought(o)}</div>
+					<p class="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+						<span>{o.order_no}</span><span>{formatDate(o.created_at, locale)}</span>
+					</p>
+				</div>
+			</div>
+			<div
+				class="flex items-center justify-between gap-4 max-sm:w-full sm:flex-col sm:items-end sm:gap-3"
+			>
+				<div class="text-sm sm:text-right">
+					<p class="text-muted-foreground">{m.orderTotal}</p>
+					<p class="font-heading text-xl font-semibold tabular-nums">{formatRupiah(o.total)}</p>
+				</div>
+				{#if pending}
+					<!-- The order page has the code to pay with, or asks for a method. -->
+					<Button
+						href={href(`/account/orders/${o.order_no}`)}
+						class="relative z-10"
+						aria-label="{m.pay} {o.order_no}"
+					>
+						{m.pay}
+					</Button>
+				{/if}
 			</div>
 		</div>
+		<OrderSteps order={o} class="mt-6" />
+	</li>
+{/snippet}
 
-		<!-- Items: the whole card opens the order. -->
-		<a href={href(`/account/orders/${o.order_no}`)} class="block hover:bg-muted/30">
-			<ul class="divide-y px-4 sm:px-6">
-				{#each o.items as item (item.variant_id)}
-					<li class="flex gap-3 py-3">
-						<span class="block size-20 shrink-0 overflow-hidden rounded-md border bg-muted">
-							{#if item.image_url}
-								<img src={item.image_url} alt="" loading="lazy" class="size-full object-cover" />
-							{:else}
-								<span class="grid size-full place-items-center">
-									<ImageIcon class="size-6 text-muted-foreground/50" aria-hidden="true" />
-								</span>
-							{/if}
-						</span>
-						<div class="min-w-0 flex-1 text-sm">
-							<p class="line-clamp-2 font-medium">{item.product_name}</p>
-							{#if item.variant_label}
-								<p class="mt-0.5 text-muted-foreground">{item.variant_label}</p>
-							{/if}
-							<p class="mt-0.5">x{item.quantity}</p>
-						</div>
-						<p class="self-center text-sm tabular-nums">{formatRupiah(item.price)}</p>
-					</li>
-				{/each}
-			</ul>
-		</a>
-
-		<!-- Footer: the total, and what the shopper can do next. -->
-		<div class="border-t border-dashed bg-promo/3 px-4 py-4 sm:px-6">
-			<p class="flex items-baseline justify-end gap-2 text-sm">
-				{m.orderTotal}
-				<span class="text-2xl font-semibold text-primary tabular-nums">
-					{formatRupiah(o.total)}
+{#snippet pastCard(o: Order)}
+	<li
+		class="group relative flex gap-4 rounded-2xl border bg-card p-3 transition duration-200 hover:border-primary hover:shadow-md"
+	>
+		{@render photo(
+			o,
+			cn('size-24 bg-muted sm:size-28', isClosed(o.status) && 'opacity-60 grayscale')
+		)}
+		<div class="flex min-w-0 flex-1 flex-col text-sm">
+			<div class="flex items-center justify-between gap-2">
+				<span
+					class={cn(
+						'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold',
+						isClosed(o.status) ? 'bg-muted text-muted-foreground' : 'bg-emerald-50 text-emerald-700'
+					)}
+				>
+					<OrderStatusIcon status={o.status} pickup={o.is_pickup} class="size-3.5" />
+					{m.status[o.status]}
 				</span>
-			</p>
-			<div class="mt-3 flex flex-wrap justify-end gap-2">
-				{#if tab === 'to_pay'}
-					<!-- Straight to the payment page; works without JavaScript too. -->
-					<form method="post" action="{href(`/account/orders/${o.order_no}`)}?/pay">
-						<Button type="submit" class="min-w-36">{m.pay}</Button>
-					</form>
-				{/if}
-				<Button href={href(`/account/orders/${o.order_no}`)} variant="outline" class="min-w-36">
-					{m.detail}
-				</Button>
+				<time datetime={o.created_at} class="text-xs text-muted-foreground">
+					{formatDate(o.created_at, locale)}
+				</time>
+			</div>
+			<div class="mt-2">{@render bought(o)}</div>
+			<div class="mt-auto flex items-baseline justify-between gap-2 pt-2">
+				<h3
+					class="font-sans text-xs font-normal tracking-normal whitespace-nowrap text-muted-foreground"
+				>
+					{@render orderLink(o, o.order_no)}
+				</h3>
+				<p class="text-base font-semibold tabular-nums">{formatRupiah(o.total)}</p>
 			</div>
 		</div>
 	</li>
