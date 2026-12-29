@@ -167,20 +167,19 @@
 		</button>
 
 		<div class="mt-2 flex items-center justify-center gap-1">
-			{#if !reducedMotion}
-				<button
-					type="button"
-					class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
-					onclick={() => (paused = !paused)}
-					aria-label={paused ? m.playSlides : m.pauseSlides}
-				>
-					{#if paused}
-						<PlayIcon class="size-4" aria-hidden="true" />
-					{:else}
-						<PauseIcon class="size-4" aria-hidden="true" />
-					{/if}
-				</button>
-			{/if}
+			<!-- Hidden by CSS, not script: it must not pop in after the page shows. -->
+			<button
+				type="button"
+				class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none motion-reduce:hidden"
+				onclick={() => (paused = !paused)}
+				aria-label={paused ? m.playSlides : m.pauseSlides}
+			>
+				{#if paused}
+					<PlayIcon class="size-4" aria-hidden="true" />
+				{:else}
+					<PauseIcon class="size-4" aria-hidden="true" />
+				{/if}
+			</button>
 			{#each slides as b, i (b.id)}
 				<!-- 44px tap target around a small dot. -->
 				<button

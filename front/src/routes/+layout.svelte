@@ -1,5 +1,6 @@
 <script lang="ts">
 	import './layout.css';
+	import { FONT_FACES, PRELOAD_FONTS } from '#lib/fonts.js';
 	import favicon from '#lib/assets/favicon.svg';
 	import SiteHeader from '#lib/components/layout/SiteHeader.svelte';
 	import SiteFooter from '#lib/components/layout/SiteFooter.svelte';
@@ -15,6 +16,12 @@
 </script>
 
 <svelte:head>
+	{#each PRELOAD_FONTS as url (url)}
+		<link rel="preload" href={url} as="font" type="font/woff2" crossorigin="anonymous" />
+	{/each}
+	<!-- Our own constant (lib/fonts.ts), no outside text. -->
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+	{@html `<style>${FONT_FACES}</style>`}
 	<link rel="icon" href={store().icon_url || favicon} />
 	{#if store().icon_url}<link rel="apple-touch-icon" href={store().icon_url} />{/if}
 	{#if store().seo.google_verification}

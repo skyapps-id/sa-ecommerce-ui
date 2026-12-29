@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn-svelte/tailwind.css';
-@import '@fontsource-variable/rubik';
-@import '@fontsource-variable/nunito-sans';
 @plugin '@tailwindcss/typography';
 
 /*
