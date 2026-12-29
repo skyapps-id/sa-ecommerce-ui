@@ -10,7 +10,8 @@ import type {
 	PublicProduct,
 	PublicProductListQuery,
 	PublicProductSummary,
-	StockAdjustmentInput
+	StockAdjustmentInput,
+	StockMovementList
 } from './types';
 
 const enc = encodeURIComponent;
@@ -41,6 +42,11 @@ export function adminProductsApi(request: Request) {
 			request<ProductVariant>(`/v1/admin/variants/${enc(variantId)}/stock-adjustments`, {
 				method: 'POST',
 				body: input
+			}),
+		/** The variant's stock ledger, newest first. */
+		stockMovements: (variantId: string, query?: { page?: number; limit?: number }) =>
+			request<StockMovementList>(`/v1/admin/variants/${enc(variantId)}/stock-movements`, {
+				query
 			})
 	};
 }

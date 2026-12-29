@@ -254,6 +254,28 @@ export const en: Messages = {
 		notePlaceholder: 'E.g. goods received, damaged, stock count',
 		updated: 'Stock updated.'
 	},
+	stockHistory: {
+		title: 'Stock history',
+		open: (label: string) => `Stock history of ${label}`,
+		onHand: 'On hand',
+		reserved: 'Reserved',
+		available: 'Available',
+		reasons: {
+			initial: 'Initial stock',
+			adjustment: 'Adjustment',
+			order_reserve: 'Reserved',
+			order_commit: 'Sold',
+			order_release: 'Order cancelled before payment',
+			order_restock: 'Restocked (order cancelled)'
+		},
+		order: (no: string) => `Order ${no}`,
+		reservedDelta: (d: string) => `reserved ${d}`,
+		after: (onHand: number, reserved: number) => `on hand ${onHand} · reserved ${reserved}`,
+		empty: 'No stock changes yet.',
+		failed: 'Could not load the stock history.',
+		more: 'Load more',
+		loading: 'Loading…'
+	},
 	flashSales: {
 		title: 'Flash sales',
 		description: 'Scheduled special prices with a limited quota. One active session at a time.',

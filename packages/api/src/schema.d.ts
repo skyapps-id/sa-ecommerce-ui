@@ -2502,6 +2502,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/variants/{id}/stock-movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List variant stock movements
+         * @description The variant's stock ledger, newest first. Each row carries the stock right after it.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    /** @description Variant ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StockMovementListResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/login": {
         parameters: {
             query?: never;
@@ -4850,6 +4908,32 @@ export interface components {
             /** @description Delta is added to stock on hand; negative reduces it. */
             delta: number;
             note?: string;
+        };
+        StockMovementListResponse: {
+            list?: components["schemas"]["StockMovementResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+            variant?: components["schemas"]["StockMovementVariantResponse"];
+        };
+        StockMovementResponse: {
+            created_at?: string;
+            delta_on_hand?: number;
+            delta_reserved?: number;
+            id?: string;
+            /** @description Note is the admin's note, or the order number. */
+            note?: string;
+            on_hand_after?: number;
+            /** @description Reason is adjustment, initial, order_reserve, order_commit, order_release or order_restock. */
+            reason?: string;
+            ref_id?: string;
+            /** @description RefType is "order" when the movement came from one; RefID is its id. */
+            ref_type?: string;
+            reserved_after?: number;
+        };
+        StockMovementVariantResponse: {
+            id?: string;
+            sku?: string;
+            stock_on_hand?: number;
+            stock_reserved?: number;
         };
         StoreCourierRequest: {
             enabled?: boolean;

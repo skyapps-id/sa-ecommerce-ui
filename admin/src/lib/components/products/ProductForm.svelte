@@ -13,6 +13,8 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import ImageManager from './ImageManager.svelte';
 	import StockAdjustDialog from './StockAdjustDialog.svelte';
+	import StockHistoryDialog from './StockHistoryDialog.svelte';
+	import HistoryIcon from '@lucide/svelte/icons/history';
 	import { api, errorMessage, fieldErrors as serverFieldErrors } from '#lib/api.js';
 	import { categoryOptions } from '#lib/categories.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
@@ -98,16 +100,27 @@
 	let stockOpen = $state(false);
 	let stockTarget = $state<StockTarget | null>(null);
 
-	function openStock(i: number) {
+	let historyOpen = $state(false);
+
+	function stockTargetOf(i: number): StockTarget | null {
 		const v = form.variants[i];
-		if (!v.id) return;
-		stockTarget = {
+		if (!v.id) return null;
+		return {
 			id: v.id,
 			label: variantLabel(v.options),
 			stockOnHand: v.stockOnHand ?? 0,
 			stockReserved: v.stockReserved ?? 0
 		};
-		stockOpen = true;
+	}
+
+	function openStock(i: number) {
+		stockTarget = stockTargetOf(i);
+		stockOpen = !!stockTarget;
+	}
+
+	function openHistory(i: number) {
+		stockTarget = stockTargetOf(i);
+		historyOpen = !!stockTarget;
 	}
 
 	const save = createMutation(() => ({
@@ -362,7 +375,7 @@
 					</p>{/if}
 				{#if err('variants')}<p class="text-xs text-destructive">{err('variants')}</p>{/if}
 
-				<div class="overflow-x-auto rounded-lg border">
+				<div class="relative overflow-x-auto rounded-lg border">
 					<table class="w-full min-w-[52rem] text-sm">
 						<thead class="bg-muted/50 text-left text-xs text-muted-foreground">
 							<tr>
@@ -460,6 +473,17 @@
 												>
 													{mf.adjust}
 												</Button>
+												<Button
+													type="button"
+													variant="ghost"
+													size="icon"
+													class="size-10 text-muted-foreground"
+													aria-label={m.stockHistory.open(rowLabel(v.options))}
+													title={m.stockHistory.title}
+													onclick={() => openHistory(i)}
+												>
+													<HistoryIcon aria-hidden="true" />
+												</Button>
 											</div>
 										{:else}
 											<Input
@@ -543,3 +567,4 @@
 </form>
 
 <StockAdjustDialog bind:open={stockOpen} variant={stockTarget} />
+<StockHistoryDialog bind:open={historyOpen} variant={stockTarget} />

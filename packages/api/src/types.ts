@@ -94,6 +94,17 @@ export type ProductVariantInput = Omit<Schemas['ProductVariantRequest'], 'compar
 };
 export type StockAdjustmentInput = Schemas['StockAdjustmentRequest'];
 
+export type StockReason =
+	'initial' | 'adjustment' | 'order_reserve' | 'order_commit' | 'order_release' | 'order_restock';
+/** One ledger row; on_hand_after and reserved_after are the stock right after it. */
+export type StockMovement = Omit<
+	Strict<Schemas['StockMovementResponse'], 'ref_type' | 'ref_id'>,
+	'reason' | 'ref_type'
+> & { reason: StockReason; ref_type: 'order' | null };
+export interface StockMovementList extends ListResult<StockMovement> {
+	variant: Strict<Schemas['StockMovementVariantResponse']>;
+}
+
 export interface ProductListQuery {
 	search?: string;
 	category_id?: string;

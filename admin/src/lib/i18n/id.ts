@@ -253,6 +253,28 @@ export const id = {
 		notePlaceholder: 'Mis. barang masuk, rusak, stock opname',
 		updated: 'Stok diperbarui.'
 	},
+	stockHistory: {
+		title: 'Riwayat stok',
+		open: (label: string) => `Riwayat stok ${label}`,
+		onHand: 'Stok',
+		reserved: 'Dipesan',
+		available: 'Tersedia',
+		reasons: {
+			initial: 'Stok awal',
+			adjustment: 'Penyesuaian',
+			order_reserve: 'Dipesan',
+			order_commit: 'Terjual',
+			order_release: 'Pesanan batal sebelum dibayar',
+			order_restock: 'Kembali ke stok (pesanan batal)'
+		},
+		order: (no: string) => `Pesanan ${no}`,
+		reservedDelta: (d: string) => `dipesan ${d}`,
+		after: (onHand: number, reserved: number) => `stok ${onHand} · dipesan ${reserved}`,
+		empty: 'Belum ada perubahan stok.',
+		failed: 'Riwayat stok gagal dimuat.',
+		more: 'Muat lebih banyak',
+		loading: 'Memuat…'
+	},
 	flashSales: {
 		title: 'Flash sale',
 		description:
