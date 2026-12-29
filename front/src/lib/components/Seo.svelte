@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { PUBLIC_SITE_URL } from '$app/env/public';
 	import { DEFAULT_LOCALE, LOCALES } from '@sa-ecommerce/api';
-	import { SITE } from '#lib/config.js';
 	import { OG_LOCALE } from '#lib/i18n/index.js';
-	import { currentAlternates, currentLocale, t } from '#lib/i18n/page.js';
+	import { currentAlternates, currentLocale, store } from '#lib/i18n/page.js';
+	import { homeTitle } from '#lib/store.js';
 
 	interface Props {
 		/** Page title without the store name; omit on the home page. */
@@ -27,15 +27,15 @@
 	}: Props = $props();
 
 	const locale = $derived(currentLocale());
-	const m = $derived(t().site);
-	const fullTitle = $derived(title ? `${title} | ${SITE.name}` : `${SITE.name} — ${m.tagline}`);
-	const desc = $derived(description ?? m.description);
+	const s = $derived(store());
+	const fullTitle = $derived(title ? `${title} | ${s.name}` : homeTitle(s));
+	const desc = $derived(description || s.seo.description || s.description || s.tagline);
 	// Every language version links to all of them (hreflang); x-default is Indonesian.
 	const alternates = $derived(currentAlternates());
 	const canonical = $derived(`${PUBLIC_SITE_URL}${alternates[locale]}`);
-	const imageUrl = $derived(
-		image && !image.startsWith('http') ? `${PUBLIC_SITE_URL}${image}` : image
-	);
+	const card = $derived(image || s.seo.image_url);
+	const imageUrl = $derived(card && !card.startsWith('http') ? `${PUBLIC_SITE_URL}${card}` : card);
+	const hidden = $derived(noindex || s.seo.hidden);
 	// "<" is escaped so a product name can never close the script tag.
 	const ldJson = $derived(
 		jsonLd.map((d) =>
@@ -46,9 +46,9 @@
 
 <svelte:head>
 	<title>{fullTitle}</title>
-	<meta name="description" content={desc} />
+	{#if desc}<meta name="description" content={desc} />{/if}
 	<link rel="canonical" href={canonical} />
-	{#if noindex}
+	{#if hidden}
 		<meta name="robots" content="noindex, nofollow" />
 	{:else}
 		{#each LOCALES as l (l)}
@@ -61,14 +61,14 @@
 		/>
 	{/if}
 
-	<meta property="og:site_name" content={SITE.name} />
+	<meta property="og:site_name" content={s.name} />
 	<meta property="og:locale" content={OG_LOCALE[locale]} />
 	{#each LOCALES.filter((l) => l !== locale) as l (l)}
 		<meta property="og:locale:alternate" content={OG_LOCALE[l]} />
 	{/each}
 	<meta property="og:type" content={type} />
 	<meta property="og:title" content={fullTitle} />
-	<meta property="og:description" content={desc} />
+	{#if desc}<meta property="og:description" content={desc} />{/if}
 	<meta property="og:url" content={canonical} />
 	<meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
 	{#if imageUrl}

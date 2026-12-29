@@ -8,6 +8,7 @@ import { adminOrdersApi, adminSettingsApi, checkoutApi, ordersApi } from './orde
 import { adminProductsApi, adminUploadsApi, productsApi } from './products';
 import { regionsApi } from './regions';
 import { adminReportsApi } from './reports';
+import { storeApi } from './store';
 import { adminInventoryApi, adminStockDocsApi } from './inventory';
 import { adminFinanceApi } from './finance';
 import { adminCashApi, adminPurchasingApi } from './purchasing';
@@ -22,6 +23,7 @@ export type * from './types';
 export function createApi(opts: ClientOptions) {
 	const request = createRequest(opts);
 	return {
+		store: storeApi(request),
 		categories: categoriesApi(request),
 		products: productsApi(request),
 		auth: authApi(request),

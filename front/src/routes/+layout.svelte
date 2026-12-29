@@ -3,7 +3,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import SiteHeader from '#lib/components/layout/SiteHeader.svelte';
 	import SiteFooter from '#lib/components/layout/SiteFooter.svelte';
-	import { currentLocale, t } from '#lib/i18n/page.js';
+	import { currentLocale, store, t } from '#lib/i18n/page.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -15,7 +15,11 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href={store().icon_url || favicon} />
+	{#if store().icon_url}<link rel="apple-touch-icon" href={store().icon_url} />{/if}
+	{#if store().seo.google_verification}
+		<meta name="google-site-verification" content={store().seo.google_verification} />
+	{/if}
 </svelte:head>
 
 <a

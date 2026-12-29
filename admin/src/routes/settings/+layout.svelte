@@ -11,6 +11,7 @@
 	const ms = $derived(m.settings);
 	const tabs = $derived([
 		{ href: '/settings/general', label: ms.general, description: ms.generalHelp },
+		{ href: '/settings/seo', label: ms.seo, description: ms.seoHelp },
 		{ href: '/settings/shipping', label: ms.shipping, description: m.shipping.description },
 		{ href: '/settings/payments', label: ms.payment, description: m.finance.channels.description }
 	]);

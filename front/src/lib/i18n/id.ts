@@ -1,10 +1,5 @@
 /** Indonesian storefront text: the source every other language must match. */
 export const id = {
-	site: {
-		tagline: 'Belanja kebutuhan harian, cepat dan aman',
-		description:
-			'Belanja online produk pilihan dengan harga terbaik, pembayaran aman, dan pengiriman ke seluruh Indonesia.'
-	},
 	nav: {
 		skipToContent: 'Langsung ke konten',
 		home: 'Beranda',
@@ -145,6 +140,8 @@ export const id = {
 	},
 
 	footer: {
+		contact: 'Hubungi Kami',
+		follow: 'Ikuti kami',
 		help: 'Bantuan',
 		howToShop: 'Cara belanja',
 		shipping: 'Pengiriman',
@@ -486,7 +483,6 @@ export const id = {
 			EXPIRED: { title: 'Pesanan kedaluwarsa', text: 'Batas waktu bayar sudah lewat.' },
 			CANCELLED: { title: 'Pesanan dibatalkan', text: 'Pesanan tidak dilanjutkan.' }
 		},
-		shop: 'SA Store',
 		itemSubtotal: 'Subtotal Produk',
 		shippingFee: 'Ongkos Kirim',
 		discount: 'Diskon',

@@ -19,6 +19,7 @@
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import MapPicker from '#lib/components/settings/MapPicker.svelte';
+	import SaveBar from '#lib/components/settings/SaveBar.svelte';
 	import RegionSelect from '#lib/components/settings/RegionSelect.svelte';
 	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
@@ -475,36 +476,7 @@
 			</div>
 		</section>
 
-		<!-- Always in reach on a long page. -->
-		<div
-			class="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border bg-card/95 p-3 shadow-lg backdrop-blur sm:bottom-4 sm:px-5"
-		>
-			<p class="flex min-w-0 flex-1 basis-52 items-center gap-2 text-sm" aria-live="polite">
-				<span
-					class={cn('size-2 shrink-0 rounded-full', dirty ? 'bg-amber-500' : 'bg-emerald-500')}
-					aria-hidden="true"
-				></span>
-				<span class={dirty ? 'font-medium' : 'text-muted-foreground'}>
-					{dirty ? ms.unsaved : ms.upToDate}
-				</span>
-			</p>
-			<div class="flex gap-2 max-sm:w-full">
-				{#if dirty}
-					<Button
-						type="button"
-						variant="ghost"
-						class="max-sm:flex-1"
-						disabled={save.isPending}
-						onclick={discard}
-					>
-						{ms.discard}
-					</Button>
-				{/if}
-				<Button type="submit" disabled={save.isPending || !dirty} class="max-sm:flex-1 sm:min-w-32">
-					{save.isPending ? m.common.saving : m.common.save}
-				</Button>
-			</div>
-		</div>
+		<SaveBar {dirty} saving={save.isPending} ondiscard={discard} />
 	</form>
 {/if}
 

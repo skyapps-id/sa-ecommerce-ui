@@ -4721,6 +4721,98 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/settings/seo': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** SEO settings */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['StoreSEOBody'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Save SEO settings */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description SEO */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['StoreSEOBody'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['StoreSEOBody'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/settings/shipping': {
 		parameters: {
 			query?: never;
@@ -4789,6 +4881,98 @@ export interface paths {
 					content: {
 						'application/json': components['schemas']['SuccessResponse'] & {
 							data?: components['schemas']['ShippingSettingsResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/settings/store': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Store profile */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['StoreProfileBody'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Save store profile */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Profile */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['StoreProfileBody'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['StoreProfileBody'];
 						};
 					};
 				};
@@ -8614,6 +8798,50 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/store': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Store identity
+		 * @description Name, logo, contact, social links and SEO defaults in one language.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PublicStoreResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/webhooks/payments/{provider}': {
 		parameters: {
 			query?: never;
@@ -10096,6 +10324,31 @@ export interface components {
 			sku?: string;
 			weight_gram?: number;
 		};
+		PublicStoreResponse: {
+			address?: string;
+			description?: string;
+			email?: string;
+			facebook?: string;
+			hours?: string;
+			icon_url?: string;
+			instagram?: string;
+			logo_url?: string;
+			name?: string;
+			phone?: string;
+			seo?: components['schemas']['PublicStoreSEO'];
+			show_name?: boolean;
+			tagline?: string;
+			tiktok?: string;
+			whatsapp?: string;
+			youtube?: string;
+		};
+		PublicStoreSEO: {
+			description?: string;
+			google_verification?: string;
+			hidden?: boolean;
+			image_url?: string;
+			title?: string;
+		};
 		PurchaseLineRequest: {
 			/** @description Lot-tracked products: batch code, plus expiry for a new batch. */
 			batch_code?: string;
@@ -10708,6 +10961,50 @@ export interface components {
 			hours?: string;
 			instructions?: string;
 			name?: string;
+		};
+		StoreProfileBody: {
+			address?: string;
+			description?: string;
+			email?: string;
+			facebook?: string;
+			hours?: string;
+			icon_url?: string;
+			/** @description Social fields take a username or a link and return the full link. */
+			instagram?: string;
+			logo_url?: string;
+			name?: string;
+			phone?: string;
+			/** @description ShowName keeps the name beside the logo. */
+			show_name?: boolean;
+			tagline?: string;
+			tiktok?: string;
+			/** @description Translations by language other than id; empty fields fall back to id. */
+			translations?: {
+				[key: string]: components['schemas']['StoreProfileTranslation'];
+			};
+			whatsapp?: string;
+			youtube?: string;
+		};
+		StoreProfileTranslation: {
+			description?: string;
+			hours?: string;
+			tagline?: string;
+		};
+		StoreSEOBody: {
+			description?: string;
+			/** @description GoogleVerification takes the code or the whole meta tag, and returns the code. */
+			google_verification?: string;
+			/** @description Hidden asks search engines to leave the whole store out. */
+			hidden?: boolean;
+			image_url?: string;
+			title?: string;
+			translations?: {
+				[key: string]: components['schemas']['StoreSEOTranslation'];
+			};
+		};
+		StoreSEOTranslation: {
+			description?: string;
+			title?: string;
 		};
 		SuccessResponse: {
 			data?: unknown;

@@ -1,125 +1,345 @@
 <script lang="ts">
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
+	import ContactIcon from '@lucide/svelte/icons/contact';
 	import PercentIcon from '@lucide/svelte/icons/percent';
+	import Share2Icon from '@lucide/svelte/icons/share-2';
+	import StoreIcon from '@lucide/svelte/icons/store';
+	import type { StoreProfile, TaxSettings } from '@sa-ecommerce/api';
 	import { beforeNavigate } from '$app/navigation';
+	import BannerImageField from '#lib/components/banners/BannerImageField.svelte';
+	import SaveBar from '#lib/components/settings/SaveBar.svelte';
+	import SettingField from '#lib/components/settings/SettingField.svelte';
+	import SettingsCard from '#lib/components/settings/SettingsCard.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { api, errorMessage, fieldErrors } from '#lib/api.js';
+	import { setBrand } from '#lib/brand.svelte.js';
 	import { decimalInput } from '#lib/stock.js';
+	import { profileForm, storeError, type ProfileForm } from '#lib/store.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
+	const ms = $derived(m.storeSettings);
 	const mt = $derived(m.tax);
 
+	const STORE_KEY = ['settings', 'store'];
+	const TAX_KEY = ['purchasing', 'tax'];
+	const storeQ = createQuery(() => ({
+		queryKey: STORE_KEY,
+		queryFn: () => api.admin.settings.store()
+	}));
 	const taxQ = createQuery(() => ({
-		queryKey: ['purchasing', 'tax'],
+		queryKey: TAX_KEY,
 		queryFn: () => api.admin.purchasing.tax()
 	}));
+	const failed = $derived(storeQ.error ?? taxQ.error);
 
-	let enabled = $state(false);
-	let rate = $state('');
-	let filled = false;
-	let errors = $state<Record<string, string>>({});
-	let busy = $state(false);
-
+	// Each form starts from the saved settings, and again after each save.
+	let form = $state<ProfileForm | null>(null);
+	let tax = $state<TaxSettings | null>(null);
+	let storeFrom: StoreProfile | undefined;
+	let taxFrom: TaxSettings | undefined;
 	$effect(() => {
-		const d = taxQ.data;
-		if (!d || filled) return;
-		filled = true;
-		enabled = d.tax_enabled;
-		rate = d.purchase_tax_rate;
+		if (storeQ.data && storeQ.data !== storeFrom) {
+			storeFrom = storeQ.data;
+			form = profileForm(storeQ.data);
+		}
+	});
+	$effect(() => {
+		if (taxQ.data && taxQ.data !== taxFrom) {
+			taxFrom = taxQ.data;
+			tax = { ...taxQ.data };
+		}
 	});
 
-	const dirty = $derived(
-		!!taxQ.data &&
-			(enabled !== taxQ.data.tax_enabled ||
-				(decimalInput(rate) || rate.trim()) !== taxQ.data.purchase_tax_rate)
+	let errors = $state<Record<string, string>>({});
+	let busy = $state(false);
+	const err = (key: string) => (errors[key] ? storeError(key, errors[key], ms.errors) : undefined);
+
+	const storeDirty = $derived(
+		!!form && !!storeQ.data && JSON.stringify(form) !== JSON.stringify(profileForm(storeQ.data))
 	);
+	const taxDirty = $derived(
+		!!tax &&
+			!!taxQ.data &&
+			(tax.tax_enabled !== taxQ.data.tax_enabled ||
+				tax.purchase_tax_rate !== taxQ.data.purchase_tax_rate)
+	);
+	const dirty = $derived(storeDirty || taxDirty);
 
 	// Switching tabs is one click, so ask before dropping edits.
 	beforeNavigate(({ cancel, type }) => {
 		if (dirty && !busy && (type === 'leave' || !confirm(m.settings.leave))) cancel();
 	});
 
+	function discard() {
+		if (storeQ.data) form = profileForm(storeQ.data);
+		if (taxQ.data) tax = { ...taxQ.data };
+		errors = {};
+	}
+
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
+		if (!form || !tax || !dirty) return;
 		busy = true;
 		errors = {};
 		try {
-			const saved = await api.admin.purchasing.saveTax({
-				tax_enabled: enabled,
-				purchase_tax_rate: decimalInput(rate) || rate.trim()
-			});
-			queryClient.setQueryData(['purchasing', 'tax'], saved);
-			rate = saved.purchase_tax_rate;
-			toast.success(mt.saved);
-		} catch (err) {
-			errors = fieldErrors(err);
-			toast.error(errorMessage(err));
+			if (storeDirty) {
+				const saved = await api.admin.settings.saveStore(form);
+				queryClient.setQueryData(STORE_KEY, saved);
+				setBrand(saved);
+			}
+			if (taxDirty) {
+				const rate = tax.purchase_tax_rate;
+				queryClient.setQueryData(
+					TAX_KEY,
+					await api.admin.purchasing.saveTax({
+						tax_enabled: tax.tax_enabled,
+						purchase_tax_rate: decimalInput(rate) || rate.trim()
+					})
+				);
+			}
+			toast.success(ms.saved);
+		} catch (e) {
+			errors = fieldErrors(e);
+			if (Object.keys(errors).length) {
+				toast.error(ms.failed);
+				requestAnimationFrame(() =>
+					document.querySelector<HTMLElement>('main [aria-invalid="true"]')?.focus()
+				);
+			} else toast.error(errorMessage(e));
 		} finally {
 			busy = false;
 		}
 	}
 </script>
 
-{#if taxQ.isPending}
-	<Skeleton class="h-56 w-full rounded-xl" />
-{:else if taxQ.isError}
-	<p class="text-destructive">{errorMessage(taxQ.error)}</p>
+{#if failed}
+	<div class="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm">
+		<p class="text-destructive">{errorMessage(failed)}</p>
+		<Button
+			variant="outline"
+			class="mt-3"
+			onclick={() => {
+				void storeQ.refetch();
+				void taxQ.refetch();
+			}}
+		>
+			{m.common.retry}
+		</Button>
+	</div>
+{:else if !form || !tax}
+	<div class="space-y-6">
+		{#each { length: 3 }, i (i)}<Skeleton class="h-56 w-full rounded-xl" />{/each}
+	</div>
 {:else}
-	<form
-		class="overflow-hidden rounded-xl border bg-card"
-		aria-labelledby="sec-tax"
-		onsubmit={save}
-		novalidate
-	>
-		<header class="flex items-start gap-3 border-b px-5 py-4 sm:px-6">
-			<span class="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-				<PercentIcon class="size-5" aria-hidden="true" />
-			</span>
-			<div class="min-w-0 space-y-0.5">
-				<h2 id="sec-tax" class="font-semibold">{mt.title}</h2>
-				<p class="text-sm text-muted-foreground">{mt.description}</p>
-			</div>
-		</header>
-		<div class="grid gap-x-8 gap-y-5 p-5 sm:p-6 md:grid-cols-2">
-			<div class="flex items-start justify-between gap-4">
-				<div class="space-y-1">
-					<Label for="tax-enabled">{mt.enabled}</Label>
-					<p id="tax-enabled-hint" class="text-xs text-muted-foreground">{mt.enabledHint}</p>
+	<form class="space-y-6" onsubmit={save} novalidate>
+		<SettingsCard
+			id="sec-identity"
+			icon={StoreIcon}
+			title={ms.identityTitle}
+			help={ms.identityHelp}
+		>
+			<div class="space-y-5">
+				<div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-6">
+					<SettingField
+						id="st-name"
+						label={ms.name}
+						bind:value={form.name}
+						maxlength={60}
+						error={err('name')}
+						class="sm:col-span-2"
+					/>
+					<SettingField
+						id="st-tagline"
+						label={ms.tagline}
+						bind:value={form.tagline}
+						maxlength={100}
+						error={err('tagline')}
+						class="lg:col-span-2"
+					/>
+					<SettingField
+						id="st-tagline-en"
+						label={ms.inEnglish(ms.tagline)}
+						bind:value={form.translations.en.tagline}
+						maxlength={100}
+						lang="en"
+						placeholder={ms.englishEmpty}
+						error={err('translations.en.tagline')}
+						class="lg:col-span-2"
+					/>
+					<SettingField
+						id="st-desc"
+						label={ms.description}
+						bind:value={form.description}
+						maxlength={300}
+						rows={5}
+						error={err('description')}
+						class="lg:col-span-3"
+					/>
+					<SettingField
+						id="st-desc-en"
+						label={ms.inEnglish(ms.description)}
+						bind:value={form.translations.en.description}
+						maxlength={300}
+						rows={5}
+						lang="en"
+						placeholder={ms.englishEmpty}
+						error={err('translations.en.description')}
+						class="lg:col-span-3"
+					/>
 				</div>
-				<Switch id="tax-enabled" bind:checked={enabled} aria-describedby="tax-enabled-hint" />
+				<div class="grid items-start gap-x-4 gap-y-5 border-t pt-5 sm:grid-cols-2">
+					<div class="space-y-3">
+						<BannerImageField
+							id="st-logo"
+							bind:value={form.logo_url}
+							label={ms.logo}
+							help={ms.logoHelp}
+							aspect="h-24 p-2"
+							fit="contain"
+							error={err('logo_url')}
+						/>
+						{#if form.logo_url}
+							<div class="flex items-center justify-between gap-3">
+								<Label for="st-show-name">{ms.showName}</Label>
+								<Switch id="st-show-name" bind:checked={form.show_name} />
+							</div>
+						{/if}
+					</div>
+					<BannerImageField
+						id="st-icon"
+						bind:value={form.icon_url}
+						label={ms.icon}
+						help={ms.iconHelp}
+						aspect="size-24 p-1"
+						fit="contain"
+						error={err('icon_url')}
+					/>
+				</div>
 			</div>
-			<div class="space-y-1.5">
-				<Label for="tax-rate">{mt.rate}</Label>
-				<Input
-					id="tax-rate"
-					inputmode="decimal"
-					bind:value={rate}
-					aria-invalid={!!errors.purchase_tax_rate}
-					aria-describedby="tax-rate-hint"
+		</SettingsCard>
+
+		<SettingsCard id="sec-contact" icon={ContactIcon} title={ms.contactTitle} help={ms.contactHelp}>
+			<div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<SettingField
+					id="st-whatsapp"
+					label={ms.whatsapp}
+					bind:value={form.whatsapp}
+					type="tel"
+					maxlength={25}
+					placeholder="0812…"
+					error={err('whatsapp')}
 				/>
-				<p
-					id="tax-rate-hint"
-					class={cn(
-						'text-xs',
-						errors.purchase_tax_rate ? 'text-destructive' : 'text-muted-foreground'
-					)}
-				>
-					{errors.purchase_tax_rate ? m.fields.fallback : mt.rateHint}
-				</p>
+				<SettingField
+					id="st-phone"
+					label={ms.phone}
+					bind:value={form.phone}
+					type="tel"
+					maxlength={25}
+					error={err('phone')}
+				/>
+				<SettingField
+					id="st-email"
+					label={ms.email}
+					bind:value={form.email}
+					type="email"
+					maxlength={254}
+					error={err('email')}
+					class="sm:col-span-2 lg:col-span-1"
+				/>
+				<SettingField
+					id="st-address"
+					label={ms.address}
+					bind:value={form.address}
+					maxlength={300}
+					error={err('address')}
+					class="sm:col-span-2 lg:col-span-1"
+				/>
+				<SettingField
+					id="st-hours"
+					label={ms.hours}
+					bind:value={form.hours}
+					maxlength={100}
+					placeholder={ms.hoursExample}
+					error={err('hours')}
+				/>
+				<SettingField
+					id="st-hours-en"
+					label={ms.inEnglish(ms.hours)}
+					bind:value={form.translations.en.hours}
+					maxlength={100}
+					lang="en"
+					placeholder={ms.englishEmpty}
+					error={err('translations.en.hours')}
+				/>
 			</div>
-		</div>
-		<div class="flex justify-end border-t px-5 py-3 sm:px-6">
-			<Button type="submit" disabled={busy || !dirty} class="max-sm:w-full sm:min-w-32">
-				{busy ? m.common.saving : m.common.save}
-			</Button>
-		</div>
+		</SettingsCard>
+
+		<SettingsCard id="sec-social" icon={Share2Icon} title={ms.socialTitle} help={ms.socialHelp}>
+			<div class="grid items-start gap-4 sm:grid-cols-2">
+				<SettingField
+					id="st-instagram"
+					label="Instagram"
+					bind:value={form.instagram}
+					maxlength={300}
+					placeholder="@"
+					error={err('instagram')}
+				/>
+				<SettingField
+					id="st-tiktok"
+					label="TikTok"
+					bind:value={form.tiktok}
+					maxlength={300}
+					placeholder="@"
+					error={err('tiktok')}
+				/>
+				<SettingField
+					id="st-facebook"
+					label="Facebook"
+					bind:value={form.facebook}
+					maxlength={300}
+					error={err('facebook')}
+				/>
+				<SettingField
+					id="st-youtube"
+					label="YouTube"
+					bind:value={form.youtube}
+					maxlength={300}
+					placeholder="@"
+					error={err('youtube')}
+				/>
+			</div>
+		</SettingsCard>
+
+		<SettingsCard id="sec-tax" icon={PercentIcon} title={mt.title} help={mt.description}>
+			<div class="grid gap-x-8 gap-y-5 md:grid-cols-2">
+				<div class="flex items-start justify-between gap-4">
+					<div class="space-y-1">
+						<Label for="tax-enabled">{mt.enabled}</Label>
+						<p id="tax-enabled-hint" class="text-xs text-muted-foreground">{mt.enabledHint}</p>
+					</div>
+					<Switch
+						id="tax-enabled"
+						bind:checked={tax.tax_enabled}
+						aria-describedby="tax-enabled-hint"
+					/>
+				</div>
+				<SettingField
+					id="tax-rate"
+					label={mt.rate}
+					bind:value={tax.purchase_tax_rate}
+					inputmode="decimal"
+					help={mt.rateHint}
+					error={err('purchase_tax_rate')}
+				/>
+			</div>
+		</SettingsCard>
+
+		<SaveBar {dirty} saving={busy} ondiscard={discard} />
 	</form>
 {/if}

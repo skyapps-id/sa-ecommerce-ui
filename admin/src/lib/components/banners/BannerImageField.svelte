@@ -18,9 +18,11 @@
 		/** Tailwind aspect class matching the storefront slot. */
 		aspect: string;
 		error?: string;
+		/** 'contain' shows the whole image, for logos; 'cover' fills the slot. */
+		fit?: 'cover' | 'contain';
 	}
 
-	let { value = $bindable(), id, label, help, aspect, error }: Props = $props();
+	let { value = $bindable(), id, label, help, aspect, error, fit = 'cover' }: Props = $props();
 
 	const m = $derived(t().banners);
 
@@ -52,7 +54,11 @@
 	<span id="{id}-label" class="text-sm leading-none font-medium">{label}</span>
 	{#if value}
 		<div class="overflow-hidden rounded-lg border bg-muted {aspect}">
-			<img src={value} alt="" class="size-full object-cover" />
+			<img
+				src={value}
+				alt=""
+				class="size-full {fit === 'contain' ? 'object-contain' : 'object-cover'}"
+			/>
 		</div>
 		<div class="flex flex-wrap gap-2">
 			<Button

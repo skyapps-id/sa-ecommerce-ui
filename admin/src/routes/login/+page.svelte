@@ -5,6 +5,7 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { api, errorMessage } from '#lib/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
+	import { adminName } from '#lib/brand.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
@@ -31,7 +32,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.auth.title} · {m.layout.appName}</title>
+	<title>{m.auth.title} · {adminName()}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

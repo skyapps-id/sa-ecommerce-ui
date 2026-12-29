@@ -808,3 +808,16 @@ export type SalesReport = Omit<
 	daily: SalesDay[];
 	top_products: TopProduct[];
 };
+
+// Store identity & SEO (server RFC 0013). Empty strings mean "not set".
+
+export type StoreProfile = Omit<Strict<Schemas['StoreProfileBody']>, 'translations'> & {
+	translations: Translations<Strict<Schemas['StoreProfileTranslation']>>;
+};
+export type StoreSeo = Omit<Strict<Schemas['StoreSEOBody']>, 'translations'> & {
+	translations: Translations<Strict<Schemas['StoreSEOTranslation']>>;
+};
+/** The store in one language, for the storefront. */
+export type PublicStore = Omit<Strict<Schemas['PublicStoreResponse']>, 'seo'> & {
+	seo: Strict<Schemas['PublicStoreSEO']>;
+};

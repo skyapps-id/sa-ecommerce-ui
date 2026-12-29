@@ -12,7 +12,6 @@
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { SITE } from '#lib/config.js';
 	import { discountPercent, formatRupiah } from '#lib/format.js';
 	import {
 		choose,
@@ -23,7 +22,7 @@
 		optionValues,
 		priceRange
 	} from '#lib/product.js';
-	import { currentLocale, href, t } from '#lib/i18n/page.js';
+	import { currentLocale, href, store, t } from '#lib/i18n/page.js';
 	import { cn } from '#lib/utils.js';
 	import type { PageProps } from './$types';
 
@@ -142,7 +141,7 @@
 
 <Seo
 	title={p.name}
-	description={metaDescription(p.description, m.product.metaFallback(p.name, SITE.name))}
+	description={metaDescription(p.description, m.product.metaFallback(p.name, store().name))}
 	image={p.images[0]?.url}
 	type="product"
 	{jsonLd}

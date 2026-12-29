@@ -12,16 +12,17 @@
 	import HeroCarousel from '#lib/components/home/HeroCarousel.svelte';
 	import FlashSaleSection from '#lib/components/flash/FlashSaleSection.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { SITE } from '#lib/config.js';
+	import { organizationLd } from '#lib/store.js';
 	import { categoryIcon } from '#lib/category-icon.js';
 	import { cn } from '#lib/utils.js';
-	import { currentLocale, href, t } from '#lib/i18n/page.js';
+	import { currentLocale, href, store, t } from '#lib/i18n/page.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	const m = $derived(t());
 	const home = $derived(m.home);
+	const s = $derived(store());
 	// One row of categories, the last tile leading to all of them: 3 + "more"
 	// on phones, 5 + 1 on tablets, 7 + 1 on desktop.
 	const categories = $derived(
@@ -44,7 +45,7 @@
 	jsonLd={[
 		{
 			'@type': 'WebSite',
-			name: SITE.name,
+			name: s.name,
 			url: `${PUBLIC_SITE_URL}${href('/')}`,
 			inLanguage: currentLocale(),
 			potentialAction: {
@@ -53,12 +54,12 @@
 				'query-input': 'required name=search_term_string'
 			}
 		},
-		{ '@type': 'Organization', name: SITE.name, url: `${PUBLIC_SITE_URL}/` }
+		organizationLd(s, PUBLIC_SITE_URL)
 	]}
 />
 
 {#if data.banners.length > 0}
-	<h1 class="sr-only">{SITE.name}: {m.site.tagline}</h1>
+	<h1 class="sr-only">{s.tagline ? `${s.name}: ${s.tagline}` : s.name}</h1>
 	<div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6">
 		<HeroCarousel banners={data.banners} />
 	</div>
@@ -68,9 +69,11 @@
 		<div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-20">
 			<p class="text-sm font-semibold text-promo">{home.promo}</p>
 			<h1 class="mt-2 max-w-3xl text-4xl font-bold text-secondary-foreground sm:text-5xl">
-				{m.site.tagline}
+				{s.tagline || s.name}
 			</h1>
-			<p class="mt-4 max-w-prose text-lg text-muted-foreground">{m.site.description}</p>
+			{#if s.description}
+				<p class="mt-4 max-w-prose text-lg text-muted-foreground">{s.description}</p>
+			{/if}
 			<div class="mt-8 flex flex-wrap gap-3">
 				<Button href="#categories" size="lg">{home.shopNow}</Button>
 				<Button href={href('/promo')} size="lg" variant="outline">{home.seePromo}</Button>

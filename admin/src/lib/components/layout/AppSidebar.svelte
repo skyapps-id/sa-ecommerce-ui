@@ -1,6 +1,7 @@
 <script lang="ts">
 	import StoreIcon from '@lucide/svelte/icons/store';
 	import { page } from '$app/state';
+	import { brand } from '#lib/brand.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import { isActive, navGroups } from '#lib/nav.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
@@ -13,14 +14,18 @@
 >
 	<div class="flex h-16 items-center px-4">
 		<a href="/" class="flex items-center gap-2.5 font-semibold">
-			<span
-				class="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm"
-				aria-hidden="true"
-			>
-				<StoreIcon class="size-4" />
-			</span>
+			{#if brand.icon}
+				<img src={brand.icon} alt="" class="size-8 shrink-0 rounded-lg object-contain" />
+			{:else}
+				<span
+					class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm"
+					aria-hidden="true"
+				>
+					<StoreIcon class="size-4" />
+				</span>
+			{/if}
 			<span class="leading-tight">
-				SA Store
+				{#if brand.name}<span class="line-clamp-1 break-all">{brand.name}</span>{/if}
 				<span class="block text-xs font-medium text-muted-foreground">Admin</span>
 			</span>
 		</a>

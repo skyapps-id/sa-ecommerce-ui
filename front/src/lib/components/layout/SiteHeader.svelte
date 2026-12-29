@@ -7,10 +7,10 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import AccountMenu from './AccountMenu.svelte';
 	import LanguageMenu from './LanguageMenu.svelte';
-	import { SITE } from '#lib/config.js';
-	import { href, t } from '#lib/i18n/page.js';
+	import { href, store, t } from '#lib/i18n/page.js';
 
 	const m = $derived(t().nav);
+	const s = $derived(store());
 	const data = $derived(page.data as { customer?: { name: string } | null; cartCount?: number });
 	const customer = $derived(data.customer ?? null);
 	const cartCount = $derived(data.cartCount ?? 0);
@@ -18,7 +18,21 @@
 
 <header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
 	<div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
-		<a href={href('/')} class="shrink-0 font-heading text-xl font-bold text-primary">{SITE.name}</a>
+		<a
+			href={href('/')}
+			class="flex min-w-0 shrink-0 items-center gap-2 font-heading text-xl font-bold text-primary max-sm:shrink"
+		>
+			{#if s.logo_url}
+				<img
+					src={s.logo_url}
+					alt={s.show_name ? '' : s.name}
+					class="h-9 w-auto max-w-40 shrink-0 object-contain object-left"
+				/>
+			{/if}
+			{#if s.show_name || !s.logo_url}<span class="truncate {s.logo_url ? 'max-sm:sr-only' : ''}">
+					{s.name}
+				</span>{/if}
+		</a>
 
 		<form
 			action={href('/search')}

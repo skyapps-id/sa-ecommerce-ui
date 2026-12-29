@@ -2,11 +2,6 @@ import type { Messages } from './id';
 
 /** English storefront text; typed by the Indonesian source so no key is missed. */
 export const en: Messages = {
-	site: {
-		tagline: 'Everyday shopping, fast and safe',
-		description:
-			'Shop hand-picked products online at the best prices, with secure payment and delivery across Indonesia.'
-	},
 	nav: {
 		skipToContent: 'Skip to content',
 		home: 'Home',
@@ -147,6 +142,8 @@ export const en: Messages = {
 	},
 
 	footer: {
+		contact: 'Contact Us',
+		follow: 'Follow us',
 		help: 'Help',
 		howToShop: 'How to shop',
 		shipping: 'Shipping',
@@ -492,7 +489,6 @@ export const en: Messages = {
 			EXPIRED: { title: 'Order expired', text: 'The time to pay has passed.' },
 			CANCELLED: { title: 'Order cancelled', text: 'The order will not go ahead.' }
 		},
-		shop: 'SA Store',
 		itemSubtotal: 'Merchandise Subtotal',
 		shippingFee: 'Shipping Fee',
 		discount: 'Discount',

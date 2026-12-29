@@ -1,5 +1,6 @@
 <script lang="ts">
 	import './layout.css';
+	import { onMount } from 'svelte';
 	import favicon from '#lib/assets/favicon.svg';
 	import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
 	import { ModeWatcher } from 'mode-watcher';
@@ -15,6 +16,7 @@
 	import { api, ApiError, errorMessage } from '#lib/api.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { LOGIN_PATH, safeRedirect } from '#lib/redirect.js';
+	import { adminName, brand, setBrand } from '#lib/brand.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import type { LayoutProps } from './$types';
 
@@ -22,6 +24,15 @@
 
 	$effect(() => {
 		document.documentElement.lang = locale.current;
+	});
+
+	// The store's own name and icon; without them the dashboard still works.
+	onMount(async () => {
+		try {
+			setBrand(await api.store.get());
+		} catch {
+			// Keep the neutral name.
+		}
 	});
 
 	const onLogin = $derived(page.url.pathname === LOGIN_PATH);
@@ -73,7 +84,7 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href={brand.icon || favicon} />
 </svelte:head>
 
 <ModeWatcher defaultMode="light" />
@@ -104,7 +115,7 @@
 					class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card/90 px-4 backdrop-blur lg:px-6"
 				>
 					<div class="lg:hidden"><MobileNav /></div>
-					<span class="font-semibold lg:hidden">{t().layout.appName}</span>
+					<span class="min-w-0 truncate font-semibold lg:hidden">{adminName()}</span>
 					<div class="ml-auto flex items-center gap-1">
 						<LanguageToggle /><ModeToggle /><AccountMenu />
 					</div>

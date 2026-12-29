@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { t } from '#lib/i18n/locale.svelte.js';
+	import { adminName } from '#lib/brand.svelte.js';
 
 	interface Props {
 		title: string;
@@ -16,7 +16,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} | {t().layout.appName}</title>
+	<title>{title} | {adminName()}</title>
 </svelte:head>
 
 <div class="flex flex-wrap items-end justify-between gap-3">

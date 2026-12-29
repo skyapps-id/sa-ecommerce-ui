@@ -16,6 +16,8 @@ import type {
 	ShipOrderInput,
 	ShippingSettings,
 	ShippingSettingsInput,
+	StoreProfile,
+	StoreSeo,
 	RefundDoneInput
 } from './types';
 
@@ -126,6 +128,12 @@ export function adminSettingsApi(request: Request) {
 	return {
 		shipping: () => request<ShippingSettings>('/v1/admin/settings/shipping'),
 		saveShipping: (input: ShippingSettingsInput) =>
-			request<ShippingSettings>('/v1/admin/settings/shipping', { method: 'PUT', body: input })
+			request<ShippingSettings>('/v1/admin/settings/shipping', { method: 'PUT', body: input }),
+		store: () => request<StoreProfile>('/v1/admin/settings/store'),
+		saveStore: (input: StoreProfile) =>
+			request<StoreProfile>('/v1/admin/settings/store', { method: 'PUT', body: input }),
+		seo: () => request<StoreSeo>('/v1/admin/settings/seo'),
+		saveSeo: (input: StoreSeo) =>
+			request<StoreSeo>('/v1/admin/settings/seo', { method: 'PUT', body: input })
 	};
 }

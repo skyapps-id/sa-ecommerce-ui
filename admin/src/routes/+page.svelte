@@ -22,6 +22,7 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { api } from '#lib/api.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { adminName } from '#lib/brand.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import { cn } from '#lib/utils.js';
 
@@ -207,7 +208,7 @@
 </script>
 
 <svelte:head>
-	<title>{m.nav.dashboard} | {m.layout.appName}</title>
+	<title>{m.nav.dashboard} | {adminName()}</title>
 </svelte:head>
 
 <div class="flex flex-wrap items-end justify-between gap-4">

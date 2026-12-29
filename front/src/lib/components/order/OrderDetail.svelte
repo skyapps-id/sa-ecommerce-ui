@@ -20,7 +20,7 @@
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatDateTime, formatRupiah, formatShortDateTime } from '#lib/format.js';
-	import { currentLocale, href, t } from '#lib/i18n/page.js';
+	import { currentLocale, href, store, t } from '#lib/i18n/page.js';
 	import { isClosed, orderEvents, orderSteps, type StepKey } from '#lib/order.js';
 	import { cn } from '#lib/utils.js';
 
@@ -474,7 +474,7 @@
 			id="sec-items"
 			class="flex items-center gap-2 border-b px-4 py-3 text-sm font-semibold sm:px-6"
 		>
-			<Store class="size-4 text-primary" aria-hidden="true" />{m.shop}
+			<Store class="size-4 text-primary" aria-hidden="true" />{store().name}
 			<span class="sr-only">— {m.items}</span>
 		</h2>
 		<ul class="divide-y">
