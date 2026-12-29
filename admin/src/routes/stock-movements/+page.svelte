@@ -9,7 +9,6 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import InventoryTabs from '#lib/components/stock/InventoryTabs.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime } from '#lib/format.js';
 	import { formatCost, formatQty, formatSigned, nativeSelect } from '#lib/stock.js';
@@ -78,9 +77,7 @@
 	const reset = () => (page = 1);
 </script>
 
-<PageHeader title={mi.title} description={mi.description} />
-
-<InventoryTabs />
+<PageHeader title={mi.ledgerTitle} description={mi.ledgerDescription} />
 
 <div class="flex flex-wrap items-end gap-3">
 	<div class="relative w-full sm:max-w-sm">

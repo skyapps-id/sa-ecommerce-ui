@@ -13,7 +13,6 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import InventoryTabs from '#lib/components/stock/InventoryTabs.svelte';
 	import BatchesDialog from '#lib/components/stock/BatchesDialog.svelte';
 	import StockAdjustDialog from '#lib/components/products/StockAdjustDialog.svelte';
 	import StockHistoryDialog from '#lib/components/products/StockHistoryDialog.svelte';
@@ -111,8 +110,6 @@
 </script>
 
 <PageHeader title={mi.title} description={mi.description} />
-
-<InventoryTabs />
 
 <div class="flex flex-wrap items-center gap-3">
 	<div class="relative w-full sm:max-w-xs">

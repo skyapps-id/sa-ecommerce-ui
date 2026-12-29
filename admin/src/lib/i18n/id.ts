@@ -52,6 +52,7 @@ export const id = {
 		products: 'Produk',
 		stock: 'Stok',
 		inventory: 'Inventori',
+		stockMovements: 'Mutasi Stok',
 		stockAdjustments: 'Penyesuaian',
 		stockOpnames: 'Stok Opname',
 		stockTransfers: 'Transfer Stok',
@@ -627,16 +628,10 @@ export const id = {
 		updated: (no: string) => `Stok diperbarui (${no}).`
 	},
 	inventory: {
-		title: 'Inventori',
-		description: 'Stok per gudang dengan nilai persediaan, kartu stok, dan dokumen stok.',
-		tabs: 'Bagian inventori',
-		tab: {
-			stock: 'Stok',
-			ledger: 'Kartu Stok',
-			adjustments: 'Penyesuaian',
-			opnames: 'Stok opname',
-			transfers: 'Transfer'
-		},
+		title: 'Stok',
+		description: 'Stok per gudang dengan nilai persediaan.',
+		ledgerTitle: 'Mutasi Stok',
+		ledgerDescription: 'Semua barang masuk dan keluar, terbaru di atas, dengan saldo sesudahnya.',
 		searchLabel: 'Cari stok',
 		searchPlaceholder: 'Cari nama produk atau SKU',
 		warehouseLabel: 'Gudang',

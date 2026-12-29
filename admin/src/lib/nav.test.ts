@@ -17,6 +17,7 @@ describe('activeGroup', () => {
 	it.each([
 		['/purchases/new', 'purchasing'],
 		['/orders', 'sales'],
+		['/stock-movements', 'inventory'],
 		['/', undefined],
 		['/settings/seo', undefined]
 	])('%s is in %s', (path, want) => {

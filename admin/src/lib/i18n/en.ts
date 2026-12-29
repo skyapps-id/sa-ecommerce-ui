@@ -54,6 +54,7 @@ export const en: Messages = {
 		products: 'Products',
 		stock: 'Stock',
 		inventory: 'Inventory',
+		stockMovements: 'Stock Movements',
 		stockAdjustments: 'Adjustments',
 		stockOpnames: 'Stock Opnames',
 		stockTransfers: 'Transfers',
@@ -622,16 +623,10 @@ export const en: Messages = {
 		updated: (no: string) => `Stock updated (${no}).`
 	},
 	inventory: {
-		title: 'Inventory',
-		description: 'Stock per warehouse with its value, the stock card and stock documents.',
-		tabs: 'Inventory sections',
-		tab: {
-			stock: 'Stock',
-			ledger: 'Stock Card',
-			adjustments: 'Adjustments',
-			opnames: 'Stock opnames',
-			transfers: 'Transfers'
-		},
+		title: 'Stock',
+		description: 'Stock per warehouse with its value.',
+		ledgerTitle: 'Stock Movements',
+		ledgerDescription: 'Every item in and out, newest first, with the balance after it.',
 		searchLabel: 'Search stock',
 		searchPlaceholder: 'Search product name or SKU',
 		warehouseLabel: 'Warehouse',

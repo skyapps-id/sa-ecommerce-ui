@@ -18,6 +18,7 @@ import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
 import Undo2Icon from '@lucide/svelte/icons/undo-2';
 import HourglassIcon from '@lucide/svelte/icons/hourglass';
 import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
+import HistoryIcon from '@lucide/svelte/icons/history';
 import WalletIcon from '@lucide/svelte/icons/wallet';
 import ArrowDownUpIcon from '@lucide/svelte/icons/arrow-down-up';
 import BanknoteIcon from '@lucide/svelte/icons/banknote';
@@ -85,6 +86,7 @@ export const navGroups: NavGroup[] = [
 		label: 'inventory',
 		items: [
 			{ href: '/stocks', label: 'stock', icon: BoxesIcon },
+			{ href: '/stock-movements', label: 'stockMovements', icon: HistoryIcon },
 			{ href: '/stock-adjustments', label: 'stockAdjustments', icon: SlidersHorizontalIcon },
 			{ href: '/stock-opnames', label: 'stockOpnames', icon: ClipboardCheckIcon },
 			{ href: '/stock-transfers', label: 'stockTransfers', icon: ArrowLeftRightIcon }
