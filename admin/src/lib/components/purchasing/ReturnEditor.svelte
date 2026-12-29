@@ -102,7 +102,11 @@
 	const purchasesQ = createQuery(() => ({
 		queryKey: ['purchasing', 'purchases', { supplierId, status: 'posted' }],
 		queryFn: () =>
-			api.admin.purchasing.purchases.list({ supplier_id: supplierId, status: 'posted', limit: 50 }),
+			api.admin.purchasing.purchases.list({
+				supplier_id: supplierId,
+				status: ['posted'],
+				limit: 50
+			}),
 		enabled: editable && !!supplierId
 	}));
 	const purchaseQ = createQuery(() => ({

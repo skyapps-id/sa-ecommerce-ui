@@ -7,7 +7,7 @@
 	interface Props {
 		/** Chosen values; none means all. */
 		value: T[];
-		options: { value: T; label: string }[];
+		options: { value: T; label: string; count?: number }[];
 		label: string;
 		/** Shown when nothing is chosen, and the item that clears the choice. */
 		allLabel: string;
@@ -62,6 +62,9 @@
 				}
 			>
 				{o.label}
+				{#if o.count}
+					<span class="ml-auto pl-3 text-xs text-muted-foreground tabular-nums">{o.count}</span>
+				{/if}
 			</DropdownMenu.CheckboxItem>
 		{/each}
 	</DropdownMenu.Content>

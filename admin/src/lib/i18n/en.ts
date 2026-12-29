@@ -638,7 +638,6 @@ export const en: Messages = {
 		expiringHint: (days: number) => `Batches expiring within ${days} days or already expired.`,
 		sortLabel: 'Sort',
 		sorts: { name: 'Product name', available: 'Least available', value: 'Highest value' },
-		totalValue: 'Inventory value',
 		product: 'Product',
 		onHand: 'In stock',
 		reserved: 'Reserved',

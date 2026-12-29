@@ -13,6 +13,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import CashTxDialog from '#lib/components/finance/CashTxDialog.svelte';
+	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import ReasonDialog from '#lib/components/finance/ReasonDialog.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
@@ -37,12 +38,13 @@
 	const mf = $derived(m.finance);
 	const mx = $derived(mf.tx);
 	const COLS = 5;
+	const STATUSES: CashTransaction['status'][] = ['posted', 'voided'];
 	const focus = $derived(appPage.url.searchParams.get('focus') ?? '');
 
 	let searchInput = $state('');
 	let search = $state('');
 	let type = $state<CashTxType | ''>('');
-	let status = $state<'posted' | 'voided' | ''>('');
+	let status = $state<CashTransaction['status'][]>([]);
 	let accountId = $state('');
 	let from = $state('');
 	let to = $state('');
@@ -67,7 +69,7 @@
 		if (period !== 'custom') ({ from, to } = periodRange(period, todayJakarta()));
 		first();
 	}
-	const filtered = $derived(!!(search || type || status || accountId || from || to));
+	const filtered = $derived(!!(search || type || status.length || accountId || from || to));
 
 	const accountsQ = createQuery(() => ({
 		queryKey: ['cash', 'accounts'],
@@ -80,7 +82,7 @@
 			api.admin.finance.transactions.list({
 				search: search || undefined,
 				type: type || undefined,
-				status: status || undefined,
+				status,
 				cash_account_id: accountId || undefined,
 				from: from || undefined,
 				to: to || undefined,
@@ -159,11 +161,14 @@
 		<option value="">{mf.allAccounts}</option>
 		{#each accounts as a (a.id)}<option value={a.id}>{accountLabel(a, accounts)}</option>{/each}
 	</select>
-	<select aria-label={mx.allStatuses} bind:value={status} onchange={first} class={filterSelect}>
-		<option value="">{mx.allStatuses}</option>
-		<option value="posted">{mx.statuses.posted}</option>
-		<option value="voided">{mx.statuses.voided}</option>
-	</select>
+	<MultiSelect
+		bind:value={status}
+		options={STATUSES.map((value) => ({ value, label: mx.statuses[value] }))}
+		label={m.common.status}
+		allLabel={mx.allStatuses}
+		onchange={first}
+		class="w-full min-w-0"
+	/>
 	<select aria-label={mx.period} bind:value={period} onchange={pickPeriod} class={filterSelect}>
 		{#each PERIODS as k (k)}<option value={k}>{mx.periods[k]}</option>{/each}
 	</select>

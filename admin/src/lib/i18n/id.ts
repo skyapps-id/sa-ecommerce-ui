@@ -643,7 +643,6 @@ export const id = {
 		expiringHint: (days: number) => `Batch yang kedaluwarsa dalam ${days} hari atau sudah lewat.`,
 		sortLabel: 'Urutkan',
 		sorts: { name: 'Nama produk', available: 'Tersedia paling sedikit', value: 'Nilai terbesar' },
-		totalValue: 'Nilai persediaan',
 		product: 'Produk',
 		onHand: 'Stok',
 		reserved: 'Dipesan',

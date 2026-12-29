@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
-	import type { ClearingOutstanding } from '@sa-ecommerce/api';
+	import type { ClearingOutstanding, ClearingSettlement } from '@sa-ecommerce/api';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
@@ -19,6 +20,8 @@
 	const mf = $derived(m.finance);
 	const mp = $derived(mf.payouts);
 	const COLS = 5;
+	const STATUSES: ClearingSettlement['status'][] = ['posted', 'cancelled'];
+	let status = $state<ClearingSettlement['status'][]>([]);
 	let page = $state(1);
 
 	const outstandingQ = createQuery(() => ({
@@ -26,8 +29,8 @@
 		queryFn: () => api.admin.finance.payouts.outstanding()
 	}));
 	const listQ = createQuery(() => ({
-		queryKey: ['finance', 'payouts', { page }],
-		queryFn: () => api.admin.finance.payouts.list({ page, limit: 20 }),
+		queryKey: ['finance', 'payouts', { status, page }],
+		queryFn: () => api.admin.finance.payouts.list({ status, page, limit: 20 }),
 		placeholderData: keepPreviousData
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
@@ -118,7 +121,17 @@
 </section>
 
 <section class="space-y-3" aria-labelledby="po-history">
-	<h2 id="po-history" class="font-semibold">{mp.history}</h2>
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<h2 id="po-history" class="font-semibold">{mp.history}</h2>
+		<MultiSelect
+			bind:value={status}
+			options={STATUSES.map((value) => ({ value, label: mp.statuses[value] }))}
+			label={m.common.status}
+			allLabel={m.stockDocs.allStatuses}
+			onchange={() => (page = 1)}
+			class="w-full sm:w-44"
+		/>
+	</div>
 	<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 		<Table.Root>
 			<Table.Header>
@@ -132,7 +145,12 @@
 			</Table.Header>
 			<Table.Body>
 				{#if rows.length === 0}
-					<TableState cols={COLS} pending={listQ.isPending} error={listQ.error} empty={mp.empty} />
+					<TableState
+						cols={COLS}
+						pending={listQ.isPending}
+						error={listQ.error}
+						empty={status.length ? m.stockDocs.noMatch : mp.empty}
+					/>
 				{/if}
 				{#each rows as s (s.id)}
 					<Table.Row class={s.status === 'cancelled' ? 'text-muted-foreground' : ''}>

@@ -11,8 +11,8 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
@@ -34,9 +34,7 @@
 	const url = appPage.url.searchParams;
 
 	// The filter lives in the URL so a reload or the back button keeps it.
-	let status = $state<OrderStatus | ''>(
-		isOrderStatus(url.get('status')) ? (url.get('status') as OrderStatus) : ''
-	);
+	let status = $state<OrderStatus[]>((url.get('status') ?? '').split(',').filter(isOrderStatus));
 	let refundOnly = $state(url.get('needs_refund') === 'true');
 	let searchInput = $state(url.get('q') ?? '');
 	let search = $state(url.get('q') ?? '');
@@ -57,7 +55,7 @@
 
 	$effect(() => {
 		const q = new URLSearchParams();
-		if (status) q.set('status', status);
+		if (status.length) q.set('status', status.join(','));
 		if (refundOnly) q.set('needs_refund', 'true');
 		if (search) q.set('q', search);
 		if (from) q.set('from', from);
@@ -74,7 +72,7 @@
 		queryKey: ['orders', 'list', { status, refundOnly, search, from, to, page }],
 		queryFn: () =>
 			api.admin.orders.list({
-				status: status || undefined,
+				status,
 				needs_refund: refundOnly,
 				q: search,
 				from: from || undefined,
@@ -88,13 +86,7 @@
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
 	const counts = $derived(listQ.data?.counts);
 	const refundCount = $derived(listQ.data?.needs_refund ?? 0);
-	const filtered = $derived(!!(status || refundOnly || search || from || to));
-
-	function pick(s: OrderStatus | '') {
-		status = s;
-		refundOnly = false;
-		page = 1;
-	}
+	const filtered = $derived(!!(status.length || refundOnly || search || from || to));
 
 	const statusText = (o: Pick<AdminOrder, 'status' | 'is_pickup'>) =>
 		(o.is_pickup && mo.pickupStatus[o.status as keyof typeof mo.pickupStatus]) ||
@@ -103,116 +95,84 @@
 
 <PageHeader title={mo.title} description={mo.description} />
 
-<div class="flex flex-col gap-3">
-	<div
-		class="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1"
-		role="radiogroup"
-		aria-label={mo.statusFilter}
-	>
+<div class="grid grid-cols-2 gap-3 xl:flex">
+	<div class="relative col-span-full xl:flex-1">
+		<label for="order-search" class="sr-only">{mo.searchLabel}</label>
+		<SearchIcon
+			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+			aria-hidden="true"
+		/>
+		<Input
+			id="order-search"
+			type="search"
+			bind:value={searchInput}
+			placeholder={mo.searchPlaceholder}
+			class="pl-8"
+		/>
+	</div>
+	<MultiSelect
+		bind:value={status}
+		options={STATUS_FILTERS.map((value) => ({
+			value,
+			label: mo.status[value],
+			count: counts?.[value]
+		}))}
+		label={mo.statusFilter}
+		allLabel={m.stockDocs.allStatuses}
+		onchange={() => (page = 1)}
+		class="w-full xl:w-44 {refundCount > 0 || refundOnly ? '' : 'max-xl:col-span-full'}"
+	/>
+	{#if refundCount > 0 || refundOnly}
 		<Button
-			variant={!status && !refundOnly ? 'secondary' : 'ghost'}
-			size="sm"
-			role="radio"
-			aria-checked={!status && !refundOnly}
-			onclick={() => pick('')}
+			variant={refundOnly ? 'secondary' : 'outline'}
+			aria-pressed={refundOnly}
+			class="text-destructive hover:text-destructive"
+			onclick={() => {
+				refundOnly = !refundOnly;
+				page = 1;
+			}}
 		>
-			{m.common.all}
+			<TriangleAlertIcon aria-hidden="true" />
+			{mo.needsRefund}
+			<span class="rounded-full bg-destructive/10 px-1.5 text-xs tabular-nums">
+				{refundCount}
+			</span>
 		</Button>
-		{#each STATUS_FILTERS as s (s)}
+	{/if}
+	<div class="col-span-full flex items-center gap-2">
+		<Input
+			type="date"
+			aria-label={mo.from}
+			title={mo.from}
+			bind:value={from}
+			max={to || undefined}
+			class="min-w-0 flex-1 xl:w-36 xl:flex-none"
+			onchange={() => (page = 1)}
+		/>
+		<span class="text-muted-foreground" aria-hidden="true">–</span>
+		<Input
+			type="date"
+			aria-label={mo.to}
+			title={mo.to}
+			bind:value={to}
+			min={from || undefined}
+			class="min-w-0 flex-1 xl:w-36 xl:flex-none"
+			onchange={() => (page = 1)}
+		/>
+		{#if from || to}
 			<Button
-				variant={status === s && !refundOnly ? 'secondary' : 'ghost'}
-				size="sm"
-				role="radio"
-				aria-checked={status === s && !refundOnly}
-				onclick={() => pick(s)}
-			>
-				{mo.status[s]}
-				{#if counts?.[s]}
-					<span
-						class="rounded-full px-1.5 text-xs tabular-nums {s === 'PAID'
-							? 'bg-warning/15 text-warning-text'
-							: 'bg-muted text-muted-foreground'}"
-					>
-						{counts[s]}
-					</span>
-				{/if}
-			</Button>
-		{/each}
-		{#if refundCount > 0 || refundOnly}
-			<Button
-				variant={refundOnly ? 'secondary' : 'ghost'}
-				size="sm"
-				role="radio"
-				aria-checked={refundOnly}
-				class="text-destructive hover:text-destructive"
+				variant="ghost"
+				size="icon"
+				aria-label={mo.clearDates}
 				onclick={() => {
-					status = '';
-					refundOnly = true;
+					from = '';
+					to = '';
 					page = 1;
 				}}
 			>
-				<TriangleAlertIcon aria-hidden="true" />
-				{mo.needsRefund}
-				<span class="rounded-full bg-destructive/10 px-1.5 text-xs tabular-nums">
-					{refundCount}
-				</span>
+				<XIcon aria-hidden="true" />
 			</Button>
 		{/if}
-	</div>
-
-	<div class="flex flex-wrap items-end gap-3">
-		<div class="relative w-full sm:max-w-sm">
-			<label for="order-search" class="sr-only">{mo.searchLabel}</label>
-			<SearchIcon
-				class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-				aria-hidden="true"
-			/>
-			<Input
-				id="order-search"
-				type="search"
-				bind:value={searchInput}
-				placeholder={mo.searchPlaceholder}
-				class="pl-8"
-			/>
-		</div>
-		<div class="flex items-end gap-2">
-			<div class="space-y-1">
-				<Label for="order-from" class="text-xs text-muted-foreground">{mo.from}</Label>
-				<Input
-					id="order-from"
-					type="date"
-					bind:value={from}
-					max={to || undefined}
-					class="w-40"
-					onchange={() => (page = 1)}
-				/>
-			</div>
-			<div class="space-y-1">
-				<Label for="order-to" class="text-xs text-muted-foreground">{mo.to}</Label>
-				<Input
-					id="order-to"
-					type="date"
-					bind:value={to}
-					min={from || undefined}
-					class="w-40"
-					onchange={() => (page = 1)}
-				/>
-			</div>
-			{#if from || to}
-				<Button
-					variant="ghost"
-					size="icon"
-					aria-label={mo.clearDates}
-					onclick={() => {
-						from = '';
-						to = '';
-						page = 1;
-					}}
-				>
-					<XIcon aria-hidden="true" />
-				</Button>
-			{/if}
-		</div>
 	</div>
 </div>
 
@@ -323,7 +283,7 @@
 							</p>
 						</Table.Cell>
 						<Table.Cell class="hidden md:table-cell">
-							<p class="max-w-56 truncate">{itemsSummary(o, mo.more)}</p>
+							<p class="max-w-40 truncate">{itemsSummary(o, mo.more)}</p>
 							<p class="text-xs text-muted-foreground">{mo.itemCount(itemCount(o))}</p>
 						</Table.Cell>
 						<Table.Cell class="text-right font-medium whitespace-nowrap tabular-nums">

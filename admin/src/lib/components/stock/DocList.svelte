@@ -10,6 +10,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { docBadge, formatDate, nativeSelect } from '#lib/stock.js';
@@ -36,7 +37,7 @@
 
 	let searchInput = $state('');
 	let search = $state('');
-	let status = $state<DocStatus | ''>('');
+	let status = $state<DocStatus[]>([]);
 	let warehouseId = $state('');
 	let page = $state(1);
 
@@ -61,7 +62,7 @@
 		queryFn: () =>
 			api.admin.stockDocs[kind].list({
 				search: search || undefined,
-				status: status || undefined,
+				status,
 				warehouse_id: warehouseId || undefined,
 				page,
 				limit: LIMIT
@@ -70,7 +71,7 @@
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
-	const filtered = $derived(!!(search || status || warehouseId));
+	const filtered = $derived(!!(search || status.length || warehouseId));
 </script>
 
 <PageHeader {title} {description}>
@@ -98,16 +99,14 @@
 			class="pl-8"
 		/>
 	</div>
-	<label for="doc-status" class="sr-only">{md.statusLabel}</label>
-	<select
-		id="doc-status"
+	<MultiSelect
 		bind:value={status}
+		options={STATUSES.map((value) => ({ value, label: md.status[value] }))}
+		label={md.statusLabel}
+		allLabel={md.allStatuses}
 		onchange={() => (page = 1)}
-		class={cn(nativeSelect, 'max-sm:w-full')}
-	>
-		<option value="">{md.allStatuses}</option>
-		{#each STATUSES as s (s)}<option value={s}>{md.status[s]}</option>{/each}
-	</select>
+		class="w-full sm:w-44"
+	/>
 	<label for="doc-warehouse" class="sr-only">{md.warehouse}</label>
 	<select
 		id="doc-warehouse"

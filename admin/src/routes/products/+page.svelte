@@ -11,6 +11,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime, formatPriceRange } from '#lib/format.js';
@@ -25,9 +26,9 @@
 	let searchInput = $state('');
 	let search = $state('');
 	// ?status= opens the list filtered, e.g. from the dashboard.
-	const STATUSES: ProductStatus[] = ['draft', 'active', 'archived'];
-	const fromUrl = appPage.url.searchParams.get('status') as ProductStatus | null;
-	let status = $state<ProductStatus | ''>(fromUrl && STATUSES.includes(fromUrl) ? fromUrl : '');
+	const STATUSES: ProductStatus[] = ['active', 'draft', 'archived'];
+	const fromUrl = (appPage.url.searchParams.get('status') ?? '').split(',');
+	let status = $state(STATUSES.filter((s) => fromUrl.includes(s)));
 	let page = $state(1);
 
 	// Debounce typing so every keystroke does not hit the API.
@@ -44,19 +45,11 @@
 
 	const listQ = createQuery(() => ({
 		queryKey: ['products', 'list', { search, status, page }],
-		queryFn: () =>
-			api.admin.products.list({ search, status: status || undefined, page, limit: LIMIT }),
+		queryFn: () => api.admin.products.list({ search, status, page, limit: LIMIT }),
 		placeholderData: keepPreviousData
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
-
-	const statusFilters = $derived<{ value: ProductStatus | ''; label: string }[]>([
-		{ value: '', label: m.common.all },
-		{ value: 'active', label: mp.status.active },
-		{ value: 'draft', label: mp.status.draft },
-		{ value: 'archived', label: mp.status.archived }
-	]);
 </script>
 
 <PageHeader title={mp.title} description={mp.description}>
@@ -69,7 +62,7 @@
 </PageHeader>
 
 <div class="flex flex-wrap items-center gap-3">
-	<div class="relative w-full max-w-sm">
+	<div class="relative w-full sm:max-w-sm">
 		<label for="product-search" class="sr-only">{mp.searchLabel}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -83,22 +76,14 @@
 			class="pl-8"
 		/>
 	</div>
-	<div class="flex gap-1" role="radiogroup" aria-label={mp.statusFilter}>
-		{#each statusFilters as f (f.value)}
-			<Button
-				variant={status === f.value ? 'secondary' : 'ghost'}
-				size="sm"
-				role="radio"
-				aria-checked={status === f.value}
-				onclick={() => {
-					status = f.value;
-					page = 1;
-				}}
-			>
-				{f.label}
-			</Button>
-		{/each}
-	</div>
+	<MultiSelect
+		bind:value={status}
+		options={STATUSES.map((value) => ({ value, label: mp.status[value] }))}
+		label={mp.statusFilter}
+		allLabel={m.stockDocs.allStatuses}
+		onchange={() => (page = 1)}
+		class="w-full sm:w-44"
+	/>
 </div>
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
@@ -133,7 +118,7 @@
 			{:else if rows.length === 0}
 				<Table.Row>
 					<Table.Cell colspan={7} class="py-10 text-center text-muted-foreground">
-						{search || status ? mp.noMatch : mp.none}
+						{search || status.length ? mp.noMatch : mp.none}
 					</Table.Cell>
 				</Table.Row>
 			{:else}

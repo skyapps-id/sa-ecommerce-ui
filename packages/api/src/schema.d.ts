@@ -652,6 +652,8 @@ export interface paths {
 				query?: {
 					/** @description Account */
 					cash_account_id?: string;
+					/** @description Any of these, comma separated; empty for all */
+					status?: ('draft' | 'completed')[];
 					/** @description Page (default 1) */
 					page?: number;
 					/** @description Rows per page (default 20, max 100) */
@@ -1739,8 +1741,8 @@ export interface paths {
 					/** @description Type */
 					type?:
 						'expense' | 'other_income' | 'transfer' | 'capital_in' | 'owner_draw' | 'adjustment';
-					/** @description Status */
-					status?: 'posted' | 'voided';
+					/** @description Any of these, comma separated; empty for all */
+					status?: ('posted' | 'voided')[];
 					/** @description Account, on either side of a transfer */
 					cash_account_id?: string;
 					/** @description Expense category */
@@ -2222,6 +2224,8 @@ export interface paths {
 				query?: {
 					/** @description Gateway */
 					provider?: string;
+					/** @description Any of these, comma separated; empty for all */
+					status?: ('posted' | 'cancelled')[];
 					/** @description Page (default 1) */
 					page?: number;
 					/** @description Rows per page (default 20, max 100) */
@@ -2908,8 +2912,8 @@ export interface paths {
 		get: {
 			parameters: {
 				query?: {
-					/** @description One status */
-					status?:
+					/** @description Any of these statuses, comma separated; empty for all */
+					status?: (
 						| 'PENDING_PAYMENT'
 						| 'PAID'
 						| 'PROCESSING'
@@ -2917,7 +2921,8 @@ export interface paths {
 						| 'DELIVERED'
 						| 'COMPLETED'
 						| 'EXPIRED'
-						| 'CANCELLED';
+						| 'CANCELLED'
+					)[];
 					/** @description Only orders waiting for a refund */
 					needs_refund?: boolean;
 					/** @description Order number, contact name, email, phone or tracking number */
@@ -3606,8 +3611,8 @@ export interface paths {
 					search?: string;
 					/** @description Category, including its sub-categories */
 					category_id?: string;
-					/** @description draft, active or archived */
-					status?: string;
+					/** @description Any of these, comma separated; empty for all */
+					status?: ('draft' | 'active' | 'archived')[];
 					/** @description newest (default), price_asc, price_desc or discount */
 					sort?: string;
 					/** @description Page (default 1) */
@@ -3857,8 +3862,8 @@ export interface paths {
 		get: {
 			parameters: {
 				query?: {
-					/** @description draft, posted or cancelled */
-					status?: string;
+					/** @description Any of these, comma separated; empty for all */
+					status?: ('draft' | 'posted' | 'cancelled')[];
 					/** @description Warehouse */
 					warehouse_id?: string;
 					/** @description Number, supplier or notes */
@@ -4210,12 +4215,12 @@ export interface paths {
 		get: {
 			parameters: {
 				query?: {
-					/** @description draft, posted, cancelled or voided */
-					status?: string;
+					/** @description Any of these, comma separated; empty for all */
+					status?: ('draft' | 'posted' | 'cancelled' | 'voided')[];
 					/** @description Supplier */
 					supplier_id?: string;
-					/** @description unpaid, partial or paid */
-					pay_status?: string;
+					/** @description Any of these, comma separated; empty for all */
+					pay_status?: ('unpaid' | 'partial' | 'paid')[];
 					/** @description Posted purchases still owed, oldest due first */
 					open?: boolean;
 					/** @description Number, supplier invoice, supplier or notes */
@@ -5407,7 +5412,7 @@ export interface paths {
 		};
 		/**
 		 * Stock per variant
-		 * @description Every variant with its stock summed over all warehouses, or the chosen ones. total_value is all stock in those warehouses, whatever else is filtered.
+		 * @description Every variant with its stock summed over all warehouses, or the chosen ones.
 		 */
 		get: {
 			parameters: {
@@ -5476,8 +5481,8 @@ export interface paths {
 		get: {
 			parameters: {
 				query?: {
-					/** @description draft, posted or cancelled */
-					status?: string;
+					/** @description Any of these, comma separated; empty for all */
+					status?: ('draft' | 'posted' | 'cancelled')[];
 					/** @description Warehouse */
 					warehouse_id?: string;
 					/** @description Number or notes */
@@ -5899,8 +5904,8 @@ export interface paths {
 		get: {
 			parameters: {
 				query?: {
-					/** @description draft, posted or cancelled */
-					status?: string;
+					/** @description Any of these, comma separated; empty for all */
+					status?: ('draft' | 'posted' | 'cancelled')[];
 					/** @description Warehouse */
 					warehouse_id?: string;
 					/** @description Number or notes */
@@ -6339,8 +6344,8 @@ export interface paths {
 		get: {
 			parameters: {
 				query?: {
-					/** @description draft, posted or cancelled */
-					status?: string;
+					/** @description Any of these, comma separated; empty for all */
+					status?: ('draft' | 'posted' | 'cancelled')[];
 					/** @description Source or destination warehouse */
 					warehouse_id?: string;
 					/** @description Number or notes */
@@ -6692,6 +6697,8 @@ export interface paths {
 		get: {
 			parameters: {
 				query?: {
+					/** @description Any of these, comma separated; empty for all */
+					status?: ('posted' | 'voided')[];
 					/** @description Supplier */
 					supplier_id?: string;
 					/** @description Number, reference or supplier */
@@ -11376,11 +11383,6 @@ export interface components {
 			expiry_warning_days?: number;
 			list?: components['schemas']['StockRowResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
-			/**
-			 * @description TotalValue is all stock in the chosen warehouses, whatever else is filtered.
-			 * @example 12500000
-			 */
-			total_value?: string;
 		};
 		StockRowResponse: {
 			/** @example 10 */

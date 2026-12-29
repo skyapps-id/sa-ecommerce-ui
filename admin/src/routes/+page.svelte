@@ -36,7 +36,7 @@
 
 	const activeQ = createQuery(() => ({
 		queryKey: ['products', 'list', { status: 'active', page: 1, limit: PAGE }],
-		queryFn: () => api.admin.products.list({ status: 'active', page: 1, limit: PAGE })
+		queryFn: () => api.admin.products.list({ status: ['active'], page: 1, limit: PAGE })
 	}));
 	const anyProductQ = createQuery(() => ({
 		queryKey: ['products', 'list', { page: 1, limit: 1 }],
@@ -77,11 +77,11 @@
 
 	const draftQ = createQuery(() => ({
 		queryKey: ['products', 'list', { status: 'draft', page: 1, limit: PAGE }],
-		queryFn: () => api.admin.products.list({ status: 'draft', page: 1, limit: PAGE })
+		queryFn: () => api.admin.products.list({ status: ['draft'], page: 1, limit: PAGE })
 	}));
 	const archivedQ = createQuery(() => ({
 		queryKey: ['products', 'list', { status: 'archived', page: 1, limit: PAGE }],
-		queryFn: () => api.admin.products.list({ status: 'archived', page: 1, limit: PAGE })
+		queryFn: () => api.admin.products.list({ status: ['archived'], page: 1, limit: PAGE })
 	}));
 
 	const active = $derived(activeQ.data?.list ?? []);

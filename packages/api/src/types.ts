@@ -122,7 +122,6 @@ export type StockRow = Omit<
 > & { product_status: ProductStatus; cost_method: CostMethod };
 export interface StockList extends ListResult<StockRow> {
 	/** All stock in the chosen warehouses, whatever else is filtered. */
-	total_value: string;
 	expiry_warning_days: number;
 }
 export interface StockListQuery {
@@ -213,7 +212,7 @@ export type StockDocSummary = Omit<
 	'status'
 > & { number: string | null; status: DocStatus; posted_at: string | null };
 export interface StockDocQuery {
-	status?: DocStatus;
+	status?: DocStatus[];
 	warehouse_id?: string;
 	search?: string;
 	page?: number;
@@ -258,7 +257,7 @@ export type CashTransactionInput = Omit<Schemas['CashTransactionRequest'], 'type
 };
 export interface CashTransactionQuery {
 	type?: CashTxType;
-	status?: 'posted' | 'voided';
+	status?: CashTransaction['status'][];
 	cash_account_id?: string;
 	expense_category_id?: string;
 	search?: string;
@@ -373,9 +372,9 @@ export type PurchaseSummary = Omit<
 	'status' | 'payment_type' | 'pay_status'
 > & { status: PurchaseStatus; payment_type: PaymentType; pay_status: PayStatus };
 export interface PurchaseQuery {
-	status?: PurchaseStatus;
+	status?: PurchaseStatus[];
 	supplier_id?: string;
-	pay_status?: PayStatus;
+	pay_status?: PayStatus[];
 	open?: boolean;
 	search?: string;
 	page?: number;
@@ -401,6 +400,7 @@ export type SupplierPayment = Omit<
 	allocations: Strict<Schemas['PaymentAllocationResponse']>[];
 };
 export interface SupplierPaymentQuery {
+	status?: SupplierPayment['status'][];
 	supplier_id?: string;
 	search?: string;
 	page?: number;
@@ -429,7 +429,7 @@ export type PurchaseReturnSummary = Omit<
 export interface ProductListQuery {
 	search?: string;
 	category_id?: string;
-	status?: ProductStatus;
+	status?: ProductStatus[];
 	sort?: ProductSort;
 	page?: number;
 	limit?: number;
@@ -681,7 +681,7 @@ export type RefundDoneInput = Omit<Schemas['RefundDoneRequest'], 'via'> & {
 	via: 'account' | 'gateway';
 };
 export interface AdminOrderListQuery {
-	status?: OrderStatus;
+	status?: OrderStatus[];
 	needs_refund?: boolean;
 	/** Order number, contact name, email, phone or tracking number. */
 	q?: string;

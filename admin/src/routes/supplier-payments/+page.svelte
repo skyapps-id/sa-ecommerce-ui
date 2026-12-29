@@ -15,6 +15,7 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import PayDialog from '#lib/components/purchasing/PayDialog.svelte';
 	import { api, errorMessage } from '#lib/api.js';
@@ -29,11 +30,13 @@
 	const mp = $derived(m.purchasing);
 	const LIMIT = 20;
 	const COLS = 5;
+	const STATUSES: SupplierPayment['status'][] = ['posted', 'voided'];
 	const focus = $derived(appPage.url.searchParams.get('focus') ?? '');
 
 	let searchInput = $state('');
 	let search = $state('');
 	let supplierId = $state('');
+	let status = $state<SupplierPayment['status'][]>([]);
 	let page = $state(1);
 	$effect(() => {
 		const v = searchInput.trim();
@@ -51,10 +54,11 @@
 		queryFn: () => api.admin.purchasing.suppliers.list({ limit: 100 })
 	}));
 	const listQ = createQuery(() => ({
-		queryKey: ['purchasing', 'payments', { search, supplierId, page }],
+		queryKey: ['purchasing', 'payments', { search, status, supplierId, page }],
 		queryFn: () =>
 			api.admin.purchasing.payments.list({
 				search: search || undefined,
+				status,
 				supplier_id: supplierId || undefined,
 				page,
 				limit: LIMIT
@@ -74,6 +78,7 @@
 			!rows.some((r) => r.id === focusQ.data.id) &&
 			page === 1 &&
 			!search &&
+			!status.length &&
 			!supplierId
 			? [focusQ.data, ...rows]
 			: rows
@@ -123,6 +128,14 @@
 			class="pl-8"
 		/>
 	</div>
+	<MultiSelect
+		bind:value={status}
+		options={STATUSES.map((value) => ({ value, label: ms.statuses[value] }))}
+		label={m.common.status}
+		allLabel={mp.allStatuses}
+		onchange={() => (page = 1)}
+		class="w-full sm:w-44"
+	/>
 	<label for="sp-supplier" class="sr-only">{ms.supplier}</label>
 	<select
 		id="sp-supplier"
@@ -162,7 +175,7 @@
 			{:else if shown.length === 0}
 				<Table.Row>
 					<Table.Cell colspan={COLS} class="py-10 text-center text-muted-foreground">
-						{search || supplierId ? ms.noMatch : ms.empty}
+						{search || status.length || supplierId ? ms.noMatch : ms.empty}
 					</Table.Cell>
 				</Table.Row>
 			{:else}

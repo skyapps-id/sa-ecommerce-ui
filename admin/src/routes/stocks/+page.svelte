@@ -169,19 +169,6 @@
 	</select>
 </div>
 
-<div
-	class="flex items-baseline justify-between gap-3 rounded-xl border bg-card px-4 py-3 shadow-xs"
->
-	<span class="text-sm text-muted-foreground">{mi.totalValue}</span>
-	{#if listQ.data}
-		<span class="text-lg font-semibold tabular-nums">
-			{formatCost(listQ.data.total_value, locale.current)}
-		</span>
-	{:else}
-		<Skeleton class="h-6 w-32" />
-	{/if}
-</div>
-
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 	<Table.Root>
 		<Table.Header>

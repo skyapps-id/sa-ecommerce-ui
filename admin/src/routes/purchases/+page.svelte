@@ -11,6 +11,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatRupiah } from '#lib/format.js';
@@ -29,8 +30,8 @@
 
 	let searchInput = $state('');
 	let search = $state('');
-	let status = $state<PurchaseStatus | ''>('');
-	let payStatus = $state<PayStatus | ''>('');
+	let status = $state<PurchaseStatus[]>([]);
+	let payStatus = $state<PayStatus[]>([]);
 	let supplierId = $state(appPage.url.searchParams.get('supplier') ?? '');
 	let page = $state(1);
 
@@ -55,8 +56,8 @@
 		queryFn: () =>
 			api.admin.purchasing.purchases.list({
 				search: search || undefined,
-				status: status || undefined,
-				pay_status: payStatus || undefined,
+				status,
+				pay_status: payStatus,
 				supplier_id: supplierId || undefined,
 				page,
 				limit: LIMIT
@@ -65,7 +66,7 @@
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
-	const filtered = $derived(!!(search || status || payStatus || supplierId));
+	const filtered = $derived(!!(search || status.length || payStatus.length || supplierId));
 </script>
 
 <PageHeader title={mp.title} description={mp.description}>
@@ -89,26 +90,22 @@
 			class="pl-8"
 		/>
 	</div>
-	<label for="pur-status" class="sr-only">{m.common.status}</label>
-	<select
-		id="pur-status"
+	<MultiSelect
 		bind:value={status}
+		options={STATUSES.map((value) => ({ value, label: mp.status[value] }))}
+		label={m.common.status}
+		allLabel={mp.allStatuses}
 		onchange={() => (page = 1)}
-		class={cn(nativeSelect, 'max-sm:w-full')}
-	>
-		<option value="">{mp.allStatuses}</option>
-		{#each STATUSES as s (s)}<option value={s}>{mp.status[s]}</option>{/each}
-	</select>
-	<label for="pur-pay" class="sr-only">{mp.paymentType}</label>
-	<select
-		id="pur-pay"
+		class="w-full sm:w-44"
+	/>
+	<MultiSelect
 		bind:value={payStatus}
+		options={PAY.map((value) => ({ value, label: mp.payStatus[value] }))}
+		label={mp.paymentType}
+		allLabel={mp.allPayStatus}
 		onchange={() => (page = 1)}
-		class={cn(nativeSelect, 'max-sm:w-full')}
-	>
-		<option value="">{mp.allPayStatus}</option>
-		{#each PAY as s (s)}<option value={s}>{mp.payStatus[s]}</option>{/each}
-	</select>
+		class="w-full sm:w-44"
+	/>
 	<label for="pur-supplier" class="sr-only">{mp.supplier}</label>
 	<select
 		id="pur-supplier"

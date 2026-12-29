@@ -2,9 +2,11 @@
 	import { goto } from '$app/navigation';
 	import { createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
 	import PlusIcon from '@lucide/svelte/icons/plus';
+	import type { BankReconciliation } from '@sa-ecommerce/api';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import StatementDialog from '#lib/components/finance/StatementDialog.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
@@ -15,11 +17,13 @@
 	import { formatDate, nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
+	const STATUSES: BankReconciliation['status'][] = ['draft', 'completed'];
 	const queryClient = useQueryClient();
 	const m = $derived(t());
 	const mf = $derived(m.finance);
 	const mr = $derived(mf.rec);
 	let accountId = $state('');
+	let status = $state<BankReconciliation['status'][]>([]);
 	let page = $state(1);
 	let startOpen = $state(false);
 
@@ -29,10 +33,11 @@
 	}));
 	const accounts = $derived((accountsQ.data ?? []).filter((a) => a.type !== 'cash'));
 	const listQ = createQuery(() => ({
-		queryKey: ['finance', 'reconciliations', { accountId, page }],
+		queryKey: ['finance', 'reconciliations', { accountId, status, page }],
 		queryFn: () =>
 			api.admin.finance.reconciliations.list({
 				cash_account_id: accountId || undefined,
+				status,
 				page,
 				limit: 20
 			}),
@@ -47,15 +52,25 @@
 	{/snippet}
 </PageHeader>
 
-<select
-	aria-label={mf.allAccounts}
-	bind:value={accountId}
-	onchange={() => (page = 1)}
-	class="{nativeSelect} w-full sm:w-64"
->
-	<option value="">{mf.allAccounts}</option>
-	{#each accounts as a (a.id)}<option value={a.id}>{accountLabel(a, accounts)}</option>{/each}
-</select>
+<div class="flex flex-wrap items-center gap-3">
+	<select
+		aria-label={mf.allAccounts}
+		bind:value={accountId}
+		onchange={() => (page = 1)}
+		class="{nativeSelect} w-full sm:w-64"
+	>
+		<option value="">{mf.allAccounts}</option>
+		{#each accounts as a (a.id)}<option value={a.id}>{accountLabel(a, accounts)}</option>{/each}
+	</select>
+	<MultiSelect
+		bind:value={status}
+		options={STATUSES.map((value) => ({ value, label: mr.statuses[value] }))}
+		label={m.common.status}
+		allLabel={m.stockDocs.allStatuses}
+		onchange={() => (page = 1)}
+		class="w-full sm:w-44"
+	/>
+</div>
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 	<Table.Root>
@@ -69,7 +84,12 @@
 		</Table.Header>
 		<Table.Body>
 			{#if rows.length === 0}
-				<TableState cols={4} pending={listQ.isPending} error={listQ.error} empty={mr.empty} />
+				<TableState
+					cols={4}
+					pending={listQ.isPending}
+					error={listQ.error}
+					empty={accountId || status.length ? m.stockDocs.noMatch : mr.empty}
+				/>
 			{/if}
 			{#each rows as r (r.id)}
 				<Table.Row>

@@ -1,7 +1,7 @@
 import type { AdminOrder, OrderStatus } from '@sa-ecommerce/api';
 import type { BadgeVariant } from '#lib/components/ui/badge/badge.svelte';
 
-/** Filter chips in workflow order: what needs the admin first. */
+/** Status filter in workflow order: what needs the admin first. */
 export const STATUS_FILTERS: OrderStatus[] = [
 	'PAID',
 	'PROCESSING',

@@ -59,8 +59,12 @@ export function adminFinanceApi(request: Request) {
 			outstanding: () => request<ClearingOutstanding[]>('/v1/admin/clearing/outstanding'),
 			pending: (query: { provider: string; channel_id?: string }) =>
 				request<ClearingPending>('/v1/admin/clearing/pending', { query }),
-			list: (query?: { provider?: string; page?: number; limit?: number }) =>
-				request<ListResult<ClearingSettlement>>('/v1/admin/clearing-settlements', { query }),
+			list: (query?: {
+				provider?: string;
+				status?: ClearingSettlement['status'][];
+				page?: number;
+				limit?: number;
+			}) => request<ListResult<ClearingSettlement>>('/v1/admin/clearing-settlements', { query }),
 			get: (id: string) => request<ClearingSettlement>(po(id)),
 			create: (input: ClearingSettlementInput) =>
 				post<ClearingSettlement>('/v1/admin/clearing-settlements', input),
@@ -68,8 +72,12 @@ export function adminFinanceApi(request: Request) {
 				post<ClearingSettlement>(`${po(id)}/cancel`, { reason })
 		},
 		reconciliations: {
-			list: (query?: { cash_account_id?: string; page?: number; limit?: number }) =>
-				request<ListResult<BankReconciliation>>('/v1/admin/bank-reconciliations', { query }),
+			list: (query?: {
+				cash_account_id?: string;
+				status?: BankReconciliation['status'][];
+				page?: number;
+				limit?: number;
+			}) => request<ListResult<BankReconciliation>>('/v1/admin/bank-reconciliations', { query }),
 			get: (id: string) => request<BankReconciliation>(rec(id)),
 			create: (input: BankReconciliationInput) =>
 				post<BankReconciliation>('/v1/admin/bank-reconciliations', input),

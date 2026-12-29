@@ -10,12 +10,12 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatRupiah } from '#lib/format.js';
-	import { docBadge, formatDate, nativeSelect } from '#lib/stock.js';
+	import { docBadge, formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
 
 	const m = $derived(t());
 	const mr = $derived(m.purchaseReturns);
@@ -26,7 +26,7 @@
 
 	let searchInput = $state('');
 	let search = $state('');
-	let status = $state<DocStatus | ''>('');
+	let status = $state<DocStatus[]>([]);
 	let page = $state(1);
 	$effect(() => {
 		const v = searchInput.trim();
@@ -44,7 +44,7 @@
 		queryFn: () =>
 			api.admin.purchasing.returns.list({
 				search: search || undefined,
-				status: status || undefined,
+				status,
 				page,
 				limit: LIMIT
 			}),
@@ -75,16 +75,14 @@
 			class="pl-8"
 		/>
 	</div>
-	<label for="pr-status" class="sr-only">{md.statusLabel}</label>
-	<select
-		id="pr-status"
+	<MultiSelect
 		bind:value={status}
+		options={STATUSES.map((value) => ({ value, label: md.status[value] }))}
+		label={md.statusLabel}
+		allLabel={md.allStatuses}
 		onchange={() => (page = 1)}
-		class={cn(nativeSelect, 'max-sm:w-full')}
-	>
-		<option value="">{md.allStatuses}</option>
-		{#each STATUSES as s (s)}<option value={s}>{md.status[s]}</option>{/each}
-	</select>
+		class="w-full sm:w-44"
+	/>
 </div>
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
@@ -113,7 +111,7 @@
 			{:else if rows.length === 0}
 				<Table.Row>
 					<Table.Cell colspan={COLS} class="py-10 text-center text-muted-foreground">
-						{search || status ? mr.noMatch : mr.empty}
+						{search || status.length ? mr.noMatch : mr.empty}
 					</Table.Cell>
 				</Table.Row>
 			{:else}
