@@ -67,7 +67,7 @@
 <Dialog.Root bind:open>
 	<Dialog.Content class="sm:max-w-md">
 		<Dialog.Header>
-			<Dialog.Title>{mr.adjust}</Dialog.Title>
+			<Dialog.Title>{mr.adjustTitle}</Dialog.Title>
 		</Dialog.Header>
 		<form class="space-y-3" onsubmit={submit}>
 			<div class="space-y-1.5">

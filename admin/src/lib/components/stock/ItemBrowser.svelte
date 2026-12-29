@@ -119,7 +119,7 @@
 		}}
 	>
 		<Dialog.Header>
-			<Dialog.Title>{md.browse}</Dialog.Title>
+			<Dialog.Title>{md.browseTitle}</Dialog.Title>
 			<Dialog.Description>{md.browseHint}</Dialog.Description>
 		</Dialog.Header>
 		<div class="grid gap-2 sm:grid-cols-[1fr_14rem]">

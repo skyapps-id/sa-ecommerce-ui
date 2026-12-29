@@ -65,7 +65,7 @@
 <Dialog.Root bind:open>
 	<Dialog.Content class="sm:max-w-md">
 		<Dialog.Header>
-			<Dialog.Title>{editing ? editing.number : mr.start}</Dialog.Title>
+			<Dialog.Title>{editing ? editing.number : mr.startTitle}</Dialog.Title>
 			{#if !editing}<Dialog.Description>{mr.onlyBanks}</Dialog.Description>{/if}
 		</Dialog.Header>
 		<form class="space-y-3" onsubmit={submit}>
