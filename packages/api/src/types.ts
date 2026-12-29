@@ -117,7 +117,7 @@ export type MovementType =
 export type StockLevel = 'in' | 'low' | 'out';
 export type StockSort = 'name' | 'available' | 'value';
 export type StockRow = Omit<
-	Strict<Schemas['StockRowResponse'], 'image_url' | 'nearest_expiry'>,
+	Strict<Schemas['StockRowResponse'], 'image_url' | 'nearest_expiry' | 'last_purchase_cost'>,
 	'product_status' | 'cost_method'
 > & { product_status: ProductStatus; cost_method: CostMethod };
 export interface StockList extends ListResult<StockRow> {

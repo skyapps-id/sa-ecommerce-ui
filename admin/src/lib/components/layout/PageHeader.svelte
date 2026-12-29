@@ -1,14 +1,18 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {
 		title: string;
 		description?: string;
+		/** A back arrow before the title. */
+		back?: { href: string; label: string };
 		actions?: Snippet;
 	}
 
-	let { title, description, actions }: Props = $props();
+	let { title, description, back, actions }: Props = $props();
 </script>
 
 <svelte:head>
@@ -17,7 +21,20 @@
 
 <div class="flex flex-wrap items-end justify-between gap-3">
 	<div>
-		<h1 class="text-2xl font-bold tracking-tight">{title}</h1>
+		<div class="flex items-center gap-2">
+			{#if back}
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					href={back.href}
+					aria-label={back.label}
+					title={back.label}
+				>
+					<ArrowLeftIcon aria-hidden="true" />
+				</Button>
+			{/if}
+			<h1 class="text-2xl font-bold tracking-tight">{title}</h1>
+		</div>
 		{#if description}
 			<p class="mt-1 text-muted-foreground">{description}</p>
 		{/if}

@@ -9026,6 +9026,11 @@ export interface components {
 			cost_method?: 'average' | 'fifo';
 			image_url?: string;
 			is_active?: boolean;
+			/**
+			 * @description LastPurchaseCost is per base unit before VAT; null before any purchase.
+			 * @example 45000
+			 */
+			last_purchase_cost?: string;
 			lot_tracked?: boolean;
 			/**
 			 * @description MinStock is where the stock counts as low.
@@ -9036,6 +9041,15 @@ export interface components {
 			nearest_expiry?: string;
 			/** @example 12 */
 			on_hand?: string;
+			/**
+			 * @description OtherUnits are the variant's other unit codes, smallest first.
+			 * @example [
+			 *       "DUS"
+			 *     ]
+			 */
+			other_units?: string[];
+			/** @example 75000 */
+			price?: string;
 			product_id?: string;
 			product_name?: string;
 			product_status?: string;

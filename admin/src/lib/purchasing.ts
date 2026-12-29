@@ -36,7 +36,7 @@ export function moneyInput(s: string): string {
 
 /** Column layout shared by the purchase item header and rows (md and up). */
 export const LINE_GRID =
-	'md:grid md:grid-cols-[minmax(0,1fr)_5.5rem_6.5rem_5rem_8.5rem_10rem_7.5rem_2.25rem] md:items-center md:gap-2';
+	'md:grid md:grid-cols-[minmax(0,1fr)_5rem_5rem_6rem_8rem_9.5rem_7rem_2rem] md:items-start md:gap-2';
 
 /** A purchase line as edited. */
 export interface PurchaseLineDraft {

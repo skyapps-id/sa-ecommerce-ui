@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
 	import SearchIcon from '@lucide/svelte/icons/search';
+	import ListPlusIcon from '@lucide/svelte/icons/list-plus';
 	import type { StockRow } from '@sa-ecommerce/api';
 	import { toast } from 'svelte-sonner';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import ItemBrowser from './ItemBrowser.svelte';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatQty, isBarcode } from '#lib/stock.js';
@@ -89,6 +92,27 @@
 		}
 	}
 
+	let browsing = $state(false);
+	let field = $state<HTMLInputElement | null>(null);
+
+	let quiet = false;
+
+	/** Puts the cursor back in the search, without the list covering the form. */
+	export function focus() {
+		quiet = true;
+		field?.focus();
+		quiet = false;
+	}
+
+	function shortcut(e: KeyboardEvent) {
+		if (e.key !== 'F2' || disabled || browsing) return;
+		// Another dialog is open over the form.
+		if (document.querySelector('[role=dialog],[role=alertdialog]')) return;
+		e.preventDefault();
+		open = false;
+		browsing = true;
+	}
+
 	let list = $state<HTMLUListElement>();
 	$effect(() => {
 		list?.children[active]?.scrollIntoView({ block: 'nearest' });
@@ -127,65 +151,88 @@
 	}
 </script>
 
-<div class="relative">
-	<SearchIcon
-		class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-		aria-hidden="true"
-	/>
-	<Input
-		type="search"
-		bind:value={input}
+<svelte:window onkeydown={shortcut} />
+
+<div class="flex gap-2">
+	<div class="relative min-w-0 flex-1">
+		<SearchIcon
+			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+			aria-hidden="true"
+		/>
+		<Input
+			bind:ref={field}
+			type="search"
+			bind:value={input}
+			{disabled}
+			placeholder={md.pickerPlaceholder}
+			aria-label={md.addItem}
+			role="combobox"
+			aria-expanded={open && results.length > 0}
+			aria-controls="variant-picker-list"
+			aria-autocomplete="list"
+			class="pl-8"
+			onfocus={() => (open = !quiet)}
+			onclick={() => (open = true)}
+			oninput={() => (open = true)}
+			onblur={() => setTimeout(() => (open = false), 150)}
+			onkeydown={keydown}
+		/>
+		{#if open}
+			<ul
+				bind:this={list}
+				id="variant-picker-list"
+				role="listbox"
+				class="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-md border bg-popover p-1 shadow-md"
+			>
+				{#each results as r, i (r.variant_id)}
+					<li role="option" aria-selected={i === active}>
+						<button
+							type="button"
+							class="flex w-full items-center justify-between gap-3 rounded-sm px-2 py-2 text-left text-sm {i ===
+							active
+								? 'bg-accent text-accent-foreground'
+								: 'hover:bg-accent/60'}"
+							onmousedown={(e) => e.preventDefault()}
+							onclick={() => pick(r)}
+						>
+							<span class="min-w-0">
+								<span class="block truncate font-medium">
+									{r.product_name}{r.variant_label ? ` · ${r.variant_label}` : ''}
+								</span>
+								<span class="block font-mono text-xs text-muted-foreground">
+									{r.sku}{r.barcode ? ` · ${r.barcode}` : ''}
+								</span>
+							</span>
+							<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
+								{formatQty(r.on_hand, locale.current)}
+								{r.unit_code}
+							</span>
+						</button>
+					</li>
+				{:else}
+					<li class="px-2 py-3 text-center text-sm text-muted-foreground">
+						{resultsQ.isFetching ? '…' : md.pickerEmpty}
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</div>
+	<Button
+		type="button"
+		variant="outline"
+		class="h-10 shrink-0"
 		{disabled}
-		placeholder={md.pickerPlaceholder}
-		aria-label={md.addItem}
-		role="combobox"
-		aria-expanded={open && results.length > 0}
-		aria-controls="variant-picker-list"
-		aria-autocomplete="list"
-		class="pl-8"
-		onfocus={() => (open = true)}
-		onclick={() => (open = true)}
-		oninput={() => (open = true)}
-		onblur={() => setTimeout(() => (open = false), 150)}
-		onkeydown={keydown}
-	/>
-	{#if open}
-		<ul
-			bind:this={list}
-			id="variant-picker-list"
-			role="listbox"
-			class="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-md border bg-popover p-1 shadow-md"
+		onclick={() => (browsing = true)}
+	>
+		<span class="sr-only sm:hidden">{md.browse}</span>
+		<ListPlusIcon aria-hidden="true" />
+		<span class="hidden sm:inline">{md.browse}</span>
+		<kbd
+			class="hidden rounded border bg-muted/50 px-1.5 font-sans text-[11px] font-normal text-muted-foreground sm:inline"
 		>
-			{#each results as r, i (r.variant_id)}
-				<li role="option" aria-selected={i === active}>
-					<button
-						type="button"
-						class="flex w-full items-center justify-between gap-3 rounded-sm px-2 py-2 text-left text-sm {i ===
-						active
-							? 'bg-accent text-accent-foreground'
-							: 'hover:bg-accent/60'}"
-						onmousedown={(e) => e.preventDefault()}
-						onclick={() => pick(r)}
-					>
-						<span class="min-w-0">
-							<span class="block truncate font-medium">
-								{r.product_name}{r.variant_label ? ` · ${r.variant_label}` : ''}
-							</span>
-							<span class="block font-mono text-xs text-muted-foreground">
-								{r.sku}{r.barcode ? ` · ${r.barcode}` : ''}
-							</span>
-						</span>
-						<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
-							{formatQty(r.on_hand, locale.current)}
-							{r.unit_code}
-						</span>
-					</button>
-				</li>
-			{:else}
-				<li class="px-2 py-3 text-center text-sm text-muted-foreground">
-					{resultsQ.isFetching ? '…' : md.pickerEmpty}
-				</li>
-			{/each}
-		</ul>
-	{/if}
+			F2
+		</kbd>
+	</Button>
 </div>
+
+<ItemBrowser bind:open={browsing} {warehouseId} {onpick} />

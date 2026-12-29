@@ -16,9 +16,11 @@
 		priced?: PurchaseLine;
 		errors: Record<string, string>;
 		onremove: () => void;
+		/** Enter in the quantity: on to the next item. */
+		ondone?: () => void;
 	}
 
-	let { line = $bindable(), index, priced, errors, onremove }: Props = $props();
+	let { line = $bindable(), index, priced, errors, onremove, ondone }: Props = $props();
 
 	const mp = $derived(t().purchasing);
 	const unit = $derived(line.units.find((u) => u.id === line.unitId));
@@ -41,7 +43,7 @@
 </script>
 
 <li class="border-b px-3 py-2.5 last:border-b-0">
-	<div class={cn('grid grid-cols-2 gap-2', LINE_GRID, lastPrice && 'md:pb-4')}>
+	<div class={cn('grid grid-cols-2 gap-2', LINE_GRID)}>
 		<div class="col-span-2 flex min-w-0 items-start justify-between gap-2 md:col-span-1">
 			<div class="min-w-0">
 				<p class="truncate font-medium" title={line.label}>{line.label}</p>
@@ -50,6 +52,11 @@
 						? ` · 1 ${unit.code} = ${formatQty(unit.factor, locale.current)} ${baseCode}`
 						: ''}
 				</p>
+				{#if priced}
+					<p class="truncate text-xs text-muted-foreground tabular-nums">
+						{mp.costBase(baseCode)}: {formatCost(priced.unit_cost_base, locale.current)}
+					</p>
+				{/if}
 			</div>
 			<Button
 				type="button"
@@ -70,6 +77,23 @@
 				bind:value={line.qty}
 				class={cn(field, 'text-right')}
 				aria-invalid={!!err('qty')}
+				onkeydown={(e) => {
+					if (e.key !== 'Enter') return;
+					e.preventDefault();
+					ondone?.();
+				}}
+			/>
+		</div>
+		<div class="space-y-1 md:space-y-0">
+			<label for="{id}-bonus" class={label}>{mp.bonus}</label>
+			<Input
+				id="{id}-bonus"
+				inputmode="decimal"
+				bind:value={line.bonus}
+				placeholder="0"
+				title={mp.bonusHint}
+				class={cn(field, 'text-right')}
+				aria-invalid={!!err('bonus_qty')}
 			/>
 		</div>
 		<div class="space-y-1 md:space-y-0">
@@ -85,18 +109,6 @@
 			</select>
 		</div>
 		<div class="space-y-1 md:space-y-0">
-			<label for="{id}-bonus" class={label}>{mp.bonus}</label>
-			<Input
-				id="{id}-bonus"
-				inputmode="decimal"
-				bind:value={line.bonus}
-				placeholder="0"
-				title={mp.bonusHint}
-				class={cn(field, 'text-right')}
-				aria-invalid={!!err('bonus_qty')}
-			/>
-		</div>
-		<div class="space-y-1 md:relative md:space-y-0">
 			<label for="{id}-price" class={label}>{mp.price}</label>
 			<Input
 				id="{id}-price"
@@ -111,7 +123,7 @@
 				<button
 					type="button"
 					id="{id}-last"
-					class="block w-full truncate text-right text-[11px] text-muted-foreground hover:text-foreground md:absolute md:mt-0.5"
+					class="block w-full truncate text-right text-[11px] text-muted-foreground hover:text-foreground md:mt-1"
 					title={mp.useLastPrice}
 					onclick={() => {
 						line.price = lastPrice;
@@ -125,41 +137,38 @@
 		<div class="col-span-2 space-y-1 md:col-span-1 md:space-y-0">
 			<label for="{id}-disc" class={label}>{mp.lineDiscount}</label>
 			<div class="flex">
-				<select
-					bind:value={line.discountKind}
-					aria-label="{mp.lineDiscount} Rp/%"
-					class={cn(nativeSelect, 'h-9 w-[4.5rem] shrink-0 rounded-r-none border-r-0')}
-				>
-					<option value="amount">Rp</option>
-					<option value="percent">%</option>
-				</select>
 				<Input
 					id="{id}-disc"
 					inputmode="decimal"
 					bind:value={line.discount}
 					placeholder="0"
-					class={cn(field, 'rounded-l-none text-right')}
+					class={cn(field, 'rounded-r-none text-right')}
 					aria-invalid={!!err('discount_value')}
 				/>
+				<select
+					bind:value={line.discountKind}
+					aria-label="{mp.lineDiscount} Rp/%"
+					class={cn(
+						nativeSelect,
+						'h-9 w-[4.25rem] shrink-0 rounded-l-none border-l-0 bg-muted/40 text-muted-foreground'
+					)}
+				>
+					<option value="amount">Rp</option>
+					<option value="percent">%</option>
+				</select>
 			</div>
 		</div>
 		<div
-			class="col-span-2 flex items-baseline justify-between gap-2 md:col-span-1 md:block md:text-right"
+			class="col-span-2 flex items-baseline justify-between gap-2 md:col-span-1 md:block md:pt-2 md:text-right"
 		>
 			<span class="text-xs text-muted-foreground md:hidden">{mp.amount}</span>
 			{#if priced}
-				<span class="block">
-					<span class="block font-medium tabular-nums">{formatRupiah(priced.line_amount)}</span>
-					<span class="block text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-						{mp.costBase(baseCode)}
-						{formatCost(priced.unit_cost_base, locale.current)}
-					</span>
-				</span>
+				<span class="font-medium tabular-nums">{formatRupiah(priced.line_amount)}</span>
 			{:else}
 				<span class="text-muted-foreground">-</span>
 			{/if}
 		</div>
-		<div class="hidden md:block">
+		<div class="hidden md:block md:pt-0.5">
 			<Button
 				type="button"
 				variant="ghost"
