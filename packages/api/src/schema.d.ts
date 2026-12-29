@@ -2322,6 +2322,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stock per variant
+         * @description Every variant with its stock. counts are per level for the same search, whatever level is chosen.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Product name or SKU */
+                    search?: string;
+                    /** @description low (1 up to low_at available) or out (none available) */
+                    level?: string;
+                    /** @description name (default) or available (least first) */
+                    sort?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StockListResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stock-movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stock ledger
+         * @description Every stock change of every variant, newest first, each with its variant's stock right after it.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Product name, SKU, order number or note */
+                    search?: string;
+                    /** @description initial, adjustment, order_reserve, order_commit, order_release or order_restock */
+                    reason?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StockLedgerResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/uploads/images": {
         parameters: {
             query?: never;
@@ -4908,6 +5028,56 @@ export interface components {
             /** @description Delta is added to stock on hand; negative reduces it. */
             delta: number;
             note?: string;
+        };
+        StockCountsResponse: {
+            all?: number;
+            low?: number;
+            out?: number;
+        };
+        StockItemResponse: {
+            available?: number;
+            image_url?: string;
+            is_active?: boolean;
+            product_id?: string;
+            product_name?: string;
+            product_status?: string;
+            sku?: string;
+            stock_on_hand?: number;
+            stock_reserved?: number;
+            variant_id?: string;
+            /** @description VariantLabel joins option values in the product's option order, e.g. "M / Merah"; empty for a single variant. */
+            variant_label?: string;
+        };
+        StockLedgerResponse: {
+            list?: components["schemas"]["StockLedgerRowResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        StockLedgerRowResponse: {
+            created_at?: string;
+            delta_on_hand?: number;
+            delta_reserved?: number;
+            id?: string;
+            /** @description Note is the admin's note, or the order number. */
+            note?: string;
+            on_hand_after?: number;
+            product_id?: string;
+            product_name?: string;
+            /** @description Reason is adjustment, initial, order_reserve, order_commit, order_release or order_restock. */
+            reason?: string;
+            ref_id?: string;
+            /** @description RefType is "order" when the movement came from one; RefID is its id. */
+            ref_type?: string;
+            reserved_after?: number;
+            sku?: string;
+            variant_id?: string;
+            variant_label?: string;
+        };
+        StockListResponse: {
+            counts?: components["schemas"]["StockCountsResponse"];
+            list?: components["schemas"]["StockItemResponse"][];
+            /** @description LowAt is the most available stock that still counts as low. */
+            low_at?: number;
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
         };
         StockMovementListResponse: {
             list?: components["schemas"]["StockMovementResponse"][];

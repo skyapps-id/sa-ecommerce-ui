@@ -7,6 +7,7 @@ import UsersIcon from '@lucide/svelte/icons/users';
 import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
 import TruckIcon from '@lucide/svelte/icons/truck';
 import ZapIcon from '@lucide/svelte/icons/zap';
+import WarehouseIcon from '@lucide/svelte/icons/warehouse';
 import type { Messages } from './i18n/index';
 
 type NavKey = keyof Messages['nav'];
@@ -26,7 +27,8 @@ export const navGroups: { label: NavKey; items: NavItem[] }[] = [
 		label: 'catalog',
 		items: [
 			{ href: '/categories', label: 'categories', icon: FolderTreeIcon },
-			{ href: '/products', label: 'products', icon: PackageIcon }
+			{ href: '/products', label: 'products', icon: PackageIcon },
+			{ href: '/stock', label: 'stock', icon: WarehouseIcon }
 		]
 	},
 	{

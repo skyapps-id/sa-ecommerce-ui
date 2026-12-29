@@ -76,7 +76,7 @@
 							<span
 								class={cn(
 									'mt-0.5 grid size-8 place-items-center rounded-full',
-									r.delta_on_hand > 0 && 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+									r.delta_on_hand > 0 && 'bg-success/10 text-success-text',
 									r.delta_on_hand < 0 && 'bg-destructive/10 text-destructive',
 									r.delta_on_hand === 0 && 'bg-muted text-muted-foreground'
 								)}

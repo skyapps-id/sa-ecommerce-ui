@@ -105,6 +105,42 @@ export interface StockMovementList extends ListResult<StockMovement> {
 	variant: Strict<Schemas['StockMovementVariantResponse']>;
 }
 
+// Stock module
+export type StockLevel = 'low' | 'out';
+export type StockSort = 'name' | 'available';
+export type StockItem = Omit<
+	Strict<Schemas['StockItemResponse'], 'image_url'>,
+	'product_status'
+> & {
+	product_status: ProductStatus;
+};
+export interface StockList extends ListResult<StockItem> {
+	counts: Strict<Schemas['StockCountsResponse']>;
+	/** The most available stock that still counts as low. */
+	low_at: number;
+}
+export interface StockListQuery {
+	search?: string;
+	level?: StockLevel;
+	sort?: StockSort;
+	page?: number;
+	limit?: number;
+}
+/** A ledger row of any variant. */
+export type StockLedgerRow = StockMovement & {
+	variant_id: string;
+	sku: string;
+	variant_label: string;
+	product_id: string;
+	product_name: string;
+};
+export interface StockLedgerQuery {
+	search?: string;
+	reason?: StockReason;
+	page?: number;
+	limit?: number;
+}
+
 export interface ProductListQuery {
 	search?: string;
 	category_id?: string;

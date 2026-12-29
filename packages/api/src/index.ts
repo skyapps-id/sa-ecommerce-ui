@@ -8,6 +8,7 @@ import { adminOrdersApi, adminSettingsApi, checkoutApi, ordersApi } from './orde
 import { adminProductsApi, adminUploadsApi, productsApi } from './products';
 import { regionsApi } from './regions';
 import { adminReportsApi } from './reports';
+import { adminInventoryApi } from './inventory';
 
 export { ApiError, codeMessage, ERROR_MESSAGES, errorMessage, fieldErrors } from './errors';
 export { qs, type ClientOptions } from './client';
@@ -38,7 +39,8 @@ export function createApi(opts: ClientOptions) {
 			settings: adminSettingsApi(request),
 			orders: adminOrdersApi(request),
 			flashSales: adminFlashSalesApi(request),
-			reports: adminReportsApi(request)
+			reports: adminReportsApi(request),
+			inventory: adminInventoryApi(request)
 		}
 	};
 }
