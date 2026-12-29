@@ -1387,6 +1387,8 @@ export const en: Messages = {
 		copy: 'Copy',
 		copied: 'Copied.',
 		openMap: 'View on map',
+		mapTitle: 'Delivery Location',
+		openInOsm: 'Open in OpenStreetMap',
 		paymentTitle: 'Payment',
 		method: 'Method',
 		paidAt: 'Paid',

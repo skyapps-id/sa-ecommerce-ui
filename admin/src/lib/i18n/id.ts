@@ -1396,6 +1396,8 @@ export const id = {
 		copy: 'Salin',
 		copied: 'Disalin.',
 		openMap: 'Lihat di peta',
+		mapTitle: 'Lokasi Pengiriman',
+		openInOsm: 'Buka di OpenStreetMap',
 		paymentTitle: 'Pembayaran',
 		method: 'Metode',
 		paidAt: 'Dibayar',

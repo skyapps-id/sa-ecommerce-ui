@@ -21,6 +21,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import AddressMapDialog from '#lib/components/orders/AddressMapDialog.svelte';
 	import CancelOrderDialog from '#lib/components/orders/CancelOrderDialog.svelte';
 	import CancelRequestDialog from '#lib/components/orders/CancelRequestDialog.svelte';
 	import RefundDialog from '#lib/components/orders/RefundDialog.svelte';
@@ -56,6 +57,7 @@
 	let trackingMode = $state<'ship' | 'edit'>('ship');
 	let cancelOpen = $state(false);
 	let refundOpen = $state(false);
+	let mapOpen = $state(false);
 	let answerOpen = $state(false);
 	let answerMode = $state<'approve' | 'reject'>('approve');
 
@@ -465,16 +467,14 @@
 									<p class="mt-1 text-muted-foreground italic">{order.address.note}</p>
 								{/if}
 								{#if order.address.latitude != null && order.address.longitude != null}
-									<a
+									<button
+										type="button"
 										class="mt-1 inline-flex items-center gap-1 text-primary hover:underline"
-										href="https://www.openstreetmap.org/?mlat={order.address.latitude}&mlon={order
-											.address.longitude}#map=18/{order.address.latitude}/{order.address.longitude}"
-										target="_blank"
-										rel="noopener"
+										onclick={() => (mapOpen = true)}
 									>
 										<MapPinIcon class="size-3.5" aria-hidden="true" />
 										{mo.openMap}
-									</a>
+									</button>
 								{/if}
 							</div>
 						{/if}
@@ -610,5 +610,13 @@
 		onDone={updated}
 		onStale={() => orderQ.refetch()}
 	/>
+	{#if order.address?.latitude != null && order.address.longitude != null}
+		<AddressMapDialog
+			bind:open={mapOpen}
+			address={order.address}
+			latitude={order.address.latitude}
+			longitude={order.address.longitude}
+		/>
+	{/if}
 	<RefundDialog bind:open={refundOpen} {order} onDone={updated} />
 {/if}
