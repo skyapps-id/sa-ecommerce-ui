@@ -9936,6 +9936,75 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/webhooks/shipping/{provider}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Courier callback
+		 * @description One endpoint for every carrier adapter: the adapter named in the path verifies the signature and reads the body. A delivered parcel makes its order DELIVERED; other steps are accepted and ignored, and repeats are harmless.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Carrier adapter, e.g. sandbox */
+					provider: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'];
+					};
+				};
+				/** @description unreadable body */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description SHIPPING_SIGNATURE_INVALID */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description unknown provider or tracking number */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10112,6 +10181,11 @@ export interface components {
 			contact_name?: string;
 			courier_code?: string;
 			courier_name?: string;
+			/**
+			 * @description CourierSimulatorURL is where a test parcel on its way is reported
+			 *     delivered; empty in the list and in production.
+			 */
+			courier_simulator_url?: string;
 			created_at?: string;
 			customer_id?: string;
 			/** @description DeliveredAt is also when a pick-up order was collected. */

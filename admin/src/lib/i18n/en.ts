@@ -1329,7 +1329,7 @@ export const en: Messages = {
 			PROCESSING: 'Pack the items, then add the tracking number when the courier picks them up.',
 			PROCESSING_PICKUP: 'Prepare the items. Mark collected when the buyer comes.',
 			PROCESSING_STORE: 'Pack the items, then ship with the store courier.',
-			SHIPPED: 'On the way. The buyer can press "Order received".',
+			SHIPPED: 'On the way. The status updates once the courier or the buyer confirms.',
 			DELIVERED: (days: number) => `Completes automatically ${days} days after delivery.`,
 			PENDING_PAYMENT: 'Waiting for the buyer to pay.'
 		},
@@ -1338,13 +1338,15 @@ export const en: Messages = {
 		confirmProcessText: 'The status becomes Packing and the buyer sees it on their order page.',
 		confirmDeliver: 'Mark this order delivered?',
 		confirmDeliverText:
-			'It completes automatically 3 days later unless the buyer presses "Order received" first.',
+			'It completes automatically 3 days later unless the buyer presses "I have received it" first.',
 		confirmCollect: 'Has the buyer collected this order?',
 		confirmCollectText: 'Make sure the items were handed to the buyer or someone on their behalf.',
 		confirm: 'Yes, continue',
 		shipTitle: 'Ship Order',
 		shipText: (courier: string) => `Shipping with ${courier}.`,
 		trackingNo: 'Tracking no.',
+		courierSimulator: 'Open the courier simulator',
+		courierSimulatorHelp: 'Test mode: report the parcel delivered as the courier would.',
 		trackingOptional: 'Tracking no. (optional)',
 		trackingHelp: 'Letters, digits, - / . only. Spaces are removed.',
 		trackingRequired: 'Enter the courier tracking number.',
@@ -1406,6 +1408,7 @@ export const en: Messages = {
 		historyNote: {
 			refund: 'Flagged for refund',
 			tracking: 'Tracking number changed',
+			courier: 'Reported by the courier',
 			cancelAsked: 'Buyer asked to cancel',
 			cancelRejected: 'Cancel request rejected'
 		}

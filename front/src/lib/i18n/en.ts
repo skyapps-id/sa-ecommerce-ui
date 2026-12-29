@@ -507,6 +507,17 @@ export const en: Messages = {
 			PROCESSING: 'Your order is being prepared',
 			DELIVERED: 'Your order was collected'
 		},
+		progress: 'Order progress',
+		stepDone: 'done',
+		steps: {
+			PENDING_PAYMENT: 'Placed',
+			PAID: 'Paid',
+			PROCESSING: 'Packed',
+			SHIPPED: 'Shipped',
+			DELIVERED: 'Arrived',
+			COMPLETED: 'Done'
+		},
+		pickupSteps: { PROCESSING: 'Prepared', DELIVERED: 'Collected' },
 		stepNext: 'next',
 		etdText: (etd: string) =>
 			`Expected to arrive ${/^\d+(-\d+)?$/.test(etd) ? `in ${etd} ${etd === '1' ? 'day' : 'days'}` : etd.toLowerCase()} after it ships.`,
@@ -514,7 +525,7 @@ export const en: Messages = {
 		closedOn: (date: string) => `Closed ${date}`,
 		addressTitle: 'Delivery Address',
 		pickupTitle: 'Pick-up Location',
-		historyTitle: 'Order Journey',
+		historyTitle: 'Order History',
 		trackingSoon: 'The tracking number appears here once the order ships.',
 		trackingNo: 'Tracking no.',
 		copy: 'Copy tracking number',

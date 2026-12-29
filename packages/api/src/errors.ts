@@ -103,6 +103,7 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		IDEMPOTENCY_CONFLICT: 'Pesanan ini sedang diproses. Tunggu sebentar.',
 		PAYMENT_UNAVAILABLE: 'Pembayaran sedang tidak bisa dibuka. Coba lagi sebentar lagi.',
 		PAYMENT_SIGNATURE_INVALID: 'Notifikasi pembayaran tidak sah.',
+		SHIPPING_SIGNATURE_INVALID: 'Notifikasi pengiriman tidak sah.',
 		PAYMENT_AMOUNT_MISMATCH: 'Jumlah pembayaran tidak sesuai.',
 
 		FLASH_SALE_NOT_FOUND: 'Flash sale tidak ditemukan.',
@@ -208,6 +209,7 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		IDEMPOTENCY_CONFLICT: 'This order is still being placed. Please wait a moment.',
 		PAYMENT_UNAVAILABLE: 'Payment cannot be opened right now. Please try again shortly.',
 		PAYMENT_SIGNATURE_INVALID: 'The payment notification is not valid.',
+		SHIPPING_SIGNATURE_INVALID: 'The shipping notification is not valid.',
 		PAYMENT_AMOUNT_MISMATCH: 'The payment amount does not match.',
 
 		FLASH_SALE_NOT_FOUND: 'Flash sale not found.',

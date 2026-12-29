@@ -1337,7 +1337,7 @@ export const id = {
 			PROCESSING: 'Kemas barang, lalu input resi saat diserahkan ke kurir.',
 			PROCESSING_PICKUP: 'Siapkan barang. Tandai sudah diambil saat pembeli datang.',
 			PROCESSING_STORE: 'Kemas barang, lalu kirim dengan kurir toko.',
-			SHIPPED: 'Menunggu sampai. Pembeli bisa menekan "Pesanan Diterima".',
+			SHIPPED: 'Dalam perjalanan. Statusnya berubah sendiri saat kurir atau pembeli mengonfirmasi.',
 			DELIVERED: (days: number) => `Selesai otomatis ${days} hari setelah sampai.`,
 			PENDING_PAYMENT: 'Menunggu pembayaran dari pembeli.'
 		},
@@ -1346,13 +1346,15 @@ export const id = {
 		confirmProcessText: 'Status berubah jadi Dikemas dan pembeli melihatnya di halaman pesanan.',
 		confirmDeliver: 'Tandai pesanan sudah sampai?',
 		confirmDeliverText:
-			'Pesanan selesai otomatis 3 hari kemudian kalau pembeli tidak menekan "Pesanan Diterima".',
+			'Pesanan selesai otomatis 3 hari kemudian kalau pembeli tidak menekan "Sudah saya terima".',
 		confirmCollect: 'Pesanan sudah diambil pembeli?',
 		confirmCollectText: 'Pastikan barang sudah diserahkan ke pembeli atau wakilnya.',
 		confirm: 'Ya, lanjutkan',
 		shipTitle: 'Kirim Pesanan',
 		shipText: (courier: string) => `Dikirim dengan ${courier}.`,
 		trackingNo: 'No. resi',
+		courierSimulator: 'Buka simulator kurir',
+		courierSimulatorHelp: 'Mode uji coba: laporkan paket sampai dari sisi kurir.',
 		trackingOptional: 'No. resi (opsional)',
 		trackingHelp: 'Huruf, angka, - / . saja. Spasi dibuang otomatis.',
 		trackingRequired: 'Isi no. resi dari kurir.',
@@ -1415,6 +1417,7 @@ export const id = {
 		historyNote: {
 			refund: 'Ditandai perlu refund',
 			tracking: 'Resi diubah',
+			courier: 'Dilaporkan oleh kurir',
 			cancelAsked: 'Pembeli meminta batal',
 			cancelRejected: 'Permintaan batal ditolak'
 		}

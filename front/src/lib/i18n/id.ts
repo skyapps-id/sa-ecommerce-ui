@@ -500,6 +500,17 @@ export const id = {
 			CANCELLED: 'Pesanan dibatalkan'
 		},
 		pickupHeadline: { PROCESSING: 'Pesanan sedang disiapkan', DELIVERED: 'Pesanan sudah diambil' },
+		progress: 'Progres pesanan',
+		stepDone: 'selesai',
+		steps: {
+			PENDING_PAYMENT: 'Dibuat',
+			PAID: 'Dibayar',
+			PROCESSING: 'Dikemas',
+			SHIPPED: 'Dikirim',
+			DELIVERED: 'Tiba',
+			COMPLETED: 'Selesai'
+		},
+		pickupSteps: { PROCESSING: 'Disiapkan', DELIVERED: 'Diambil' },
 		stepNext: 'berikutnya',
 		etdText: (etd: string) =>
 			`Estimasi sampai ${/^\d+(-\d+)?$/.test(etd) ? `${etd} hari` : etd.toLowerCase()} setelah pesanan dikirim.`,
@@ -507,7 +518,7 @@ export const id = {
 		closedOn: (date: string) => `Ditutup ${date}`,
 		addressTitle: 'Alamat Pengiriman',
 		pickupTitle: 'Lokasi Pengambilan',
-		historyTitle: 'Perjalanan Pesanan',
+		historyTitle: 'Riwayat Pesanan',
 		trackingSoon: 'No. resi muncul di sini setelah pesanan dikirim.',
 		trackingNo: 'No. resi',
 		copy: 'Salin no. resi',

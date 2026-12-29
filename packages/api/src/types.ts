@@ -730,6 +730,8 @@ export type AdminOrder = Order & {
 	next_actions: AdminOrderAction[];
 	/** Null in the list. */
 	money: OrderMoney | null;
+	/** Where a test parcel on its way is reported delivered; empty in the list and in production. */
+	courier_simulator_url: string;
 };
 export type OrderRefund = Omit<Strict<Schemas['OrderRefundResponse']>, 'via'> & {
 	via: 'account' | 'gateway';

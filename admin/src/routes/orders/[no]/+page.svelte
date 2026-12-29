@@ -5,6 +5,7 @@
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import BanIcon from '@lucide/svelte/icons/ban';
 	import CopyIcon from '@lucide/svelte/icons/copy';
+	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import MapPinIcon from '@lucide/svelte/icons/map-pin';
 	import PackageCheckIcon from '@lucide/svelte/icons/package-check';
@@ -121,12 +122,14 @@
 	// Notes the row's title already says are hidden; payment notes keep the invoice.
 	const SILENT_NOTES = new Set(['received', 'completed automatically', 'not paid in time']);
 	const noteText = (note: string) =>
-		SILENT_NOTES.has(note)
-			? ''
-			: note.replace(
-					/^(tracking number|refund done|needs refund|cancel requested|cancel rejected|paid|paid after expiry): ?/,
-					''
-				);
+		note === 'delivered by courier'
+			? mo.historyNote.courier
+			: SILENT_NOTES.has(note)
+				? ''
+				: note.replace(
+						/^(tracking number|refund done|needs refund|cancel requested|cancel rejected|paid|paid after expiry): ?/,
+						''
+					);
 
 	const history = $derived([...(order?.admin_history ?? [])].reverse());
 
@@ -505,6 +508,22 @@
 								</dd>
 							</div>
 						</dl>
+						{#if order.courier_simulator_url}
+							<div class="mt-3 border-t border-dashed pt-3">
+								<p class="text-muted-foreground">{mo.courierSimulatorHelp}</p>
+								<Button
+									href={order.courier_simulator_url}
+									target="_blank"
+									rel="noopener"
+									variant="outline"
+									size="sm"
+									class="mt-2"
+								>
+									<ExternalLinkIcon aria-hidden="true" />
+									{mo.courierSimulator}
+								</Button>
+							</div>
+						{/if}
 					{/if}
 				</Card.Content>
 			</Card.Root>

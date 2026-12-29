@@ -4,16 +4,20 @@
 	import { codeMessage, type Order, type OrderItem, type PaymentOptions } from '@sa-ecommerce/api';
 	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
-	import Check from '@lucide/svelte/icons/check';
+	import CircleCheckBig from '@lucide/svelte/icons/circle-check-big';
 	import Clock from '@lucide/svelte/icons/clock';
 	import CreditCard from '@lucide/svelte/icons/credit-card';
 	import ImageIcon from '@lucide/svelte/icons/image';
+	import House from '@lucide/svelte/icons/house';
 	import Info from '@lucide/svelte/icons/info';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import PackageIcon from '@lucide/svelte/icons/package';
 	import PackageCheck from '@lucide/svelte/icons/package-check';
+	import ReceiptText from '@lucide/svelte/icons/receipt-text';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Store from '@lucide/svelte/icons/store';
 	import Truck from '@lucide/svelte/icons/truck';
+	import Wallet from '@lucide/svelte/icons/wallet';
 	import X from '@lucide/svelte/icons/x';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import CancelDialog from './CancelDialog.svelte';
@@ -52,6 +56,8 @@
 	const pending = $derived(order.status === 'PENDING_PAYMENT');
 	const closed = $derived(isClosed(order.status));
 	const journey = $derived(orderJourney(order));
+	/** What already happened, newest first. */
+	const past = $derived(journey.filter((s) => s.state !== 'next').toReversed());
 	/** When a cancelled or expired order was closed. */
 	const closedAt = $derived(closed ? (journey.at(-1)?.at ?? '') : '');
 	const headline = $derived(
@@ -197,7 +203,7 @@
 	<section
 		class={cn(
 			'rounded-2xl p-5 sm:p-7',
-			pending ? 'bg-promo/8' : closed ? 'bg-muted' : 'bg-secondary'
+			pending ? 'bg-orange-50' : closed ? 'bg-muted' : 'bg-secondary'
 		)}
 		aria-labelledby="order-headline"
 	>
@@ -239,18 +245,52 @@
 			{/if}
 		</div>
 
-		<!-- The same path as the journey below, at a glance. -->
 		{#if !closed}
-			<div class="mt-5 flex gap-1.5" aria-hidden="true">
-				{#each journey as step (step.status)}
-					<span
-						class={cn(
-							'h-1.5 flex-1 rounded-full',
-							step.state === 'next' ? 'bg-foreground/10' : pending ? 'bg-promo' : 'bg-primary'
-						)}
-					></span>
+			<ol class="mt-6 flex" aria-label={m.progress}>
+				{#each journey as step, i (step.status)}
+					<li
+						class="relative flex min-w-0 flex-1 flex-col items-center gap-2 text-center"
+						aria-current={step.state === 'current' ? 'step' : undefined}
+					>
+						{#if i > 0}
+							<span
+								class={cn(
+									'absolute top-5 right-1/2 h-0.5 w-full -translate-y-1/2 sm:top-6',
+									step.state === 'next' ? 'bg-foreground/15' : pending ? 'bg-promo' : 'bg-primary'
+								)}
+								aria-hidden="true"
+							></span>
+						{/if}
+						<span
+							class={cn(
+								'relative z-10 grid size-10 place-items-center rounded-xl sm:size-12 sm:rounded-2xl',
+								step.state === 'next'
+									? 'bg-card text-muted-foreground'
+									: pending
+										? 'bg-promo text-white'
+										: 'bg-primary text-primary-foreground',
+								step.state === 'current' &&
+									(pending ? 'ring-4 ring-promo/25' : 'ring-4 ring-primary/25')
+							)}
+							aria-hidden="true"
+						>
+							{@render statusIcon(step.status, 'size-5 sm:size-6')}
+						</span>
+						<span
+							class={cn(
+								'text-xs leading-tight sm:text-sm',
+								step.state === 'current' && 'font-semibold',
+								step.state === 'next' && 'text-muted-foreground'
+							)}
+						>
+							{order.is_pickup && (step.status === 'PROCESSING' || step.status === 'DELIVERED')
+								? m.pickupSteps[step.status]
+								: m.steps[step.status as keyof typeof m.steps]}
+							<span class="sr-only">({step.state === 'next' ? m.stepNext : m.stepDone})</span>
+						</span>
+					</li>
 				{/each}
-			</div>
+			</ol>
 		{/if}
 
 		{#if failed}
@@ -388,66 +428,39 @@
 
 	<div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
 		<div class="min-w-0 space-y-4">
-			<!-- What happened and what comes next -->
+			<!-- What happened so far -->
 			<section class="rounded-2xl border bg-card p-5 sm:p-6" aria-labelledby="sec-journey">
 				<h2 id="sec-journey" class="text-lg font-semibold">{m.historyTitle}</h2>
 				<ol class="mt-4">
-					{#each journey as step, i (step.status)}
-						<li
-							class="relative flex gap-3 pb-5 last:pb-0"
-							aria-current={step.state === 'current' ? 'step' : undefined}
-						>
-							{#if i < journey.length - 1}
-								<span
-									class={cn(
-										'absolute top-6 bottom-0 left-2.75 w-0.5',
-										step.state === 'done' ? 'bg-primary' : 'bg-border'
-									)}
-									aria-hidden="true"
+					{#each past as step, i (step.status)}
+						<li class="relative flex gap-4 pb-5 last:pb-0">
+							{#if i < past.length - 1}
+								<span class="absolute top-10 bottom-0 left-5 w-px bg-border" aria-hidden="true"
 								></span>
 							{/if}
 							<span
 								class={cn(
-									'relative grid size-6 shrink-0 place-items-center rounded-full',
-									step.state === 'next'
-										? 'border-2 border-border bg-card'
-										: closed && step.state === 'current'
-											? 'bg-muted-foreground text-white'
-											: pending
-												? 'bg-promo text-white'
-												: 'bg-primary text-primary-foreground'
+									'grid size-10 shrink-0 place-items-center rounded-xl',
+									i > 0 || closed
+										? 'bg-muted text-muted-foreground'
+										: pending
+											? 'bg-promo/10 text-promo'
+											: 'bg-secondary text-primary'
 								)}
 								aria-hidden="true"
 							>
-								{#if closed && step.state === 'current'}
-									<X class="size-3.5" />
-								{:else if step.state === 'done' || order.status === 'COMPLETED'}
-									<Check class="size-3.5" />
-								{:else if step.state === 'current'}
-									<span class="size-2 rounded-full bg-white"></span>
-								{/if}
+								{@render statusIcon(step.status, 'size-5')}
 							</span>
 							<div class="min-w-0 flex-1 text-sm">
 								<div class="flex flex-wrap items-baseline justify-between gap-x-4">
-									<p
-										class={cn(
-											'leading-6',
-											step.state === 'current' && 'font-semibold',
-											step.state === 'next' && 'text-muted-foreground'
-										)}
-									>
-										{eventText(step.status).title}
-										{#if step.state === 'next'}<span class="sr-only">({m.stepNext})</span>{/if}
-									</p>
-									{#if step.at && step.state !== 'next'}
+									<p class={i === 0 ? 'font-semibold' : ''}>{eventText(step.status).title}</p>
+									{#if step.at}
 										<time datetime={step.at} class="text-muted-foreground tabular-nums">
 											{formatShortDateTime(step.at, locale)}
 										</time>
 									{/if}
 								</div>
-								{#if step.state === 'current' && !closed && order.status !== 'COMPLETED'}
-									<p class="mt-0.5 text-muted-foreground">{eventText(step.status).text}</p>
-								{/if}
+								<p class="text-muted-foreground">{eventText(step.status).text}</p>
 							</div>
 						</li>
 					{/each}
@@ -568,6 +581,17 @@
 		</div>
 	</div>
 </div>
+
+{#snippet statusIcon(status: Order['status'], size: string)}
+	{#if status === 'PENDING_PAYMENT'}<ReceiptText class={size} />
+	{:else if status === 'PAID'}<Wallet class={size} />
+	{:else if status === 'PROCESSING'}<PackageIcon class={size} />
+	{:else if status === 'SHIPPED'}<Truck class={size} />
+	{:else if status === 'DELIVERED'}
+		{#if order.is_pickup}<Store class={size} />{:else}<House class={size} />{/if}
+	{:else if status === 'COMPLETED'}<CircleCheckBig class={size} />
+	{:else}<X class={size} />{/if}
+{/snippet}
 
 {#snippet payLabel(text: string)}
 	{#if paying}
