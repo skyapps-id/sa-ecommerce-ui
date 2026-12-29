@@ -674,6 +674,13 @@ export type AdminCustomer = Customer & {
 	loyalty: LoyaltyStatus;
 };
 
+// Document numbers (server RFC 0010 §10)
+
+export type NumberReset = 'daily' | 'monthly' | 'yearly' | 'never';
+/** last_number is null while the current period has no number yet. */
+export type NumberFormat = Strict<Schemas['NumberConfigResponse'], 'last_number'>;
+export type NumberFormatInput = Strict<Schemas['NumberConfigRequest']>;
+
 // Orders (admin)
 
 export type OrderActor = 'system' | 'customer' | 'admin';

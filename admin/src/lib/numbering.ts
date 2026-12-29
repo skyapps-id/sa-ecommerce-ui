@@ -1,0 +1,51 @@
+import type { NumberFormatInput, NumberReset } from '@sa-ecommerce/api';
+
+export const TOKENS = ['{PREFIX}', '{YYYY}', '{YY}', '{MM}', '{DD}', '{SEQ}'] as const;
+export const RESETS: NumberReset[] = ['daily', 'monthly', 'yearly', 'never'];
+
+export type FormatProblem =
+	| 'too_long'
+	| 'characters'
+	| 'unknown_token'
+	| 'seq_once'
+	| 'needs_year'
+	| 'needs_month'
+	| 'needs_day';
+
+const TOKEN = /\{[^{}]*\}/g;
+const TEXT = /^[A-Za-z0-9 ./_#-]*$/;
+
+export const prefixValid = (prefix: string) => TEXT.test(prefix);
+
+/** Why the server would refuse a format, or null. */
+export function formatProblem(format: string, reset: string): FormatProblem | null {
+	if (format.length > 60) return 'too_long';
+	const tokens: string[] = format.match(TOKEN) ?? [];
+	if (tokens.some((tok) => !(TOKENS as readonly string[]).includes(tok))) return 'unknown_token';
+	if (!TEXT.test(format.replace(TOKEN, ''))) return 'characters';
+	if (tokens.filter((tok) => tok === '{SEQ}').length !== 1) return 'seq_once';
+	const year = tokens.includes('{YYYY}') || tokens.includes('{YY}');
+	const month = year && tokens.includes('{MM}');
+	if (reset === 'daily' && !(month && tokens.includes('{DD}'))) return 'needs_day';
+	if (reset === 'monthly' && !month) return 'needs_month';
+	if (reset === 'yearly' && !year) return 'needs_year';
+	return null;
+}
+
+/** The number seq gives on a date like 2026-12-29. */
+export function renderNumber(
+	c: Pick<NumberFormatInput, 'prefix' | 'format' | 'padding'>,
+	seq: number,
+	date: string
+): string {
+	const [year, month, day] = date.split('-');
+	const values: Record<string, string> = {
+		'{PREFIX}': c.prefix,
+		'{YYYY}': year,
+		'{YY}': year.slice(2),
+		'{MM}': month,
+		'{DD}': day,
+		'{SEQ}': String(seq).padStart(c.padding, '0')
+	};
+	return c.format.replace(TOKEN, (tok) => values[tok] ?? tok);
+}

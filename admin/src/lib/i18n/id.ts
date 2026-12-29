@@ -378,6 +378,7 @@ export const id = {
 		shipping: 'Pengiriman',
 		payment: 'Pembayaran',
 		loyalty: 'Loyalty',
+		numbering: 'Penomoran',
 		generalHelp: 'Identitas toko, kontak, dan pajak.',
 		leave: 'Ada perubahan yang belum disimpan. Tinggalkan tanpa menyimpan?'
 	},
@@ -1167,6 +1168,55 @@ export const id = {
 		addressesTitle: 'Alamat',
 		noAddresses: 'Belum ada alamat tersimpan.',
 		mainAddress: 'Utama'
+	},
+	numbering: {
+		description: 'Format nomor untuk setiap dokumen.',
+		document: 'Dokumen',
+		format: 'Format',
+		reset: 'Mulai ulang',
+		next: 'Nomor berikutnya',
+		purchase: 'Pembelian',
+		supplierCode: 'Kode Supplier',
+		edit: 'Ubah format',
+		saved: 'Format nomor disimpan.',
+		prefix: 'Awalan',
+		padding: 'Jumlah digit',
+		digits: (n: number, sample: string) => `${n} digit (${sample})`,
+		insert: 'Sisipkan ke format',
+		tokens: {
+			'{PREFIX}': 'Awalan',
+			'{YYYY}': 'Tahun (4 digit)',
+			'{YY}': 'Tahun (2 digit)',
+			'{MM}': 'Bulan',
+			'{DD}': 'Tanggal',
+			'{SEQ}': 'Nomor urut'
+		},
+		resets: {
+			daily: 'Setiap hari',
+			monthly: 'Setiap bulan',
+			yearly: 'Setiap tahun',
+			never: 'Tidak pernah'
+		},
+		start: 'Nomor awal',
+		startHelp: 'Isi lebih besar untuk melompat maju. Dipakai juga setiap kali nomor mulai ulang.',
+		increment: 'Naik setiap',
+		preview: 'Contoh hasil',
+		note: 'Dokumen lama tetap memakai nomornya. Format baru berlaku untuk dokumen berikutnya.',
+		orderNote:
+			'Nomor pesanan online tidak ada di sini karena sengaja acak, supaya pembeli tidak bisa menebak pesanan orang lain atau jumlah pesanan toko.',
+		used: (n: string) => `Nomor sudah terpakai sampai ${n}. Isi angka yang lebih besar.`,
+		problems: {
+			prefix: 'Pakai huruf, angka, spasi, atau . / _ # - saja.',
+			characters: 'Di luar kode dalam kurung, pakai huruf, angka, spasi, atau . / _ # - saja.',
+			too_long: 'Terlalu panjang.',
+			unknown_token: 'Ada kode dalam kurung yang tidak dikenal. Pakai tombol di atas.',
+			seq_once: 'Harus berisi {SEQ} tepat satu kali.',
+			needs_year: 'Mulai ulang setiap tahun butuh {YYYY} atau {YY}.',
+			needs_month: 'Mulai ulang setiap bulan butuh tahun dan {MM}.',
+			needs_day: 'Mulai ulang setiap hari butuh tahun, {MM}, dan {DD}.',
+			start: 'Isi angka 1 atau lebih.',
+			increment: 'Isi angka 1 sampai 1000.'
+		}
 	},
 	loyalty: {
 		description: 'Poin dari belanja dan golongan pelanggan.',

@@ -375,6 +375,7 @@ export const en: Messages = {
 		shipping: 'Shipping',
 		payment: 'Payment',
 		loyalty: 'Loyalty',
+		numbering: 'Numbering',
 		generalHelp: 'Store identity, contact details and tax.',
 		leave: 'You have unsaved changes. Leave without saving?'
 	},
@@ -1159,6 +1160,55 @@ export const en: Messages = {
 		addressesTitle: 'Addresses',
 		noAddresses: 'No saved addresses.',
 		mainAddress: 'Default'
+	},
+	numbering: {
+		description: 'The number format of every document.',
+		document: 'Document',
+		format: 'Format',
+		reset: 'Restarts',
+		next: 'Next number',
+		purchase: 'Purchase',
+		supplierCode: 'Supplier Code',
+		edit: 'Edit format',
+		saved: 'Number format saved.',
+		prefix: 'Prefix',
+		padding: 'Digits',
+		digits: (n: number, sample: string) => `${n} ${n === 1 ? 'digit' : 'digits'} (${sample})`,
+		insert: 'Insert into the format',
+		tokens: {
+			'{PREFIX}': 'Prefix',
+			'{YYYY}': 'Year (4 digits)',
+			'{YY}': 'Year (2 digits)',
+			'{MM}': 'Month',
+			'{DD}': 'Day',
+			'{SEQ}': 'Sequence'
+		},
+		resets: {
+			daily: 'Every day',
+			monthly: 'Every month',
+			yearly: 'Every year',
+			never: 'Never'
+		},
+		start: 'Start number',
+		startHelp: 'Enter a higher number to skip ahead. Also used each time numbering restarts.',
+		increment: 'Increase by',
+		preview: 'Example',
+		note: 'Existing documents keep their numbers. The new format applies to the next document.',
+		orderNote:
+			'Online order numbers are not listed here. They are random on purpose, so shoppers cannot guess other orders or how many orders the store gets.',
+		used: (n: string) => `Numbers up to ${n} are already used. Enter a higher one.`,
+		problems: {
+			prefix: 'Use only letters, digits, spaces or . / _ # -',
+			characters: 'Outside the codes in braces, use only letters, digits, spaces or . / _ # -',
+			too_long: 'Too long.',
+			unknown_token: 'A code in braces is not known. Use the buttons above.',
+			seq_once: 'Must contain {SEQ} exactly once.',
+			needs_year: 'Restarting every year needs {YYYY} or {YY}.',
+			needs_month: 'Restarting every month needs the year and {MM}.',
+			needs_day: 'Restarting every day needs the year, {MM} and {DD}.',
+			start: 'Enter 1 or more.',
+			increment: 'Enter 1 to 1000.'
+		}
 	},
 	loyalty: {
 		description: 'Points for spending, and customer tiers.',

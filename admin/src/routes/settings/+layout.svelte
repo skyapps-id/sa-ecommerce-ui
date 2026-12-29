@@ -14,7 +14,8 @@
 		{ href: '/settings/seo', label: ms.seo, description: ms.seoHelp },
 		{ href: '/settings/shipping', label: ms.shipping, description: m.shipping.description },
 		{ href: '/settings/payments', label: ms.payment, description: m.finance.channels.description },
-		{ href: '/settings/loyalty', label: ms.loyalty, description: m.loyalty.description }
+		{ href: '/settings/loyalty', label: ms.loyalty, description: m.loyalty.description },
+		{ href: '/settings/numbering', label: ms.numbering, description: m.numbering.description }
 	]);
 	const current = $derived(tabs.find((tab) => tab.href === page.url.pathname));
 </script>

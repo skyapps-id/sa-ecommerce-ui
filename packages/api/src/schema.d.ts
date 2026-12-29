@@ -5282,6 +5282,123 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/settings/numbering': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Document number formats
+		 * @description Every document type with its format and the number the next document would get today.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['NumberConfigResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/settings/numbering/{doc_type}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Change a document number format
+		 * @description Documents keep the number they have and the counter carries on. A change that would give out a used number is refused with START_NUMBER_USED; details.last_used is the number to start above.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Document type, e.g. PURCHASE */
+					doc_type: string;
+				};
+				cookie?: never;
+			};
+			/** @description Format */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['NumberConfigRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['NumberConfigResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description START_NUMBER_USED */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/settings/seo': {
 		parameters: {
 			query?: never;
@@ -10440,6 +10557,31 @@ export interface components {
 		};
 		MessageData: {
 			message?: string;
+		};
+		NumberConfigRequest: {
+			/** @description Format takes {PREFIX}, {YYYY}, {YY}, {MM}, {DD} and {SEQ} (exactly once). */
+			format?: string;
+			increment_by?: number;
+			padding?: number;
+			prefix?: string;
+			/** @enum {string} */
+			reset_period?: 'daily' | 'monthly' | 'yearly' | 'never';
+			start_number?: number;
+		};
+		NumberConfigResponse: {
+			doc_type?: string;
+			format?: string;
+			increment_by?: number;
+			/** @description LastNumber is null while the current period has no number yet. */
+			last_number?: number;
+			next_number?: number;
+			/** @description NextPreview is the number the next document would get today. */
+			next_preview?: string;
+			padding?: number;
+			prefix?: string;
+			/** @enum {string} */
+			reset_period?: 'daily' | 'monthly' | 'yearly' | 'never';
+			start_number?: number;
 		};
 		OpnameCountRequest: {
 			/** @description Lines are counted quantities; counting a cell again replaces it. */

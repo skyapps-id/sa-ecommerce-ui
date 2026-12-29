@@ -8,6 +8,8 @@ import type {
 	CheckoutDestination,
 	CheckoutQuote,
 	LoyaltySettings,
+	NumberFormat,
+	NumberFormatInput,
 	Order,
 	OrderList,
 	OrderTab,
@@ -139,6 +141,12 @@ export function adminSettingsApi(request: Request) {
 		loyalty: () => request<LoyaltySettings>('/v1/admin/settings/loyalty'),
 		/** Tiers without an id are new. */
 		saveLoyalty: (input: LoyaltySettings) =>
-			request<LoyaltySettings>('/v1/admin/settings/loyalty', { method: 'PUT', body: input })
+			request<LoyaltySettings>('/v1/admin/settings/loyalty', { method: 'PUT', body: input }),
+		numbering: () => request<NumberFormat[]>('/v1/admin/settings/numbering'),
+		saveNumbering: (docType: string, input: NumberFormatInput) =>
+			request<NumberFormat>(`/v1/admin/settings/numbering/${enc(docType)}`, {
+				method: 'PUT',
+				body: input
+			})
 	};
 }
