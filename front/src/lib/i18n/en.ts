@@ -354,6 +354,7 @@ export const en: Messages = {
 		total: 'Total',
 		place: 'Place order & pay',
 		placing: 'Processing…',
+		paymentTitle: 'Payment method',
 		chooseShipping: 'Choose a delivery option first.',
 		priceChanged: (total: string) =>
 			`Your total has changed to ${total}. Check the summary, then pay.`,
@@ -400,6 +401,42 @@ export const en: Messages = {
 		pay: 'Pay now',
 		paying: 'Opening payment…',
 		cancel: 'Cancel order',
+		payFailed: 'The last payment failed. Choose a method and try again.',
+		timeLeft: (h: number, m: number) => `${h} h ${m} min left to pay`,
+		chooseMethod: 'Choose a payment method',
+		changeMethod: 'Change method',
+		keepMethod: 'Keep the current one',
+		methodHelp: {
+			va: 'Pay to a virtual account number',
+			qris: 'Scan the QR with a banking app or e-wallet',
+			ewallet: 'Continue on the e-wallet page',
+			card: 'Continue on the card page'
+		},
+		payCode: {
+			copy: 'Copy',
+			copied: 'Copied',
+			vaNumber: 'Virtual account number',
+			copyVa: 'Copy the virtual account number',
+			amount: 'Amount to pay',
+			copyAmount: 'Copy the amount',
+			qrisLabel: 'QRIS code for this order',
+			copyQris: 'Copy the QRIS code',
+			howTo: 'How to pay',
+			auto: 'The order updates by itself once the payment arrives.',
+			testMode: 'Test mode.',
+			testText: 'Copy the code, then enter it in the simulator to pay. No money moves.',
+			openSimulator: 'Open the simulator',
+			vaSteps: [
+				"Open this bank's app, internet banking or an ATM.",
+				'Choose virtual account and enter the number.',
+				'Check the name and amount, then pay.'
+			],
+			qrisSteps: [
+				'Open a banking app or e-wallet that supports QRIS.',
+				'Choose scan QR and point the camera at this code.',
+				'Check the amount, then pay.'
+			]
+		},
 		cancelTitle: 'Cancel this order?',
 		cancelText: 'The stock held for you will be released. The order cannot be reopened.',
 		keep: 'Keep order',
@@ -506,8 +543,14 @@ export const en: Messages = {
 		paymentMethod: 'Payment Method',
 		notPaid: 'Not paid yet',
 		methods: {
-			SANDBOX_VA: 'Virtual Account (sandbox)',
-			SANDBOX_QRIS: 'QRIS (sandbox)'
+			SANDBOX_VA: 'Virtual Account',
+			SANDBOX_VA_BCA: 'BCA Virtual Account',
+			SANDBOX_VA_MANDIRI: 'Mandiri Virtual Account',
+			SANDBOX_VA_BNI: 'BNI Virtual Account',
+			SANDBOX_VA_BRI: 'BRI Virtual Account',
+			SANDBOX_QRIS: 'QRIS',
+			SANDBOX_EWALLET: 'E-wallet',
+			SANDBOX_CARD: 'Credit/debit card'
 		} as Record<string, string>,
 		contactTitle: 'Contact'
 	},

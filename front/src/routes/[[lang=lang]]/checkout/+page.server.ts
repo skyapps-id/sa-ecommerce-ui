@@ -11,6 +11,7 @@ import { failureOf, text } from '#lib/forms.js';
 import { localeFromParam, localizePath } from '#lib/i18n/index.js';
 import { customerApi } from '#lib/server/api.js';
 import { cartApi, cartToken, forgetCartCount } from '#lib/server/cart.js';
+import { paymentOptions } from '#lib/server/order-page.js';
 import { rememberOrder, toPayment } from '#lib/server/orders.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -30,7 +31,8 @@ const FIELDS = [
 	'latitude',
 	'longitude',
 	'option',
-	'note'
+	'note',
+	'payment_method'
 ] as const;
 export type CheckoutValues = Partial<Record<(typeof FIELDS)[number], string>>;
 
@@ -74,6 +76,8 @@ export const load: PageServerLoad = async (event) => {
 	const usable = addresses.filter((a) => !needsPin(a));
 	const first = usable.find((a) => a.is_default) ?? usable[0];
 
+	const options = paymentOptions(event);
+
 	// The first quote: the shopper's main address, or pick-up only for a guest.
 	let quote: (CheckoutQuote & { pickup: PickupInfo | null }) | null = null;
 	try {
@@ -88,6 +92,7 @@ export const load: PageServerLoad = async (event) => {
 
 	return {
 		cart,
+		methods: (await options).methods,
 		addresses,
 		firstAddressId: first?.id ?? '',
 		signedIn: !!customer,
@@ -124,7 +129,8 @@ export const actions: Actions = {
 			courier_code,
 			service_code,
 			expected_total: text(data, 'expected_total'),
-			note: values.note
+			note: values.note,
+			payment_method: values.payment_method || undefined
 		};
 		if (values.mode === 'saved') {
 			input.address_id = values.address_id;
@@ -160,7 +166,7 @@ export const actions: Actions = {
 
 		rememberOrder(event.cookies, placed.order.order_no, placed.access_token);
 		forgetCartCount(event.cookies);
-		// Straight to the payment page; the order page offers to pay again.
+		// Straight to the payment page, or to the order page with the code to pay with.
 		const orderPage = localizePath(`/orders/${placed.order.order_no}`, locale);
 		if (!placed.redirect_url) redirect(303, orderPage);
 		toPayment(placed.redirect_url, orderPage);

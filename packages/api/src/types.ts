@@ -590,6 +590,8 @@ export type PlaceOrderInput = CheckoutDestination & {
 	/** The total shown to the shopper; PRICE_CHANGED (details.total) when it differs. */
 	expected_total: string;
 	note?: string;
+	/** One of checkout.paymentMethods; without it the order page asks. */
+	payment_method?: string;
 };
 
 export type OrderStatus =
@@ -605,9 +607,16 @@ export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired';
 export type OrderAddress = Strict<Schemas['OrderAddressResponse'], 'latitude' | 'longitude'>;
 export type OrderItem = Strict<Schemas['OrderItemResponse'], 'image_url'>;
 export type OrderPayment = Omit<
-	Strict<Schemas['PaymentResponse'], 'method' | 'redirect_url' | 'paid_at'>,
+	Strict<Schemas['PaymentResponse'], 'method' | 'redirect_url' | 'paid_at' | 'code' | 'code_kind'>,
 	'status'
 > & { status: PaymentStatus };
+export type PaymentMethodOption = Strict<Schemas['PaymentMethodResponse']>;
+export interface PaymentOptions {
+	/** Empty when the shopper picks one on the gateway's own page. */
+	methods: PaymentMethodOption[];
+	/** Where test codes are paid; empty in production. */
+	simulator_url: string;
+}
 /** One status change of an order. */
 export interface OrderHistoryEntry {
 	status: OrderStatus;
@@ -749,7 +758,7 @@ export interface PlacedOrder {
 	order: Order;
 	/** Opens the order without signing in (X-Order-Token): keep it. */
 	access_token: string;
-	/** Payment page; empty when the gateway was unreachable (pay from the order page). */
+	/** Payment page; empty when the order page has the code to pay with, or has to ask for a method. */
 	redirect_url: string;
 }
 

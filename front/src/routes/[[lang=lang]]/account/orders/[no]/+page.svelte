@@ -9,4 +9,11 @@
 
 <Seo title={t().orders.title(data.order.order_no)} noindex />
 
-<OrderDetail order={data.order} guest={false} {form} backHref={href('/account/orders')} />
+<OrderDetail
+	order={data.order}
+	payment={data.payment}
+	serverTime={data.serverTime}
+	guest={false}
+	{form}
+	backHref={href('/account/orders')}
+/>

@@ -24,6 +24,7 @@
 	import RegionPicker from '#lib/components/address/RegionPicker.svelte';
 	import FormAlert from '#lib/components/form/FormAlert.svelte';
 	import FormField from '#lib/components/form/FormField.svelte';
+	import PaymentMethods from '#lib/components/order/PaymentMethods.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { addressLines, needsPin } from '#lib/address.js';
 	import { fieldText, loginHref } from '#lib/forms.js';
@@ -58,6 +59,8 @@
 	let longitude = $state(start.longitude ?? '');
 	let mapCenter = $state<[number, number] | null>(null);
 	let option = $state(start.option ?? '');
+
+	let method = $state(start.payment_method || initial.methods[0]?.code || '');
 
 	const mode = $derived(
 		receive === 'pickup' ? 'pickup' : addressChoice === 'new' ? 'new' : 'saved'
@@ -444,7 +447,20 @@
 				</section>
 			{/if}
 
-			<!-- 4. Note -->
+			<!-- 4. How to pay; without methods the gateway's own page asks -->
+			{#if data.methods.length > 0}
+				<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-payment">
+					{@render heading('sec-payment', receive === 'deliver' ? 4 : 3, m.paymentTitle)}
+					<div class="mt-4">
+						<PaymentMethods methods={data.methods} bind:value={method} labelledby="sec-payment" />
+						{#if err('payment_method')}
+							<p role="alert" class="mt-2 text-sm text-destructive">{err('payment_method')}</p>
+						{/if}
+					</div>
+				</section>
+			{/if}
+
+			<!-- 5. Note -->
 			<section class="rounded-xl border bg-card p-4 sm:p-6">
 				<label for="co-note" class="block text-sm font-semibold">
 					{m.noteTitle}

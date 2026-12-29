@@ -8960,6 +8960,47 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/checkout/payment-methods': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Payment methods
+		 * @description What the shopper can pick from at checkout. Empty when the gateway asks on its own page.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PaymentOptionsResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/checkout/quote': {
 		parameters: {
 			query?: never;
@@ -9274,7 +9315,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Pay an order
-		 * @description Returns the payment page: the pending attempt, or a new one when the last failed or expired.
+		 * @description Starts a payment with the chosen method, or returns the open one. A virtual account or QRIS gets a code, shown by GET /v1/orders/{order_no}; other methods return their payment page. Choosing another method closes the open attempt.
 		 */
 		post: {
 			parameters: {
@@ -9292,7 +9333,12 @@ export interface paths {
 				};
 				cookie?: never;
 			};
-			requestBody?: never;
+			/** @description The payment method */
+			requestBody?: {
+				content: {
+					'application/json': components['schemas']['PayOrderRequest'];
+				};
+			};
 			responses: {
 				/** @description OK */
 				200: {
@@ -9303,6 +9349,15 @@ export interface paths {
 						'application/json': components['schemas']['SuccessResponse'] & {
 							data?: components['schemas']['PayOrderResponse'];
 						};
+					};
+				};
+				/** @description VALIDATION_FAILED (details: payment_method) */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
 					};
 				};
 				/** @description ORDER_NOT_FOUND */
@@ -10851,7 +10906,15 @@ export interface components {
 			total?: string;
 			total_weight_gram?: number;
 		};
+		PayOrderRequest: {
+			/**
+			 * @description PaymentMethod is one of /v1/checkout/payment-methods; empty keeps the current one.
+			 * @example SANDBOX_VA_BCA
+			 */
+			payment_method?: string;
+		};
 		PayOrderResponse: {
+			/** @description RedirectURL is empty when the order now has a code to pay with. */
 			redirect_url?: string;
 		};
 		PayableAgingReportResponse: {
@@ -10915,11 +10978,39 @@ export interface components {
 			provider?: string;
 			requires_clearing?: boolean;
 		};
+		PaymentMethodResponse: {
+			/** @example SANDBOX_VA_BCA */
+			code?: string;
+			/**
+			 * @description Kind: va and qris are paid with a code the store shows, the others on the gateway's page.
+			 * @enum {string}
+			 */
+			kind?: 'va' | 'qris' | 'ewallet' | 'card';
+			/** @example BCA Virtual Account */
+			name?: string;
+		};
+		PaymentOptionsResponse: {
+			/** @description Methods is empty when the shopper picks one on the gateway's own page. */
+			methods?: components['schemas']['PaymentMethodResponse'][];
+			/** @description SimulatorURL is where test codes are paid; empty in production. */
+			simulator_url?: string;
+		};
 		PaymentResponse: {
+			/**
+			 * @description Code is what to pay with, while the attempt is pending: a virtual account
+			 *     number (code_kind va) or the text to draw as a QR (code_kind qris).
+			 * @example 9901123456789012
+			 */
+			code?: string;
+			/** @enum {string} */
+			code_kind?: 'va' | 'qris';
 			expires_at?: string;
 			method?: string;
 			paid_at?: string;
-			/** @description RedirectURL is the payment page, while the attempt is pending. */
+			/**
+			 * @description RedirectURL is the payment page, while the attempt is pending; null when
+			 *     the shopper pays with Code.
+			 */
 			redirect_url?: string;
 			/** @enum {string} */
 			status?: 'pending' | 'paid' | 'failed' | 'expired';
@@ -10948,6 +11039,11 @@ export interface components {
 			 */
 			expected_total: string;
 			note?: string;
+			/**
+			 * @description PaymentMethod is one of /v1/checkout/payment-methods; empty leaves the choice for the order page.
+			 * @example SANDBOX_QRIS
+			 */
+			payment_method?: string;
 			phone: string;
 			service_code: string;
 		};
@@ -10956,8 +11052,8 @@ export interface components {
 			access_token?: string;
 			order?: components['schemas']['OrderResponse'];
 			/**
-			 * @description RedirectURL is the payment page; empty when the gateway could not be
-			 *     reached (pay later from the order page).
+			 * @description RedirectURL is the payment page; empty when the order page has the code to
+			 *     pay with, or still has to ask for a method.
 			 */
 			redirect_url?: string;
 		};

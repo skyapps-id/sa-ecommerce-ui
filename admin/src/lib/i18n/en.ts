@@ -1368,10 +1368,16 @@ export const en: Messages = {
 		paidAt: 'Paid',
 		notPaid: 'Not paid',
 		payment: { pending: 'Pending', paid: 'Paid', failed: 'Failed', expired: 'Expired' },
-		methods: { SANDBOX_VA: 'Virtual account (sandbox)', SANDBOX_QRIS: 'QRIS (sandbox)' } as Record<
-			string,
-			string
-		>,
+		methods: {
+			SANDBOX_VA: 'Virtual account (sandbox)',
+			SANDBOX_VA_BCA: 'BCA Virtual Account (sandbox)',
+			SANDBOX_VA_MANDIRI: 'Mandiri Virtual Account (sandbox)',
+			SANDBOX_VA_BNI: 'BNI Virtual Account (sandbox)',
+			SANDBOX_VA_BRI: 'BRI Virtual Account (sandbox)',
+			SANDBOX_QRIS: 'QRIS (sandbox)',
+			SANDBOX_EWALLET: 'E-wallet (sandbox)',
+			SANDBOX_CARD: 'Credit/debit card (sandbox)'
+		} as Record<string, string>,
 		noteTitle: 'Buyer Note',
 		cancelReasonTitle: 'Cancel Reason',
 		historyTitle: 'History',

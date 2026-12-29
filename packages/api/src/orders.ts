@@ -14,6 +14,7 @@ import type {
 	OrderList,
 	OrderNumberFormat,
 	OrderTab,
+	PaymentOptions,
 	PickupInfo,
 	PlacedOrder,
 	PlaceOrderInput,
@@ -45,6 +46,7 @@ export function checkoutApi(request: Request) {
 				body: dest,
 				headers: headers(cartToken)
 			}),
+		paymentMethods: () => request<PaymentOptions>('/v1/checkout/payment-methods'),
 		/** idempotencyKey: one per checkout attempt; a retry with it returns the same order. */
 		place: (
 			input: PlaceOrderInput,
@@ -72,10 +74,14 @@ export function ordersApi(request: Request) {
 				method: 'POST',
 				headers: headers(orderToken)
 			}),
-		/** The payment page to send the shopper to. */
-		pay: (orderNo: string, orderToken?: string | null, locale?: Locale) =>
+		/**
+		 * Starts a payment, or returns the open one when the method is the same or
+		 * left out. redirect_url is empty when the order now has a code to pay with.
+		 */
+		pay: (orderNo: string, orderToken?: string | null, method?: string, locale?: Locale) =>
 			request<{ redirect_url: string }>(`/v1/orders/${enc(orderNo)}/pay`, {
 				method: 'POST',
+				body: { payment_method: method ?? '' },
 				headers: headers(orderToken),
 				query: { locale }
 			}),

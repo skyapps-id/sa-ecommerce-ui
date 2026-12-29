@@ -349,6 +349,7 @@ export const id = {
 		total: 'Total bayar',
 		place: 'Buat pesanan & bayar',
 		placing: 'Memproses…',
+		paymentTitle: 'Metode pembayaran',
 		chooseShipping: 'Pilih pengiriman dulu.',
 		priceChanged: (total: string) =>
 			`Total belanja berubah jadi ${total}. Cek lagi ringkasannya, lalu bayar.`,
@@ -395,6 +396,43 @@ export const id = {
 		pay: 'Bayar sekarang',
 		paying: 'Membuka pembayaran…',
 		cancel: 'Batalkan pesanan',
+		payFailed: 'Pembayaran sebelumnya gagal. Pilih metode, lalu coba lagi.',
+		timeLeft: (h: number, m: number) => `Sisa waktu bayar ${h} jam ${m} menit`,
+		chooseMethod: 'Pilih metode pembayaran',
+		changeMethod: 'Ganti metode',
+		keepMethod: 'Tetap pakai yang tadi',
+		methodHelp: {
+			va: 'Bayar ke nomor virtual account',
+			qris: 'Scan QR dari m-banking atau e-wallet',
+			ewallet: 'Lanjut ke halaman e-wallet',
+			card: 'Lanjut ke halaman kartu'
+		},
+		payCode: {
+			copy: 'Salin',
+			copied: 'Tersalin',
+			vaNumber: 'Nomor virtual account',
+			copyVa: 'Salin nomor virtual account',
+			amount: 'Total bayar',
+			copyAmount: 'Salin total bayar',
+			qrisLabel: 'Kode QRIS untuk pesanan ini',
+			copyQris: 'Salin kode QRIS',
+			howTo: 'Cara bayar',
+			auto: 'Status pesanan berubah sendiri setelah pembayaran masuk.',
+			testMode: 'Mode uji coba.',
+			testText:
+				'Salin kodenya, lalu masukkan di simulator untuk membayar. Tidak ada uang yang berpindah.',
+			openSimulator: 'Buka simulator',
+			vaSteps: [
+				'Buka m-banking, internet banking, atau ATM bank ini.',
+				'Pilih menu virtual account, lalu masukkan nomornya.',
+				'Pastikan nama dan jumlahnya sesuai, lalu bayar.'
+			],
+			qrisSteps: [
+				'Buka m-banking atau e-wallet yang mendukung QRIS.',
+				'Pilih menu scan QR, lalu arahkan kamera ke kode ini.',
+				'Pastikan jumlahnya sesuai, lalu bayar.'
+			]
+		},
 		cancelTitle: 'Batalkan pesanan ini?',
 		cancelText: 'Stok yang disimpan untukmu akan dilepas. Pesanan tidak bisa dibuka lagi.',
 		keep: 'Jangan batalkan',
@@ -499,8 +537,14 @@ export const id = {
 		paymentMethod: 'Metode Pembayaran',
 		notPaid: 'Belum dibayar',
 		methods: {
-			SANDBOX_VA: 'Virtual Account (sandbox)',
-			SANDBOX_QRIS: 'QRIS (sandbox)'
+			SANDBOX_VA: 'Virtual Account',
+			SANDBOX_VA_BCA: 'BCA Virtual Account',
+			SANDBOX_VA_MANDIRI: 'Mandiri Virtual Account',
+			SANDBOX_VA_BNI: 'BNI Virtual Account',
+			SANDBOX_VA_BRI: 'BRI Virtual Account',
+			SANDBOX_QRIS: 'QRIS',
+			SANDBOX_EWALLET: 'E-wallet',
+			SANDBOX_CARD: 'Kartu kredit/debit'
 		} as Record<string, string>,
 		contactTitle: 'Kontak pemesan'
 	},

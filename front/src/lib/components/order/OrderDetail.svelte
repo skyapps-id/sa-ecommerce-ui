@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
-	import { codeMessage, type Order, type OrderItem } from '@sa-ecommerce/api';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { invalidate } from '$app/navigation';
+	import { codeMessage, type Order, type OrderItem, type PaymentOptions } from '@sa-ecommerce/api';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import Copy from '@lucide/svelte/icons/copy';
 	import CircleCheckBig from '@lucide/svelte/icons/circle-check-big';
@@ -18,6 +19,9 @@
 	import Truck from '@lucide/svelte/icons/truck';
 	import Wallet from '@lucide/svelte/icons/wallet';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import PaymentCode from './PaymentCode.svelte';
+	import PaymentMethods from './PaymentMethods.svelte';
+	import Countdown from '#lib/components/flash/Countdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatDateTime, formatRupiah, formatShortDateTime } from '#lib/format.js';
 	import { currentLocale, href, store, t } from '#lib/i18n/page.js';
@@ -26,6 +30,10 @@
 
 	interface Props {
 		order: Order;
+		/** Ways to pay, while the order waits for payment. */
+		payment: PaymentOptions | null;
+		/** The time on the server when the order was read. */
+		serverTime: string;
 		/** Opened without an account: only this browser can open it again. */
 		guest: boolean;
 		/** The page's form result (pay, cancel or complete). */
@@ -34,7 +42,7 @@
 		backHref?: string;
 	}
 
-	let { order, guest, form, backHref }: Props = $props();
+	let { order, payment, serverTime, guest, form, backHref }: Props = $props();
 
 	const m = $derived(t().orders);
 	const locale = $derived(currentLocale());
@@ -115,14 +123,59 @@
 
 	let paying = $state(false);
 	let refreshing = $state(false);
+	const startPaying: SubmitFunction = () => {
+		paying = true;
+		return async ({ result, update }) => {
+			// The payment page is on another site: leave with a full load.
+			if (result.type === 'redirect') {
+				window.location.assign(result.location);
+				return;
+			}
+			await update({ reset: false });
+			paying = false;
+			if (result.type === 'success') changing = false;
+		};
+	};
 	let confirmCancel = $state(false);
 	let cancelling = $state(false);
 
+	const reload = () => invalidate('app:order');
 	async function refresh() {
 		refreshing = true;
-		await invalidateAll();
+		await reload();
 		refreshing = false;
 	}
+
+	/** The attempt that can still be paid. */
+	const open = $derived(
+		pending &&
+			order.payment?.status === 'pending' &&
+			(order.payment.code || order.payment.redirect_url)
+			? order.payment
+			: null
+	);
+	const methods = $derived(payment?.methods ?? []);
+	let changing = $state(false);
+	let picked = $state('');
+	/** The shopper picks how to pay: nothing chosen yet, or another way wanted. */
+	const choosing = $derived(methods.length > 0 && (!open?.method || changing));
+	const choice = $derived(picked || open?.method || methods[0]?.code || '');
+
+	// The payment lands on the server: look again now and then, and as soon as
+	// the shopper comes back to this tab.
+	const waiting = $derived(open !== null);
+	$effect(() => {
+		if (!waiting) return;
+		const look = () => {
+			if (document.visibilityState === 'visible') reload();
+		};
+		const timer = setInterval(look, 5000);
+		document.addEventListener('visibilitychange', look);
+		return () => {
+			clearInterval(timer);
+			document.removeEventListener('visibilitychange', look);
+		};
+	});
 
 	const addressText = $derived.by(() => {
 		const a = order.address;
@@ -235,55 +288,95 @@
 				</p>
 			{/if}
 			{#if pending}
-				<div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-					<div class="flex min-w-0 flex-1 items-start gap-3">
-						<Clock class="mt-0.5 size-5 shrink-0 text-promo" aria-hidden="true" />
-						<div class="text-sm">
-							<p class="font-semibold text-promo">
-								{m.payBefore(formatDateTime(order.expires_at, locale))}
-							</p>
-							{#if order.payment?.status === 'pending' && order.payment.redirect_url}
-								<p class="mt-1 text-muted-foreground">{m.waiting}</p>
-							{/if}
-						</div>
-					</div>
-					<div class="flex flex-col gap-2 sm:w-56">
-						<form
-							method="post"
-							action="?/pay"
-							{@attach enhance(() => {
-								paying = true;
-								return async ({ result, update }) => {
-									if (result.type === 'redirect') {
-										window.location.assign(result.location);
-										return;
-									}
-									paying = false;
-									await update();
-								};
-							})}
-						>
-							<Button type="submit" class="w-full" disabled={paying}>
-								{#if paying}
-									<LoaderCircle class="animate-spin" aria-hidden="true" />{m.paying}
-								{:else}
-									<CreditCard aria-hidden="true" />{m.pay}
+				<div class="space-y-4">
+					<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+						<div class="flex min-w-0 items-start gap-3">
+							<Clock class="mt-0.5 size-5 shrink-0 text-promo" aria-hidden="true" />
+							<div class="text-sm">
+								<p class="font-semibold text-promo">
+									{m.payBefore(formatDateTime(order.expires_at, locale))}
+								</p>
+								{#if !choosing && !open?.code}
+									<p class="mt-1 text-muted-foreground">{m.waiting}</p>
+								{:else if choosing && order.payment?.status === 'failed'}
+									<p class="mt-1 text-muted-foreground">{m.payFailed}</p>
 								{/if}
-							</Button>
+							</div>
+						</div>
+						<Countdown
+							target={order.expires_at}
+							{serverTime}
+							label={m.timeLeft}
+							boxClass="bg-promo text-white"
+							onend={reload}
+						/>
+					</div>
+
+					{#if choosing}
+						<form method="post" action="?/pay" class="space-y-3" {@attach enhance(startPaying)}>
+							<h2 id="sec-method" class="text-sm font-semibold">{m.chooseMethod}</h2>
+							<PaymentMethods
+								{methods}
+								bind:value={() => choice, (v) => (picked = v)}
+								labelledby="sec-method"
+							/>
+							<div class="flex flex-col gap-2 sm:flex-row">
+								<Button type="submit" class="sm:w-56" disabled={paying}>
+									{@render payLabel(m.pay)}
+								</Button>
+								{#if changing}
+									<Button
+										type="button"
+										variant="ghost"
+										disabled={paying}
+										onclick={() => (changing = false)}
+									>
+										{m.keepMethod}
+									</Button>
+								{/if}
+							</div>
 						</form>
-						<Button
-							type="button"
-							variant="outline"
-							class="w-full bg-card"
-							onclick={refresh}
-							disabled={refreshing}
-						>
-							<RefreshCw class={refreshing ? 'animate-spin' : ''} aria-hidden="true" />{m.refresh}
-						</Button>
+					{:else if open?.code}
+						<PaymentCode {order} simulatorUrl={payment?.simulator_url ?? ''} />
+					{/if}
+
+					<div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+						{#if !choosing && !open?.code}
+							<form method="post" action="?/pay" {@attach enhance(startPaying)}>
+								<Button type="submit" class="w-full sm:w-56" disabled={paying}>
+									{@render payLabel(m.pay)}
+								</Button>
+							</form>
+						{/if}
+						{#if open && !choosing}
+							<Button
+								type="button"
+								variant="outline"
+								class="bg-card"
+								onclick={refresh}
+								disabled={refreshing}
+							>
+								<RefreshCw class={refreshing ? 'animate-spin' : ''} aria-hidden="true" />{m.refresh}
+							</Button>
+							{#if methods.length > 0}
+								<Button
+									type="button"
+									variant="outline"
+									class="bg-card"
+									onclick={() => {
+										picked = '';
+										changing = true;
+									}}
+								>
+									<ArrowLeftRight aria-hidden="true" />{m.changeMethod}
+								</Button>
+							{/if}
+						{/if}
 						<!-- Without JavaScript the form cancels at once. -->
 						<form
 							method="post"
 							action="?/cancel"
+							class="sm:ml-auto"
 							onsubmit={(e) => {
 								e.preventDefault();
 								confirmCancel = true;
@@ -537,6 +630,14 @@
 	{:else if key === 'prepared'}<PackageIcon class="size-4 sm:size-6" />
 	{:else if key === 'pickedUp'}<Store class="size-4 sm:size-6" />
 	{:else}<CircleCheckBig class="size-4 sm:size-6" />{/if}
+{/snippet}
+
+{#snippet payLabel(text: string)}
+	{#if paying}
+		<LoaderCircle class="animate-spin" aria-hidden="true" />{m.paying}
+	{:else}
+		<CreditCard aria-hidden="true" />{text}
+	{/if}
 {/snippet}
 
 {#snippet cost(label: string, value: string)}

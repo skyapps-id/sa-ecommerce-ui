@@ -1378,10 +1378,16 @@ export const id = {
 		paidAt: 'Dibayar',
 		notPaid: 'Belum dibayar',
 		payment: { pending: 'Menunggu', paid: 'Lunas', failed: 'Gagal', expired: 'Kedaluwarsa' },
-		methods: { SANDBOX_VA: 'Virtual account (sandbox)', SANDBOX_QRIS: 'QRIS (sandbox)' } as Record<
-			string,
-			string
-		>,
+		methods: {
+			SANDBOX_VA: 'Virtual account (sandbox)',
+			SANDBOX_VA_BCA: 'BCA Virtual Account (sandbox)',
+			SANDBOX_VA_MANDIRI: 'Mandiri Virtual Account (sandbox)',
+			SANDBOX_VA_BNI: 'BNI Virtual Account (sandbox)',
+			SANDBOX_VA_BRI: 'BRI Virtual Account (sandbox)',
+			SANDBOX_QRIS: 'QRIS (sandbox)',
+			SANDBOX_EWALLET: 'E-wallet (sandbox)',
+			SANDBOX_CARD: 'Kartu kredit/debit (sandbox)'
+		} as Record<string, string>,
 		noteTitle: 'Catatan Pembeli',
 		cancelReasonTitle: 'Alasan Batal',
 		historyTitle: 'Riwayat',

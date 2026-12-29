@@ -11,6 +11,12 @@
 
 <div class="bg-muted/40">
 	<div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
-		<OrderDetail order={data.order} guest={data.guest} {form} />
+		<OrderDetail
+			order={data.order}
+			payment={data.payment}
+			serverTime={data.serverTime}
+			guest={data.guest}
+			{form}
+		/>
 	</div>
 </div>
