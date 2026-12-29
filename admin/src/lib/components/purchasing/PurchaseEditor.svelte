@@ -60,7 +60,7 @@
 	const m = $derived(t());
 	const mp = $derived(m.purchasing);
 	const TAX_MODES: TaxMode[] = ['none', 'excluded', 'included'];
-	const PAYMENT_TYPES: PaymentType[] = ['credit', 'cash'];
+	const PAYMENT_TYPES: PaymentType[] = ['cash', 'credit'];
 	const DISCOUNT_KINDS: DiscountKind[] = ['amount', 'percent'];
 
 	const warehousesQ = createQuery(() => ({
@@ -96,7 +96,7 @@
 		invoiceNo: '',
 		warehouseId: '',
 		date: todayJakarta(),
-		paymentType: 'credit',
+		paymentType: 'cash',
 		cashAccountId: '',
 		dueDate: '',
 		taxMode: 'none',
