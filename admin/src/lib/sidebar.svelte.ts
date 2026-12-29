@@ -1,6 +1,6 @@
 import { parseOpenGroups, type NavGroup } from './nav';
 
-const KEY = 'admin-nav-open';
+const KEY = 'admin-nav-groups';
 
 type Label = NavGroup['label'];
 

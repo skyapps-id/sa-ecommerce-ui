@@ -108,7 +108,7 @@ export function activeGroup(pathname: string): NavKey | undefined {
 	return navGroups.find((g) => g.items.some((i) => isActive(pathname, i.href)))?.label;
 }
 
-/** The groups left open last time; the first group when nothing valid is stored. */
+/** The groups left open last time; all of them when nothing valid is stored. */
 export function parseOpenGroups(stored: string | null): NavKey[] {
 	try {
 		const list: unknown = JSON.parse(stored ?? '');
@@ -118,5 +118,5 @@ export function parseOpenGroups(stored: string | null): NavKey[] {
 	} catch {
 		// Nothing stored yet, or not ours.
 	}
-	return [navGroups[0].label];
+	return navGroups.map((g) => g.label);
 }

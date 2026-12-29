@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeGroup, isActive, parseOpenGroups } from './nav';
+import { activeGroup, isActive, navGroups, parseOpenGroups } from './nav';
 
 describe('isActive', () => {
 	it.each([
@@ -25,10 +25,12 @@ describe('activeGroup', () => {
 });
 
 describe('parseOpenGroups', () => {
+	const all = navGroups.map((g) => g.label);
+
 	it.each([
-		[null, ['sales']],
-		['not json', ['sales']],
-		['{}', ['sales']],
+		[null, all],
+		['not json', all],
+		['{}', all],
 		['[]', []],
 		['["finance","gone","sales"]', ['sales', 'finance']]
 	])('%s gives %j', (stored, want) => {
