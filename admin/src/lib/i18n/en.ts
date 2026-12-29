@@ -63,7 +63,7 @@ export const en: Messages = {
 		sales: 'Sales',
 		orders: 'Orders',
 		customers: 'Customers',
-		storefront: 'Storefront',
+		storefront: 'Store Front',
 		banners: 'Banners',
 		flashSales: 'Flash Sales',
 		settings: 'Settings',
