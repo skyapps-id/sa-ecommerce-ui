@@ -622,7 +622,7 @@
 {#snippet line(item: OrderItem)}
 	<li class="flex items-center gap-4">
 		<a
-			href={href(`/products/${item.product_slug}`)}
+			href={href(`/orders/${order.order_no}/items/${item.variant_id}`)}
 			class="block size-16 shrink-0 overflow-hidden rounded-lg bg-muted"
 			tabindex="-1"
 			aria-hidden="true"
@@ -637,7 +637,7 @@
 		</a>
 		<div class="min-w-0 flex-1 text-sm">
 			<a
-				href={href(`/products/${item.product_slug}`)}
+				href={href(`/orders/${order.order_no}/items/${item.variant_id}`)}
 				class="line-clamp-2 font-semibold hover:text-primary hover:underline"
 			>
 				{item.product_name}

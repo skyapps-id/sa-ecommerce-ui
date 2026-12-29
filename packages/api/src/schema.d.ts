@@ -9517,6 +9517,67 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/orders/{order_no}/items/{variant_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get an ordered item as it was bought
+		 * @description The product page as it was when the order was placed, with the price paid, and what the product costs now (live; null when it is no longer sold).
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: {
+					/** @description The order's access token (guest) */
+					'X-Order-Token'?: string;
+				};
+				path: {
+					/** @description Order number */
+					order_no: string;
+					/** @description Variant of the item */
+					variant_id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OrderedItemResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND, also when the order has no such item */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/orders/{order_no}/pay': {
 		parameters: {
 			query?: never;
@@ -10975,6 +11036,15 @@ export interface components {
 			warehouse_id?: string;
 			warehouse_name?: string;
 		};
+		LiveProductResponse: {
+			in_stock?: boolean;
+			/**
+			 * @description Price of the ordered variant now; null when that variant is no longer sold.
+			 * @example 80000
+			 */
+			price?: string;
+			slug?: string;
+		};
 		LoginRequest: {
 			email: string;
 			password: string;
@@ -11230,6 +11300,38 @@ export interface components {
 			subtotal?: string;
 			total?: string;
 			total_weight_gram?: number;
+		};
+		OrderedItemOption: {
+			/** @example Ukuran */
+			name?: string;
+			/** @example M */
+			value?: string;
+		};
+		OrderedItemResponse: {
+			category?: string;
+			/** @example 99000 */
+			compare_at_price?: string;
+			description?: string;
+			images?: components['schemas']['ProductImageResponse'][];
+			/**
+			 * @description IsComplete is false for orders from before snapshots were kept, whose
+			 *     product changed since: description, category, options and other images are missing.
+			 */
+			is_complete?: boolean;
+			/** @example 150000 */
+			line_total?: string;
+			/** @description Live is null when the product is no longer sold. */
+			live?: components['schemas']['LiveProductResponse'];
+			name?: string;
+			options?: components['schemas']['OrderedItemOption'][];
+			order_no?: string;
+			ordered_at?: string;
+			/** @example 75000 */
+			price?: string;
+			quantity?: number;
+			sku?: string;
+			variant_label?: string;
+			weight_gram?: number;
 		};
 		PayOrderRequest: {
 			/**

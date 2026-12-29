@@ -517,6 +517,21 @@ export const id = {
 			paid: 'Lunas',
 			cancelled: 'Dibatalkan'
 		},
+		snapshot: {
+			title: 'Snapshot Produk',
+			asOf: (date: string) => `Tampilan produk saat kamu memesan, ${date}.`,
+			live: 'Lihat produk live',
+			samePrice: (price: string) => `Harga sekarang masih ${price}.`,
+			higher: (price: string, by: string) => `Harga sekarang ${price}, naik ${by}.`,
+			lower: (price: string, by: string) => `Harga sekarang ${price}, turun ${by}.`,
+			gone: 'Produk ini sudah tidak dijual.',
+			variantGone: 'Varian ini sudah tidak dijual.',
+			paidPrice: 'Harga saat dipesan',
+			variant: 'Varian',
+			weight: 'Berat',
+			incomplete:
+				'Pesanan ini dibuat sebelum toko menyimpan snapshot, jadi deskripsi dan foto lainnya tidak tersedia.'
+		},
 		progress: 'Progres pesanan',
 		stepDone: 'selesai',
 		steps: {

@@ -606,6 +606,16 @@ export type OrderStatus =
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired';
 export type OrderAddress = Strict<Schemas['OrderAddressResponse'], 'latitude' | 'longitude'>;
 export type OrderItem = Strict<Schemas['OrderItemResponse'], 'image_url'>;
+/** An ordered item as it was bought, whatever the product became since. */
+export type OrderedItem = Omit<
+	Strict<Schemas['OrderedItemResponse'], 'compare_at_price'>,
+	'images' | 'options' | 'live'
+> & {
+	images: ProductImage[];
+	options: { name: string; value: string }[];
+	/** The product as sold now; null when it no longer is. */
+	live: Strict<Schemas['LiveProductResponse'], 'price'> | null;
+};
 export type OrderPayment = Omit<
 	Strict<Schemas['PaymentResponse'], 'method' | 'redirect_url' | 'paid_at' | 'code' | 'code_kind'>,
 	'status'

@@ -3,13 +3,13 @@
 	import { enhance } from '$app/forms';
 	import { codeMessage } from '@sa-ecommerce/api';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
-	import ImageIcon from '@lucide/svelte/icons/image';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
 	import XIcon from '@lucide/svelte/icons/x';
 	import ZapIcon from '@lucide/svelte/icons/zap';
 	import Countdown from '#lib/components/flash/Countdown.svelte';
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
+	import ProductGallery from '#lib/components/product/ProductGallery.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { discountPercent, formatRupiah } from '#lib/format.js';
@@ -35,10 +35,8 @@
 	// What the shopper picked, tied to the product it was picked on. Until then
 	// (and during SSR, where effects do not run) the initial selection applies.
 	let picked = $state<{ productId: string; selection: Record<string, string> } | null>(null);
-	let pickedImage = $state<{ productId: string; index: number } | null>(null);
 
 	const selection = $derived(picked?.productId === p.id ? picked.selection : initialSelection(p));
-	const imageIndex = $derived(pickedImage?.productId === p.id ? pickedImage.index : 0);
 
 	function pick(name: string, value: string) {
 		picked = { productId: p.id, selection: choose(p, selection, name, value) };
@@ -55,7 +53,6 @@
 	const flashUntil = $derived(
 		range.min === range.max ? p.variants.find((v) => v.flash_sale)?.flash_sale?.ends_at : undefined
 	);
-	const image = $derived(p.images[imageIndex] ?? p.images[0]);
 	const url = $derived(`${PUBLIC_SITE_URL}${href(`/products/${p.slug}`)}`);
 
 	// Add to cart
@@ -166,44 +163,7 @@
 	</nav>
 
 	<div class="mt-6 grid gap-8 md:grid-cols-2 lg:gap-12">
-		<div class="space-y-3">
-			<div class="aspect-square overflow-hidden rounded-2xl bg-muted">
-				{#if image}
-					<img
-						src={image.url}
-						alt={image.alt || p.name}
-						width="800"
-						height="800"
-						fetchpriority="high"
-						class="size-full object-cover"
-					/>
-				{:else}
-					<div class="flex size-full items-center justify-center" aria-hidden="true">
-						<ImageIcon class="size-16 text-muted-foreground/50" />
-					</div>
-				{/if}
-			</div>
-			{#if p.images.length > 1}
-				<ul class="grid grid-cols-5 gap-2" aria-label={m.product.images}>
-					{#each p.images as img, i (img.url)}
-						<li>
-							<button
-								type="button"
-								onclick={() => (pickedImage = { productId: p.id, index: i })}
-								aria-label={m.product.showImage(i + 1)}
-								aria-current={i === imageIndex ? 'true' : undefined}
-								class="block aspect-square w-full cursor-pointer overflow-hidden rounded-lg border-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none {i ===
-								imageIndex
-									? 'border-primary'
-									: 'border-transparent'}"
-							>
-								<img src={img.url} alt="" loading="lazy" class="size-full object-cover" />
-							</button>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</div>
+		{#key p.id}<ProductGallery images={p.images} name={p.name} />{/key}
 
 		<div>
 			<h1 class="text-2xl font-bold sm:text-3xl">{p.name}</h1>

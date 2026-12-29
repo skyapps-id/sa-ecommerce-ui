@@ -11,6 +11,7 @@ import type {
 	NumberFormat,
 	NumberFormatInput,
 	Order,
+	OrderedItem,
 	OrderList,
 	OrderNumberFormat,
 	OrderTab,
@@ -69,6 +70,12 @@ export function ordersApi(request: Request) {
 	return {
 		get: (orderNo: string, orderToken?: string | null) =>
 			request<Order>(`/v1/orders/${enc(orderNo)}`, { headers: headers(orderToken) }),
+		/** One item as it was when the order was placed, beside its price now. */
+		item: (orderNo: string, variantId: string, orderToken?: string | null, locale?: Locale) =>
+			request<OrderedItem>(`/v1/orders/${enc(orderNo)}/items/${enc(variantId)}`, {
+				headers: headers(orderToken),
+				query: { locale }
+			}),
 		/**
 		 * Cancels an order that is not being packed yet; later it only asks, and
 		 * the order comes back with a pending cancel_request. reason is required
