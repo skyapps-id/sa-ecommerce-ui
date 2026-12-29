@@ -377,22 +377,16 @@
 					</select>
 					{@render fieldError('supplier_id')}
 				</div>
-				<fieldset class="space-y-1.5">
-					<legend class="mb-1.5 text-sm font-medium">{mp.paymentType}</legend>
-					<div class="grid h-9 grid-cols-2 gap-1 rounded-md bg-muted p-0.5">
-						{#each PAYMENT_TYPES as pt (pt)}
-							<label
-								class={cn(
-									'flex cursor-pointer items-center justify-center rounded-[5px] text-sm font-medium transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring',
-									f.paymentType === pt ? 'bg-background shadow-xs' : 'text-muted-foreground'
-								)}
-							>
-								<input type="radio" class="sr-only" bind:group={f.paymentType} value={pt} />
-								{mp.paymentTypes[pt]}
-							</label>
-						{/each}
-					</div>
-				</fieldset>
+				<div class="space-y-1.5">
+					<Label for="pur-payment">{mp.paymentType}</Label>
+					<select
+						id="pur-payment"
+						bind:value={f.paymentType}
+						class={cn(nativeSelect, 'h-9 w-full')}
+					>
+						{#each PAYMENT_TYPES as pt (pt)}<option value={pt}>{mp.paymentTypes[pt]}</option>{/each}
+					</select>
+				</div>
 
 				<div class="space-y-1.5">
 					<Label for="pur-invoice">{mp.invoiceNo}</Label>
