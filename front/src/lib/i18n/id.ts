@@ -518,8 +518,8 @@ export const id = {
 			cancelled: 'Dibatalkan'
 		},
 		snapshot: {
-			title: 'Snapshot Produk',
-			asOf: (date: string) => `Tampilan produk saat kamu memesan, ${date}.`,
+			title: 'Produk Saat Dibeli',
+			asOf: (date: string) => `Sesuai tampilan di toko pada ${date}.`,
 			live: 'Lihat produk live',
 			samePrice: (price: string) => `Harga sekarang masih ${price}.`,
 			higher: (price: string, by: string) => `Harga sekarang ${price}, naik ${by}.`,
@@ -529,8 +529,7 @@ export const id = {
 			paidPrice: 'Harga saat dipesan',
 			variant: 'Varian',
 			weight: 'Berat',
-			incomplete:
-				'Pesanan ini dibuat sebelum toko menyimpan snapshot, jadi deskripsi dan foto lainnya tidak tersedia.'
+			incomplete: 'Deskripsi dan foto lainnya tidak tersimpan untuk pesanan ini.'
 		},
 		progress: 'Progres pesanan',
 		stepDone: 'selesai',

@@ -525,8 +525,8 @@ export const en: Messages = {
 			cancelled: 'Cancelled'
 		},
 		snapshot: {
-			title: 'Product Snapshot',
-			asOf: (date: string) => `The product as it was when you ordered, ${date}.`,
+			title: 'As You Bought It',
+			asOf: (date: string) => `As shown in the store on ${date}.`,
 			live: 'View live product',
 			samePrice: (price: string) => `The price is still ${price}.`,
 			higher: (price: string, by: string) => `The price is now ${price}, up ${by}.`,
@@ -536,8 +536,7 @@ export const en: Messages = {
 			paidPrice: 'Price when ordered',
 			variant: 'Variant',
 			weight: 'Weight',
-			incomplete:
-				'This order was placed before the store kept snapshots, so the description and other photos are not available.'
+			incomplete: 'The description and other photos were not saved for this order.'
 		},
 		progress: 'Order progress',
 		stepDone: 'done',
