@@ -487,9 +487,8 @@ export const id = {
 		more: 'Muat lebih banyak',
 		moreItems: (n: number) => `+${n} produk lain`,
 		detail: 'Lihat detail',
-		back: 'Kembali',
-		backToOrders: 'Kembali ke Pesanan Saya',
-		orderNo: 'No. Pesanan',
+		backToOrders: 'Kembali ke pesanan saya',
+		orderNo: 'No. pesanan',
 		headline: {
 			PENDING_PAYMENT: 'Menunggu pembayaran',
 			PAID: 'Pesanan dibayar',
@@ -501,17 +500,6 @@ export const id = {
 			CANCELLED: 'Pesanan dibatalkan'
 		},
 		pickupHeadline: { PROCESSING: 'Pesanan sedang disiapkan', DELIVERED: 'Pesanan sudah diambil' },
-		progress: 'Progres pesanan',
-		steps: {
-			placed: 'Pesanan Dibuat',
-			paid: (total: string) => `Pesanan Dibayar (${total})`,
-			shipped: 'Pesanan Dikirim',
-			received: 'Pesanan Diterima',
-			completed: 'Pesanan Selesai',
-			prepared: 'Pesanan Disiapkan',
-			pickedUp: 'Pesanan Diambil'
-		},
-		stepDone: 'selesai',
 		stepNext: 'berikutnya',
 		etdText: (etd: string) =>
 			`Estimasi sampai ${/^\d+(-\d+)?$/.test(etd) ? `${etd} hari` : etd.toLowerCase()} setelah pesanan dikirim.`,
@@ -519,13 +507,13 @@ export const id = {
 		closedOn: (date: string) => `Ditutup ${date}`,
 		addressTitle: 'Alamat Pengiriman',
 		pickupTitle: 'Lokasi Pengambilan',
-		historyTitle: 'Riwayat pesanan',
+		historyTitle: 'Perjalanan Pesanan',
 		trackingSoon: 'No. resi muncul di sini setelah pesanan dikirim.',
-		trackingNo: 'No. Resi',
+		trackingNo: 'No. resi',
 		copy: 'Salin no. resi',
 		copied: 'No. resi disalin.',
 		storeCourierNoTracking: 'Diantar kurir toko, tanpa no. resi.',
-		received: 'Pesanan Diterima',
+		received: 'Sudah saya terima',
 		receiving: 'Menyimpan…',
 		receivedTitle: 'Pesanan sudah kamu terima?',
 		receivedText:
@@ -533,10 +521,10 @@ export const id = {
 		notYet: 'Belum',
 		receivedDone: 'Terima kasih! Pesanan selesai.',
 		preparingPickup: 'Pesanan sedang disiapkan. Datang ke toko sesuai jam buka.',
-		shippedText: 'Paket sedang dalam perjalanan. Tekan "Pesanan Diterima" setelah paket sampai.',
-		pickedUpText: 'Pesanan sudah diambil. Tekan "Pesanan Diterima" kalau semuanya sesuai.',
+		shippedText: 'Paket sedang dalam perjalanan. Tekan "Sudah saya terima" setelah paket sampai.',
+		pickedUpText: 'Pesanan sudah diambil. Tekan "Sudah saya terima" kalau semuanya sesuai.',
 		deliveredText: (date: string) =>
-			`Paket sudah sampai. Tekan "Pesanan Diterima", atau pesanan selesai otomatis ${date}.`,
+			`Paket sudah sampai. Tekan "Sudah saya terima", atau pesanan selesai otomatis ${date}.`,
 		completedText: 'Pesanan selesai. Terima kasih sudah berbelanja!',
 		pickupEvents: {
 			PROCESSING: {
@@ -555,11 +543,12 @@ export const id = {
 			EXPIRED: { title: 'Pesanan kedaluwarsa', text: 'Batas waktu bayar sudah lewat.' },
 			CANCELLED: { title: 'Pesanan dibatalkan', text: 'Pesanan tidak dilanjutkan.' }
 		},
-		itemSubtotal: 'Subtotal Produk',
-		shippingFee: 'Ongkos Kirim',
+		itemSubtotal: 'Subtotal produk',
+		shippingFee: 'Ongkos kirim',
 		discount: 'Diskon',
-		grandTotal: 'Total Pesanan',
-		paymentMethod: 'Metode Pembayaran',
+		summaryTitle: 'Ringkasan Pembayaran',
+		grandTotal: 'Total',
+		paymentMethod: 'Metode',
 		notPaid: 'Belum dibayar',
 		methods: {
 			SANDBOX_VA: 'Virtual Account',
@@ -571,7 +560,7 @@ export const id = {
 			SANDBOX_EWALLET: 'E-wallet',
 			SANDBOX_CARD: 'Kartu kredit/debit'
 		} as Record<string, string>,
-		contactTitle: 'Kontak pemesan'
+		contactTitle: 'Kontak Pemesan'
 	},
 	error: {
 		notFoundTitle: 'Halaman tidak ditemukan',

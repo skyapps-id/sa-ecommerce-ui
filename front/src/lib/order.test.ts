@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isClosed, orderEvents, orderSteps } from './order';
+import { isClosed, orderEvents, orderJourney } from './order';
 
 const base = {
 	status: 'SHIPPED' as const,
@@ -14,46 +14,60 @@ const base = {
 	]
 };
 
-describe('orderSteps', () => {
-	it('marks the steps reached, with their times', () => {
-		const s = orderSteps(base);
-		expect(s.map((x) => x.key)).toEqual(['placed', 'paid', 'shipped', 'received', 'completed']);
-		expect(s.map((x) => x.done)).toEqual([true, true, true, false, false]);
-		expect(s[2].at).toBe('2026-12-28T09:30:00Z');
-		expect(s[3].at).toBeNull();
+describe('orderJourney', () => {
+	const states = (o: Parameters<typeof orderJourney>[0]) =>
+		orderJourney(o).map((x) => `${x.status}:${x.state}`);
+
+	it('shows what happened, where it is and what comes next', () => {
+		const s = orderJourney(base);
+		expect(states(base)).toEqual([
+			'PENDING_PAYMENT:done',
+			'PAID:done',
+			'PROCESSING:done',
+			'SHIPPED:current',
+			'DELIVERED:next',
+			'COMPLETED:next'
+		]);
+		expect(s[3].at).toBe('2026-12-28T09:30:00Z');
+		expect(s[4].at).toBeNull();
 	});
 
-	it('uses the pick-up path', () => {
-		const s = orderSteps({ ...base, status: 'PROCESSING', is_pickup: true });
-		expect(s.map((x) => x.key)).toEqual(['placed', 'paid', 'prepared', 'pickedUp', 'completed']);
-		expect(s.map((x) => x.done)).toEqual([true, true, true, false, false]);
+	it('leaves shipping out for a pick-up order', () => {
+		expect(states({ ...base, status: 'PROCESSING', is_pickup: true })).toEqual([
+			'PENDING_PAYMENT:done',
+			'PAID:done',
+			'PROCESSING:current',
+			'DELIVERED:next',
+			'COMPLETED:next'
+		]);
 	});
 
 	it('counts a step done even when its history row is missing', () => {
-		const s = orderSteps({ ...base, status: 'DELIVERED', history: [] });
-		expect(s.map((x) => x.done)).toEqual([true, true, true, true, false]);
+		const s = orderJourney({ ...base, status: 'DELIVERED', history: [] });
+		expect(s.map((x) => x.state)).toEqual(['done', 'done', 'done', 'done', 'current', 'next']);
 		expect(s[1].at).toBe(base.paid_at);
 	});
 
 	it('takes the delivery time from the order when the shopper confirmed from shipped', () => {
-		const s = orderSteps({
+		const s = orderJourney({
 			...base,
 			status: 'COMPLETED',
 			delivered_at: '2026-12-29T08:00:00Z',
 			completed_at: '2026-12-29T08:00:00Z',
 			history: [...base.history, { status: 'COMPLETED', at: '2026-12-29T08:00:00Z' }]
 		});
-		expect(s.map((x) => x.done)).toEqual([true, true, true, true, true]);
-		expect(s[3].at).toBe('2026-12-29T08:00:00Z');
+		expect(s.at(-1)?.state).toBe('current');
+		expect(s[4]).toMatchObject({ state: 'done', at: '2026-12-29T08:00:00Z' });
 	});
 
-	it('keeps only what a closed order reached', () => {
-		const s = orderSteps({
+	it('ends a closed order with how it closed, without next steps', () => {
+		const closed = {
 			...base,
-			status: 'CANCELLED',
+			status: 'CANCELLED' as const,
 			history: [...base.history.slice(0, 2), { status: 'CANCELLED', at: '2026-12-27T16:00:00Z' }]
-		});
-		expect(s.map((x) => x.done)).toEqual([true, true, false, false, false]);
+		};
+		expect(states(closed)).toEqual(['PENDING_PAYMENT:done', 'PAID:done', 'CANCELLED:current']);
+		expect(orderJourney(closed)[2].at).toBe('2026-12-27T16:00:00Z');
 		expect(isClosed('CANCELLED')).toBe(true);
 		expect(isClosed('PAID')).toBe(false);
 	});

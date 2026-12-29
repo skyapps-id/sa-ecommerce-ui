@@ -128,15 +128,3 @@
 	transform: rotate(-45deg);
 	transform-origin: center;
 }
-
-/* Airmail edge above the delivery details of an order. */
-.airmail {
-	background: repeating-linear-gradient(
-		-45deg,
-		var(--primary) 0 12px,
-		transparent 12px 18px,
-		var(--promo) 18px 30px,
-		transparent 30px 36px
-	);
-	opacity: 0.55;
-}

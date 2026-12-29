@@ -1,14 +1,10 @@
 import type { Order, OrderStatus } from '@sa-ecommerce/api';
 
-export type StepKey =
-	'placed' | 'paid' | 'shipped' | 'received' | 'completed' | 'prepared' | 'pickedUp';
-
-export interface OrderStep {
-	key: StepKey;
+export interface JourneyStep {
 	status: OrderStatus;
 	/** When the order reached this step, if known. */
 	at: string | null;
-	done: boolean;
+	state: 'done' | 'current' | 'next';
 }
 
 export interface OrderEvent {
@@ -52,20 +48,16 @@ const RANK: Record<OrderStatus, number> = {
 	CANCELLED: -1
 };
 
-const DELIVERY: [StepKey, OrderStatus][] = [
-	['placed', 'PENDING_PAYMENT'],
-	['paid', 'PAID'],
-	['shipped', 'SHIPPED'],
-	['received', 'DELIVERED'],
-	['completed', 'COMPLETED']
+const DELIVERY: OrderStatus[] = [
+	'PENDING_PAYMENT',
+	'PAID',
+	'PROCESSING',
+	'SHIPPED',
+	'DELIVERED',
+	'COMPLETED'
 ];
-const PICKUP: [StepKey, OrderStatus][] = [
-	['placed', 'PENDING_PAYMENT'],
-	['paid', 'PAID'],
-	['prepared', 'PROCESSING'],
-	['pickedUp', 'DELIVERED'],
-	['completed', 'COMPLETED']
-];
+// Collected at the store: never handed to a courier.
+const PICKUP = DELIVERY.filter((s) => s !== 'SHIPPED');
 
 export const isClosed = (s: OrderStatus) => RANK[s] < 0;
 
@@ -75,16 +67,26 @@ export function orderEvents(o: OrderLike): OrderEvent[] {
 	return h.length > 0 ? h : [{ status: 'PENDING_PAYMENT', at: o.created_at }];
 }
 
-/** The five steps of the order's path, with when each was reached. */
-export function orderSteps(o: OrderLike): OrderStep[] {
+/**
+ * The order's whole path, oldest first: what happened, where it is now and what
+ * comes next. A closed order shows only what it reached, then how it ended.
+ */
+export function orderJourney(o: OrderLike): JourneyStep[] {
 	const events = orderEvents(o);
-	const reached = (s: OrderStatus) => events.find((e) => e.status === s)?.at ?? null;
+	const reached = (s: OrderStatus) =>
+		s === 'PENDING_PAYMENT'
+			? o.created_at
+			: (events.find((e) => e.status === s)?.at ?? stampOf(o, s));
+	const path = (o.is_pickup ? PICKUP : DELIVERY).map((status) => ({ status, at: reached(status) }));
+	if (isClosed(o.status)) {
+		return [
+			...path.filter((s) => s.at).map((s) => ({ ...s, state: 'done' as const })),
+			{ status: o.status, at: reached(o.status), state: 'current' }
+		];
+	}
 	const rank = RANK[o.status];
-	return (o.is_pickup ? PICKUP : DELIVERY).map(([key, status]) => {
-		const at =
-			status === 'PENDING_PAYMENT' ? o.created_at : (reached(status) ?? stampOf(o, status));
-		// A closed order keeps the steps it really reached.
-		const done = rank < 0 ? status === 'PENDING_PAYMENT' || at !== null : rank >= RANK[status];
-		return { key, status, at, done };
-	});
+	return path.map((s) => ({
+		...s,
+		state: s.status === o.status ? 'current' : RANK[s.status] < rank ? 'done' : 'next'
+	}));
 }
