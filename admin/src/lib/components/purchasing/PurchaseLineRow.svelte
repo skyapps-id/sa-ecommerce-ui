@@ -41,7 +41,7 @@
 </script>
 
 <li class="border-b px-3 py-2.5 last:border-b-0">
-	<div class={cn('grid grid-cols-2 gap-2', LINE_GRID)}>
+	<div class={cn('grid grid-cols-2 gap-2', LINE_GRID, lastPrice && 'md:pb-4')}>
 		<div class="col-span-2 flex min-w-0 items-start justify-between gap-2 md:col-span-1">
 			<div class="min-w-0">
 				<p class="truncate font-medium" title={line.label}>{line.label}</p>
