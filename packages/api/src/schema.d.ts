@@ -11070,6 +11070,8 @@ export interface components {
 			 */
 			resets_on?: string;
 			tier?: components['schemas']['LoyaltyTierBody'];
+			/** @description Tiers is the whole ladder, lowest first. */
+			tiers?: components['schemas']['LoyaltyTierBody'][];
 			year?: number;
 		};
 		LoyaltyTierBody: {

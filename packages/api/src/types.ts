@@ -691,9 +691,14 @@ export type LoyaltySettings = Omit<Strict<Schemas['LoyaltySettingsBody']>, 'tier
 	tiers: LoyaltyTier[];
 };
 /** Where a customer stands this year; next_tier is null at the top. */
-export type LoyaltyStatus = Omit<Strict<Schemas['LoyaltyStatusResponse']>, 'tier' | 'next_tier'> & {
+export type LoyaltyStatus = Omit<
+	Strict<Schemas['LoyaltyStatusResponse']>,
+	'tier' | 'next_tier' | 'tiers'
+> & {
 	tier: LoyaltyTier | null;
 	next_tier: LoyaltyTier | null;
+	/** The whole ladder, lowest first. */
+	tiers: LoyaltyTier[];
 };
 export type AdminCustomerRow = Omit<
 	Strict<Schemas['AdminCustomerRow'], 'phone' | 'last_order_at'>,
