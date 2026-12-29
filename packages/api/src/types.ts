@@ -27,12 +27,20 @@ export interface ListResult<T> {
 
 // Categories
 
+/** A row to fill in for the products of a category. */
+export type CategorySpec = { name: string; translations: Translations<{ name: string }> };
 export type CategoryTranslation = Strict<Schemas['CategoryTranslationResponse']>;
-export type Category = Omit<Strict<Schemas['CategoryResponse'], 'parent_id'>, 'translations'> & {
+export type Category = Omit<
+	Strict<Schemas['CategoryResponse'], 'parent_id'>,
+	'translations' | 'specs'
+> & {
 	translations: Translations<CategoryTranslation>;
+	/** Empty for a category that uses its parent's. */
+	specs: CategorySpec[];
 };
-export type CategoryInput = Omit<Schemas['CategoryRequest'], 'translations'> & {
+export type CategoryInput = Omit<Schemas['CategoryRequest'], 'translations' | 'specs'> & {
 	translations?: Translations<Schemas['CategoryTranslationRequest']>;
+	specs?: CategorySpec[];
 };
 /** A category in the storefront language. */
 export type PublicCategory = Omit<
@@ -63,16 +71,20 @@ export type ProductVariant = Omit<
 	'options' | 'units'
 > & { options: Record<string, string>; units: VariantUnit[] };
 
+/** A specification in the storefront language, such as RAM: 8 GB. */
+export type Spec = Strict<Schemas['SpecResponse']>;
+export type ProductSpec = Spec & { translations: Translations<Spec> };
 export type ProductTranslation = Strict<Schemas['ProductTranslationResponse']>;
 export type Product = Omit<
 	Strict<Schemas['ProductResponse'], 'min_stock_qty'>,
-	'category' | 'status' | 'variants' | 'images' | 'translations' | 'cost_method'
+	'category' | 'status' | 'variants' | 'images' | 'specs' | 'translations' | 'cost_method'
 > & {
 	cost_method: CostMethod;
 	category: CategoryRef;
 	status: ProductStatus;
 	variants: ProductVariant[];
 	images: ProductImage[];
+	specs: ProductSpec[];
 	translations: Translations<ProductTranslation>;
 };
 
@@ -83,13 +95,14 @@ export type ProductSummary = Omit<
 
 export type ProductInput = Omit<
 	Schemas['ProductRequest'],
-	'status' | 'variants' | 'images' | 'translations' | 'cost_method' | 'min_stock_qty'
+	'status' | 'variants' | 'images' | 'specs' | 'translations' | 'cost_method' | 'min_stock_qty'
 > & {
 	status?: ProductStatus;
 	cost_method?: CostMethod;
 	min_stock_qty?: string | null;
 	variants: ProductVariantInput[];
 	images?: Schemas['ProductImageRequest'][];
+	specs?: ProductSpec[];
 	translations?: Translations<Schemas['ProductTranslationRequest']>;
 };
 export type ProductVariantInput = Omit<
@@ -447,11 +460,12 @@ export type PublicProductVariant = Omit<
 
 export type PublicProduct = Omit<
 	Strict<Schemas['PublicProductResponse']>,
-	'category' | 'variants' | 'images' | 'slugs'
+	'category' | 'variants' | 'images' | 'specs' | 'slugs'
 > & {
 	category: CategoryRef;
 	variants: PublicProductVariant[];
 	images: ProductImage[];
+	specs: Spec[];
 	slugs: Slugs;
 };
 
@@ -609,9 +623,10 @@ export type OrderItem = Strict<Schemas['OrderItemResponse'], 'image_url'>;
 /** An ordered item as it was bought, whatever the product became since. */
 export type OrderedItem = Omit<
 	Strict<Schemas['OrderedItemResponse'], 'compare_at_price'>,
-	'images' | 'options' | 'live'
+	'images' | 'options' | 'specs' | 'live'
 > & {
 	images: ProductImage[];
+	specs: Spec[];
 	options: { name: string; value: string }[];
 	/** The product as sold now; null when it no longer is. */
 	live: Strict<Schemas['LiveProductResponse'], 'price'> | null;

@@ -171,6 +171,9 @@ describe('formFromProduct', () => {
 			option_names: ['Ukuran'],
 			translations: { en: { name: 'Tee', slug: 'tee', description: '', option_names: ['Size'] } },
 			images: [],
+			specs: [
+				{ name: 'Bahan', value: 'Katun', translations: { en: { name: 'Material', value: '' } } }
+			],
 			cost_method: 'fifo',
 			is_lot_tracked: true,
 			min_stock_qty: '10',
@@ -203,6 +206,9 @@ describe('formFromProduct', () => {
 		expect(f.en).toEqual({ name: 'Tee', slug: 'tee', description: '' });
 		expect(f.variants[1]).toMatchObject({ id: 'b', price: '2', compareAtPrice: '3' });
 		expect(f.variants[0].units).toEqual([{ unitId: 'dus', factor: '12' }]);
+		expect(f.specs).toEqual([
+			{ name: 'Bahan', value: 'Katun', nameEn: 'Material', valueEn: '', suggested: false }
+		]);
 		expect(f).toMatchObject({
 			costMethod: 'fifo',
 			lotTracked: true,

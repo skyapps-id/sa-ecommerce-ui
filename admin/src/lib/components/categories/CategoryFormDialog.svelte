@@ -8,6 +8,16 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { api, ApiError, errorMessage } from '#lib/api.js';
+	import PlusIcon from '@lucide/svelte/icons/plus';
+	import Trash2Icon from '@lucide/svelte/icons/trash-2';
+	import {
+		MAX_SPECS,
+		categorySpecInput,
+		emptySpec,
+		specErrorKey,
+		specRows,
+		type SpecRow
+	} from '#lib/specs.js';
 	import { nativeSelect } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
@@ -31,6 +41,7 @@
 	let parentId = $state('');
 	let sortOrder = $state(0);
 	let isActive = $state(true);
+	let specs = $state<SpecRow[]>([]);
 	let fieldErrors = $state<Record<string, string>>({});
 
 	// Reset the form each time the dialog opens.
@@ -43,6 +54,7 @@
 		parentId = category?.parent_id ?? '';
 		sortOrder = category?.sort_order ?? 0;
 		isActive = category?.is_active ?? true;
+		specs = specRows(category?.specs ?? []);
 		fieldErrors = {};
 	});
 
@@ -74,7 +86,14 @@
 		onError: (e) => {
 			if (e instanceof ApiError && e.details) {
 				fieldErrors = Object.fromEntries(
-					Object.entries(e.details).map(([k, v]) => [k, fieldText(v)])
+					Object.entries(e.details).map(([k, v]) => [
+						specErrorKey(k, specs, 'category'),
+						k.startsWith('specs[')
+							? m.fields.spec_name
+							: k === 'specs'
+								? m.fields.specs
+								: fieldText(v)
+					])
 				);
 			}
 			toast.error(errorMessage(e));
@@ -91,13 +110,14 @@
 			sort_order: Number(sortOrder) || 0,
 			is_active: isActive,
 			// Sent whole every time: emptied fields remove the translation.
-			translations: { en: { name: nameEn.trim(), slug: slugEn.trim() } }
+			translations: { en: { name: nameEn.trim(), slug: slugEn.trim() } },
+			specs: categorySpecInput(specs)
 		});
 	}
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="sm:max-w-md">
+	<Dialog.Content class="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
 		<form onsubmit={submit} class="space-y-4" novalidate>
 			<Dialog.Header>
 				<Dialog.Title>{category ? mc.editTitle : mc.addTitle}</Dialog.Title>
@@ -197,6 +217,66 @@
 						<p class="text-xs text-destructive">{fieldErrors['translations.en.slug']}</p>
 					{/if}
 				</div>
+			</fieldset>
+
+			<fieldset class="space-y-3 rounded-md border p-3">
+				<legend class="px-1 text-sm font-medium">{m.specs.columns}</legend>
+				<p class="text-xs text-muted-foreground">{m.specs.columnsHelp}</p>
+				{#if specs.length}
+					<div class="space-y-2">
+						<div
+							class="grid grid-cols-[1fr_1fr_2rem] gap-2 text-xs font-medium text-muted-foreground"
+							aria-hidden="true"
+						>
+							<span>{m.specs.name}</span><span>{m.specs.nameEn}</span>
+						</div>
+						{#each specs as row, i (i)}
+							<div class="grid grid-cols-[1fr_1fr_2rem] items-center gap-2">
+								<Input
+									bind:value={row.name}
+									maxlength={60}
+									placeholder={m.specs.namePlaceholder}
+									aria-label="{m.specs.name} {i + 1}"
+									aria-invalid={!!fieldErrors[`specs[${i}].name`]}
+								/>
+								<Input
+									lang="en"
+									bind:value={row.nameEn}
+									maxlength={60}
+									placeholder={row.name}
+									aria-label="{m.specs.nameEn} {i + 1}"
+								/>
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon-sm"
+									class="text-destructive hover:text-destructive"
+									aria-label={m.specs.remove(row.name || String(i + 1))}
+									onclick={() => (specs = specs.filter((_, j) => j !== i))}
+								>
+									<Trash2Icon aria-hidden="true" />
+								</Button>
+								{#if fieldErrors[`specs[${i}].name`]}
+									<p class="col-span-3 text-xs text-destructive">
+										{fieldErrors[`specs[${i}].name`]}
+									</p>
+								{/if}
+							</div>
+						{/each}
+					</div>
+				{/if}
+				{#if specs.length < MAX_SPECS}
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onclick={() => (specs = [...specs, emptySpec()])}
+					>
+						<PlusIcon aria-hidden="true" />
+						{m.specs.addColumn}
+					</Button>
+				{/if}
+				{#if fieldErrors.specs}<p class="text-xs text-destructive">{fieldErrors.specs}</p>{/if}
 			</fieldset>
 
 			<div class="flex items-center justify-between rounded-md border p-3">

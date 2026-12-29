@@ -296,6 +296,7 @@ export const en: Messages = {
 					: `Only ${available} left.`,
 		description: 'Description',
 		images: 'Product images',
+		specs: 'Specifications',
 		showImage: (n: number) => `Show image ${n}`,
 		unavailable: '(sold out)',
 		metaFallback: (name: string, site: string) => `Buy ${name} at ${site}.`

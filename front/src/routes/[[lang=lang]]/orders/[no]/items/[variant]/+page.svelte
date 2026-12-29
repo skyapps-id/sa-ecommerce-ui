@@ -5,6 +5,7 @@
 	import History from '@lucide/svelte/icons/history';
 	import Seo from '#lib/components/Seo.svelte';
 	import ProductGallery from '#lib/components/product/ProductGallery.svelte';
+	import SpecList from '#lib/components/product/SpecList.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
@@ -109,6 +110,7 @@
 			{/if}
 		</div>
 	</div>
+	{#if item.specs.length}<SpecList specs={item.specs} class="mt-10" />{/if}
 </div>
 
 {#snippet fact(label: string, value: string)}

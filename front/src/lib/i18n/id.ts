@@ -292,6 +292,7 @@ export const id = {
 					: `Stok tersisa ${available}.`,
 		description: 'Deskripsi',
 		images: 'Gambar produk',
+		specs: 'Spesifikasi',
 		showImage: (n: number) => `Tampilkan gambar ${n}`,
 		unavailable: '(habis)',
 		metaFallback: (name: string, site: string) => `Beli ${name} di ${site}.`

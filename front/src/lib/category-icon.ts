@@ -8,6 +8,7 @@ import HandbagIcon from '@lucide/svelte/icons/handbag';
 import HouseIcon from '@lucide/svelte/icons/house';
 import PackageIcon from '@lucide/svelte/icons/package';
 import ShirtIcon from '@lucide/svelte/icons/shirt';
+import SmartphoneIcon from '@lucide/svelte/icons/smartphone';
 import SparklesIcon from '@lucide/svelte/icons/sparkles';
 import WatchIcon from '@lucide/svelte/icons/watch';
 
@@ -25,6 +26,7 @@ const RULES: [RegExp, Component][] = [
 	[/kecantikan|beauty|makeup|skin/, SparklesIcon],
 	[/dapur|kitchen/, CookingPotIcon],
 	[/rumah|home|dekorasi|decor/, HouseIcon],
+	[/handphone|phone|elektronik|electronic/, SmartphoneIcon],
 	[/olahraga|sport/, DumbbellIcon],
 	[/aksesoris|accessor/, WatchIcon],
 	[/wanita|women/, HandbagIcon],

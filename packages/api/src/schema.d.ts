@@ -10608,6 +10608,8 @@ export interface components {
 			/** @description Slug is generated from the name when empty. */
 			slug?: string;
 			sort_order?: number;
+			/** @description Specs are the specification rows to fill in for its products. */
+			specs?: components['schemas']['CategorySpecRequest'][];
 			/**
 			 * @description Translations by language other than id, e.g. {"en": {...}}; an empty
 			 *     name removes the translation.
@@ -10624,11 +10626,26 @@ export interface components {
 			parent_id?: string;
 			slug?: string;
 			sort_order?: number;
+			/** @description Specs is empty for a category that uses its parent's. */
+			specs?: components['schemas']['CategorySpecResponse'][];
 			/** @description Translations always has an object; missing languages fall back to id. */
 			translations?: {
 				[key: string]: components['schemas']['CategoryTranslationResponse'];
 			};
 			updated_at?: string;
+		};
+		CategorySpecRequest: {
+			/** @example Baterai */
+			name?: string;
+			translations?: {
+				[key: string]: components['schemas']['SpecNameRequest'];
+			};
+		};
+		CategorySpecResponse: {
+			name?: string;
+			translations?: {
+				[key: string]: components['schemas']['SpecNameResponse'];
+			};
 		};
 		CategoryTranslationRequest: {
 			name?: string;
@@ -11332,6 +11349,7 @@ export interface components {
 			price?: string;
 			quantity?: number;
 			sku?: string;
+			specs?: components['schemas']['SpecResponse'][];
 			variant_label?: string;
 			weight_gram?: number;
 		};
@@ -11530,6 +11548,8 @@ export interface components {
 			option_names?: string[];
 			/** @description Slug is generated from the name when empty. */
 			slug?: string;
+			/** @description Specs are shown in this order, at most 50; names must differ. */
+			specs?: components['schemas']['ProductSpecRequest'][];
 			/**
 			 * @description Status defaults to draft.
 			 * @enum {string}
@@ -11560,6 +11580,7 @@ export interface components {
 			name?: string;
 			option_names?: string[];
 			slug?: string;
+			specs?: components['schemas']['ProductSpecResponse'][];
 			/** @enum {string} */
 			status?: 'draft' | 'active' | 'archived';
 			/** @description Translations always has an object; missing languages fall back to id. */
@@ -11568,6 +11589,23 @@ export interface components {
 			};
 			updated_at?: string;
 			variants?: components['schemas']['ProductVariantResponse'][];
+		};
+		ProductSpecRequest: {
+			/** @example Baterai */
+			name?: string;
+			/** @description Translations by language other than id; an empty text shows the id one. */
+			translations?: {
+				[key: string]: components['schemas']['SpecTextRequest'];
+			};
+			/** @example 5000 mAh */
+			value?: string;
+		};
+		ProductSpecResponse: {
+			name?: string;
+			translations?: {
+				[key: string]: components['schemas']['SpecTextResponse'];
+			};
+			value?: string;
 		};
 		ProductSummaryResponse: {
 			available?: number;
@@ -11819,6 +11857,7 @@ export interface components {
 			slugs?: {
 				[key: string]: string;
 			};
+			specs?: components['schemas']['SpecResponse'][];
 			updated_at?: string;
 			variants?: components['schemas']['PublicProductVariantResponse'][];
 		};
@@ -12394,6 +12433,28 @@ export interface components {
 			 */
 			provider?: string;
 			store_courier?: components['schemas']['StoreCourierResponse'];
+		};
+		SpecNameRequest: {
+			/** @example Battery */
+			name?: string;
+		};
+		SpecNameResponse: {
+			name?: string;
+		};
+		SpecResponse: {
+			/** @example Baterai */
+			name?: string;
+			/** @example 5000 mAh */
+			value?: string;
+		};
+		SpecTextRequest: {
+			/** @example Battery */
+			name?: string;
+			value?: string;
+		};
+		SpecTextResponse: {
+			name?: string;
+			value?: string;
 		};
 		StockDocListResponse: {
 			list?: components['schemas']['StockDocSummaryResponse'][];

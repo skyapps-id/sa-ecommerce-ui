@@ -10,6 +10,7 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import SpecEditor from './SpecEditor.svelte';
 	import ImageManager from './ImageManager.svelte';
 	import StockAdjustDialog from './StockAdjustDialog.svelte';
 	import StockHistoryDialog from './StockHistoryDialog.svelte';
@@ -21,6 +22,7 @@
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import { marginPct } from '#lib/purchasing.js';
+	import { categorySpecs, specErrorKey, suggestSpecs } from '#lib/specs.js';
 	import { formatCost, nativeSelect } from '#lib/stock.js';
 	import {
 		MAX_OPTIONS,
@@ -75,6 +77,14 @@
 		queryFn: () => api.admin.categories.list({ limit: 100 })
 	}));
 	const categories = $derived(categoryOptions(categoriesQ.data?.list ?? []));
+
+	// The category offers its rows; what was typed stays.
+	const template = $derived(categorySpecs(categoriesQ.data?.list ?? [], form.categoryId));
+	$effect(() => {
+		const rows = template;
+		const target = form;
+		untrack(() => (target.specs = suggestSpecs(target.specs, rows)));
+	});
 
 	const hasOptions = $derived(form.options.some((o) => o.name.trim()));
 
@@ -156,7 +166,10 @@
 		},
 		onError: (e) => {
 			errors = Object.fromEntries(
-				Object.entries(serverFieldErrors(e)).map(([k, v]) => [k, fieldText(k, v, m.fields)])
+				Object.entries(serverFieldErrors(e)).map(([k, v]) => [
+					specErrorKey(k, form.specs, 'product'),
+					fieldText(k, v, m.fields)
+				])
 			);
 			toast.error(errorMessage(e));
 		}
@@ -597,6 +610,13 @@
 				{mf.savedStockNote}
 			</p>
 		{/if}
+	</section>
+	<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={m.specs.title}>
+		<div>
+			<h2 class="font-semibold">{m.specs.title}</h2>
+			<p class="text-sm text-muted-foreground">{m.specs.text}</p>
+		</div>
+		<SpecEditor bind:rows={form.specs} {errors} />
 	</section>
 	<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={m.common.english}>
 		<div>

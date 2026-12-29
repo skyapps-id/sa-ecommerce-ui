@@ -6,6 +6,7 @@ import {
 	type ProductStatus
 } from '@sa-ecommerce/api';
 import type { Messages } from './i18n/index';
+import { productSpecInput, specRows, type SpecRow } from './specs';
 import { decimalInput } from './stock';
 
 /** At most 3 options per product (server RFC 0004 §1). */
@@ -62,6 +63,7 @@ export interface ProductForm {
 	options: OptionField[];
 	variants: VariantRow[];
 	images: { url: string; alt: string }[];
+	specs: SpecRow[];
 	costMethod: CostMethod;
 	lotTracked: boolean;
 	/** Empty uses the store default. */
@@ -182,6 +184,7 @@ export function emptyForm(): ProductForm {
 			}
 		],
 		images: [],
+		specs: [],
 		costMethod: 'average',
 		lotTracked: false,
 		minStock: '',
@@ -221,6 +224,7 @@ export function formFromProduct(p: Product): ProductForm {
 			lastCost: v.last_purchase_cost
 		})),
 		images: p.images.map((i) => ({ url: i.url, alt: i.alt })),
+		specs: specRows(p.specs),
 		costMethod: p.cost_method,
 		lotTracked: p.is_lot_tracked,
 		minStock: p.min_stock_qty ?? '',
@@ -270,6 +274,7 @@ export function toProductInput(f: ProductForm): ProductInput {
 				.map((u) => ({ unit_id: u.unitId, factor: decimalInput(u.factor) || u.factor.trim() }))
 		})),
 		images: f.images.map((i) => ({ url: i.url, alt: i.alt.trim() })),
+		specs: productSpecInput(f.specs),
 		cost_method: f.costMethod,
 		is_lot_tracked: f.lotTracked,
 		min_stock_qty: decimalInput(f.minStock) || null
@@ -293,6 +298,7 @@ export interface StockTarget {
  */
 export function fieldText(key: string, reason: string, m: Messages['fields']): string {
 	const field = key.replace(/^.*\./, '').replace(/\[\d+\]$/, '');
+	if (key.startsWith('specs[')) return field === 'name' ? m.spec_name : m.spec_value;
 	if (reason === 'taken') {
 		if (field === 'barcode') return m.barcodeTaken;
 		return field === 'sku' ? m.skuTaken : m.productTaken;

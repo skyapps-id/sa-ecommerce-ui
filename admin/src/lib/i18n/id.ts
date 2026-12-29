@@ -503,6 +503,26 @@ export const id = {
 		deleteText:
 			'Semua varian, stok, dan gambarnya ikut terhapus. Produk yang sudah pernah dipesan tidak bisa dihapus; ubah statusnya menjadi Diarsipkan.'
 	},
+	specs: {
+		title: 'Spesifikasi',
+		text: 'Data teknis seperti RAM, layar, atau bahan. Barisnya muncul sesuai kategori; kolom bawaannya diatur di menu Kategori.',
+		name: 'Nama',
+		value: 'Isi',
+		nameEn: 'Nama (Inggris)',
+		valueEn: 'Isi (Inggris)',
+		namePlaceholder: 'mis. Baterai',
+		valuePlaceholder: 'mis. 5000 mAh',
+		row: (n: number) => `Baris ${n}`,
+		add: 'Tambah spesifikasi',
+		help: 'Baris yang isinya kosong tidak disimpan. Bahasa Inggris boleh kosong kalau sama.',
+		up: (name: string) => `Naikkan ${name}`,
+		down: (name: string) => `Turunkan ${name}`,
+		remove: (name: string) => `Hapus ${name}`,
+		columns: 'Kolom Spesifikasi',
+		columnsHelp:
+			'Muncul otomatis di form produk kategori ini dan sub-kategorinya. Kosongkan untuk memakai kolom milik induknya.',
+		addColumn: 'Tambah kolom'
+	},
 	productForm: {
 		info: 'Informasi produk',
 		chooseCategory: 'Pilih kategori',
@@ -2009,7 +2029,10 @@ export const id = {
 		is_lot_tracked: 'Produk ber-batch tidak bisa diberi stok awal.',
 		images: 'Maksimal 10 gambar.',
 		url: 'Alamat gambar tidak valid.',
-		alt: 'Maksimal 150 karakter.'
+		alt: 'Maksimal 150 karakter.',
+		specs: 'Maksimal 50 spesifikasi.',
+		spec_name: 'Wajib diisi, maksimal 60 karakter, dan tidak boleh sama.',
+		spec_value: 'Wajib diisi, maksimal 500 karakter.'
 	}
 };
 

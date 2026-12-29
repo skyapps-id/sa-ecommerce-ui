@@ -499,6 +499,26 @@ export const en: Messages = {
 		deleteText:
 			'All its variants, stock and images are deleted too. A product that has been ordered cannot be deleted; set its status to Archived instead.'
 	},
+	specs: {
+		title: 'Specifications',
+		text: 'Technical details such as RAM, display or material. The rows follow the category; its default fields are set in the Categories menu.',
+		name: 'Name',
+		value: 'Value',
+		nameEn: 'Name (English)',
+		valueEn: 'Value (English)',
+		namePlaceholder: 'e.g. Baterai',
+		valuePlaceholder: 'e.g. 5000 mAh',
+		row: (n: number) => `Row ${n}`,
+		add: 'Add specification',
+		help: 'Rows without a value are not saved. Leave English empty when it is the same.',
+		up: (name: string) => `Move ${name} up`,
+		down: (name: string) => `Move ${name} down`,
+		remove: (name: string) => `Remove ${name}`,
+		columns: 'Specification Fields',
+		columnsHelp:
+			'Appear by themselves in the product form of this category and its subcategories. Leave empty to use the parent’s fields.',
+		addColumn: 'Add field'
+	},
 	productForm: {
 		info: 'Product information',
 		chooseCategory: 'Choose a category',
@@ -1994,6 +2014,9 @@ export const en: Messages = {
 		is_lot_tracked: 'A batch-tracked product cannot get opening stock.',
 		images: 'At most 10 images.',
 		url: 'Invalid image address.',
-		alt: 'At most 150 characters.'
+		alt: 'At most 150 characters.',
+		specs: 'At most 50 specifications.',
+		spec_name: 'Required, at most 60 characters, and unique.',
+		spec_value: 'Required, at most 500 characters.'
 	}
 };

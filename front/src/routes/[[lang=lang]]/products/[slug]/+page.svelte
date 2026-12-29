@@ -10,6 +10,7 @@
 	import Countdown from '#lib/components/flash/Countdown.svelte';
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
 	import ProductGallery from '#lib/components/product/ProductGallery.svelte';
+	import SpecList from '#lib/components/product/SpecList.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { discountPercent, formatRupiah } from '#lib/format.js';
@@ -94,6 +95,15 @@
 			description: metaDescription(p.description, p.name),
 			image: p.images.map((i) => i.url),
 			category: p.category.name,
+			...(p.specs.length
+				? {
+						additionalProperty: p.specs.map((s) => ({
+							'@type': 'PropertyValue',
+							name: s.name,
+							value: s.value
+						}))
+					}
+				: {}),
 			...(p.variants.length === 1 ? { sku: p.variants[0].sku } : {}),
 			offers:
 				range.min === range.max
@@ -353,6 +363,7 @@
 			{/if}
 		</div>
 	</div>
+	{#if p.specs.length}<SpecList specs={p.specs} class="mt-10" />{/if}
 </div>
 
 {#if toastAt}
