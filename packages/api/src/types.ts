@@ -238,6 +238,69 @@ export interface CashEntryQuery {
 }
 export type TaxSettings = Strict<Schemas['TaxSettingsResponse']>;
 
+// Finance (server RFC 0012 §3–7).
+
+export type ExpenseCategory = Strict<Schemas['ExpenseCategoryResponse']>;
+export type ExpenseCategoryInput = Schemas['ExpenseCategoryRequest'];
+
+export type CashTxType =
+	'expense' | 'other_income' | 'transfer' | 'capital_in' | 'owner_draw' | 'adjustment';
+export type CashTransaction = Omit<
+	Strict<
+		Schemas['CashTransactionResponse'],
+		'to_cash_account_id' | 'expense_category_id' | 'counted_balance'
+	>,
+	'type' | 'status'
+> & { type: CashTxType; status: 'posted' | 'voided' };
+export type CashTransactionInput = Omit<Schemas['CashTransactionRequest'], 'type'> & {
+	type: CashTxType;
+};
+export interface CashTransactionQuery {
+	type?: CashTxType;
+	status?: 'posted' | 'voided';
+	cash_account_id?: string;
+	expense_category_id?: string;
+	search?: string;
+	from?: string;
+	to?: string;
+	page?: number;
+	limit?: number;
+}
+
+export type PaymentChannel = Strict<Schemas['PaymentChannelResponse'], 'cash_account_id'>;
+export type PaymentChannelInput = Omit<Schemas['PaymentChannelRequest'], 'cash_account_id'> & {
+	cash_account_id?: string | null;
+};
+
+export type ClearingOutstanding = Strict<Schemas['ClearingOutstandingResponse'], 'cash_account_id'>;
+export type ClearingItem = Omit<Strict<Schemas['ClearingItemResponse']>, 'kind'> & {
+	kind: 'payment' | 'refund';
+};
+export interface ClearingPending {
+	/** Oldest first. */
+	list: ClearingItem[];
+	has_more: boolean;
+}
+export type ClearingSettlement = Omit<
+	Strict<Schemas['ClearingSettlementResponse']>,
+	'status' | 'lines'
+> & {
+	status: 'posted' | 'cancelled';
+	/** Empty in the list. */
+	lines: ClearingItem[];
+};
+export type ClearingSettlementInput = Schemas['ClearingSettlementRequest'];
+
+export type BankReconciliation = Omit<
+	Strict<Schemas['BankReconciliationResponse'], 'opening_date' | 'completed_at'>,
+	'status'
+> & { status: 'draft' | 'completed' };
+export type BankReconciliationInput = Schemas['BankReconciliationRequest'];
+export type ReconciliationTickInput = Schemas['ReconciliationTickRequest'];
+export type ReconciliationAdjustInput = Omit<Schemas['ReconciliationAdjustRequest'], 'kind'> & {
+	kind: 'charge' | 'income';
+};
+
 export type Supplier = Strict<Schemas['SupplierResponse']>;
 export type SupplierInput = Schemas['SupplierRequest'];
 export interface SupplierQuery {
@@ -603,6 +666,18 @@ export type AdminOrder = Order & {
 	admin_history: AdminOrderHistoryEntry[];
 	/** What the admin may do now; the server decides. */
 	next_actions: AdminOrderAction[];
+	/** Null in the list. */
+	money: OrderMoney | null;
+};
+export type OrderRefund = Omit<Strict<Schemas['OrderRefundResponse']>, 'via'> & {
+	via: 'account' | 'gateway';
+};
+/** What the order received and gave back (server RFC 0012 §6). */
+export type OrderMoney = Omit<Strict<Schemas['OrderMoneyResponse']>, 'refunds'> & {
+	refunds: OrderRefund[];
+};
+export type RefundDoneInput = Omit<Schemas['RefundDoneRequest'], 'via'> & {
+	via: 'account' | 'gateway';
 };
 export interface AdminOrderListQuery {
 	status?: OrderStatus;

@@ -9,6 +9,7 @@ import { adminProductsApi, adminUploadsApi, productsApi } from './products';
 import { regionsApi } from './regions';
 import { adminReportsApi } from './reports';
 import { adminInventoryApi, adminStockDocsApi } from './inventory';
+import { adminFinanceApi } from './finance';
 import { adminCashApi, adminPurchasingApi } from './purchasing';
 
 export { ApiError, codeMessage, ERROR_MESSAGES, errorMessage, fieldErrors } from './errors';
@@ -44,6 +45,7 @@ export function createApi(opts: ClientOptions) {
 			inventory: adminInventoryApi(request),
 			stockDocs: adminStockDocsApi(request),
 			cash: adminCashApi(request),
+			finance: adminFinanceApi(request),
 			purchasing: adminPurchasingApi(request)
 		}
 	};

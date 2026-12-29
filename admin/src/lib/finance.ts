@@ -1,0 +1,42 @@
+import type { CashAccount, ClearingItem } from '@sa-ecommerce/api';
+import { moneyInput } from './purchasing';
+
+/** Like moneyInput, but a leading minus is allowed: an overdrawn bank balance. */
+export function signedMoneyInput(s: string): string {
+	const v = s.trim();
+	const negative = /^[-−]/.test(v);
+	const n = moneyInput(negative ? v.slice(1) : v);
+	return negative && n && n !== '0' ? `-${n}` : n;
+}
+
+/** The account's name, with its code when another account has the same name. */
+export function accountLabel(a: CashAccount, all: CashAccount[]): string {
+	return all.some((x) => x.id !== a.id && x.name === a.name) ? `${a.name} (${a.code})` : a.name;
+}
+
+export const itemKey = (i: Pick<ClearingItem, 'kind' | 'id'>) => `${i.kind}:${i.id}`;
+
+/** Totals of the chosen payout items; refunds are negative. The expected fee is never below 0. */
+export function payoutTotals(items: ClearingItem[]): { gross: number; fee: number } {
+	return {
+		gross: items.reduce((s, i) => s + Number(i.amount), 0),
+		fee: Math.max(
+			0,
+			items.reduce((s, i) => s + Number(i.fee), 0)
+		)
+	};
+}
+
+/** Items grouped by date, keeping their order. */
+export function byDate(items: ClearingItem[]): { date: string; items: ClearingItem[] }[] {
+	const groups: { date: string; items: ClearingItem[] }[] = [];
+	for (const item of items) {
+		const last = groups.at(-1);
+		if (last?.date === item.date) last.items.push(item);
+		else groups.push({ date: item.date, items: [item] });
+	}
+	return groups;
+}
+
+/** "doku" -> "Doku". */
+export const providerName = (p: string) => p.charAt(0).toUpperCase() + p.slice(1);

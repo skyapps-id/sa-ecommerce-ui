@@ -1,13 +1,16 @@
 <script lang="ts">
-	import { createMutation } from '@tanstack/svelte-query';
+	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
-	import type { AdminOrder } from '@sa-ecommerce/api';
+	import type { AdminOrder, RefundDoneInput } from '@sa-ecommerce/api';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
+	import AccountSelect from '#lib/components/finance/AccountSelect.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatRupiah } from '#lib/format.js';
+	import { moneyInput } from '#lib/purchasing.js';
+	import { nativeSelect } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {
@@ -18,18 +21,42 @@
 
 	let { open = $bindable(), order, onDone }: Props = $props();
 
+	const queryClient = useQueryClient();
 	const m = $derived(t());
 	const mo = $derived(m.orders);
+	const mr = $derived(m.finance.refund);
 
+	const suggested = $derived(order.money?.suggested ?? order.total);
+	const held = $derived(
+		order.money ? String(Number(order.money.paid) - Number(order.money.refunded)) : order.total
+	);
+
+	let via = $state<RefundDoneInput['via']>('account');
+	let amount = $state('');
+	let accountId = $state('');
 	let note = $state('');
+	let wasOpen = false;
 	$effect(() => {
-		if (open) note = '';
+		if (open && !wasOpen) {
+			via = 'account';
+			amount = suggested;
+			accountId = '';
+			note = '';
+		}
+		wasOpen = open;
 	});
+	const ready = $derived(Number(moneyInput(amount)) > 0 && (via === 'gateway' || !!accountId));
 
 	const done = createMutation(() => ({
-		mutationFn: () => api.admin.orders.refundDone(order.order_no, note.trim()),
+		mutationFn: () => {
+			const input: RefundDoneInput = { via, amount: moneyInput(amount), note: note.trim() };
+			if (via === 'account') input.cash_account_id = accountId;
+			return api.admin.orders.refundDone(order.order_no, input);
+		},
 		onSuccess: (o) => {
 			toast.success(mo.done.refund_done);
+			void queryClient.invalidateQueries({ queryKey: ['finance'] });
+			void queryClient.invalidateQueries({ queryKey: ['cash'] });
 			open = false;
 			onDone(o);
 		},
@@ -38,17 +65,47 @@
 
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
-		done.mutate();
+		if (ready) done.mutate();
 	}
 </script>
 
 <Dialog.Root bind:open>
 	<Dialog.Content class="sm:max-w-md">
-		<form onsubmit={submit} class="space-y-4" novalidate>
+		<form onsubmit={submit} class="space-y-4">
 			<Dialog.Header>
 				<Dialog.Title>{mo.refundTitle}</Dialog.Title>
-				<Dialog.Description>{mo.refundText(formatRupiah(order.total))}</Dialog.Description>
+				<Dialog.Description>
+					{mo.refundText(formatRupiah(moneyInput(amount) || '0'))}
+				</Dialog.Description>
 			</Dialog.Header>
+			{#if order.money?.gateway_refund}
+				<div class="space-y-1.5">
+					<Label for="refund-via">{mr.via}</Label>
+					<select id="refund-via" bind:value={via} class="{nativeSelect} w-full">
+						<option value="account">{mr.account}</option>
+						<option value="gateway">{mr.gateway}</option>
+					</select>
+					{#if via === 'gateway'}
+						<p class="text-xs text-muted-foreground">{mr.gatewayHint}</p>
+					{/if}
+				</div>
+			{/if}
+			{#if via === 'account'}
+				<AccountSelect id="refund-account" label={mr.from} bind:value={accountId} />
+			{/if}
+			<div class="space-y-1.5">
+				<Label for="refund-amount">{mr.amount}</Label>
+				<Input
+					id="refund-amount"
+					inputmode="numeric"
+					bind:value={amount}
+					required
+					class="text-right tabular-nums"
+					aria-invalid={!moneyInput(amount) || Number(moneyInput(amount)) > Number(held)}
+					aria-describedby="refund-held"
+				/>
+				<p id="refund-held" class="text-xs text-muted-foreground">{mr.held(formatRupiah(held))}</p>
+			</div>
 			<div class="space-y-1.5">
 				<Label for="refund-note">{mo.refundNote}</Label>
 				<Input
@@ -62,7 +119,7 @@
 				<Button type="button" variant="outline" onclick={() => (open = false)}>
 					{m.common.cancel}
 				</Button>
-				<Button type="submit" disabled={done.isPending}>
+				<Button type="submit" disabled={done.isPending || !ready}>
 					{done.isPending ? m.common.saving : mo.actions.refund_done}
 				</Button>
 			</Dialog.Footer>

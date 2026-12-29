@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { createInfiniteQuery, createQuery } from '@tanstack/svelte-query';
-	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -48,13 +47,8 @@
 <PageHeader
 	title={account ? mc.bookOf(account.name) : mc.book}
 	description={account ? `${mc.balance}: ${formatRupiah(account.balance)}` : undefined}
->
-	{#snippet actions()}
-		<Button variant="ghost" href="/cash-accounts">
-			<ArrowLeftIcon aria-hidden="true" />{mc.back}
-		</Button>
-	{/snippet}
-</PageHeader>
+	back={{ href: '/cash-accounts', label: mc.back }}
+/>
 
 <div class="flex flex-wrap items-end gap-3">
 	<div class="space-y-1.5">
@@ -71,10 +65,11 @@
 	<Table.Root>
 		<Table.Header>
 			<Table.Row>
-				<Table.Head>{mc.date}</Table.Head>
+				<Table.Head class="hidden sm:table-cell">{mc.date}</Table.Head>
 				<Table.Head>{mc.entry}</Table.Head>
-				<Table.Head class="text-right">{mc.in}</Table.Head>
-				<Table.Head class="text-right">{mc.out}</Table.Head>
+				<Table.Head class="text-right sm:hidden">{m.finance.amount}</Table.Head>
+				<Table.Head class="hidden text-right sm:table-cell">{mc.in}</Table.Head>
+				<Table.Head class="hidden text-right sm:table-cell">{mc.out}</Table.Head>
 				<Table.Head class="hidden text-right sm:table-cell">{mc.balanceAfter}</Table.Head>
 			</Table.Row>
 		</Table.Header>
@@ -100,7 +95,7 @@
 			{:else}
 				{#each rows as e (e.id)}
 					<Table.Row>
-						<Table.Cell class="align-top whitespace-nowrap">
+						<Table.Cell class="hidden align-top whitespace-nowrap sm:table-cell">
 							{formatDate(e.business_date, locale.current)}
 							<p class="text-xs text-muted-foreground">
 								{formatDateTime(e.occurred_at, locale.current)}
@@ -113,16 +108,27 @@
 							{/if}
 							{#if e.notes}<p class="text-xs text-muted-foreground">{e.notes}</p>{/if}
 							<p class="text-xs text-muted-foreground sm:hidden">
-								{mc.balanceAfter}
+								{formatDate(e.business_date, locale.current)} · {mc.balanceAfter}
 								{formatRupiah(e.balance_after)}
 							</p>
 						</Table.Cell>
 						<Table.Cell
-							class="text-right align-top whitespace-nowrap text-success-text tabular-nums"
+							class="text-right align-top whitespace-nowrap tabular-nums sm:hidden {Number(
+								e.amount
+							) > 0
+								? 'text-success-text'
+								: ''}"
+						>
+							{formatRupiah(e.amount)}
+						</Table.Cell>
+						<Table.Cell
+							class="hidden text-right align-top whitespace-nowrap text-success-text tabular-nums sm:table-cell"
 						>
 							{Number(e.amount) > 0 ? formatRupiah(e.amount) : ''}
 						</Table.Cell>
-						<Table.Cell class="text-right align-top whitespace-nowrap tabular-nums">
+						<Table.Cell
+							class="hidden text-right align-top whitespace-nowrap tabular-nums sm:table-cell"
+						>
 							{Number(e.amount) < 0 ? formatRupiah(e.amount.slice(1)) : ''}
 						</Table.Cell>
 						<Table.Cell

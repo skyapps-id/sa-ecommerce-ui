@@ -20,6 +20,11 @@ import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
 import HandshakeIcon from '@lucide/svelte/icons/handshake';
 import WalletIcon from '@lucide/svelte/icons/wallet';
 import PercentIcon from '@lucide/svelte/icons/percent';
+import TagsIcon from '@lucide/svelte/icons/tags';
+import BanknoteIcon from '@lucide/svelte/icons/banknote';
+import LandmarkIcon from '@lucide/svelte/icons/landmark';
+import ListChecksIcon from '@lucide/svelte/icons/list-checks';
+import CreditCardIcon from '@lucide/svelte/icons/credit-card';
 import type { Messages } from './i18n/index';
 
 type NavKey = keyof Messages['nav'];
@@ -42,7 +47,8 @@ export const navGroups: { label: NavKey; items: NavItem[] }[] = [
 			{ href: '/products', label: 'products', icon: PackageIcon },
 			{ href: '/warehouses', label: 'warehouses', icon: WarehouseIcon },
 			{ href: '/units', label: 'units', icon: RulerIcon },
-			{ href: '/suppliers', label: 'suppliers', icon: HandshakeIcon }
+			{ href: '/suppliers', label: 'suppliers', icon: HandshakeIcon },
+			{ href: '/expense-categories', label: 'expenseCategories', icon: TagsIcon }
 		]
 	},
 	{
@@ -65,7 +71,12 @@ export const navGroups: { label: NavKey; items: NavItem[] }[] = [
 	},
 	{
 		label: 'finance',
-		items: [{ href: '/cash-accounts', label: 'cashAccounts', icon: WalletIcon }]
+		items: [
+			{ href: '/cash-accounts', label: 'cashAccounts', icon: WalletIcon },
+			{ href: '/cash-transactions', label: 'cashTransactions', icon: BanknoteIcon },
+			{ href: '/payouts', label: 'payouts', icon: LandmarkIcon },
+			{ href: '/bank-reconciliations', label: 'reconciliations', icon: ListChecksIcon }
+		]
 	},
 	{
 		label: 'storefront',
@@ -85,6 +96,7 @@ export const navGroups: { label: NavKey; items: NavItem[] }[] = [
 		label: 'settings',
 		items: [
 			{ href: '/settings/shipping', label: 'shipping', icon: TruckIcon },
+			{ href: '/settings/payments', label: 'paymentMethods', icon: CreditCardIcon },
 			{ href: '/settings/tax', label: 'tax', icon: PercentIcon }
 		]
 	}

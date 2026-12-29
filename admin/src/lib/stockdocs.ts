@@ -11,6 +11,8 @@ import { decimalInput, stockName } from './stock';
 export function docHref(type: string, id: string, number: string): string | null {
 	switch (type) {
 		case 'order':
+		case 'order_refund':
+		case 'order_payment':
 			return `/orders/${encodeURIComponent(number)}`;
 		case 'stock_adjustment':
 			return `/stock-adjustments/${id}`;
@@ -24,6 +26,10 @@ export function docHref(type: string, id: string, number: string): string | null
 			return `/purchase-returns/${id}`;
 		case 'supplier_payment':
 			return `/supplier-payments?focus=${id}`;
+		case 'cash_transaction':
+			return `/cash-transactions?focus=${id}`;
+		case 'clearing_settlement':
+			return `/payouts/${id}`;
 	}
 	return null;
 }

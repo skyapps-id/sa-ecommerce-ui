@@ -13,6 +13,7 @@
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import WalletIcon from '@lucide/svelte/icons/wallet';
 	import { formatRupiah, type SalesReportDays } from '@sa-ecommerce/api';
+	import FinanceCards from '#lib/components/dashboard/FinanceCards.svelte';
 	import SalesChart from '#lib/components/dashboard/SalesChart.svelte';
 	import { percentChange } from '#lib/dashboard.js';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -271,6 +272,8 @@
 		</Card.Root>
 	{/each}
 </div>
+
+<FinanceCards />
 
 <div class="grid gap-4 lg:grid-cols-5">
 	<Card.Root class="gap-4 lg:col-span-3">

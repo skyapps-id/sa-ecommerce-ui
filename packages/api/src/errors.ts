@@ -44,6 +44,19 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		CASH_ACCOUNT_IN_USE:
 			'Akun kas masih punya saldo atau akun sistem, jadi tidak bisa dinonaktifkan.',
 		CASH_ACCOUNT_INSUFFICIENT: 'Saldo kas tidak cukup. Saldo kas tunai tidak boleh minus.',
+		EXPENSE_CATEGORY_NOT_FOUND: 'Kategori biaya tidak ditemukan.',
+		EXPENSE_CATEGORY_TAKEN: 'Kategori biaya dengan nama ini sudah ada.',
+		PAYMENT_CHANNEL_NOT_FOUND: 'Metode pembayaran tidak ditemukan.',
+		CLEARING_ITEM_TAKEN:
+			'Ada transaksi yang sudah masuk pencairan lain. Muat ulang halaman lalu pilih lagi.',
+		CLEARING_INVALID_AMOUNT:
+			'Total pencairan harus lebih dari 0 dan tidak kurang dari potongannya.',
+		REFUND_EXCEEDS_PAID: 'Refund melebihi uang yang masih diterima dari pesanan ini.',
+		RECONCILIATION_DRAFT_EXISTS: 'Akun ini masih punya rekonsiliasi yang belum selesai.',
+		RECONCILIATION_UNBALANCED: 'Selisihnya belum nol, jadi rekonsiliasi belum bisa diselesaikan.',
+		RECONCILIATION_NOT_LATEST: 'Hanya rekonsiliasi terakhir akun ini yang bisa dibuka kembali.',
+		ENTRY_RECONCILED:
+			'Uang ini sudah dicentang di rekonsiliasi bank. Hapus centangnya, atau buka kembali rekonsiliasinya, dulu.',
 		SUPPLIER_NOT_FOUND: 'Supplier tidak ditemukan.',
 		SUPPLIER_CODE_TAKEN: 'Kode supplier sudah dipakai.',
 		SUPPLIER_INACTIVE: 'Supplier sedang nonaktif.',
@@ -134,6 +147,17 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		CASH_ACCOUNT_IN_USE:
 			'The account still has a balance or is a system account, so it cannot be turned off.',
 		CASH_ACCOUNT_INSUFFICIENT: 'Not enough balance. A cash account cannot go below zero.',
+		EXPENSE_CATEGORY_NOT_FOUND: 'Expense category not found.',
+		EXPENSE_CATEGORY_TAKEN: 'An expense category with this name already exists.',
+		PAYMENT_CHANNEL_NOT_FOUND: 'Payment method not found.',
+		CLEARING_ITEM_TAKEN: 'An item is already in another payout. Reload the page and choose again.',
+		CLEARING_INVALID_AMOUNT: 'The payout must be above 0 and at least its fee.',
+		REFUND_EXCEEDS_PAID: 'The refund is more than this order still holds.',
+		RECONCILIATION_DRAFT_EXISTS: 'This account already has an open reconciliation.',
+		RECONCILIATION_UNBALANCED: 'The difference is not zero yet, so it cannot be completed.',
+		RECONCILIATION_NOT_LATEST: 'Only the latest reconciliation of the account can be reopened.',
+		ENTRY_RECONCILED:
+			'This money is ticked in a bank reconciliation. Untick it, or reopen the reconciliation, first.',
 		SUPPLIER_NOT_FOUND: 'Supplier not found.',
 		SUPPLIER_CODE_TAKEN: 'Supplier code already used.',
 		SUPPLIER_INACTIVE: 'The supplier is inactive.',

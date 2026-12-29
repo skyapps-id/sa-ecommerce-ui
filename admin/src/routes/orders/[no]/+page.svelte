@@ -26,6 +26,7 @@
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
 	import { itemCount, statusVariant } from '#lib/orders.js';
+	import { formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
 	const m = $derived(t());
@@ -297,6 +298,16 @@
 							<dt>{mo.grandTotal}</dt>
 							<dd class="tabular-nums">{formatRupiah(order.total)}</dd>
 						</div>
+						{#each order.money?.refunds ?? [] as r, i (i)}
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted-foreground">
+									{m.finance.refund.refunded} ·
+									{r.via === 'gateway' ? m.finance.refund.viaGateway : r.cash_account} ·
+									{formatDate(r.refund_date, locale.current)}
+								</dt>
+								<dd class="tabular-nums">-{formatRupiah(r.amount)}</dd>
+							</div>
+						{/each}
 					</dl>
 				</Card.Content>
 			</Card.Root>

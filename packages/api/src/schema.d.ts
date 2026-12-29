@@ -639,6 +639,559 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/bank-reconciliations': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Bank reconciliations, latest statement first */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Account */
+					cash_account_id?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankReconciliationListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Start a bank reconciliation
+		 * @description One open draft per account. It opens at the last completed statement balance.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['BankReconciliationRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankReconciliationResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description RECONCILIATION_DRAFT_EXISTS */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/bank-reconciliations/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** A bank reconciliation */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankReconciliationResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Correct the statement date or balance */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['BankReconciliationRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankReconciliationResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DOCUMENT_NOT_DRAFT */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/** Delete a draft reconciliation */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DOCUMENT_NOT_DRAFT */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/bank-reconciliations/{id}/adjust': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Record a bank charge or interest, ticked */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Body */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ReconciliationAdjustRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankReconciliationResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DOCUMENT_NOT_DRAFT */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/bank-reconciliations/{id}/complete': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Complete a reconciliation */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankReconciliationResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description RECONCILIATION_UNBALANCED, DOCUMENT_NOT_DRAFT */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/bank-reconciliations/{id}/entries': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Ledger entries to tick
+		 * @description A draft lists every unticked entry up to the statement date and its own ticks; a completed one lists what it ticked.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 100, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CashEntryListResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/bank-reconciliations/{id}/reopen': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Reopen the latest reconciliation of an account */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankReconciliationResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description RECONCILIATION_NOT_LATEST, RECONCILIATION_DRAFT_EXISTS */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/bank-reconciliations/{id}/tick': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Tick or untick entries */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Body */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ReconciliationTickRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankReconciliationResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DOCUMENT_NOT_DRAFT */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/banners': {
 		parameters: {
 			query?: never;
@@ -1172,6 +1725,242 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/cash-transactions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Cash transactions, newest first */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Type */
+					type?:
+						'expense' | 'other_income' | 'transfer' | 'capital_in' | 'owner_draw' | 'adjustment';
+					/** @description Status */
+					status?: 'posted' | 'voided';
+					/** @description Account, on either side of a transfer */
+					cash_account_id?: string;
+					/** @description Expense category */
+					expense_category_id?: string;
+					/** @description Number, payee or description */
+					search?: string;
+					/** @description From date (yyyy-mm-dd) */
+					from?: string;
+					/** @description To date (yyyy-mm-dd) */
+					to?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CashTransactionListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Record a cash transaction
+		 * @description Posted at once and never edited; void it to correct. A cash account never goes below 0.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Body */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['CashTransactionRequest'];
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CashTransactionResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description CASH_ACCOUNT_INSUFFICIENT, CASH_ACCOUNT_INACTIVE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/cash-transactions/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** A cash transaction */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CashTransactionResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/cash-transactions/{id}/void': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Void a cash transaction
+		 * @description The money moves back with reversal entries.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['VoidRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CashTransactionResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DOCUMENT_NOT_POSTED, ENTRY_RECONCILED, CASH_ACCOUNT_INSUFFICIENT */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/categories': {
 		parameters: {
 			query?: never;
@@ -1415,6 +2204,459 @@ export interface paths {
 				};
 			};
 		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/clearing-settlements': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Payouts, newest first */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Gateway */
+					provider?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ClearingSettlementListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Record a payout
+		 * @description The chosen items are paid out; their sum less the fee goes into the account.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Body */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ClearingSettlementRequest'];
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ClearingSettlementResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED, CLEARING_INVALID_AMOUNT */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description CLEARING_ITEM_TAKEN, CASH_ACCOUNT_INACTIVE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/clearing-settlements/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** A payout with its items */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ClearingSettlementResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/clearing-settlements/{id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Cancel a payout
+		 * @description Its items wait for a payout again.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['VoidRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ClearingSettlementResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DOCUMENT_NOT_POSTED, ENTRY_RECONCILED */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/clearing/outstanding': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Money the gateways still have to pay out */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ClearingOutstandingResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/clearing/pending': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Payments and refunds waiting for a payout */
+		get: {
+			parameters: {
+				query: {
+					/** @description Gateway */
+					provider: string;
+					/** @description One channel */
+					channel_id?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ClearingPendingResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/expense-categories': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Expense categories */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Only active categories */
+					active?: boolean;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ExpenseCategoryResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Add an expense category */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['ExpenseCategoryRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ExpenseCategoryResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description EXPENSE_CATEGORY_TAKEN */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/expense-categories/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Rename or switch off an expense category */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['ExpenseCategoryRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ExpenseCategoryResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description EXPENSE_CATEGORY_TAKEN */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -1986,7 +3228,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Mark a refund done
-		 * @description Clears the "needs refund" flag once the money went back to the shopper.
+		 * @description Books the money that went back, from an account or at the gateway (taken off a later payout), and clears the "needs refund" flag.
 		 */
 		post: {
 			parameters: {
@@ -1999,7 +3241,7 @@ export interface paths {
 				cookie?: never;
 			};
 			/** @description How it was refunded */
-			requestBody?: {
+			requestBody: {
 				content: {
 					'application/json': components['schemas']['RefundDoneRequest'];
 				};
@@ -2014,6 +3256,15 @@ export interface paths {
 						'application/json': components['schemas']['SuccessResponse'] & {
 							data?: components['schemas']['AdminOrderResponse'];
 						};
+					};
+				};
+				/** @description VALIDATION_FAILED, REFUND_EXCEEDS_PAID */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
 					};
 				};
 				/** @description ORDER_NOT_FOUND */
@@ -2228,6 +3479,111 @@ export interface paths {
 			};
 		};
 		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/payment-channels': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Payment channels
+		 * @description One per gateway method, added the first time a shopper pays with it.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PaymentChannelResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/payment-channels/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Set how a payment channel pays out */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Body */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['PaymentChannelRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PaymentChannelResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
 		post?: never;
 		delete?: never;
 		options?: never;
@@ -3273,7 +4629,7 @@ export interface paths {
 				};
 				cookie?: never;
 			};
-			requestBody: components['requestBodies']['VoidRequest'];
+			requestBody: components['requestBodies']['VoidRequest2'];
 			responses: {
 				/** @description OK */
 				200: {
@@ -4991,7 +6347,7 @@ export interface paths {
 				};
 				cookie?: never;
 			};
-			requestBody: components['requestBodies']['VoidRequest'];
+			requestBody: components['requestBodies']['VoidRequest2'];
 			responses: {
 				/** @description OK */
 				200: {
@@ -7474,6 +8830,8 @@ export interface components {
 			/** @description IsPickup: the shopper collects the order at the store. */
 			is_pickup?: boolean;
 			items?: components['schemas']['OrderItemResponse'][];
+			/** @description Money is null in the list. */
+			money?: components['schemas']['OrderMoneyResponse'];
 			/** @description NeedsRefund: money was received that must go back. */
 			needs_refund?: boolean;
 			/** @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking. */
@@ -7513,6 +8871,40 @@ export interface components {
 			id?: string;
 			last_login_at?: string;
 			name?: string;
+		};
+		BankReconciliationListResponse: {
+			list?: components['schemas']['BankReconciliationResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		BankReconciliationRequest: {
+			/** @description CashAccountID is only read when creating. */
+			cash_account_id?: string;
+			notes?: string;
+			/** @example 12500000 */
+			statement_balance: string;
+			/** @example 2026-12-31 */
+			statement_date: string;
+		};
+		BankReconciliationResponse: {
+			cash_account?: string;
+			cash_account_id?: string;
+			completed_at?: string;
+			completed_by_name?: string;
+			created_at?: string;
+			created_by_name?: string;
+			/** @description Difference must be 0 to complete. */
+			difference?: string;
+			id?: string;
+			notes?: string;
+			number?: string;
+			opening_balance?: string;
+			opening_date?: string;
+			statement_balance?: string;
+			statement_date?: string;
+			/** @enum {string} */
+			status?: 'draft' | 'completed';
+			ticked_amount?: string;
+			ticked_count?: number;
 		};
 		BannerListResponse: {
 			list?: components['schemas']['BannerResponse'][];
@@ -7693,7 +9085,57 @@ export interface components {
 			reference_id?: string;
 			reference_number?: string;
 			reference_type?: string;
+			/** @description Ticked in a bank reconciliation: its document cannot be voided. */
+			ticked?: boolean;
 			user_name?: string;
+		};
+		CashTransactionListResponse: {
+			list?: components['schemas']['CashTransactionResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		CashTransactionRequest: {
+			/**
+			 * @description Amount is required except for an adjustment.
+			 * @example 425000
+			 */
+			amount?: string;
+			/** @example 2026-12-29 */
+			business_date?: string;
+			cash_account_id: string;
+			/** @description ClientID makes a retry safe: the same id returns the first transaction. */
+			client_id: string;
+			/** @description CountedBalance is the real balance, for an adjustment. */
+			counted_balance?: string;
+			description?: string;
+			expense_category_id?: string;
+			/** @example PLN */
+			payee?: string;
+			to_cash_account_id?: string;
+			/** @enum {string} */
+			type: 'expense' | 'other_income' | 'transfer' | 'capital_in' | 'owner_draw' | 'adjustment';
+		};
+		CashTransactionResponse: {
+			/** @description Amount is above 0; an adjustment's is the signed difference. */
+			amount?: string;
+			business_date?: string;
+			cash_account?: string;
+			cash_account_id?: string;
+			counted_balance?: string;
+			created_at?: string;
+			created_by_name?: string;
+			description?: string;
+			expense_category?: string;
+			expense_category_id?: string;
+			id?: string;
+			number?: string;
+			payee?: string;
+			/** @enum {string} */
+			status?: 'posted' | 'voided';
+			to_cash_account?: string;
+			to_cash_account_id?: string;
+			/** @enum {string} */
+			type?: 'expense' | 'other_income' | 'transfer' | 'capital_in' | 'owner_draw' | 'adjustment';
+			void_reason?: string;
 		};
 		CategoryListResponse: {
 			list?: components['schemas']['CategoryResponse'][];
@@ -7774,6 +9216,76 @@ export interface components {
 			subtotal?: string;
 			weight_gram?: number;
 		};
+		ClearingItemResponse: {
+			amount?: string;
+			channel?: string;
+			channel_id?: string;
+			date?: string;
+			/** @description Fee is the gateway's expected cut. */
+			fee?: string;
+			id?: string;
+			/**
+			 * @description Kind: a refund is negative and comes off the payout.
+			 * @enum {string}
+			 */
+			kind?: 'payment' | 'refund';
+			order_no?: string;
+		};
+		ClearingOutstandingResponse: {
+			aged_amount?: string;
+			/** @description AgedCount and AgedAmount: waiting longer than 3 days. */
+			aged_count?: number;
+			amount?: string;
+			cash_account_id?: string;
+			channel?: string;
+			channel_id?: string;
+			count?: number;
+			oldest_date?: string;
+			provider?: string;
+		};
+		ClearingPendingResponse: {
+			has_more?: boolean;
+			/** @description List is oldest first, at most 2000. */
+			list?: components['schemas']['ClearingItemResponse'][];
+		};
+		ClearingSettlementListResponse: {
+			list?: components['schemas']['ClearingSettlementResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		ClearingSettlementRequest: {
+			cash_account_id: string;
+			client_id: string;
+			/** @example 2100 */
+			fee?: string;
+			notes?: string;
+			payment_ids?: string[];
+			/** @example 2026-12-29 */
+			received_date?: string;
+			reference_no?: string;
+			refund_ids?: string[];
+		};
+		ClearingSettlementResponse: {
+			cancelled_reason?: string;
+			cash_account?: string;
+			cash_account_id?: string;
+			created_at?: string;
+			created_by_name?: string;
+			fee?: string;
+			fee_expected?: string;
+			gross?: string;
+			id?: string;
+			item_count?: number;
+			/** @description Lines are empty in the list. */
+			lines?: components['schemas']['ClearingItemResponse'][];
+			net?: string;
+			notes?: string;
+			number?: string;
+			provider?: string;
+			received_date?: string;
+			reference_no?: string;
+			/** @enum {string} */
+			status?: 'posted' | 'cancelled';
+		};
 		CourierResponse: {
 			code?: string;
 			name?: string;
@@ -7816,6 +9328,19 @@ export interface components {
 		};
 		ErrorResponse: {
 			error?: components['schemas']['ErrorBody'];
+		};
+		ExpenseCategoryRequest: {
+			is_active?: boolean;
+			/** @example Iklan & Promosi */
+			name: string;
+		};
+		ExpenseCategoryResponse: {
+			id?: string;
+			is_active?: boolean;
+			is_system?: boolean;
+			/** @description Locked: bank reconciliation books here, so it stays on. */
+			locked?: boolean;
+			name?: string;
 		};
 		FlashSaleItemRequest: {
 			/**
@@ -8094,6 +9619,23 @@ export interface components {
 			list?: components['schemas']['OrderResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
 		};
+		OrderMoneyResponse: {
+			/** @description GatewayRefund: refunding at the gateway is possible. */
+			gateway_refund?: boolean;
+			paid?: string;
+			refunded?: string;
+			refunds?: components['schemas']['OrderRefundResponse'][];
+			/** @description Suggested is what should still go back to the shopper. */
+			suggested?: string;
+		};
+		OrderRefundResponse: {
+			amount?: string;
+			cash_account?: string;
+			note?: string;
+			refund_date?: string;
+			/** @enum {string} */
+			via?: 'account' | 'gateway';
+		};
 		OrderResponse: {
 			address?: components['schemas']['OrderAddressResponse'];
 			cancel_reason?: string;
@@ -8171,6 +9713,36 @@ export interface components {
 			amount?: string;
 			number?: string;
 			purchase_id?: string;
+		};
+		PaymentChannelRequest: {
+			/** @description CashAccountID is required unless requires_clearing. */
+			cash_account_id?: string;
+			label: string;
+			/**
+			 * @description MdrFlat is per payment.
+			 * @example 4000
+			 */
+			mdr_flat?: string;
+			/** @example 0.7 */
+			mdr_percent?: string;
+			/**
+			 * @description RequiresClearing: the money arrives later in a payout. Changing it only
+			 *     affects payments from now on.
+			 */
+			requires_clearing?: boolean;
+		};
+		PaymentChannelResponse: {
+			cash_account?: string;
+			cash_account_id?: string;
+			id?: string;
+			label?: string;
+			mdr_flat?: string;
+			mdr_percent?: string;
+			/** @example QRIS */
+			method?: string;
+			/** @example doku */
+			provider?: string;
+			requires_clearing?: boolean;
 		};
 		PaymentResponse: {
 			expires_at?: string;
@@ -8791,9 +10363,38 @@ export interface components {
 			/** @description WarehouseID defaults to the online warehouse. */
 			warehouse_id?: string;
 		};
+		ReconciliationAdjustRequest: {
+			amount: string;
+			client_id: string;
+			date?: string;
+			description?: string;
+			/**
+			 * @description Kind: charge is an expense "Biaya Bank & Admin"; income is bank interest.
+			 * @enum {string}
+			 */
+			kind: 'charge' | 'income';
+		};
+		ReconciliationTickRequest: {
+			/** @description All applies to every entry up to the statement date. */
+			all?: boolean;
+			entry_ids?: string[];
+			ticked?: boolean;
+		};
 		RefundDoneRequest: {
+			/**
+			 * @description Amount defaults to money.suggested.
+			 * @example 150000
+			 */
+			amount?: string;
+			cash_account_id?: string;
 			/** @example Transfer BCA 28/12 */
 			note?: string;
+			/**
+			 * @description Via: account sends it from cash_account_id; gateway was refunded at the
+			 *     gateway and comes off a later payout.
+			 * @enum {string}
+			 */
+			via: 'account' | 'gateway';
 		};
 		RegionListResponse: {
 			list?: components['schemas']['RegionResponse'][];
@@ -9326,6 +10927,12 @@ export interface components {
 				'application/json': components['schemas']['TransferRequest'];
 			};
 		};
+		/** @description Body */
+		BankReconciliationRequest: {
+			content: {
+				'application/json': components['schemas']['BankReconciliationRequest'];
+			};
+		};
 		/** @description Address */
 		AddressRequest: {
 			content: {
@@ -9338,6 +10945,12 @@ export interface components {
 				'application/json': components['schemas']['UnitRequest'];
 			};
 		};
+		/** @description Body */
+		ExpenseCategoryRequest: {
+			content: {
+				'application/json': components['schemas']['ExpenseCategoryRequest'];
+			};
+		};
 		/** @description Category */
 		CategoryRequest: {
 			content: {
@@ -9348,6 +10961,12 @@ export interface components {
 		FlashSaleRequest: {
 			content: {
 				'application/json': components['schemas']['FlashSaleRequest'];
+			};
+		};
+		/** @description Body */
+		VoidRequest: {
+			content: {
+				'application/json': components['schemas']['VoidRequest'];
 			};
 		};
 		/** @description Product */
@@ -9393,7 +11012,7 @@ export interface components {
 			};
 		};
 		/** @description Reason */
-		VoidRequest: {
+		VoidRequest2: {
 			content: {
 				'application/json': components['schemas']['VoidRequest'];
 			};

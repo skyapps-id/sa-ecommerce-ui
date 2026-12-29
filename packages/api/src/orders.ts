@@ -15,7 +15,8 @@ import type {
 	PlaceOrderInput,
 	ShipOrderInput,
 	ShippingSettings,
-	ShippingSettingsInput
+	ShippingSettingsInput,
+	RefundDoneInput
 } from './types';
 
 const enc = encodeURIComponent;
@@ -117,7 +118,7 @@ export function adminOrdersApi(request: Request) {
 		/** SHIPPED → DELIVERED, or a pick-up order collected. */
 		deliver: (orderNo: string) => post(orderNo, '/deliver'),
 		cancel: (orderNo: string, input: AdminCancelOrderInput) => post(orderNo, '/cancel', input),
-		refundDone: (orderNo: string, note?: string) => post(orderNo, '/refund-done', { note })
+		refundDone: (orderNo: string, input: RefundDoneInput) => post(orderNo, '/refund-done', input)
 	};
 }
 
