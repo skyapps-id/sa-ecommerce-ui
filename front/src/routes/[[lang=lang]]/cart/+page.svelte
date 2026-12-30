@@ -1,6 +1,7 @@
 <script lang="ts">
+	import DiscountLabel from '#lib/components/promo/DiscountLabel.svelte';
 	import { enhance } from '$app/forms';
-	import { codeMessage, isPositiveMoney, type CartItem } from '@sa-ecommerce/api';
+	import { codeMessage, isPositiveMoney, promotionLine, type CartItem } from '@sa-ecommerce/api';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import ShoppingBag from '@lucide/svelte/icons/shopping-bag';
@@ -315,7 +316,7 @@
 		</div>
 		{#each promos?.applied ?? [] as p (p.promotion_id)}
 			<div class="flex justify-between gap-4 text-primary">
-				<dt class="min-w-0 wrap-break-word">{p.name}</dt>
+				<dt class="min-w-0"><DiscountLabel {...promotionLine(p, currentLocale())} /></dt>
 				<dd class="whitespace-nowrap tabular-nums">-{formatRupiah(p.discount)}</dd>
 			</div>
 		{/each}

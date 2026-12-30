@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DiscountLabel from '#lib/components/promo/DiscountLabel.svelte';
 	import { discountRows, fullShipping } from '#lib/promotions.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { invalidate } from '$app/navigation';
@@ -484,8 +485,8 @@
 						m.shippingFee,
 						fullShipping(order) === '0' ? t().checkout.free : formatRupiah(fullShipping(order))
 					)}
-					{#each discountRows(order, m.discount) as d, i (i)}
-						{@render cost(d.label, `-${formatRupiah(d.amount)}`)}
+					{#each discountRows(order, m.discount, currentLocale()) as d, i (i)}
+						{@render cost(d.label, `-${formatRupiah(d.amount)}`, d.detail)}
 					{/each}
 				</dl>
 				<dl class="mt-4 flex items-baseline justify-between gap-4 border-t pt-4">
@@ -580,9 +581,9 @@
 	{/if}
 {/snippet}
 
-{#snippet cost(label: string, value: string)}
+{#snippet cost(label: string, value: string, detail = '')}
 	<div class="flex items-baseline justify-between gap-4">
-		<dt class="text-muted-foreground">{label}</dt>
+		<dt class="min-w-0 text-muted-foreground"><DiscountLabel {label} {detail} /></dt>
 		<dd class="text-right font-medium tabular-nums">{value}</dd>
 	</div>
 {/snippet}

@@ -1,7 +1,9 @@
 import {
 	addMoney,
 	isPositiveMoney,
+	promotionLine,
 	type AppliedPromotion,
+	type Locale,
 	type Order,
 	type PromotionHint,
 	type VoucherChoice
@@ -24,25 +26,22 @@ export function codesOf(value: unknown): string[] {
 export const savingOf = (p: Pick<AppliedPromotion, 'discount' | 'shipping_discount'>) =>
 	addMoney(p.discount, p.shipping_discount);
 
-/** "Diskon Akhir Tahun (HEMAT50)" */
-export const promotionLabel = (p: Pick<AppliedPromotion, 'name' | 'code'>) =>
-	p.code ? `${p.name} (${p.code})` : p.name;
-
 /** The delivery fee before promotions; an order keeps it after them. */
 export const fullShipping = (o: Pick<Order, 'shipping_cost' | 'promotions'>) =>
 	o.promotions.reduce((sum, p) => addMoney(sum, p.shipping_discount), o.shipping_cost);
 
-/** The discounts of an order by name; older orders have only a total. */
+/** The discounts of an order, one line each; older orders have only a total. */
 export function discountRows(
 	o: Pick<Order, 'discount' | 'promotions'>,
-	fallback: string
-): { label: string; amount: string }[] {
+	fallback: string,
+	locale: Locale
+): { label: string; detail: string; amount: string }[] {
 	if (o.promotions.length) {
 		return o.promotions
-			.map((p) => ({ label: promotionLabel(p), amount: savingOf(p) }))
+			.map((p) => ({ ...promotionLine(p, locale), amount: savingOf(p) }))
 			.filter((r) => isPositiveMoney(r.amount));
 	}
-	return isPositiveMoney(o.discount) ? [{ label: fallback, amount: o.discount }] : [];
+	return isPositiveMoney(o.discount) ? [{ label: fallback, detail: '', amount: o.discount }] : [];
 }
 
 /** How far the cart is towards a promotion's minimum, 0 to 100. */

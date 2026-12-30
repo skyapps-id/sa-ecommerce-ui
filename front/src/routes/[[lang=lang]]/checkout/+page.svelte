@@ -1,8 +1,10 @@
 <script lang="ts">
+	import DiscountLabel from '#lib/components/promo/DiscountLabel.svelte';
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import {
 		isPositiveMoney,
+		promotionLine,
 		type CheckoutDestination,
 		type CheckoutQuote,
 		type PickupInfo,
@@ -30,7 +32,7 @@
 	import { addressLines, needsPin } from '#lib/address.js';
 	import { fieldText, loginHref } from '#lib/forms.js';
 	import { formatRupiah } from '#lib/format.js';
-	import { codesOf, promotionLabel, savingOf } from '#lib/promotions.js';
+	import { codesOf, savingOf } from '#lib/promotions.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
 	import { page } from '$app/state';
 	import { cn } from '#lib/utils.js';
@@ -564,7 +566,7 @@
 				{#each pricing?.applied ?? [] as p (p.promotion_id + p.code)}
 					{#if isPositiveMoney(savingOf(p))}
 						<div class="flex justify-between gap-4 text-primary">
-							<dt class="min-w-0 wrap-break-word">{promotionLabel(p)}</dt>
+							<dt class="min-w-0"><DiscountLabel {...promotionLine(p, currentLocale())} /></dt>
 							<dd class="whitespace-nowrap tabular-nums">-{formatRupiah(savingOf(p))}</dd>
 						</div>
 					{/if}

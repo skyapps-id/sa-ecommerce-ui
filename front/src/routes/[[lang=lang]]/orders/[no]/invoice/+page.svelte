@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DiscountLabel from '#lib/components/promo/DiscountLabel.svelte';
 	import { discountRows, fullShipping } from '#lib/promotions.js';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Printer from '@lucide/svelte/icons/printer';
@@ -151,8 +152,8 @@
 					m.shippingFee,
 					fullShipping(order) === '0' ? t().checkout.free : formatRupiah(fullShipping(order))
 				)}
-				{#each discountRows(order, m.discount) as d, i (i)}
-					{@render sum(d.label, `-${formatRupiah(d.amount)}`)}
+				{#each discountRows(order, m.discount, currentLocale()) as d, i (i)}
+					{@render sum(d.label, `-${formatRupiah(d.amount)}`, d.detail)}
 				{/each}
 				<div class="flex items-baseline justify-between gap-4 border-t pt-3">
 					<dt class="font-semibold">{m.grandTotal}</dt>
@@ -172,9 +173,9 @@
 	</div>
 {/snippet}
 
-{#snippet sum(label: string, value: string)}
+{#snippet sum(label: string, value: string, detail = '')}
 	<div class="flex justify-between gap-4">
-		<dt class="text-muted-foreground">{label}</dt>
-		<dd class="tabular-nums">{value}</dd>
+		<dt class="min-w-0 text-muted-foreground"><DiscountLabel {label} {detail} /></dt>
+		<dd class="whitespace-nowrap tabular-nums">{value}</dd>
 	</div>
 {/snippet}

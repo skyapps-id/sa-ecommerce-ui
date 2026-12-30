@@ -2,6 +2,7 @@
 	import {
 		formatRupiah,
 		isPositiveMoney,
+		promotionLine,
 		voucherReason,
 		type PromotionPricing,
 		type VoucherChoice
@@ -114,10 +115,7 @@
 				>
 					<div class="min-w-0 flex-1">
 						<p class="font-medium wrap-break-word">
-							{c.name}
-							{#if c.name !== c.code}
-								<span class="font-mono text-xs text-muted-foreground">{c.code}</span>
-							{/if}
+							{promotionLine({ ...c, shipping_discount: '0' }).detail}
 						</p>
 						{#if c.reason}
 							<p class="text-xs text-muted-foreground">{c.reason}</p>

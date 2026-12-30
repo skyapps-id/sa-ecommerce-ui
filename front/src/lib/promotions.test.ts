@@ -41,17 +41,17 @@ describe('order discounts', () => {
 
 	it('shows the full delivery fee and each promotion', () => {
 		expect(fullShipping({ shipping_cost: '1000', promotions })).toBe('10000');
-		expect(discountRows({ discount: '10000', promotions }, 'Diskon')).toEqual([
-			{ label: 'Akhir Tahun', amount: '10000' },
-			{ label: 'Ongkir (S)', amount: '9000' }
+		expect(discountRows({ discount: '10000', promotions }, 'Diskon', 'id')).toEqual([
+			{ label: 'Diskon promo', detail: 'Akhir Tahun', amount: '10000' },
+			{ label: 'Voucher ongkir', detail: 'Ongkir · S', amount: '9000' }
 		]);
 	});
 
 	it('falls back to the total', () => {
-		expect(discountRows({ discount: '500', promotions: [] }, 'Diskon')).toEqual([
-			{ label: 'Diskon', amount: '500' }
+		expect(discountRows({ discount: '500', promotions: [] }, 'Diskon', 'id')).toEqual([
+			{ label: 'Diskon', detail: '', amount: '500' }
 		]);
-		expect(discountRows({ discount: '0', promotions: [] }, 'Diskon')).toEqual([]);
+		expect(discountRows({ discount: '0', promotions: [] }, 'Diskon', 'id')).toEqual([]);
 	});
 
 	it('measures the way to a minimum spend', () => {

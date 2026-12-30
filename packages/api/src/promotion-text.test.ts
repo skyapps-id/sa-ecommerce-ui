@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	promotionLine,
 	promotionReward,
 	promotionTerms,
 	voucherReason,
@@ -22,6 +23,23 @@ const base: PromotionTerms = {
 const plain = (s: string) => s.replace(/\u00a0/g, ' ');
 
 describe('promotion texts', () => {
+	it('says what kind of discount a line is', () => {
+		const goods = { name: 'HP MURAH', code: 'HP-MURAH', shipping_discount: '0' };
+		expect(promotionLine(goods)).toEqual({ label: 'Diskon voucher', detail: 'HP-MURAH' });
+		expect(promotionLine({ ...goods, name: 'Gajian' }, 'en')).toEqual({
+			label: 'Voucher discount',
+			detail: 'Gajian · HP-MURAH'
+		});
+		expect(promotionLine({ ...goods, code: '' })).toEqual({
+			label: 'Diskon promo',
+			detail: 'HP MURAH'
+		});
+		expect(promotionLine({ ...goods, shipping_discount: '9000' }).label).toBe('Voucher ongkir');
+		expect(promotionLine({ ...goods, code: '', shipping_discount: '9000' }).label).toBe(
+			'Promo ongkir'
+		);
+	});
+
 	it('names the reward', () => {
 		expect(promotionReward(base)).toBe('Diskon 12,5%');
 		expect(promotionReward(base, 'en')).toBe('12.5% off');

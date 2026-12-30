@@ -1,6 +1,6 @@
 import { DEFAULT_LOCALE, type Locale } from './locale';
 import { formatRupiah, isPositiveMoney } from './money';
-import type { PromotionReason, PublicPromotion } from './types';
+import type { AppliedPromotion, PromotionReason, PublicPromotion } from './types';
 
 /** What the texts need; a promotion as the admin and as a shopper sees it both fit. */
 export type PromotionTerms = Pick<
@@ -31,6 +31,8 @@ interface Texts {
 	scope: Record<PublicPromotion['scope'], string>;
 	audience: Record<PublicPromotion['audience'], string>;
 	perCustomer: (n: number) => string;
+	/** What a discount line is, by how it came and what it is taken off. */
+	line: { voucher: string; shippingVoucher: string; promo: string; shippingPromo: string };
 	reason: Record<PromotionReason, string>;
 	missingSpend: (rp: string) => string;
 	missingQuantity: (n: number) => string;
@@ -54,6 +56,12 @@ const TEXTS: Record<Locale, Texts> = {
 			customers: 'Khusus pelanggan terpilih'
 		},
 		perCustomer: (n) => `Maks. ${n}x per pelanggan`,
+		line: {
+			voucher: 'Diskon voucher',
+			shippingVoucher: 'Voucher ongkir',
+			promo: 'Diskon promo',
+			shippingPromo: 'Promo ongkir'
+		},
 		reason: {
 			not_found: 'Kode voucher tidak ditemukan.',
 			not_started: 'Voucher ini belum mulai berlaku.',
@@ -91,6 +99,12 @@ const TEXTS: Record<Locale, Texts> = {
 			customers: 'Selected customers only'
 		},
 		perCustomer: (n) => (n === 1 ? 'Once per customer' : `Up to ${n} times per customer`),
+		line: {
+			voucher: 'Voucher discount',
+			shippingVoucher: 'Shipping voucher',
+			promo: 'Promo discount',
+			shippingPromo: 'Shipping promo'
+		},
 		reason: {
 			not_found: 'Voucher code not found.',
 			not_started: 'This voucher has not started yet.',
@@ -141,6 +155,25 @@ export function promotionTerms(p: PromotionTerms, locale: Locale = DEFAULT_LOCAL
 		x.audience[p.audience],
 		p.per_customer_limit ? x.perCustomer(p.per_customer_limit) : ''
 	].filter(Boolean);
+}
+
+const squash = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+/**
+ * A discount line in a price breakdown: what kind of discount it is, then which
+ * one. A name that only repeats the code is left out.
+ */
+export function promotionLine(
+	p: Pick<AppliedPromotion, 'name' | 'code' | 'shipping_discount'>,
+	locale: Locale = DEFAULT_LOCALE
+): { label: string; detail: string } {
+	const x = TEXTS[locale].line;
+	const shipping = isPositiveMoney(p.shipping_discount);
+	if (!p.code) return { label: shipping ? x.shippingPromo : x.promo, detail: p.name };
+	return {
+		label: shipping ? x.shippingVoucher : x.voucher,
+		detail: squash(p.name) === squash(p.code) ? p.code : `${p.name} · ${p.code}`
+	};
 }
 
 /** Why a voucher does not apply, with what is missing when the server says so. */

@@ -14,7 +14,7 @@
 	import ReceiptIcon from '@lucide/svelte/icons/receipt';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import TruckIcon from '@lucide/svelte/icons/truck';
-	import { addMoney, type AdminOrder } from '@sa-ecommerce/api';
+	import { addMoney, promotionLine, type AdminOrder } from '@sa-ecommerce/api';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -351,8 +351,13 @@
 						{#each order.promotions as p (p.promotion_id + p.code)}
 							<div class="flex justify-between gap-4">
 								<dt class="min-w-0 text-muted-foreground">
-									<a href="/promotions/{p.promotion_id}" class="hover:underline">{p.name}</a>
-									{#if p.code}<span class="font-mono text-xs">({p.code})</span>{/if}
+									{promotionLine(p, locale.current).label}
+									<a
+										href="/promotions/{p.promotion_id}"
+										class="block text-xs wrap-break-word hover:underline"
+									>
+										{promotionLine(p, locale.current).detail}
+									</a>
 								</dt>
 								<dd class="whitespace-nowrap tabular-nums">
 									-{formatRupiah(addMoney(p.discount, p.shipping_discount))}
