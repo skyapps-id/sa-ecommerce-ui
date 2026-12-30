@@ -3994,6 +3994,84 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/delivery-trips/{id}/stops/{stop_id}/pin': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Mark a stop on the map
+		 * @description For an address without a pin, or with a wrong one. Changes this order only, not the shopper's address book.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+					/** @description Stop id */
+					stop_id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Where it is */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['PinRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_INVALID_STATE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/delivery-trips/{id}/stops/{stop_id}/qris': {
 		parameters: {
 			query?: never;
@@ -18417,6 +18495,10 @@ export interface components {
 			instructions?: string;
 			name?: string;
 		};
+		PinRequest: {
+			latitude: number;
+			longitude: number;
+		};
 		PlaceOrderRequest: {
 			address?: components['schemas']['CheckoutAddressRequest'];
 			address_id?: string;
@@ -19710,6 +19792,8 @@ export interface components {
 			/** @description Metres and seconds. */
 			distance?: number;
 			duration?: number;
+			/** @description FromStore: it starts at the store, as the driver has not left or is outside the map's roads. */
+			from_store?: boolean;
 			legs?: components['schemas']['RouteLegResponse'][];
 			/** @description Line is [longitude, latitude] of every bend, for GeoJSON; empty when there is no way to show. */
 			line?: number[][];

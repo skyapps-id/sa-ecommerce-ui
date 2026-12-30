@@ -121,7 +121,9 @@
 		const p = trip.status === 'on_road' ? trip.position : null;
 		if (p) {
 			const at: [number, number] = [p.longitude, p.latitude];
-			bounds.extend(at);
+			// A driver in another city would zoom the stops away.
+			const b = bounds.isEmpty() ? null : bounds.getCenter();
+			if (!b || (Math.abs(b.lat - at[1]) < 0.5 && Math.abs(b.lng - at[0]) < 0.5)) bounds.extend(at);
 			if (!driver) {
 				const dot = document.createElement('span');
 				dot.className = 'driver-dot';
@@ -155,6 +157,9 @@
 			</span>
 			<span class="text-xs text-muted-foreground">{md.wayHelp}</span>
 		</p>
+	{/if}
+	{#if route?.line.length && route.from_store && trip.status === 'on_road'}
+		<p class="mt-2 text-xs text-warning-text">{md.fromStore}</p>
 	{/if}
 	{#if open && noPin}
 		<p class="mt-2 text-xs text-warning-text">{md.noPinN(noPin)}</p>

@@ -2,6 +2,7 @@
 	import { createMutation } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import CheckIcon from '@lucide/svelte/icons/check';
+	import MapPinPlusIcon from '@lucide/svelte/icons/map-pin-plus';
 	import MapPinnedIcon from '@lucide/svelte/icons/map-pinned';
 	import MessageCircleIcon from '@lucide/svelte/icons/message-circle';
 	import NavigationIcon from '@lucide/svelte/icons/navigation';
@@ -26,6 +27,7 @@
 	import { cn } from '#lib/utils.js';
 	import ArriveDialog from './ArriveDialog.svelte';
 	import FailDialog from './FailDialog.svelte';
+	import PinDialog from './PinDialog.svelte';
 
 	interface Props {
 		trip: Trip;
@@ -67,6 +69,15 @@
 
 	let arriveOpen = $state(false);
 	let failOpen = $state(false);
+	let pinOpen = $state(false);
+	/** Without a pin this stop is not on the route. */
+	const noPin = $derived(
+		act &&
+			!!a &&
+			a.latitude == null &&
+			(trip.status === 'assigned' || onRoad) &&
+			(heading || stop.status === 'pending')
+	);
 
 	const head = createMutation(() => ({
 		mutationFn: () => api.admin.delivery.head(trip.id, stop.id),
@@ -128,6 +139,17 @@
 			{/if}
 		</div>
 	</div>
+
+	{#if noPin}
+		<div
+			class="mt-3 flex items-center justify-between gap-3 rounded-lg border border-dashed py-2 pr-2 pl-3"
+		>
+			<p class="text-sm text-muted-foreground">{md.pin.missing}</p>
+			<Button variant="outline" class="h-11 shrink-0" onclick={() => (pinOpen = true)}>
+				<MapPinPlusIcon aria-hidden="true" />{md.pin.add}
+			</Button>
+		</div>
+	{/if}
 
 	{#if heading || (!act && !brief)}
 		<ul class="mt-3 space-y-1 border-t pt-3 text-sm">
@@ -240,5 +262,6 @@
 
 {#if act}
 	<ArriveDialog bind:open={arriveOpen} tripId={trip.id} {stop} {onDone} {onStale} />
+	<PinDialog bind:open={pinOpen} {trip} {stop} {onDone} />
 	<FailDialog bind:open={failOpen} tripId={trip.id} {stop} {onDone} {onStale} />
 {/if}

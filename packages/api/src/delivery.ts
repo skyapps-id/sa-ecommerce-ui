@@ -63,6 +63,9 @@ export function adminDeliveryApi(request: Request) {
 		/** Its orders become SHIPPED. */
 		start: (id: string) => post(trip(id, '/start')),
 		finish: (id: string) => post(trip(id, '/finish')),
+		/** Marks where the stop is, on this order only. */
+		pin: (id: string, stopId: string, input: { latitude: number; longitude: number }) =>
+			request<Trip>(stop(id, stopId, 'pin'), { method: 'PUT', body: input }),
 		/** The driver goes to this stop now; also tries a failed one again. */
 		head: (id: string, stopId: string) => post(stop(id, stopId, 'heading')),
 		arrive: (id: string, stopId: string, input: ArriveInput) =>

@@ -224,6 +224,7 @@ export const usersEn: typeof usersId = {
 		verbs: {
 			start: 'Started',
 			finish: 'Finished',
+			pin: 'Marked a stop on the map of',
 			head: 'Headed to a stop on',
 			arrive: 'Delivered an order on',
 			fail: 'Could not deliver on',

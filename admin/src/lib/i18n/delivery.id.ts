@@ -95,6 +95,7 @@ export const deliveryId = {
 		way: (distance: string, minutes: number) => `${distance} · ± ${minutes} menit`,
 		wayHelp: 'Lewat jalan, belum termasuk macet dan waktu serah terima.',
 		noPinN: (n: number) => `${n} alamat belum punya titik peta, jadi tidak ada di rute ini.`,
+		fromStore: 'Posisi kurir belum ada atau di luar area peta jalan. Rute digambar dari toko.',
 		mapNoPin: 'Belum ada titik peta di alamat pesanan ini.',
 		positionAt: (time: string) => `Posisi kurir ${time}`,
 		noPosition: 'Kurir belum membagikan lokasi.',
@@ -103,6 +104,15 @@ export const deliveryId = {
 		held: 'Belum disetor',
 		noCash: 'Tidak ada uang tunai di perjalanan ini.',
 		settled: 'Sudah disetor semua'
+	},
+	pin: {
+		missing: 'Belum ada titik peta',
+		add: 'Tandai di peta',
+		title: 'Tandai Lokasi Tujuan',
+		label: 'Titik tujuan',
+		hint: 'Geser penanda atau ketuk peta di lokasi rumahnya.',
+		save: 'Simpan titik',
+		saved: 'Titik disimpan. Rutenya diperbarui.'
 	},
 	deposit: {
 		action: 'Terima setoran',
@@ -174,6 +184,7 @@ export const deliveryId = {
 			heldHelp: 'Setorkan ke toko',
 			heldNone: 'Tidak ada yang perlu disetor',
 			week: '7 Hari Terakhir',
+			weekNone: 'Grafiknya muncul setelah antaran pertama.',
 			weekTotal: (n: number) => `${n} pesanan sampai`,
 			rate: 'berhasil',
 			today: 'Hari ini',

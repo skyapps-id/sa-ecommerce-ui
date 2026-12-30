@@ -223,6 +223,7 @@ export const usersId = {
 		verbs: {
 			start: 'Memulai',
 			finish: 'Menyelesaikan',
+			pin: 'Menandai lokasi tujuan di',
 			head: 'Menuju tujuan di',
 			arrive: 'Mengantar pesanan di',
 			fail: 'Gagal mengantar di',

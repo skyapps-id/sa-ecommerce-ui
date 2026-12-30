@@ -100,6 +100,8 @@ export const deliveryEn: typeof deliveryId = {
 			n === 1
 				? '1 address has no map pin, so it is not on this route.'
 				: `${n} addresses have no map pin, so they are not on this route.`,
+		fromStore:
+			'The driver has no position yet, or is outside the road map. The route starts at the store.',
 		mapNoPin: 'The addresses of these orders have no map pin yet.',
 		positionAt: (time: string) => `Driver's position ${time}`,
 		noPosition: 'The driver has not shared a location yet.',
@@ -108,6 +110,15 @@ export const deliveryEn: typeof deliveryId = {
 		held: 'Not deposited yet',
 		noCash: 'No cash on this trip.',
 		settled: 'Everything was deposited'
+	},
+	pin: {
+		missing: 'No map pin yet',
+		add: 'Mark on the map',
+		title: 'Mark the Destination',
+		label: 'Destination',
+		hint: 'Drag the marker, or tap the map where the house is.',
+		save: 'Save pin',
+		saved: 'Pin saved. The route is updated.'
 	},
 	deposit: {
 		action: 'Take deposit',
@@ -179,6 +190,7 @@ export const deliveryEn: typeof deliveryId = {
 			heldHelp: 'Hand it to the store',
 			heldNone: 'Nothing to hand over',
 			week: 'Last 7 Days',
+			weekNone: 'The chart appears after your first delivery.',
 			weekTotal: (n: number) => `${n} ${n === 1 ? 'order' : 'orders'} delivered`,
 			rate: 'successful',
 			today: 'Today',

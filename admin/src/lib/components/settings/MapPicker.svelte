@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import MapPinIcon from '@lucide/svelte/icons/map-pin';
 	import LocateFixedIcon from '@lucide/svelte/icons/locate-fixed';
 	import { PUBLIC_MAP_STYLE_URL } from '$app/env/public';
@@ -16,6 +16,11 @@
 		/** Where to look first: the chosen city's centre, as [lat, lng]. */
 		center?: [number, number] | null;
 		required?: boolean;
+		/** Shows the map at once. */
+		startOpen?: boolean;
+		/** Instead of the texts about the store's own place. */
+		label?: string;
+		hint?: string;
 		/** Already translated error text. */
 		error?: string;
 	}
@@ -26,6 +31,9 @@
 		longitude = $bindable(),
 		center = null,
 		required = false,
+		startOpen = false,
+		label,
+		hint,
 		error
 	}: Props = $props();
 
@@ -146,13 +154,16 @@
 		}
 	});
 
+	onMount(() => {
+		if (startOpen) void openMap();
+	});
 	onDestroy(() => map?.remove());
 </script>
 
 <div class="space-y-2">
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<span id="{id}-label" class="text-sm font-medium">
-			{m.pin}
+			{label ?? m.pin}
 			{#if required}<span class="text-destructive" aria-hidden="true">*</span>{/if}
 		</span>
 		{#if pinned}
@@ -190,7 +201,7 @@
 			</span>
 		</button>
 	{:else}
-		<p class="text-sm text-muted-foreground">{m.pinDragHint}</p>
+		<p class="text-sm text-muted-foreground">{hint ?? m.pinDragHint}</p>
 		<div class="relative">
 			<div
 				id="{id}-map"
@@ -200,7 +211,7 @@
 					shownError && 'border-destructive'
 				)}
 				role="application"
-				aria-label={m.pinMap}
+				aria-label={label ?? m.pinMap}
 			></div>
 			{#if loading}
 				<p

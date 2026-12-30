@@ -8,7 +8,13 @@ export const tripRouteQuery = (trip: () => Trip | undefined) =>
 		const x = trip();
 		const open = x?.status === 'assigned' || x?.status === 'on_road';
 		return {
-			queryKey: ['trips', 'route', x?.id, x?.status, x?.stops.map((s) => s.status).join()],
+			queryKey: [
+				'trips',
+				'route',
+				x?.id,
+				x?.status,
+				x?.stops.map((s) => s.status + (s.order.address?.latitude ?? '')).join()
+			],
 			queryFn: () => api.admin.delivery.route(x!.id),
 			enabled: open,
 			placeholderData: open ? keepPreviousData : undefined,
