@@ -133,7 +133,7 @@
 		<header
 			class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card/90 px-4 backdrop-blur"
 		>
-			<span class="min-w-0 truncate font-semibold">{adminName()}</span>
+			<a href="/driver" class="min-w-0 truncate font-semibold">{brand.name || adminName()}</a>
 			<div class="ml-auto flex items-center gap-1">
 				{#if !drivesOnly}
 					<Button href="/" variant="ghost" size="sm">{t().delivery.drive.dashboard}</Button>

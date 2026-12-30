@@ -790,6 +790,15 @@ export type Trip = Omit<
 	Strict<Schemas['TripResponse'], 'started_at' | 'finished_at'>,
 	'status' | 'driver' | 'stops' | 'position'
 > & { status: TripStatus; driver: Driver; stops: TripStop[]; position: DriverPosition | null };
+/** line is [longitude, latitude] of every bend; empty without a way to show. */
+export type TripRoute = Omit<Strict<Schemas['RouteResponse']>, 'line' | 'legs'> & {
+	line: [number, number][];
+	legs: Strict<Schemas['RouteLegResponse']>[];
+};
+export type DriverDay = Strict<Schemas['DriverDayResponse']>;
+export type DriverSummary = Omit<Strict<Schemas['DriverSummaryResponse']>, 'days'> & {
+	days: DriverDay[];
+};
 export interface TripListQuery {
 	status?: TripStatus[];
 	driver_id?: string;

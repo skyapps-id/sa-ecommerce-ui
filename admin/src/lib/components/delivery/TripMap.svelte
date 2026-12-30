@@ -2,9 +2,17 @@
 	import { PUBLIC_MAP_STYLE_URL } from '$app/env/public';
 	import type { Trip } from '@sa-ecommerce/api';
 	import type * as MapLibre from 'maplibre-gl';
-	import { t } from '#lib/i18n/locale.svelte.js';
+	import { distanceText, minutesOf, stopsLeft } from '#lib/delivery.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
+	import { cn } from '#lib/utils.js';
 
-	let { trip }: { trip: Trip } = $props();
+	let { trip, class: className = 'h-72' }: { trip: Trip; class?: string } = $props();
+	const routeQ = tripRouteQuery(() => trip);
+	const open = $derived(trip.status === 'assigned' || trip.status === 'on_road');
+	const route = $derived(open ? routeQ.data : undefined);
+	const left = $derived(stopsLeft(trip.stops));
+	const noPin = $derived(left.filter((s) => s.order.address?.latitude == null).length);
 	const pin = $derived(t().shipping);
 	const md = $derived(t().delivery.detail);
 
@@ -12,6 +20,8 @@
 	let map = $state.raw<MapLibre.Map | null>(null);
 	let lib: typeof MapLibre | null = null;
 	let failed = $state(false);
+	/** The style is there, so a line can be drawn on it. */
+	let styled = $state(false);
 	let markers: MapLibre.Marker[] = [];
 	let driver: MapLibre.Marker | null = null;
 	let fitted = false;
@@ -46,6 +56,7 @@
 				});
 				made.touchZoomRotate.disableRotation();
 				made.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
+				made.once('load', () => (styled = !closed));
 				map = made;
 			} catch {
 				failed = true;
@@ -56,10 +67,42 @@
 			closed = true;
 			made?.remove();
 			map = null;
+			styled = false;
 			markers = [];
 			driver = null;
 			fitted = false;
 		};
+	});
+
+	// The way along the roads, under the markers.
+	$effect(() => {
+		if (!map || !styled) return;
+		const line = {
+			type: 'Feature' as const,
+			properties: {},
+			geometry: { type: 'LineString' as const, coordinates: route?.line ?? [] }
+		};
+		const source = map.getSource<MapLibre.GeoJSONSource>('way');
+		if (source) {
+			source.setData(line);
+			return;
+		}
+		map.addSource('way', { type: 'geojson', data: line });
+		const layout = { 'line-cap': 'round', 'line-join': 'round' } as const;
+		map.addLayer({
+			id: 'way-edge',
+			type: 'line',
+			source: 'way',
+			layout,
+			paint: { 'line-color': '#ffffff', 'line-width': 9 }
+		});
+		map.addLayer({
+			id: 'way',
+			type: 'line',
+			source: 'way',
+			layout,
+			paint: { 'line-color': '#2563eb', 'line-width': 5 }
+		});
 	});
 
 	// Numbered stops, and the driver as a dot; both follow the trip as it changes.
@@ -101,8 +144,19 @@
 {:else}
 	<div
 		bind:this={el}
-		class="relative isolate z-0 h-72 w-full overflow-hidden rounded-lg border bg-muted"
+		class={cn('relative isolate z-0 w-full overflow-hidden rounded-lg border bg-muted', className)}
 		role="application"
 		aria-label={md.map}
 	></div>
+	{#if route?.line.length}
+		<p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+			<span class="font-semibold tabular-nums">
+				{md.way(distanceText(route.distance, locale.current), minutesOf(route.duration))}
+			</span>
+			<span class="text-xs text-muted-foreground">{md.wayHelp}</span>
+		</p>
+	{/if}
+	{#if open && noPin}
+		<p class="mt-2 text-xs text-warning-text">{md.noPinN(noPin)}</p>
+	{/if}
 {/if}

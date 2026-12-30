@@ -1,17 +1,24 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
+	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+	import MapPinIcon from '@lucide/svelte/icons/map-pin';
 	import PackageIcon from '@lucide/svelte/icons/package';
+	import PackageCheckIcon from '@lucide/svelte/icons/package-check';
+	import ReceiptIcon from '@lucide/svelte/icons/receipt';
+	import WalletIcon from '@lucide/svelte/icons/wallet';
 	import type { Trip } from '@sa-ecommerce/api';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import WeekChart from '#lib/components/delivery/WeekChart.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { adminName } from '#lib/brand.svelte.js';
-	import { tripVariant } from '#lib/delivery.js';
+	import { distanceText, minutesOf, stopsLeft, tripVariant } from '#lib/delivery.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { session } from '#lib/session.svelte.js';
+	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
 
 	const m = $derived(t());
 	const md = $derived(m.delivery);
@@ -33,6 +40,60 @@
 			(a, b) => Number(b.status === 'on_road') - Number(a.status === 'on_road')
 		)
 	);
+	const current = $derived(open[0]);
+	const currentQ = createQuery(() => ({
+		queryKey: ['trips', 'detail', current?.id],
+		queryFn: () => api.admin.delivery.get(current.id),
+		enabled: !!current,
+		refetchInterval: 20_000
+	}));
+	const next = $derived(stopsLeft(currentQ.data?.stops ?? [])[0]);
+	const routeQ = tripRouteQuery(() => currentQ.data);
+	const leg = $derived(routeQ.data?.legs.find((l) => l.stop_id === next?.id));
+
+	const sumQ = createQuery(() => ({
+		queryKey: ['trips', 'mine', 'summary'],
+		queryFn: () => api.admin.delivery.mySummary(),
+		refetchInterval: 20_000,
+		refetchOnWindowFocus: true
+	}));
+	const sum = $derived(sumQ.data);
+	const tiles = $derived.by(() => {
+		if (!sum) return [];
+		const today = sum.days.at(-1);
+		const holds = Number(sum.cash_held) > 0;
+		const ms = mv.stats;
+		return [
+			{
+				Icon: PackageCheckIcon,
+				label: ms.arrivedToday,
+				value: String(today?.delivered ?? 0),
+				help: today?.failed ? md.failedN(today.failed) : ms.noneFailed,
+				warn: !!today?.failed
+			},
+			{
+				Icon: MapPinIcon,
+				label: ms.remaining,
+				value: String(sum.remaining),
+				help: ms.remainingHelp,
+				warn: false
+			},
+			{
+				Icon: ReceiptIcon,
+				label: ms.toCollect,
+				value: formatRupiah(sum.to_collect),
+				help: ms.toCollectHelp,
+				warn: false
+			},
+			{
+				Icon: WalletIcon,
+				label: ms.held,
+				value: formatRupiah(sum.cash_held),
+				help: holds ? ms.heldHelp : ms.heldNone,
+				warn: holds
+			}
+		];
+	});
 	const done = $derived(doneQ.data?.list ?? []);
 </script>
 
@@ -72,32 +133,158 @@
 {/snippet}
 
 <div>
+	<p class="text-sm text-muted-foreground">
+		{new Intl.DateTimeFormat(locale.current === 'en' ? 'en-GB' : 'id-ID', {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long',
+			timeZone: 'Asia/Jakarta'
+		}).format(new Date())}
+	</p>
 	<h1 class="text-2xl font-bold tracking-tight">{mv.hello(session.admin?.name ?? '')}</h1>
-	{#if openQ.data}<p class="mt-0.5 text-muted-foreground">{mv.today(open.length)}</p>{/if}
 </div>
 
 {#if openQ.isPending}
-	<Skeleton class="h-28 w-full rounded-xl" />
+	<Skeleton class="h-56 w-full rounded-2xl" />
 {:else if openQ.isError}
 	<div class="rounded-xl border bg-card py-8 text-center">
 		<p class="text-destructive">{errorMessage(openQ.error)}</p>
 		<Button variant="outline" class="mt-3" onclick={() => openQ.refetch()}>{m.common.retry}</Button>
 	</div>
-{:else if open.length === 0}
-	<div class="rounded-xl border border-dashed px-4 py-12 text-center">
-		<PackageIcon class="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
-		<p class="mt-3 font-medium">{mv.empty}</p>
-		<p class="mt-1 text-sm text-muted-foreground">{mv.emptyHelp}</p>
-	</div>
+{:else if current}
+	<section
+		class="space-y-4 rounded-2xl bg-primary p-5 text-primary-foreground shadow-sm"
+		aria-labelledby="now-title"
+	>
+		<div>
+			<div class="flex items-center justify-between gap-3 text-sm">
+				<span class="font-medium">{current.status === 'on_road' ? mv.now : mv.newTrip}</span>
+				<span class="tabular-nums">
+					{current.status === 'on_road'
+						? md.delivered(current.delivered_count, current.stop_count)
+						: mv.stopsN(current.stop_count)}
+				</span>
+			</div>
+			{#if current.status === 'on_road'}
+				<div class="mt-2 flex gap-1" aria-hidden="true">
+					{#each { length: current.stop_count }, i (i)}
+						<span
+							class="h-1.5 flex-1 rounded-full bg-primary-foreground {i <
+							current.delivered_count + current.failed_count
+								? ''
+								: 'opacity-30'}"
+						></span>
+					{/each}
+				</div>
+			{/if}
+		</div>
+		{#if next}
+			<div>
+				<p class="text-xs font-medium opacity-80">
+					{current.status === 'on_road' ? mv.nextStop : mv.firstStop}
+				</p>
+				<h2 id="now-title" class="mt-0.5 text-xl font-bold wrap-break-word">
+					{next.order.address?.recipient_name ?? next.order.contact_name}
+				</h2>
+				{#if next.order.address}
+					<p class="mt-1 text-sm leading-relaxed wrap-break-word opacity-90">
+						{next.order.address.address_line}, {next.order.address.district}
+					</p>
+				{/if}
+				{#if leg}
+					<p class="mt-1 text-sm font-medium tabular-nums">
+						{md.detail.way(distanceText(leg.distance, locale.current), minutesOf(leg.duration))}
+					</p>
+				{/if}
+				{#if Number(next.order.cod_due) > 0}
+					<p class="mt-3 flex items-baseline justify-between border-t border-current/25 pt-3">
+						<span class="text-sm">{mv.collect}</span>
+						<span class="text-lg font-bold tabular-nums">{formatRupiah(next.order.cod_due)}</span>
+					</p>
+				{/if}
+			</div>
+		{:else}
+			<h2 id="now-title" class="text-lg font-semibold">
+				{currentQ.data ? mv.allVisited : current.number}
+			</h2>
+		{/if}
+		{#if current.notes}
+			<p class="text-sm wrap-break-word italic opacity-90">{current.notes}</p>
+		{/if}
+		<a
+			href="/driver/{current.id}"
+			class="flex h-12 items-center justify-center gap-2 rounded-lg bg-primary-foreground font-semibold text-primary outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+		>
+			{current.status === 'on_road' ? mv.continue : mv.seeTrip}
+			<ArrowRightIcon class="size-5" aria-hidden="true" />
+		</a>
+	</section>
 {:else}
-	<div class="space-y-3">
-		{#each open as r (r.id)}{@render card(r)}{/each}
+	<div class="flex items-center gap-4 rounded-2xl border border-dashed p-5">
+		<span class="grid size-12 shrink-0 place-items-center rounded-full bg-muted">
+			<PackageIcon class="size-6 text-muted-foreground" aria-hidden="true" />
+		</span>
+		<div>
+			<p class="font-medium">{mv.empty}</p>
+			<p class="mt-0.5 text-sm text-muted-foreground">{mv.emptyHelp}</p>
+		</div>
 	</div>
+{/if}
+
+{#if sumQ.isPending}
+	<Skeleton class="h-52 w-full rounded-xl" />
+{:else if sum}
+	<dl class="grid grid-cols-2 gap-3">
+		{#each tiles as x (x.label)}
+			<div class="rounded-xl border bg-card p-4 shadow-xs">
+				<dt class="flex items-center gap-2 text-sm text-muted-foreground">
+					<x.Icon class="size-4 shrink-0" aria-hidden="true" />{x.label}
+				</dt>
+				<dd class="mt-2 text-2xl leading-tight font-bold tracking-tight tabular-nums">{x.value}</dd>
+				<dd class="mt-0.5 text-xs {x.warn ? 'text-warning-text' : 'text-muted-foreground'}">
+					{x.help}
+				</dd>
+			</div>
+		{/each}
+	</dl>
+	<WeekChart days={sum.days} />
+{/if}
+
+{#if open.length > 1}
+	<section class="space-y-3">
+		<h2 class="font-semibold">{mv.others}</h2>
+		{#each open.slice(1) as r (r.id)}{@render card(r)}{/each}
+	</section>
 {/if}
 
 {#if done.length}
 	<section class="space-y-3">
-		<h2 class="text-sm font-semibold text-muted-foreground">{mv.history}</h2>
-		{#each done as r (r.id)}{@render card(r)}{/each}
+		<h2 class="font-semibold">{mv.history}</h2>
+		<ul class="divide-y rounded-xl border bg-card shadow-xs">
+			{#each done as r (r.id)}
+				<li>
+					<a
+						href="/driver/{r.id}"
+						class="flex items-center gap-3 px-4 py-3 text-sm outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring active:bg-muted/50"
+					>
+						<span class="min-w-0 flex-1">
+							<span class="block font-medium">{formatDateTime(r.created_at, locale.current)}</span>
+							<span class="block text-muted-foreground tabular-nums">
+								{md.delivered(r.delivered_count, r.stop_count)}
+								{#if r.failed_count}
+									· <span class="text-destructive">{md.failedN(r.failed_count)}</span>
+								{/if}
+							</span>
+							{#if Number(r.cash_held) > 0}
+								<span class="block font-medium text-warning-text">
+									{md.detail.held}: {formatRupiah(r.cash_held)}
+								</span>
+							{/if}
+						</span>
+						<ChevronRightIcon class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+					</a>
+				</li>
+			{/each}
+		</ul>
 	</section>
 {/if}

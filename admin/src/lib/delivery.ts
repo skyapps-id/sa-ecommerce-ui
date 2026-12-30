@@ -1,4 +1,12 @@
-import type { OrderAddress, StopStatus, Trip, TripOrder, TripStatus } from '@sa-ecommerce/api';
+import type {
+	DriverDay,
+	OrderAddress,
+	StopStatus,
+	Trip,
+	TripOrder,
+	TripStatus,
+	TripStop
+} from '@sa-ecommerce/api';
 import type { BadgeVariant } from './components/ui/badge/badge.svelte';
 
 export const TRIP_STATUSES: TripStatus[] = ['on_road', 'assigned', 'done', 'cancelled'];
@@ -61,3 +69,26 @@ export const canFinish = (t: Pick<Trip, 'status' | 'stops'>): boolean =>
 	t.status === 'on_road' &&
 	t.stops.length > 0 &&
 	t.stops.every((s) => s.status === 'delivered' || s.status === 'failed');
+
+/** Not visited yet: the one the driver heads to, then the others in their order. */
+export const stopsLeft = (stops: TripStop[]): TripStop[] =>
+	stops
+		.filter((s) => s.status === 'heading' || s.status === 'pending')
+		.sort(
+			(a, b) => Number(b.status === 'heading') - Number(a.status === 'heading') || a.seq - b.seq
+		);
+
+/** Whole percent of the visits that arrived; null without visits. */
+export function arrivedRate(days: DriverDay[]): number | null {
+	const arrived = days.reduce((n, d) => n + d.delivered, 0);
+	const all = days.reduce((n, d) => n + d.delivered + d.failed, 0);
+	return all ? Math.round((arrived / all) * 100) : null;
+}
+
+/** 850 m, 2,4 km. */
+export const distanceText = (metres: number, locale: string): string =>
+	metres < 1000
+		? `${Math.round(metres / 10) * 10} m`
+		: `${new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'id-ID', { maximumFractionDigits: 1 }).format(metres / 1000)} km`;
+
+export const minutesOf = (seconds: number): number => Math.max(1, Math.round(seconds / 60));

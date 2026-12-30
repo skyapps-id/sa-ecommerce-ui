@@ -7,13 +7,20 @@
 	import NavigationIcon from '@lucide/svelte/icons/navigation';
 	import PackageCheckIcon from '@lucide/svelte/icons/package-check';
 	import PhoneIcon from '@lucide/svelte/icons/phone';
+	import RouteIcon from '@lucide/svelte/icons/route';
 	import XIcon from '@lucide/svelte/icons/x';
 	import type { Trip, TripStop } from '@sa-ecommerce/api';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { api, errorMessage } from '#lib/api.js';
-	import { adminName } from '#lib/brand.svelte.js';
-	import { directionsLink, stopVariant, whatsappLink } from '#lib/delivery.js';
+	import { brand } from '#lib/brand.svelte.js';
+	import {
+		directionsLink,
+		distanceText,
+		minutesOf,
+		stopVariant,
+		whatsappLink
+	} from '#lib/delivery.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
@@ -27,10 +34,26 @@
 		link?: boolean;
 		/** Shows what to do at the door: for the driver, or the office for them. */
 		act?: boolean;
+		/** The one to go to now. */
+		next?: boolean;
+		/** From the stop before it, or from the driver. */
+		leg?: { distance: number; duration: number };
+		/** Only what came of it, for stops already visited. */
+		brief?: boolean;
 		onDone: (t: Trip) => void;
 		onStale: () => void;
 	}
-	let { trip, stop, link = false, act = true, onDone, onStale }: Props = $props();
+	let {
+		trip,
+		stop,
+		link = false,
+		act = true,
+		next = false,
+		leg,
+		brief = false,
+		onDone,
+		onStale
+	}: Props = $props();
 	const md = $derived(t().delivery);
 	const mv = $derived(md.drive);
 
@@ -58,7 +81,7 @@
 <article
 	class={cn(
 		'rounded-xl border bg-card p-4 shadow-xs',
-		heading && 'border-primary ring-1 ring-primary'
+		(heading || next) && 'border-primary ring-1 ring-primary'
 	)}
 >
 	<div class="flex items-start gap-3">
@@ -69,7 +92,7 @@
 					? 'bg-success/10 text-success-text'
 					: stop.status === 'failed'
 						? 'bg-destructive/10 text-destructive'
-						: heading
+						: heading || next
 							? 'bg-primary text-primary-foreground'
 							: 'bg-muted text-muted-foreground'
 			)}
@@ -90,17 +113,23 @@
 				{:else}<span class="font-mono">{o.order_no}</span>{/if}
 				· {mv.items(count)}
 			</p>
-			{#if a}
+			{#if a && !brief}
 				<p class="mt-2 text-sm leading-relaxed wrap-break-word">
 					{a.address_line}, {a.village}, {a.district}, {a.city}
 				</p>
 				{#if a.note}<p class="mt-0.5 text-sm text-muted-foreground italic">{a.note}</p>{/if}
 			{/if}
-			{#if o.note}<p class="mt-0.5 text-sm text-muted-foreground italic">{o.note}</p>{/if}
+			{#if o.note && !brief}<p class="mt-0.5 text-sm text-muted-foreground italic">{o.note}</p>{/if}
+			{#if leg}
+				<p class="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-primary tabular-nums">
+					<RouteIcon class="size-4 shrink-0" aria-hidden="true" />
+					{md.detail.way(distanceText(leg.distance, locale.current), minutesOf(leg.duration))}
+				</p>
+			{/if}
 		</div>
 	</div>
 
-	{#if heading || !act}
+	{#if heading || (!act && !brief)}
 		<ul class="mt-3 space-y-1 border-t pt-3 text-sm">
 			{#each o.items as it, i (i)}
 				<li class="flex justify-between gap-3">
@@ -113,20 +142,22 @@
 		</ul>
 	{/if}
 
-	<div
-		class={cn(
-			'mt-3 flex items-baseline justify-between rounded-lg px-3 py-2 text-sm',
-			due ? 'bg-warning/10 text-warning-text' : 'bg-muted/60 text-muted-foreground'
-		)}
-	>
-		{#if due}
-			<span class="font-medium">{mv.collect}</span>
-			<span class="text-lg font-bold tabular-nums">{formatRupiah(o.cod_due)}</span>
-		{:else}
-			<span>{mv.paid}</span>
-			<span class="tabular-nums">{formatRupiah(o.total)}</span>
-		{/if}
-	</div>
+	{#if !brief}
+		<div
+			class={cn(
+				'mt-3 flex items-baseline justify-between rounded-lg px-3 py-2 text-sm',
+				due ? 'bg-warning/10 text-warning-text' : 'bg-muted/60 text-muted-foreground'
+			)}
+		>
+			{#if due}
+				<span class="font-medium">{mv.collect}</span>
+				<span class="text-lg font-bold tabular-nums">{formatRupiah(o.cod_due)}</span>
+			{:else}
+				<span>{mv.paid}</span>
+				<span class="tabular-nums">{formatRupiah(o.total)}</span>
+			{/if}
+		</div>
+	{/if}
 
 	{#if stop.status === 'delivered' || stop.status === 'failed'}
 		<div class="mt-3 flex items-start justify-between gap-3 text-sm">
@@ -163,7 +194,7 @@
 			<Button
 				variant="outline"
 				class="h-11 px-2"
-				href={whatsappLink(phone, mv.contact(a?.recipient_name ?? '', adminName(), o.order_no))}
+				href={whatsappLink(phone, mv.contact(a?.recipient_name ?? '', brand.name, o.order_no))}
 				target="_blank"
 				rel="noopener"
 			>
@@ -196,8 +227,8 @@
 		</div>
 	{:else if act && onRoad && (stop.status === 'pending' || stop.status === 'failed')}
 		<Button
-			variant="outline"
-			class="mt-3 h-11 w-full"
+			variant={next ? 'default' : 'outline'}
+			class={cn('mt-3 w-full', next ? 'h-12 text-base' : 'h-11')}
 			disabled={head.isPending}
 			onclick={() => head.mutate()}
 		>

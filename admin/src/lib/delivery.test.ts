@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { OrderAddress, TripStop } from '@sa-ecommerce/api';
-import { canFinish, changeFor, directionsLink, move, whatsappLink } from './delivery';
+import {
+	arrivedRate,
+	canFinish,
+	changeFor,
+	directionsLink,
+	distanceText,
+	minutesOf,
+	move,
+	stopsLeft,
+	whatsappLink
+} from './delivery';
 
 it('moves one place, never out of the list', () => {
 	expect(move(['a', 'b', 'c'], 1, -1)).toEqual(['b', 'a', 'c']);
@@ -35,4 +45,29 @@ describe('canFinish', () => {
 	] as const)('%s', (_, status, list, want) => {
 		expect(canFinish({ status, stops: [...list] })).toBe(want);
 	});
+});
+
+it('lists the stops left, the one under way first', () => {
+	const stop = (seq: number, status: TripStop['status']) => ({ seq, status }) as TripStop;
+	const left = stopsLeft([
+		stop(1, 'delivered'),
+		stop(2, 'pending'),
+		stop(3, 'failed'),
+		stop(4, 'heading'),
+		stop(5, 'pending')
+	]);
+	expect(left.map((s) => s.seq)).toEqual([4, 2, 5]);
+});
+
+it('rates the visits', () => {
+	const day = (delivered: number, failed: number) => ({ date: '2026-12-31', delivered, failed });
+	expect(arrivedRate([day(0, 0)])).toBeNull();
+	expect(arrivedRate([day(5, 0), day(3, 1)])).toBe(89);
+});
+
+it('writes distances and minutes', () => {
+	expect(distanceText(846, 'id')).toBe('850 m');
+	expect(distanceText(2440, 'id')).toBe('2,4 km');
+	expect(minutesOf(10)).toBe(1);
+	expect(minutesOf(400)).toBe(7);
 });

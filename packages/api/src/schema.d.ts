@@ -3662,6 +3662,59 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/delivery-trips/{id}/route': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * The way of a trip
+		 * @description Along the roads, from the driver (the store before they start) past the stops still to visit. Empty without a routing server, map pins or stops left.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['RouteResponse'];
+						};
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/delivery-trips/{id}/start': {
 		parameters: {
 			query?: never;
@@ -6008,6 +6061,47 @@ export interface paths {
 					content: {
 						'application/json': components['schemas']['SuccessResponse'] & {
 							data?: components['schemas']['TripListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/my-trips/summary': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * My work as a driver
+		 * @description What is left to deliver, the cash to collect and to hand over, and the last seven days.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['DriverSummaryResponse'];
 						};
 					};
 				};
@@ -17233,6 +17327,12 @@ export interface components {
 			id?: string;
 			name?: string;
 		};
+		DriverDayResponse: {
+			/** @example 2026-12-31 */
+			date?: string;
+			delivered?: number;
+			failed?: number;
+		};
 		DriverPositionResponse: {
 			/** @description Accuracy is in metres. */
 			accuracy?: number;
@@ -17253,6 +17353,19 @@ export interface components {
 			plate_no?: string;
 			/** @enum {string} */
 			vehicle?: 'motorcycle' | 'car' | 'van';
+		};
+		DriverSummaryResponse: {
+			/**
+			 * @description CashHeld is not handed over to the store yet.
+			 * @example 161000
+			 */
+			cash_held?: string;
+			/** @description Days are the last seven, oldest first; the last is today. */
+			days?: components['schemas']['DriverDayResponse'][];
+			/** @description Remaining stops of open trips; ToCollect is the cash on delivery there. */
+			remaining?: number;
+			/** @example 295000 */
+			to_collect?: string;
 		};
 		EmailListResponse: {
 			list?: components['schemas']['EmailResponse'][];
@@ -19586,6 +19699,20 @@ export interface components {
 			permissions?: string[];
 			updated_at?: string;
 			users?: number;
+		};
+		RouteLegResponse: {
+			distance?: number;
+			duration?: number;
+			/** @description StopID is where this leg ends. */
+			stop_id?: string;
+		};
+		RouteResponse: {
+			/** @description Metres and seconds. */
+			distance?: number;
+			duration?: number;
+			legs?: components['schemas']['RouteLegResponse'][];
+			/** @description Line is [longitude, latitude] of every bend, for GeoJSON; empty when there is no way to show. */
+			line?: number[][];
 		};
 		SalesDayResponse: {
 			/**

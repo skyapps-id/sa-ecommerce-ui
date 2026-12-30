@@ -5,6 +5,7 @@ import type {
 	Driver,
 	DriverCandidate,
 	DriverInput,
+	DriverSummary,
 	FailStopInput,
 	ListResult,
 	NewDriverInput,
@@ -13,7 +14,8 @@ import type {
 	Trip,
 	TripDepositInput,
 	TripInput,
-	TripListQuery
+	TripListQuery,
+	TripRoute
 } from './types';
 
 const enc = encodeURIComponent;
@@ -44,11 +46,15 @@ export function adminDeliveryApi(request: Request) {
 		/** The signed-in driver's own trips. */
 		mine: (q: Pick<TripListQuery, 'status' | 'page' | 'limit'> = {}) =>
 			request<ListResult<Trip>>('/v1/admin/my-trips', { query: q }),
+		/** What the signed-in driver has left, holds and did in the last seven days. */
+		mySummary: () => request<DriverSummary>('/v1/admin/my-trips/summary'),
 		readyOrders: (q?: string) =>
 			request<ReadyOrders>('/v1/admin/delivery-trips/ready-orders', {
 				query: { q: q || undefined }
 			}),
 		get: (id: string) => request<Trip>(trip(id)),
+		/** The way along the roads past the stops still to visit. */
+		route: (id: string) => request<TripRoute>(trip(id, '/route')),
 		create: (input: TripInput) => post('/v1/admin/delivery-trips', input),
 		/** Only before it starts. */
 		update: (id: string, input: TripInput) =>
