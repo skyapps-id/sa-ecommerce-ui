@@ -25,6 +25,7 @@ import BanknoteIcon from '@lucide/svelte/icons/banknote';
 import LandmarkIcon from '@lucide/svelte/icons/landmark';
 import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
 import MessageSquareTextIcon from '@lucide/svelte/icons/message-square-text';
+import TicketPercentIcon from '@lucide/svelte/icons/ticket-percent';
 import ZapIcon from '@lucide/svelte/icons/zap';
 import ListTreeIcon from '@lucide/svelte/icons/list-tree';
 import LockIcon from '@lucide/svelte/icons/lock';
@@ -78,6 +79,7 @@ export const navGroups: NavGroup[] = [
 		label: 'storefront',
 		items: [
 			{ href: '/banners', label: 'banners', icon: GalleryHorizontalIcon },
+			{ href: '/promotions', label: 'promotions', icon: TicketPercentIcon },
 			{ href: '/flash-sales', label: 'flashSales', icon: ZapIcon },
 			{ href: '/reviews', label: 'reviews', icon: MessageSquareTextIcon }
 		]

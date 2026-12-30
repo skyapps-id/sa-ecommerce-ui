@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { ApiError } from '@sa-ecommerce/api';
 import { serverApi } from '#lib/server/api.js';
+import { storePromotions } from '#lib/server/promotions.js';
 import { PAGE_SIZE, parseListParams } from '#lib/listing.js';
 import { localeFromParam } from '#lib/i18n/index.js';
 import type { PageServerLoad } from './$types';
@@ -10,15 +11,12 @@ export const load: PageServerLoad = async ({ fetch, params, url, setHeaders }) =
 	const locale = localeFromParam(params.lang);
 	const { page, sort } = parseListParams(url, 'discount');
 	try {
-		const products = await serverApi(fetch).products.list({
-			on_sale: true,
-			sort,
-			page,
-			limit: PAGE_SIZE,
-			locale
-		});
+		const [products, promotions] = await Promise.all([
+			serverApi(fetch).products.list({ on_sale: true, sort, page, limit: PAGE_SIZE, locale }),
+			page === 1 ? storePromotions(fetch, locale) : []
+		]);
 		setHeaders({ 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
-		return { products, page, sort };
+		return { products, promotions, page, sort };
 	} catch (e) {
 		if (e instanceof ApiError) error(503, 'The store is unavailable');
 		throw e;

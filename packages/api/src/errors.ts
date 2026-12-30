@@ -130,7 +130,16 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		FLASH_SALE_IN_USE: 'Flash sale ini sudah punya pesanan. Nonaktifkan saja.',
 		FLASH_SALE_SOLD_OUT: 'Kuota harga flash sale baru saja habis. Cek keranjang lagi.',
 		FLASH_SALE_LIMIT_EXCEEDED: 'Jumlahnya melebihi batas harga flash sale.',
-		FLASH_SALE_LOGIN_REQUIRED: 'Masuk dulu untuk membeli produk flash sale ini.'
+		FLASH_SALE_LOGIN_REQUIRED: 'Masuk dulu untuk membeli produk flash sale ini.',
+
+		PROMOTION_NOT_FOUND: 'Promosi tidak ditemukan.',
+		PROMOTION_IN_USE: 'Promosi ini sudah dipakai pesanan. Akhiri saja.',
+		PROMOTION_INVALID_STATUS: 'Status promosi ini tidak mengizinkan tindakan itu.',
+		PROMOTION_USED_UP: 'Kuota promo baru saja habis. Cek total yang baru.',
+		VOUCHER_NOT_FOUND: 'Kode voucher tidak ditemukan.',
+		VOUCHER_CODE_TAKEN: 'Kode voucher ini sudah dipakai.',
+		VOUCHER_IN_USE: 'Kode ini sudah dipakai pesanan. Nonaktifkan saja.',
+		VOUCHER_NOT_USABLE: 'Voucher ini tidak bisa kamu pakai.'
 	},
 	en: {
 		INVALID_REQUEST: 'Invalid request.',
@@ -254,7 +263,16 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		FLASH_SALE_IN_USE: 'This flash sale has orders. Switch it off instead.',
 		FLASH_SALE_SOLD_OUT: 'The flash sale quota just ran out. Please check your cart.',
 		FLASH_SALE_LIMIT_EXCEEDED: 'That is more than the flash sale allows.',
-		FLASH_SALE_LOGIN_REQUIRED: 'Sign in to buy this flash sale item.'
+		FLASH_SALE_LOGIN_REQUIRED: 'Sign in to buy this flash sale item.',
+
+		PROMOTION_NOT_FOUND: 'Promotion not found.',
+		PROMOTION_IN_USE: 'Orders used this promotion. End it instead.',
+		PROMOTION_INVALID_STATUS: 'The status of this promotion does not allow that.',
+		PROMOTION_USED_UP: 'A promo just ran out. Please check the new total.',
+		VOUCHER_NOT_FOUND: 'Voucher code not found.',
+		VOUCHER_CODE_TAKEN: 'This voucher code already exists.',
+		VOUCHER_IN_USE: 'Orders used this code. Switch it off instead.',
+		VOUCHER_NOT_USABLE: 'You cannot use this voucher.'
 	}
 };
 

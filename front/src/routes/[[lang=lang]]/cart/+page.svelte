@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { codeMessage, type CartItem } from '@sa-ecommerce/api';
+	import { codeMessage, isPositiveMoney, type CartItem } from '@sa-ecommerce/api';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import ShoppingBag from '@lucide/svelte/icons/shopping-bag';
@@ -11,6 +11,7 @@
 	import ZapIcon from '@lucide/svelte/icons/zap';
 	import { formatHourMinute } from '#lib/countdown.js';
 	import Seo from '#lib/components/Seo.svelte';
+	import CartPromos from '#lib/components/promo/CartPromos.svelte';
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatRupiah } from '#lib/format.js';
@@ -27,6 +28,10 @@
 	const readyCount = $derived(
 		items.filter((i) => i.problem === '').reduce((n, i) => n + i.quantity, 0)
 	);
+
+	const promos = $derived(cart?.promotions ?? null);
+	const promoNote = $derived(promos?.free_shipping || promos?.hint ? promos : null);
+	const total = $derived(promos?.total ?? cart?.subtotal ?? '0');
 
 	/** The line a change is being saved for; its controls wait. */
 	let pending = $state<string | null>(null);
@@ -112,6 +117,10 @@
 					{/each}
 				</ul>
 
+				{#if promoNote}
+					<div class="lg:hidden"><CartPromos promotions={promoNote} /></div>
+				{/if}
+
 				<Button href={href('/search')} variant="ghost" class="-ml-2">
 					<ArrowLeft aria-hidden="true" />{m.continueShopping}
 				</Button>
@@ -129,10 +138,14 @@
 		>
 			<div class="mx-auto flex max-w-7xl items-center gap-4">
 				<div class="min-w-0 flex-1">
-					<p class="text-xs text-muted-foreground">{m.subtotal(readyCount)}</p>
-					<p class="text-lg font-bold text-primary tabular-nums">
-						{formatRupiah(cart?.subtotal ?? '0')}
+					<p class="text-xs text-muted-foreground">
+						{#if promos && isPositiveMoney(promos.discount)}
+							<span class="font-medium text-primary">
+								{t().vouchers.saves(formatRupiah(promos.discount))}
+							</span>
+						{:else}{m.subtotal(readyCount)}{/if}
 					</p>
+					<p class="text-lg font-bold text-primary tabular-nums">{formatRupiah(total)}</p>
 				</div>
 				{@render checkoutButton('')}
 			</div>
@@ -300,12 +313,19 @@
 			<dt class="text-muted-foreground">{m.subtotal(readyCount)}</dt>
 			<dd class="tabular-nums">{formatRupiah(cart?.subtotal ?? '0')}</dd>
 		</div>
+		{#each promos?.applied ?? [] as p (p.promotion_id)}
+			<div class="flex justify-between gap-4 text-primary">
+				<dt class="min-w-0 wrap-break-word">{p.name}</dt>
+				<dd class="whitespace-nowrap tabular-nums">-{formatRupiah(p.discount)}</dd>
+			</div>
+		{/each}
 		<div class="flex justify-between gap-4 border-t pt-3 text-base font-semibold">
 			<dt>{m.total}</dt>
-			<dd class="text-primary tabular-nums">{formatRupiah(cart?.subtotal ?? '0')}</dd>
+			<dd class="text-primary tabular-nums">{formatRupiah(total)}</dd>
 		</div>
 	</dl>
 	<p class="mt-1 text-xs text-muted-foreground">{m.shippingNote}</p>
+	{#if promoNote}<div class="mt-4"><CartPromos promotions={promoNote} /></div>{/if}
 	{@render checkoutButton('mt-5 w-full')}
 {/snippet}
 

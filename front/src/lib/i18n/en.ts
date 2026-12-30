@@ -218,11 +218,53 @@ export const en: Messages = {
 					? `Flash price for up to ${max}, and ${inCart} are already in your cart.`
 					: `Flash price for up to ${max} items.`
 	},
+	vouchers: {
+		nav: 'Vouchers',
+		title: 'My Vouchers',
+		help: 'Pick these at checkout. Automatic promos apply by themselves.',
+		codeLabel: 'Have a voucher code?',
+		codePlaceholder: 'Enter a code',
+		save: 'Save',
+		saving: 'Saving…',
+		saved: 'Voucher saved.',
+		empty: 'No vouchers for this account yet.',
+		until: (date: string) => `Valid until ${date}`,
+		noEnd: 'No end date',
+		usedPercent: (n: number) => `${n}% used`,
+		automatic: 'Applies automatically',
+		copy: (code: string) => `Copy code ${code}`,
+		signIn: 'Sign in to use it',
+		storeTitle: 'Store Vouchers & Promos',
+		productTitle: 'Promos for this product',
+		productOpen: 'See all promos for this product',
+		saves: (rp: string) => `Save ${rp}`,
+		more: (rp: string, reward: string) => `Spend ${rp} more to get ${reward}`,
+		moreItems: (n: number, reward: string) =>
+			`Add ${n} more ${n === 1 ? 'item' : 'items'} to get ${reward}`,
+		freeShipping: 'You get free shipping, taken off at checkout.',
+		freeShippingMax: (rp: string) => `You get up to ${rp} off shipping, taken off at checkout.`,
+		checkoutTitle: 'Voucher',
+		apply: 'Apply',
+		applying: 'Checking…',
+		choose: 'Choose a voucher',
+		chooseCount: (n: number) => `${n} ${n === 1 ? 'voucher' : 'vouchers'} available`,
+		chooseTitle: 'Choose Vouchers',
+		chooseHelp: 'One goods voucher and one shipping voucher.',
+		remove: (name: string) => `Remove voucher ${name}`,
+		failed: 'The voucher could not be checked. Try again.',
+		tooMany: 'At most 5 codes.',
+		discount: 'Discount',
+		usedUp: 'A promo just ran out. Check the total again, then pay.',
+		nothingToPay: 'Promos cover everything, there is nothing to pay.',
+		placeFree: 'Place order',
+		paidByPromo: 'Covered by promos'
+	},
 	promo: {
 		title: (page: number) => (page > 1 ? `Deals & discounts - Page ${page}` : 'Deals & discounts'),
 		description:
 			'Products on sale, sorted by the biggest discount. Shop for less with delivery across Indonesia.',
 		heading: 'Deals & discounts',
+		products: 'Discounted Products',
 		intro:
 			'Everything on sale right now. The struck-through price is the regular price before the discount.',
 		empty: 'Nothing is on sale right now. Check back soon.'

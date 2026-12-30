@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { discountRows, fullShipping } from '#lib/promotions.js';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Printer from '@lucide/svelte/icons/printer';
 	import Seo from '#lib/components/Seo.svelte';
@@ -148,11 +149,11 @@
 				{@render sum(m.itemSubtotal, formatRupiah(order.subtotal))}
 				{@render sum(
 					m.shippingFee,
-					order.shipping_cost === '0' ? t().checkout.free : formatRupiah(order.shipping_cost)
+					fullShipping(order) === '0' ? t().checkout.free : formatRupiah(fullShipping(order))
 				)}
-				{#if order.discount !== '0'}
-					{@render sum(m.discount, `-${formatRupiah(order.discount)}`)}
-				{/if}
+				{#each discountRows(order, m.discount) as d, i (i)}
+					{@render sum(d.label, `-${formatRupiah(d.amount)}`)}
+				{/each}
 				<div class="flex items-baseline justify-between gap-4 border-t pt-3">
 					<dt class="font-semibold">{m.grandTotal}</dt>
 					<dd class="font-heading text-xl font-semibold tabular-nums">

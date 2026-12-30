@@ -21,6 +21,7 @@
 	import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
 	import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
 	import TagsIcon from '@lucide/svelte/icons/tags';
+	import TicketPercentIcon from '@lucide/svelte/icons/ticket-percent';
 	import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import TruckIcon from '@lucide/svelte/icons/truck';
@@ -43,6 +44,7 @@
 				{ key: 'sales-by-courier', icon: TruckIcon },
 				{ key: 'sales-by-region', icon: MapPinIcon },
 				{ key: 'sales-by-hour', icon: ClockIcon },
+				{ key: 'sales-promotions', icon: TicketPercentIcon },
 				{ key: 'sales-flash', icon: ZapIcon },
 				{ key: 'sales-cancelled', icon: CircleXIcon }
 			]

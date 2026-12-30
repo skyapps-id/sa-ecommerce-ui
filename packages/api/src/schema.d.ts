@@ -529,6 +529,95 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/account/vouchers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * My vouchers
+		 * @description Vouchers the customer can use: given to them, shown by the store, or saved by code.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PublicPromotionListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Save a voucher */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Voucher code */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['SaveVoucherRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description VOUCHER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description VOUCHER_NOT_USABLE (details: reason) */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/auth/login': {
 		parameters: {
 			query?: never;
@@ -5432,6 +5521,566 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/promotions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List promotions (admin)
+		 * @description Newest first, without targets.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Name or the start of a code */
+					q?: string;
+					/** @description Comma separated: live, scheduled, draft, paused, ended */
+					state?: string;
+					/** @description Comma separated: auto, voucher */
+					kind?: string;
+					/** @description Page */
+					page?: number;
+					/** @description Page size */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminPromotionListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Create promotion
+		 * @description A draft unless activate is set. A voucher needs a code before it can start.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['PromotionRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminPromotionResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description VOUCHER_CODE_TAKEN */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/promotions/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get promotion (admin) */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Promotion ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminPromotionResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/**
+		 * Update promotion
+		 * @description Changes count for orders placed from now on. The kind is fixed once orders used it; an ended promotion cannot change.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Promotion ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['PromotionRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminPromotionResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description PROMOTION_IN_USE or PROMOTION_INVALID_STATUS */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/**
+		 * Delete promotion
+		 * @description Only one no order used (PROMOTION_IN_USE); end it instead.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Promotion ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/promotions/{id}/orders': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Orders that used a promotion */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Page */
+					page?: number;
+					/** @description Page size */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Promotion ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PromotionOrderListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/promotions/{id}/status': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Start, pause or end a promotion */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Promotion ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Action */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['PromotionStatusRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminPromotionResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description PROMOTION_INVALID_STATUS */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/promotions/{id}/vouchers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List voucher codes */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Start of a code */
+					q?: string;
+					/** @description Page */
+					page?: number;
+					/** @description Page size */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Promotion ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['VoucherListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Add voucher codes
+		 * @description One code, or count random ones.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Promotion ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Codes */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['AddVouchersRequest'];
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AddVouchersResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description VOUCHER_CODE_TAKEN or PROMOTION_INVALID_STATUS */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/promotions/{id}/vouchers/{voucher_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update a voucher code */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Promotion ID */
+					id: string;
+					/** @description Voucher ID */
+					voucher_id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Limit and whether it works */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['UpdateVoucherRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['VoucherResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/**
+		 * Delete a voucher code
+		 * @description Only one no order used (VOUCHER_IN_USE); switch it off instead.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Promotion ID */
+					id: string;
+					/** @description Voucher ID */
+					voucher_id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/purchase-returns': {
 		parameters: {
 			query?: never;
@@ -6563,7 +7212,7 @@ export interface paths {
 		};
 		/**
 		 * A report that is one table
-		 * @description Codes: sales-summary, sales-transactions, sales-by-product, sales-by-category, sales-by-hour, sales-by-method, sales-by-courier, sales-by-region, sales-flash, sales-cancelled, top-customers, payments, cash-book, cash-flow, expenses, tax-vat, stock-low, stock-movements, stock-slow, stock-expiry, stock-opname, purchases-by-product (RFC 0014 §6).
+		 * @description Codes: sales-summary, sales-transactions, sales-by-product, sales-by-category, sales-by-hour, sales-by-method, sales-by-courier, sales-by-region, sales-flash, sales-promotions, sales-cancelled, top-customers, payments, cash-book, cash-flow, expenses, tax-vat, stock-low, stock-movements, stock-slow, stock-expiry, stock-opname, purchases-by-product (RFC 0014 §6).
 		 */
 		get: {
 			parameters: {
@@ -10607,7 +11256,7 @@ export interface paths {
 						'application/json': components['schemas']['ErrorResponse'];
 					};
 				};
-				/** @description CART_EMPTY, CART_NOT_READY, PRICE_CHANGED (details: total), SHIPPING_UNAVAILABLE, OUT_OF_STOCK (details: variant_id) or IDEMPOTENCY_CONFLICT */
+				/** @description CART_EMPTY, CART_NOT_READY, PRICE_CHANGED (details: total), SHIPPING_UNAVAILABLE, OUT_OF_STOCK (details: variant_id), PROMOTION_USED_UP (details: promotion, code) or IDEMPOTENCY_CONFLICT */
 				409: {
 					headers: {
 						[name: string]: unknown;
@@ -10685,11 +11334,14 @@ export interface paths {
 		put?: never;
 		/**
 		 * Delivery options for the cart
-		 * @description Prices every way to deliver the cart: provider couriers the store offers, the store's own courier inside its areas, and pick-up. Without an address only pick-up is quoted.
+		 * @description Prices every way to deliver the cart: provider couriers the store offers, the store's own courier inside its areas, and pick-up. Without an address only pick-up is quoted. Each option carries the total with promotions and the vouchers given.
 		 */
 		post: {
 			parameters: {
-				query?: never;
+				query?: {
+					/** @description Language of promotion names: id (default) or en */
+					locale?: 'id' | 'en';
+				};
 				header?: {
 					/** @description Guest cart token */
 					'X-Cart-Token'?: string;
@@ -11517,6 +12169,52 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/promotions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Running promotions
+		 * @description Automatic promotions and the vouchers the store shows, for whoever asks: signed in, those that are not for this customer are left out. With product_id only those the product counts for.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Product ID */
+					product_id?: string;
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PublicPromotionListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/regions': {
 		parameters: {
 			query?: never;
@@ -11811,6 +12509,21 @@ export interface components {
 		ActiveRequest: {
 			is_active?: boolean;
 		};
+		AddVouchersRequest: {
+			/**
+			 * @description Code adds one; leave it empty and set Count for random codes.
+			 * @example IG50
+			 */
+			code?: string;
+			/** @description Count random codes, at most 1000, each after Prefix. */
+			count?: number;
+			/** @example VIP- */
+			prefix?: string;
+			usage_limit?: number;
+		};
+		AddVouchersResponse: {
+			added?: number;
+		};
 		AddressListResponse: {
 			list?: components['schemas']['AddressResponse'][];
 		};
@@ -12023,6 +12736,8 @@ export interface components {
 			/** @description Pickup is where to collect a pick-up order (the store's current details); only on the order page. */
 			pickup?: components['schemas']['PickupResponse'];
 			processing_at?: string;
+			/** @description Promotions are already in discount and shipping_cost; empty in lists. */
+			promotions?: components['schemas']['OrderPromotionResponse'][];
 			service_code?: string;
 			service_name?: string;
 			shipment?: components['schemas']['ShipmentResponse'];
@@ -12042,6 +12757,63 @@ export interface components {
 			subtotal?: string;
 			total?: string;
 			total_weight_gram?: number;
+		};
+		AdminPromotionListResponse: {
+			list?: components['schemas']['AdminPromotionResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		AdminPromotionResponse: {
+			amount?: string;
+			/** @enum {string} */
+			audience?: 'everyone' | 'members' | 'new_customers' | 'tiers' | 'customers';
+			buy_quantity?: number;
+			/** @description The targets are empty in the list. */
+			categories?: components['schemas']['PromotionTargetResponse'][];
+			/** @description Code is the first code; VoucherCount stops at 1000. Only in the list. */
+			code?: string;
+			created_at?: string;
+			customers?: components['schemas']['PromotionTargetResponse'][];
+			description?: string;
+			discount_total?: string;
+			ends_at?: string;
+			excluded?: components['schemas']['PromotionTargetResponse'][];
+			get_quantity?: number;
+			id?: string;
+			is_combinable?: boolean;
+			is_listed?: boolean;
+			/** @enum {string} */
+			kind?: 'auto' | 'voucher';
+			max_discount?: string;
+			min_quantity?: number;
+			min_spend?: string;
+			name?: string;
+			per_customer_limit?: number;
+			percent?: string;
+			priority?: number;
+			products?: components['schemas']['PromotionTargetResponse'][];
+			/** @enum {string} */
+			reward?: 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'free_shipping';
+			/** @enum {string} */
+			scope?: 'all' | 'categories' | 'products';
+			starts_at?: string;
+			/**
+			 * @description State is the status with the schedule taken into account.
+			 * @enum {string}
+			 */
+			state?: 'draft' | 'scheduled' | 'live' | 'paused' | 'ended';
+			/**
+			 * @description Status: ended cannot change any more; one past its schedule still can.
+			 * @enum {string}
+			 */
+			status?: 'draft' | 'active' | 'paused' | 'ended';
+			tier_ids?: string[];
+			translations?: {
+				[key: string]: components['schemas']['PromotionTranslation'];
+			};
+			usage_limit?: number;
+			/** @description Used counts orders, not those that expired or were cancelled. */
+			used?: number;
+			voucher_count?: number;
 		};
 		AdminResponse: {
 			email?: string;
@@ -12067,6 +12839,19 @@ export interface components {
 			replied_at?: string;
 			reply?: string;
 			variant_label?: string;
+		};
+		AppliedPromotionResponse: {
+			/** @description Code is empty for an automatic promotion. */
+			code?: string;
+			/**
+			 * @description Discount is off the goods, ShippingDiscount off the shipping cost.
+			 * @example 15000
+			 */
+			discount?: string;
+			name?: string;
+			promotion_id?: string;
+			/** @example 0 */
+			shipping_discount?: string;
 		};
 		ApproveCancelRequest: {
 			/** @description Restock puts the items back on hand. */
@@ -12240,11 +13025,27 @@ export interface components {
 			/** @example M / Merah */
 			variant_label?: string;
 		};
+		CartPromotionsResponse: {
+			applied?: components['schemas']['AppliedPromotionResponse'][];
+			/** @example 15000 */
+			discount?: string;
+			/** @description FreeShipping is the automatic cut on shipping the cart already earned. */
+			free_shipping?: components['schemas']['PublicPromotionResponse'];
+			/** @description Hint is the automatic promotion the cart is closest to. */
+			hint?: components['schemas']['PromotionHintResponse'];
+			/**
+			 * @description Total is the subtotal less Discount.
+			 * @example 135000
+			 */
+			total?: string;
+		};
 		CartResponse: {
 			has_problems?: boolean;
 			/** @description ItemCount counts pieces, problem lines included (for the cart badge). */
 			item_count?: number;
 			items?: components['schemas']['CartItemResponse'][];
+			/** @description Promotions is null for a cart with nothing to buy. */
+			promotions?: components['schemas']['CartPromotionsResponse'];
 			/**
 			 * @description Subtotal and WeightGram count only lines without a problem.
 			 * @example 150000
@@ -12493,13 +13294,24 @@ export interface components {
 		CheckoutQuoteRequest: {
 			address?: components['schemas']['CheckoutAddressRequest'];
 			address_id?: string;
+			/**
+			 * @description VoucherCodes the shopper entered, at most 5; pricing says which apply.
+			 * @example [
+			 *       "HEMAT50"
+			 *     ]
+			 */
+			voucher_codes?: string[];
 		};
 		CheckoutQuoteResponse: {
 			options?: components['schemas']['ShippingOptionResponse'][];
 			/** @description Pickup is set when collecting at the store is offered. */
 			pickup?: components['schemas']['PickupResponse'];
+			/** @description Pricing is the price before a delivery is chosen. */
+			pricing?: components['schemas']['PromotionPricingResponse'];
 			/** @example 150000 */
 			subtotal?: string;
+			/** @description Vouchers the shopper could pick, the best usable one first. */
+			vouchers?: components['schemas']['VoucherChoiceResponse'][];
 			weight_gram?: number;
 		};
 		ClearingItemResponse: {
@@ -13284,6 +14096,14 @@ export interface components {
 			prefix?: string;
 			random_length?: number;
 		};
+		OrderPromotionResponse: {
+			code?: string;
+			discount?: string;
+			name?: string;
+			promotion_id?: string;
+			/** @description ShippingDiscount is already taken off shipping_cost. */
+			shipping_discount?: string;
+		};
 		OrderRefundResponse: {
 			amount?: string;
 			cash_account?: string;
@@ -13330,6 +14150,8 @@ export interface components {
 			/** @description Pickup is where to collect a pick-up order (the store's current details); only on the order page. */
 			pickup?: components['schemas']['PickupResponse'];
 			processing_at?: string;
+			/** @description Promotions are already in discount and shipping_cost; empty in lists. */
+			promotions?: components['schemas']['OrderPromotionResponse'][];
 			service_code?: string;
 			service_name?: string;
 			shipment?: components['schemas']['ShipmentResponse'];
@@ -13531,6 +14353,8 @@ export interface components {
 			payment_method?: string;
 			phone: string;
 			service_code: string;
+			/** @description VoucherCodes as sent to the quote. One that no longer applies is left out: expected_total guards the price. */
+			voucher_codes?: string[];
 		};
 		PlaceOrderResponse: {
 			/** @description AccessToken opens the order without signing in: keep it (X-Order-Token). */
@@ -13837,6 +14661,152 @@ export interface components {
 			/** @description TaxEnabled: the store is PKP, so output_tax is taken out. */
 			tax_enabled?: boolean;
 		};
+		PromotionHintResponse: {
+			/** @example 25000 */
+			amount?: string;
+			/** @enum {string} */
+			audience?: 'everyone' | 'members' | 'new_customers' | 'tiers' | 'customers';
+			buy_quantity?: number;
+			/**
+			 * @description Code is set for a voucher.
+			 * @example HEMAT50
+			 */
+			code?: string;
+			description?: string;
+			ends_at?: string;
+			get_quantity?: number;
+			id?: string;
+			/** @enum {string} */
+			kind?: 'auto' | 'voucher';
+			/** @description LoginRequired: the shopper is a guest, and this is for customers only. */
+			login_required?: boolean;
+			/**
+			 * @description MaxDiscount caps percentage and free_shipping; null for no cap.
+			 * @example 50000
+			 */
+			max_discount?: string;
+			min_quantity?: number;
+			/**
+			 * @description MinSpend and MinQuantity count only the items in scope; 0 for none.
+			 * @example 100000
+			 */
+			min_spend?: string;
+			/**
+			 * @description One of the two is above 0.
+			 * @example 20000
+			 */
+			missing_amount?: string;
+			missing_quantity?: number;
+			/** @example Diskon Akhir Tahun */
+			name?: string;
+			per_customer_limit?: number;
+			/**
+			 * @description Percent goes with percentage, Amount with fixed_amount, the quantities with buy_x_get_y.
+			 * @example 10
+			 */
+			percent?: string;
+			/** @enum {string} */
+			reward?: 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'free_shipping';
+			/** @enum {string} */
+			scope?: 'all' | 'categories' | 'products';
+			/** @description UsedPercent of the limit, 0 to 100; null without one. */
+			used_percent?: number;
+		};
+		PromotionOrderListResponse: {
+			list?: components['schemas']['PromotionOrderResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		PromotionOrderResponse: {
+			code?: string;
+			created_at?: string;
+			customer?: string;
+			discount?: string;
+			/** @description IsReleased: the order fell through, so it no longer counts as a use. */
+			is_released?: boolean;
+			order_no?: string;
+			order_status?: string;
+			order_total?: string;
+			shipping_discount?: string;
+		};
+		PromotionPricingResponse: {
+			applied?: components['schemas']['AppliedPromotionResponse'][];
+			/** @example 15000 */
+			discount?: string;
+			rejected?: components['schemas']['RejectedVoucherResponse'][];
+			/** @example 10000 */
+			shipping_discount?: string;
+			/**
+			 * @description Total is what the shopper pays: send it as expected_total.
+			 * @example 143000
+			 */
+			total?: string;
+		};
+		PromotionRequest: {
+			activate?: boolean;
+			/** @example 25000 */
+			amount?: string;
+			/** @enum {string} */
+			audience: 'everyone' | 'members' | 'new_customers' | 'tiers' | 'customers';
+			buy_quantity?: number;
+			category_ids?: string[];
+			/**
+			 * @description Code and Activate are read only when creating.
+			 * @example HEMAT50
+			 */
+			code?: string;
+			customer_ids?: string[];
+			description?: string;
+			/** @description EndsAt null: until it is ended by hand. */
+			ends_at?: string;
+			/** @description ExcludedIDs are products left out of all or categories. */
+			excluded_ids?: string[];
+			get_quantity?: number;
+			is_combinable?: boolean;
+			/** @description IsListed shows a voucher in the store; without it only who knows the code can use it. */
+			is_listed?: boolean;
+			/** @enum {string} */
+			kind: 'auto' | 'voucher';
+			/** @example 50000 */
+			max_discount?: string;
+			min_quantity?: number;
+			/** @example 100000 */
+			min_spend?: string;
+			/** @example Diskon Akhir Tahun */
+			name: string;
+			per_customer_limit?: number;
+			/** @example 10 */
+			percent?: string;
+			priority?: number;
+			product_ids?: string[];
+			/** @enum {string} */
+			reward: 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'free_shipping';
+			/** @enum {string} */
+			scope: 'all' | 'categories' | 'products';
+			starts_at: string;
+			tier_ids?: string[];
+			/** @description Translations by language, e.g. {"en": {"name": "Year End Sale"}}. */
+			translations?: {
+				[key: string]: components['schemas']['PromotionTranslationRequest'];
+			};
+			/** @description Limits are null for none. */
+			usage_limit?: number;
+		};
+		PromotionStatusRequest: {
+			/** @enum {string} */
+			action: 'activate' | 'pause' | 'end';
+		};
+		PromotionTargetResponse: {
+			id?: string;
+			name?: string;
+		};
+		PromotionTranslation: {
+			description?: string;
+			name?: string;
+		};
+		PromotionTranslationRequest: {
+			description?: string;
+			name?: string;
+		};
 		PublicBannerListResponse: {
 			list?: components['schemas']['PublicBannerResponse'][];
 		};
@@ -13965,6 +14935,54 @@ export interface components {
 			price?: string;
 			sku?: string;
 			weight_gram?: number;
+		};
+		PublicPromotionListResponse: {
+			list?: components['schemas']['PublicPromotionResponse'][];
+		};
+		PublicPromotionResponse: {
+			/** @example 25000 */
+			amount?: string;
+			/** @enum {string} */
+			audience?: 'everyone' | 'members' | 'new_customers' | 'tiers' | 'customers';
+			buy_quantity?: number;
+			/**
+			 * @description Code is set for a voucher.
+			 * @example HEMAT50
+			 */
+			code?: string;
+			description?: string;
+			ends_at?: string;
+			get_quantity?: number;
+			id?: string;
+			/** @enum {string} */
+			kind?: 'auto' | 'voucher';
+			/** @description LoginRequired: the shopper is a guest, and this is for customers only. */
+			login_required?: boolean;
+			/**
+			 * @description MaxDiscount caps percentage and free_shipping; null for no cap.
+			 * @example 50000
+			 */
+			max_discount?: string;
+			min_quantity?: number;
+			/**
+			 * @description MinSpend and MinQuantity count only the items in scope; 0 for none.
+			 * @example 100000
+			 */
+			min_spend?: string;
+			/** @example Diskon Akhir Tahun */
+			name?: string;
+			per_customer_limit?: number;
+			/**
+			 * @description Percent goes with percentage, Amount with fixed_amount, the quantities with buy_x_get_y.
+			 * @example 10
+			 */
+			percent?: string;
+			/** @enum {string} */
+			reward?: 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'free_shipping';
+			/** @enum {string} */
+			scope?: 'all' | 'categories' | 'products';
+			/** @description UsedPercent of the limit, 0 to 100; null without one. */
+			used_percent?: number;
 		};
 		PublicReviewListResponse: {
 			list?: components['schemas']['PublicReviewResponse'][];
@@ -14385,6 +15403,34 @@ export interface components {
 			/** @example Paket sudah diserahkan ke kurir */
 			reason: string;
 		};
+		RejectedVoucherResponse: {
+			code?: string;
+			/**
+			 * @description MissingAmount goes with min_spend, MissingQuantity with min_quantity.
+			 * @example 0
+			 */
+			missing_amount?: string;
+			missing_quantity?: number;
+			/** @description Name is empty when the code is not_found. */
+			name?: string;
+			/** @enum {string} */
+			reason?:
+				| 'not_found'
+				| 'not_started'
+				| 'ended'
+				| 'used_up'
+				| 'customer_limit'
+				| 'login_required'
+				| 'not_for_you'
+				| 'no_items'
+				| 'min_spend'
+				| 'min_quantity'
+				| 'needs_delivery'
+				| 'no_shipping_fee'
+				| 'one_per_kind'
+				| 'not_combinable'
+				| 'better_promo';
+		};
 		ReportColumnResponse: {
 			/** @example total */
 			key?: string;
@@ -14460,6 +15506,10 @@ export interface components {
 			/** @example 1250000 */
 			revenue?: string;
 		};
+		SaveVoucherRequest: {
+			/** @example HEMAT50 */
+			code: string;
+		};
 		ShipOrderRequest: {
 			note?: string;
 			/**
@@ -14495,6 +15545,8 @@ export interface components {
 			kind?: 'provider' | 'store' | 'pickup';
 			/** @example 18000 */
 			price?: string;
+			/** @description Pricing is the cart's price with this delivery and promotions; absent in settings. */
+			pricing?: components['schemas']['PromotionPricingResponse'];
 			/** @example REG */
 			service_code?: string;
 			/** @example Reguler */
@@ -15037,6 +16089,10 @@ export interface components {
 		UpdateTrackingRequest: {
 			tracking_no?: string;
 		};
+		UpdateVoucherRequest: {
+			is_active?: boolean;
+			usage_limit?: number;
+		};
 		VariantUnitRequest: {
 			/**
 			 * @description Factor is how many base units one holds, a decimal string above 1.
@@ -15055,6 +16111,86 @@ export interface components {
 		};
 		VoidRequest: {
 			reason: string;
+		};
+		VoucherChoiceResponse: {
+			/** @example 25000 */
+			amount?: string;
+			/** @enum {string} */
+			audience?: 'everyone' | 'members' | 'new_customers' | 'tiers' | 'customers';
+			buy_quantity?: number;
+			/**
+			 * @description Code is set for a voucher.
+			 * @example HEMAT50
+			 */
+			code?: string;
+			description?: string;
+			ends_at?: string;
+			get_quantity?: number;
+			id?: string;
+			/** @enum {string} */
+			kind?: 'auto' | 'voucher';
+			/** @description LoginRequired: the shopper is a guest, and this is for customers only. */
+			login_required?: boolean;
+			/**
+			 * @description MaxDiscount caps percentage and free_shipping; null for no cap.
+			 * @example 50000
+			 */
+			max_discount?: string;
+			min_quantity?: number;
+			/**
+			 * @description MinSpend and MinQuantity count only the items in scope; 0 for none.
+			 * @example 100000
+			 */
+			min_spend?: string;
+			/** @example 20000 */
+			missing_amount?: string;
+			missing_quantity?: number;
+			/** @example Diskon Akhir Tahun */
+			name?: string;
+			per_customer_limit?: number;
+			/**
+			 * @description Percent goes with percentage, Amount with fixed_amount, the quantities with buy_x_get_y.
+			 * @example 10
+			 */
+			percent?: string;
+			/**
+			 * @description Reason it does not apply; empty when it does. needs_delivery can be
+			 *     picked: its saving is known once a delivery is chosen.
+			 * @enum {string}
+			 */
+			reason?:
+				| ''
+				| 'used_up'
+				| 'customer_limit'
+				| 'login_required'
+				| 'not_for_you'
+				| 'no_items'
+				| 'min_spend'
+				| 'min_quantity'
+				| 'needs_delivery';
+			/** @enum {string} */
+			reward?: 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'free_shipping';
+			/**
+			 * @description Saving is what it takes off on its own.
+			 * @example 25000
+			 */
+			saving?: string;
+			/** @enum {string} */
+			scope?: 'all' | 'categories' | 'products';
+			/** @description UsedPercent of the limit, 0 to 100; null without one. */
+			used_percent?: number;
+		};
+		VoucherListResponse: {
+			list?: components['schemas']['VoucherResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		VoucherResponse: {
+			code?: string;
+			created_at?: string;
+			id?: string;
+			is_active?: boolean;
+			usage_limit?: number;
+			used?: number;
 		};
 		WarehouseRequest: {
 			address?: string;
@@ -15107,6 +16243,12 @@ export interface components {
 		UnitRequest: {
 			content: {
 				'application/json': components['schemas']['UnitRequest'];
+			};
+		};
+		/** @description Promotion */
+		PromotionRequest: {
+			content: {
+				'application/json': components['schemas']['PromotionRequest'];
 			};
 		};
 		/** @description Body */

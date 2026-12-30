@@ -554,8 +554,10 @@ export type CartItem = Omit<
 	'problem' | 'flash_sale'
 > & { problem: CartProblem; flash_sale: PublicFlashOffer | null };
 /** token is present only when the call created a guest cart. */
-export type Cart = Omit<Strict<Schemas['CartResponse']>, 'items' | 'token'> & {
+export type Cart = Omit<Strict<Schemas['CartResponse']>, 'items' | 'token' | 'promotions'> & {
 	items: CartItem[];
+	/** Null when there is nothing to buy. */
+	promotions: CartPromotions | null;
 	token?: string;
 };
 export type CartAddInput = Strict<Schemas['CartAddRequest']>;
@@ -584,12 +586,21 @@ export type PublicBanner = Strict<Schemas['PublicBannerResponse'], 'mobile_image
 // Checkout & orders (server RFC 0004 §4–5)
 
 export type ShippingOptionKind = 'provider' | 'store' | 'pickup';
-export type ShippingOption = Omit<Strict<Schemas['ShippingOptionResponse']>, 'kind'> & {
+export type ShippingOption = Omit<Strict<Schemas['ShippingOptionResponse']>, 'kind' | 'pricing'> & {
 	kind: ShippingOptionKind;
+	/** What the shopper pays with this delivery, promotions included. */
+	pricing: PromotionPricing;
 };
 export type PickupInfo = Strict<Schemas['PickupResponse']>;
-export type CheckoutQuote = Omit<Strict<Schemas['CheckoutQuoteResponse'], 'pickup'>, 'options'> & {
+export type CheckoutQuote = Omit<
+	Strict<Schemas['CheckoutQuoteResponse'], 'pickup'>,
+	'options' | 'pricing' | 'vouchers'
+> & {
 	options: ShippingOption[];
+	/** Before a delivery is chosen. */
+	pricing: PromotionPricing;
+	/** What the shopper could pick, the best usable one first. */
+	vouchers: VoucherChoice[];
 };
 /** An address typed at checkout; not saved. */
 export type CheckoutAddressInput = Omit<
@@ -617,6 +628,7 @@ export type PlaceOrderInput = CheckoutDestination & {
 	note?: string;
 	/** One of checkout.paymentMethods; without it the order page asks. */
 	payment_method?: string;
+	voucher_codes?: string[];
 };
 
 export type OrderStatus =
@@ -693,9 +705,12 @@ export type Order = Omit<
 	| 'shipment'
 	| 'cancel_request'
 	| 'invoice'
+	| 'promotions'
 > & {
 	status: OrderStatus;
 	items: OrderItem[];
+	/** Already in discount and shipping_cost; empty in lists. */
+	promotions: AppliedPromotion[];
 	address: OrderAddress | null;
 	/** Issued when the order is paid; null in lists. */
 	invoice: Invoice | null;
@@ -936,6 +951,133 @@ export type PublicFlashSaleItem = Omit<
 > & { slugs: Slugs };
 export type PublicFlashSale = Omit<Strict<Schemas['PublicFlashSaleResponse']>, 'items'> & {
 	items: PublicFlashSaleItem[];
+};
+
+// Promotions & vouchers (server RFC 0018)
+
+export type PromotionKind = 'auto' | 'voucher';
+export type PromotionState = 'draft' | 'scheduled' | 'live' | 'paused' | 'ended';
+export type PromotionAudience = 'everyone' | 'members' | 'new_customers' | 'tiers' | 'customers';
+export type PromotionScope = 'all' | 'categories' | 'products';
+export type PromotionReward = 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'free_shipping';
+export type PromotionAction = 'activate' | 'pause' | 'end';
+interface PromotionEnums {
+	kind: PromotionKind;
+	audience: PromotionAudience;
+	scope: PromotionScope;
+	reward: PromotionReward;
+}
+
+export type PublicPromotion = Omit<
+	Strict<
+		Schemas['PublicPromotionResponse'],
+		'code' | 'max_discount' | 'per_customer_limit' | 'ends_at' | 'used_percent'
+	>,
+	keyof PromotionEnums
+> &
+	PromotionEnums;
+export type AppliedPromotion = Strict<Schemas['AppliedPromotionResponse']>;
+/** Why a voucher does not apply. */
+export type PromotionReason = NonNullable<Schemas['RejectedVoucherResponse']['reason']>;
+export type RejectedVoucher = Strict<Schemas['RejectedVoucherResponse']>;
+export type PromotionPricing = Omit<
+	Strict<Schemas['PromotionPricingResponse']>,
+	'applied' | 'rejected'
+> & { applied: AppliedPromotion[]; rejected: RejectedVoucher[] };
+export type VoucherChoice = PublicPromotion & {
+	/** Empty when it applies; needs_delivery can be picked before a delivery is chosen. */
+	reason: PromotionReason | '';
+	missing_amount: string;
+	missing_quantity: number;
+	/** What it takes off on its own. */
+	saving: string;
+};
+export type PromotionHint = PublicPromotion & { missing_amount: string; missing_quantity: number };
+export interface CartPromotions {
+	discount: string;
+	/** Subtotal less discount, before delivery. */
+	total: string;
+	applied: AppliedPromotion[];
+	/** The automatic cut on shipping the cart already earned. */
+	free_shipping: PublicPromotion | null;
+	/** The automatic promotion the cart is closest to. */
+	hint: PromotionHint | null;
+}
+
+export interface PromotionTarget {
+	id: string;
+	name: string;
+}
+export type PromotionTranslation = { name: string; description?: string };
+export type Promotion = Omit<
+	Strict<
+		Schemas['AdminPromotionResponse'],
+		'max_discount' | 'per_customer_limit' | 'usage_limit' | 'ends_at'
+	>,
+	| keyof PromotionEnums
+	| 'state'
+	| 'status'
+	| 'translations'
+	| 'categories'
+	| 'products'
+	| 'excluded'
+	| 'customers'
+> &
+	PromotionEnums & {
+		state: PromotionState;
+		status: 'draft' | 'active' | 'paused' | 'ended';
+		translations: Translations<PromotionTranslation>;
+		/** The targets are empty in lists. */
+		categories: PromotionTarget[];
+		products: PromotionTarget[];
+		excluded: PromotionTarget[];
+		customers: PromotionTarget[];
+	};
+export interface PromotionInput extends PromotionEnums {
+	name: string;
+	description: string;
+	translations: Translations<PromotionTranslation>;
+	/** RFC 3339; ends_at null: until ended by hand. */
+	starts_at: string;
+	ends_at: string | null;
+	priority: number;
+	is_combinable: boolean;
+	is_listed: boolean;
+	tier_ids: string[];
+	customer_ids: string[];
+	category_ids: string[];
+	product_ids: string[];
+	excluded_ids: string[];
+	min_spend: string | null;
+	min_quantity: number;
+	percent: string | null;
+	amount: string | null;
+	max_discount: string | null;
+	buy_quantity: number;
+	get_quantity: number;
+	usage_limit: number | null;
+	per_customer_limit: number | null;
+	/** Read only when creating. */
+	code?: string;
+	activate?: boolean;
+}
+export interface PromotionListQuery {
+	q?: string;
+	state?: PromotionState[];
+	kind?: PromotionKind[];
+	page?: number;
+	limit?: number;
+}
+export type Voucher = Strict<Schemas['VoucherResponse'], 'usage_limit'>;
+export interface AddVouchersInput {
+	code?: string;
+	/** Random codes, at most 1000, each after prefix. */
+	count?: number;
+	prefix?: string;
+	usage_limit: number | null;
+}
+export type PromotionOrder = Omit<Strict<Schemas['PromotionOrderResponse']>, 'order_status'> & {
+	order_status: OrderStatus;
 };
 
 // Sales report (admin dashboard)

@@ -9,6 +9,7 @@ import {
 import { needsPin, needsRegion } from '#lib/address.js';
 import { failureOf, text } from '#lib/forms.js';
 import { localeFromParam, localizePath } from '#lib/i18n/index.js';
+import { codesOf } from '#lib/promotions.js';
 import { customerApi } from '#lib/server/api.js';
 import { cartApi, cartToken, forgetCartCount } from '#lib/server/cart.js';
 import { paymentOptions } from '#lib/server/order-page.js';
@@ -32,7 +33,8 @@ const FIELDS = [
 	'longitude',
 	'option',
 	'note',
-	'payment_method'
+	'payment_method',
+	'voucher_codes'
 ] as const;
 export type CheckoutValues = Partial<Record<(typeof FIELDS)[number], string>>;
 
@@ -83,7 +85,8 @@ export const load: PageServerLoad = async (event) => {
 	try {
 		quote = await api.checkout.quote(
 			first ? { address_id: first.id } : {},
-			cartToken(event.cookies)
+			cartToken(event.cookies),
+			locale
 		);
 	} catch (e) {
 		if (!(e instanceof ApiError)) throw e;
@@ -130,7 +133,8 @@ export const actions: Actions = {
 			service_code,
 			expected_total: text(data, 'expected_total'),
 			note: values.note,
-			payment_method: values.payment_method || undefined
+			payment_method: values.payment_method || undefined,
+			voucher_codes: codesOf(values.voucher_codes)
 		};
 		if (values.mode === 'saved') {
 			input.address_id = values.address_id;

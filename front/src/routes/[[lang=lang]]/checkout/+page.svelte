@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import {
-		addMoney,
+		isPositiveMoney,
 		type CheckoutDestination,
 		type CheckoutQuote,
 		type PickupInfo,
@@ -24,11 +24,13 @@
 	import RegionPicker from '#lib/components/address/RegionPicker.svelte';
 	import FormAlert from '#lib/components/form/FormAlert.svelte';
 	import FormField from '#lib/components/form/FormField.svelte';
+	import VoucherBox from '#lib/components/promo/VoucherBox.svelte';
 	import PaymentMethods from '#lib/components/order/PaymentMethods.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { addressLines, needsPin } from '#lib/address.js';
 	import { fieldText, loginHref } from '#lib/forms.js';
 	import { formatRupiah } from '#lib/format.js';
+	import { codesOf, promotionLabel, savingOf } from '#lib/promotions.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
 	import { page } from '$app/state';
 	import { cn } from '#lib/utils.js';
@@ -60,6 +62,7 @@
 	let mapCenter = $state<[number, number] | null>(null);
 	let option = $state(start.option ?? '');
 
+	let voucherCodes = $state(codesOf(start.voucher_codes));
 	let method = $state(start.payment_method || initial.methods[0]?.code || '');
 
 	const mode = $derived(
@@ -86,51 +89,71 @@
 	});
 
 	let seq = 0;
-	async function requote(key: string) {
+	/** Prices the cart for a destination ('' for none); false when that failed. */
+	async function requote(key: string): Promise<boolean> {
 		const mine = ++seq;
 		quoteFor = key;
 		quoteState = 'loading';
 		const dest: CheckoutDestination = key.startsWith('saved:')
 			? { address_id: key.slice('saved:'.length) }
-			: {
-					address: {
-						recipient_name: contactName,
-						phone: contactPhone,
-						address_line: '-',
-						region_code: regionCode,
-						postal_code: /^\d{5}$/.test(postalCode) ? postalCode : undefined,
-						latitude: latitude && longitude ? Number(latitude) : null,
-						longitude: latitude && longitude ? Number(longitude) : null
-					}
-				};
+			: !key
+				? {}
+				: {
+						address: {
+							recipient_name: contactName,
+							phone: contactPhone,
+							address_line: '-',
+							region_code: regionCode,
+							postal_code: /^\d{5}$/.test(postalCode) ? postalCode : undefined,
+							latitude: latitude && longitude ? Number(latitude) : null,
+							longitude: latitude && longitude ? Number(longitude) : null
+						}
+					};
 		try {
-			const r = await fetch('/api/checkout/quote', {
+			const r = await fetch(`/api/checkout/quote?locale=${currentLocale()}`, {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify(dest)
+				body: JSON.stringify({ ...dest, voucher_codes: voucherCodes })
 			});
-			if (mine !== seq) return;
+			if (mine !== seq) return false;
 			if (!r.ok) {
 				const body = (await r.json().catch(() => ({}))) as { code?: string };
 				// The cart changed under us: the cart page explains what.
 				if (body.code === 'CART_EMPTY' || body.code === 'CART_NOT_READY') {
 					window.location.assign(href('/cart'));
-					return;
+					return false;
 				}
 				quoteState = 'error';
-				return;
+				return false;
 			}
 			const q = (await r.json()) as Quote;
-			if (mine !== seq) return;
+			if (mine !== seq) return false;
 			quote = q;
 			quoteState = 'ready';
 			const p = q.options.find((o) => o.kind === 'pickup');
 			if (p) pickupOption = p;
 			if (q.pickup) pickupInfo = q.pickup;
+			return true;
 		} catch {
 			if (mine === seq) quoteState = 'error';
+			return false;
 		}
 	}
+
+	/** Prices what is on screen again; picking up needs no address. */
+	const reprice = () => requote(receive === 'pickup' ? '' : destination);
+
+	async function setVouchers(next: string[]): Promise<boolean> {
+		const before = voucherCodes;
+		voucherCodes = next;
+		const ok = await reprice();
+		if (!ok) voucherCodes = before;
+		return ok;
+	}
+	// After an attempt without JavaScript: the first quote knew no codes.
+	$effect(() => {
+		if (untrack(() => voucherCodes.length > 0)) untrack(() => void reprice());
+	});
 
 	$effect(() => {
 		const key = destination;
@@ -152,13 +175,17 @@
 	});
 
 	const subtotal = $derived(quote?.subtotal ?? data.cart.subtotal);
-	const total = $derived(selected ? addMoney(subtotal, selected.price) : subtotal);
+	const pricing = $derived(selected?.pricing ?? quote?.pricing ?? null);
+	const total = $derived(pricing?.total ?? subtotal);
+	const free = $derived(!!selected && total === '0');
 
 	// Errors from the last attempt.
 	const failure = $derived(form && 'code' in form ? form : null);
+	/** The total moved while the shopper was here; it is shown again to confirm. */
 	const priceChanged = $derived(failure?.code === 'PRICE_CHANGED');
+	const usedUp = $derived(failure?.code === 'PROMOTION_USED_UP');
 	const alertCode = $derived(
-		failure?.code && failure.code !== 'PRICE_CHANGED' && failure.code !== 'VALIDATION_FAILED'
+		failure?.code && !priceChanged && !usedUp && failure.code !== 'VALIDATION_FAILED'
 			? failure.code
 			: undefined
 	);
@@ -168,6 +195,7 @@
 	};
 
 	let placing = $state(false);
+	const waiting = $derived(placing || quoteState === 'loading');
 	let chooseError = $state(false);
 </script>
 
@@ -200,9 +228,8 @@
 				}
 				placing = false;
 				await update({ reset: false });
-				if (result.type === 'failure' && result.data?.code === 'PRICE_CHANGED' && quoteFor) {
-					requote(quoteFor);
-				}
+				const code = result.type === 'failure' ? result.data?.code : undefined;
+				if (code === 'PRICE_CHANGED' || code === 'PROMOTION_USED_UP') await reprice();
 			};
 		})}
 	>
@@ -210,16 +237,19 @@
 		<input type="hidden" name="mode" value={mode} />
 		<input type="hidden" name="option" value={selected ? keyOf(selected) : ''} />
 		<input type="hidden" name="expected_total" value={total} />
+		<input type="hidden" name="voucher_codes" value={voucherCodes.join(',')} />
 		{#if mode === 'saved'}<input type="hidden" name="address_id" value={addressChoice} />{/if}
 
 		<div class="min-w-0 space-y-4">
-			{#if priceChanged}
+			{#if priceChanged || usedUp}
 				<p
 					role="alert"
 					class="flex items-start gap-2 rounded-lg bg-promo/10 px-4 py-3 text-sm text-promo"
 				>
 					<TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-					{m.priceChanged(formatRupiah(failure?.errors?.total ?? total))}
+					{usedUp
+						? t().vouchers.usedUp
+						: m.priceChanged(formatRupiah(failure?.errors?.total ?? total))}
 				</p>
 			{/if}
 			<FormAlert code={alertCode} />
@@ -448,7 +478,7 @@
 			{/if}
 
 			<!-- 4. How to pay; without methods the gateway's own page asks -->
-			{#if data.methods.length > 0}
+			{#if data.methods.length > 0 && !free}
 				<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-payment">
 					{@render heading('sec-payment', receive === 'deliver' ? 4 : 3, m.paymentTitle)}
 					<div class="mt-4">
@@ -505,7 +535,16 @@
 					</li>
 				{/each}
 			</ul>
-			<dl class="mt-4 space-y-2 border-t pt-4 text-sm">
+			<div class="mt-4">
+				<VoucherBox
+					codes={voucherCodes}
+					choices={quote?.vouchers ?? []}
+					{pricing}
+					delivering={!!selected}
+					onchange={setVouchers}
+				/>
+			</div>
+			<dl class="mt-4 space-y-2 border-t pt-4 text-sm" aria-live="polite">
 				<div class="flex justify-between gap-4">
 					<dt class="text-muted-foreground">{m.subtotal(data.cart.item_count)}</dt>
 					<dd class="tabular-nums">{formatRupiah(subtotal)}</dd>
@@ -522,17 +561,28 @@
 						{/if}
 					</dd>
 				</div>
+				{#each pricing?.applied ?? [] as p (p.promotion_id + p.code)}
+					{#if isPositiveMoney(savingOf(p))}
+						<div class="flex justify-between gap-4 text-primary">
+							<dt class="min-w-0 wrap-break-word">{promotionLabel(p)}</dt>
+							<dd class="whitespace-nowrap tabular-nums">-{formatRupiah(savingOf(p))}</dd>
+						</div>
+					{/if}
+				{/each}
 				<div class="flex justify-between gap-4 border-t pt-3 text-base font-semibold">
 					<dt>{m.total}</dt>
 					<dd class="text-primary tabular-nums">{formatRupiah(total)}</dd>
 				</div>
 			</dl>
-			<Button type="submit" size="lg" class="mt-5 w-full max-lg:hidden" disabled={placing}>
+			{#if free}<p class="mt-2 text-sm text-primary">{t().vouchers.nothingToPay}</p>{/if}
+			<Button type="submit" size="lg" class="mt-5 w-full max-lg:hidden" disabled={waiting}>
 				{@render placeLabel()}
 			</Button>
-			<p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-				<LockKeyhole class="size-3.5" aria-hidden="true" />{m.secure}
-			</p>
+			{#if !free}
+				<p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+					<LockKeyhole class="size-3.5" aria-hidden="true" />{m.secure}
+				</p>
+			{/if}
 		</aside>
 
 		<!-- Phones: the total and the button stay at the bottom of the screen. -->
@@ -544,7 +594,7 @@
 					<p class="text-xs text-muted-foreground">{m.total}</p>
 					<p class="text-lg font-bold text-primary tabular-nums">{formatRupiah(total)}</p>
 				</div>
-				<Button type="submit" size="lg" disabled={placing}>{@render placeLabel()}</Button>
+				<Button type="submit" size="lg" disabled={waiting}>{@render placeLabel()}</Button>
 			</div>
 		</div>
 	</form>
@@ -696,6 +746,6 @@
 	{#if placing}
 		<LoaderCircle class="animate-spin" aria-hidden="true" />{m.placing}
 	{:else}
-		<Package aria-hidden="true" />{m.place}
+		<Package aria-hidden="true" />{free ? t().vouchers.placeFree : m.place}
 	{/if}
 {/snippet}

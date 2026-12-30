@@ -9,6 +9,7 @@ import {
 } from '@sa-ecommerce/api';
 import { REVIEWS_PER_PAGE } from '#lib/review.js';
 import { serverApi } from '#lib/server/api.js';
+import { storePromotions } from '#lib/server/promotions.js';
 import { cartApi } from '#lib/server/cart.js';
 import { text } from '#lib/forms.js';
 import { alternatesFromSlugs, localeFromParam, localizePath } from '#lib/i18n/index.js';
@@ -30,11 +31,12 @@ export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
 
 	// Short cache: stock changes, but a minute of staleness is fine for crawlers.
 	setHeaders({ 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
-	const [reviews, related] = await Promise.all([
+	const [reviews, related, promotions] = await Promise.all([
 		firstReviews(fetch, product),
-		relatedProducts(fetch, product.id, locale)
+		relatedProducts(fetch, product.id, locale),
+		storePromotions(fetch, locale, product.id)
 	]);
-	return { product, alternates, reviews, related };
+	return { product, alternates, reviews, related, promotions };
 };
 
 /** Products like this one; the page still opens when they cannot be read. */

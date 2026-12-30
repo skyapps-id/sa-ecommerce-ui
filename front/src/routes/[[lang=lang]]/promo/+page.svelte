@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Seo from '#lib/components/Seo.svelte';
+	import PromoTicket from '#lib/components/promo/PromoTicket.svelte';
 	import ProductGrid from '#lib/components/product/ProductGrid.svelte';
 	import SortForm from '#lib/components/product/SortForm.svelte';
 	import { href, t } from '#lib/i18n/page.js';
@@ -27,10 +28,25 @@
 			<h1 class="text-3xl font-bold">{promo.heading}</h1>
 			<p class="mt-2 max-w-prose text-muted-foreground">{promo.intro}</p>
 		</div>
+	</div>
+
+	{#if data.promotions.length}
+		<section class="mt-6" aria-labelledby="store-promos">
+			<h2 id="store-promos" class="text-xl font-semibold">{m.vouchers.storeTitle}</h2>
+			<ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{#each data.promotions as p (p.id + p.code)}
+					<li class="grid"><PromoTicket promotion={p} /></li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
+	<div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+		<h2 class="text-xl font-semibold">{promo.products}</h2>
 		<SortForm sort={data.sort} />
 	</div>
 
-	<div class="mt-6">
+	<div class="mt-4">
 		<ProductGrid
 			products={data.products.list}
 			pageNumber={data.page}

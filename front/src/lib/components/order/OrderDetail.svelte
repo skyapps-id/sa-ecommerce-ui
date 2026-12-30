@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { discountRows, fullShipping } from '#lib/promotions.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { invalidate } from '$app/navigation';
 	import { codeMessage, type Order, type OrderItem, type PaymentOptions } from '@sa-ecommerce/api';
@@ -472,17 +473,20 @@
 				<dl class="mt-4 space-y-2.5 text-sm">
 					{@render cost(m.orderNo, order.order_no)}
 					{#if order.invoice}{@render cost(m.invoice.number, order.invoice.number)}{/if}
-					{@render cost(m.paymentMethod, method || m.notPaid)}
+					{@render cost(
+						m.paymentMethod,
+						method || (order.total === '0' ? t().vouchers.paidByPromo : m.notPaid)
+					)}
 				</dl>
 				<dl class="mt-4 space-y-2.5 border-t border-dashed pt-4 text-sm">
 					{@render cost(m.itemSubtotal, formatRupiah(order.subtotal))}
 					{@render cost(
 						m.shippingFee,
-						order.shipping_cost === '0' ? t().checkout.free : formatRupiah(order.shipping_cost)
+						fullShipping(order) === '0' ? t().checkout.free : formatRupiah(fullShipping(order))
 					)}
-					{#if order.discount !== '0'}
-						{@render cost(m.discount, `-${formatRupiah(order.discount)}`)}
-					{/if}
+					{#each discountRows(order, m.discount) as d, i (i)}
+						{@render cost(d.label, `-${formatRupiah(d.amount)}`)}
+					{/each}
 				</dl>
 				<dl class="mt-4 flex items-baseline justify-between gap-4 border-t pt-4">
 					<dt class="font-semibold">{m.grandTotal}</dt>

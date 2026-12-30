@@ -7,6 +7,7 @@ import { adminFlashSalesApi, flashSalesApi } from './flashsales';
 import { createRequest, type ClientOptions } from './client';
 import { adminOrdersApi, adminSettingsApi, checkoutApi, ordersApi } from './orders';
 import { adminProductsApi, adminUploadsApi, productsApi } from './products';
+import { adminPromotionsApi, promotionsApi } from './promotions';
 import { regionsApi } from './regions';
 import { adminReportsApi } from './reports';
 import { adminReviewsApi, reviewsApi } from './reviews';
@@ -20,6 +21,7 @@ export { ApiError, codeMessage, ERROR_MESSAGES, errorMessage, fieldErrors } from
 export { qs, type ClientOptions } from './client';
 export * from './money';
 export * from './locale';
+export * from './promotion-text';
 export * from './theme';
 export type * from './types';
 
@@ -36,6 +38,7 @@ export function createApi(opts: ClientOptions) {
 		carts: cartsApi(request),
 		banners: bannersApi(request),
 		flashSales: flashSalesApi(request),
+		promotions: promotionsApi(request),
 		checkout: checkoutApi(request),
 		orders: ordersApi(request),
 		reviews: reviewsApi(request),
@@ -50,6 +53,7 @@ export function createApi(opts: ClientOptions) {
 			customers: adminCustomersApi(request),
 			reviews: adminReviewsApi(request),
 			flashSales: adminFlashSalesApi(request),
+			promotions: adminPromotionsApi(request),
 			reports: adminReportsApi(request),
 			inventory: adminInventoryApi(request),
 			stockDocs: adminStockDocsApi(request),

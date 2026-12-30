@@ -1,6 +1,7 @@
 import { error, json } from '@sveltejs/kit';
-import { ApiError, type CheckoutDestination } from '@sa-ecommerce/api';
+import { ApiError, isLocale, type CheckoutDestination, type Locale } from '@sa-ecommerce/api';
 import { customerApi } from '#lib/server/api.js';
+import { codesOf } from '#lib/promotions.js';
 import { cartToken } from '#lib/server/cart.js';
 import type { RequestHandler } from './$types';
 
@@ -41,8 +42,14 @@ export const POST: RequestHandler = async (event) => {
 	event.setHeaders({ 'cache-control': 'private, no-store' });
 	try {
 		const quote = await customerApi(event).checkout.quote(
-			destinationOf(body),
-			cartToken(event.cookies)
+			{
+				...destinationOf(body),
+				voucher_codes: codesOf((body as { voucher_codes?: unknown })?.voucher_codes)
+			},
+			cartToken(event.cookies),
+			isLocale(event.url.searchParams.get('locale'))
+				? (event.url.searchParams.get('locale') as Locale)
+				: undefined
 		);
 		return json(quote);
 	} catch (e) {

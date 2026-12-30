@@ -44,11 +44,16 @@ export function checkoutApi(request: Request) {
 	});
 	return {
 		/** Delivery options; no destination quotes pick-up only. */
-		quote: (dest: CheckoutDestination, cartToken?: string | null) =>
+		quote: (
+			dest: CheckoutDestination & { voucher_codes?: string[] },
+			cartToken?: string | null,
+			locale?: Locale
+		) =>
 			request<CheckoutQuote & { pickup: PickupInfo | null }>('/v1/checkout/quote', {
 				method: 'POST',
 				body: dest,
-				headers: headers(cartToken)
+				headers: headers(cartToken),
+				query: { locale }
 			}),
 		paymentMethods: () => request<PaymentOptions>('/v1/checkout/payment-methods'),
 		/** idempotencyKey: one per checkout attempt; a retry with it returns the same order. */

@@ -1,4 +1,5 @@
 import type { Request } from './client';
+import type { Locale } from './locale';
 import type {
 	Address,
 	AddressInput,
@@ -9,6 +10,7 @@ import type {
 	LoginInput,
 	LoyaltyStatus,
 	ProfileInput,
+	PublicPromotion,
 	RegisterInput
 } from './types';
 
@@ -33,6 +35,13 @@ export function authApi(request: Request) {
 export function accountApi(request: Request) {
 	return {
 		get: () => request<Customer>('/v1/account'),
+		vouchers: {
+			/** Vouchers the customer can use. */
+			list: (locale?: Locale) =>
+				request<{ list: PublicPromotion[] }>('/v1/account/vouchers', { query: { locale } }),
+			save: (code: string) =>
+				request<Message>('/v1/account/vouchers', { method: 'POST', body: { code } })
+		},
 		/** Points and tier of the current year. */
 		loyalty: () => request<LoyaltyStatus>('/v1/account/loyalty'),
 		update: (input: ProfileInput) =>

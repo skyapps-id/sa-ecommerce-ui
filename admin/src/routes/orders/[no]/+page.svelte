@@ -14,7 +14,7 @@
 	import ReceiptIcon from '@lucide/svelte/icons/receipt';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import TruckIcon from '@lucide/svelte/icons/truck';
-	import type { AdminOrder } from '@sa-ecommerce/api';
+	import { addMoney, type AdminOrder } from '@sa-ecommerce/api';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -43,6 +43,13 @@
 		queryFn: () => api.admin.orders.get(no)
 	}));
 	const order = $derived(orderQ.data);
+	/** Before promotions: what each took off has its own line. */
+	const fullShipping = $derived(
+		(order?.promotions ?? []).reduce(
+			(sum, p) => addMoney(sum, p.shipping_discount),
+			order?.shipping_cost ?? '0'
+		)
+	);
 
 	function updated(o: AdminOrder) {
 		queryClient.setQueryData(['orders', 'detail', no], o);
@@ -339,14 +346,26 @@
 						</div>
 						<div class="flex justify-between gap-4">
 							<dt class="text-muted-foreground">{mo.shippingCost}</dt>
-							<dd class="tabular-nums">{formatRupiah(order.shipping_cost)}</dd>
+							<dd class="tabular-nums">{formatRupiah(fullShipping)}</dd>
 						</div>
-						{#if Number(order.discount) > 0}
+						{#each order.promotions as p (p.promotion_id + p.code)}
 							<div class="flex justify-between gap-4">
-								<dt class="text-muted-foreground">{mo.discount}</dt>
-								<dd class="tabular-nums">-{formatRupiah(order.discount)}</dd>
+								<dt class="min-w-0 text-muted-foreground">
+									<a href="/promotions/{p.promotion_id}" class="hover:underline">{p.name}</a>
+									{#if p.code}<span class="font-mono text-xs">({p.code})</span>{/if}
+								</dt>
+								<dd class="whitespace-nowrap tabular-nums">
+									-{formatRupiah(addMoney(p.discount, p.shipping_discount))}
+								</dd>
 							</div>
-						{/if}
+						{:else}
+							{#if Number(order.discount) > 0}
+								<div class="flex justify-between gap-4">
+									<dt class="text-muted-foreground">{mo.discount}</dt>
+									<dd class="tabular-nums">-{formatRupiah(order.discount)}</dd>
+								</div>
+							{/if}
+						{/each}
 						<div class="flex justify-between gap-4 border-t pt-2 text-base font-semibold">
 							<dt>{mo.grandTotal}</dt>
 							<dd class="tabular-nums">{formatRupiah(order.total)}</dd>
@@ -536,7 +555,13 @@
 					<dl class="space-y-1.5 text-sm">
 						<div class="flex justify-between gap-4">
 							<dt class="text-muted-foreground">{m.common.status}</dt>
-							<dd>{order.payment ? mo.payment[order.payment.status] : mo.notPaid}</dd>
+							<dd>
+								{order.payment
+									? mo.payment[order.payment.status]
+									: order.total === '0'
+										? mo.paidByPromo
+										: mo.notPaid}
+							</dd>
 						</div>
 						{#if order.invoice}
 							<div class="flex justify-between gap-4">

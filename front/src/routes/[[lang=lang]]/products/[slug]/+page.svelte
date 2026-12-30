@@ -11,6 +11,7 @@
 	import ZapIcon from '@lucide/svelte/icons/zap';
 	import Countdown from '#lib/components/flash/Countdown.svelte';
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
+	import ProductPromos from '#lib/components/promo/ProductPromos.svelte';
 	import BuyingInfo from '#lib/components/product/BuyingInfo.svelte';
 	import ProductGallery from '#lib/components/product/ProductGallery.svelte';
 	import RelatedProducts from '#lib/components/product/RelatedProducts.svelte';
@@ -283,6 +284,8 @@
 					</div>
 				{/if}
 			</div>
+
+			{#if data.promotions.length}<ProductPromos promotions={data.promotions} />{/if}
 
 			{#each p.option_names as name (name)}
 				<fieldset class="mt-6">
