@@ -126,6 +126,12 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		CANCEL_REQUEST_REJECTED: 'Penjual sudah menolak pembatalan pesanan ini.',
 		ORDER_EXPIRED: 'Batas waktu pembayaran sudah lewat.',
 		IDEMPOTENCY_CONFLICT: 'Pesanan ini sedang diproses. Tunggu sebentar.',
+		COURIER_UNAVAILABLE:
+			'Layanan kurir belum menjawab. Tunggu satu menit, lalu coba lagi. Kurir tidak akan terpanggil dua kali.',
+		COURIER_REFUSED: 'Layanan kurir menolak',
+		COURIER_BOOKED: 'Kurir sudah dipanggil untuk pesanan ini. Batalkan kurirnya dulu.',
+		COURIER_NOT_BOOKABLE:
+			'Kurir ini tidak bisa dipanggil dari sini. Periksa alamat asal di Pengaturan > Pengiriman, atau kirim dengan resi manual.',
 		PAYMENT_UNAVAILABLE: 'Pembayaran sedang tidak bisa dibuka. Coba lagi sebentar lagi.',
 		PAYMENT_SIGNATURE_INVALID: 'Notifikasi pembayaran tidak sah.',
 		SHIPPING_SIGNATURE_INVALID: 'Notifikasi pengiriman tidak sah.',
@@ -275,6 +281,12 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		CANCEL_REQUEST_REJECTED: 'The seller already declined to cancel this order.',
 		ORDER_EXPIRED: 'The payment deadline has passed.',
 		IDEMPOTENCY_CONFLICT: 'This order is still being placed. Please wait a moment.',
+		COURIER_UNAVAILABLE:
+			'The courier service has not answered. Wait a minute and try again. It will not be booked twice.',
+		COURIER_REFUSED: 'The courier service refused',
+		COURIER_BOOKED: 'A courier is already booked for this order. Cancel the courier first.',
+		COURIER_NOT_BOOKABLE:
+			'This courier cannot be booked from here. Check the origin address in Settings > Shipping, or ship with your own tracking number.',
 		PAYMENT_UNAVAILABLE: 'Payment cannot be opened right now. Please try again shortly.',
 		PAYMENT_SIGNATURE_INVALID: 'The payment notification is not valid.',
 		SHIPPING_SIGNATURE_INVALID: 'The shipping notification is not valid.',
@@ -324,7 +336,9 @@ export class ApiError extends Error {
 /** User-facing text in locale for any error thrown by the client. */
 export function errorMessage(e: unknown, locale: Locale = 'id'): string {
 	if (!(e instanceof ApiError)) return ERROR_MESSAGES[locale].UNKNOWN;
-	return codeMessage(e.code, locale);
+	const text = codeMessage(e.code, locale);
+	// Only the courier service knows why, e.g. that its balance ran out.
+	return e.code === 'COURIER_REFUSED' && e.details?.reason ? `${text}: ${e.details.reason}` : text;
 }
 
 /** User-facing text for an error code, e.g. one a form action passed to its page. */

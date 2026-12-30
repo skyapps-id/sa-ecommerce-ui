@@ -23,6 +23,7 @@ export { ApiError, codeMessage, ERROR_MESSAGES, errorMessage, fieldErrors } from
 export { qs, type ClientOptions } from './client';
 export * from './money';
 export * from './locale';
+export * from './payment-methods';
 export * from './promotion-text';
 export * from './theme';
 export type * from './types';

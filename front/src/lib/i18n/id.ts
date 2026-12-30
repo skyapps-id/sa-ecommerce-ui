@@ -1,3 +1,4 @@
+import { DOKU_METHODS } from '@sa-ecommerce/api';
 /** Indonesian storefront text: the source every other language must match. */
 export const id = {
 	nav: {
@@ -548,7 +549,8 @@ export const id = {
 			va: 'Bayar ke nomor virtual account',
 			qris: 'Scan QR dari m-banking atau e-wallet',
 			ewallet: 'Lanjut ke halaman e-wallet',
-			card: 'Lanjut ke halaman kartu'
+			card: 'Lanjut ke halaman kartu',
+			store: 'Bayar tunai di kasir'
 		},
 		payCode: {
 			copy: 'Salin',
@@ -769,7 +771,9 @@ export const id = {
 			SANDBOX_VA_BRI: 'BRI Virtual Account',
 			SANDBOX_QRIS: 'QRIS',
 			SANDBOX_EWALLET: 'E-wallet',
-			SANDBOX_CARD: 'Kartu kredit/debit'
+			SANDBOX_CARD: 'Kartu kredit/debit',
+			...DOKU_METHODS,
+			CREDIT_CARD: 'Kartu kredit/debit'
 		} as Record<string, string>,
 		contactTitle: 'Kontak Pemesan'
 	},

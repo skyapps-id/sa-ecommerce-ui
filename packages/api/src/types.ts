@@ -871,7 +871,12 @@ export type AdminOrderAction =
 	| 'edit_tracking'
 	| 'track'
 	| 'approve_cancel'
-	| 'reject_cancel';
+	| 'reject_cancel'
+	| 'book_courier'
+	| 'cancel_courier'
+	| 'refresh_courier';
+/** A courier asked to collect the order through the shipping provider (server RFC 0022). */
+export type CourierBooking = Strict<Schemas['CourierBookingResponse'], 'pickup_at'>;
 /** One history row with who made it and the staff note. */
 export interface AdminOrderHistoryEntry {
 	from_status: OrderStatus | null;
@@ -890,6 +895,8 @@ export type AdminOrder = Order & {
 	next_actions: AdminOrderAction[];
 	/** Null in the list. */
 	money: OrderMoney | null;
+	/** The latest courier booked through the provider; null in the list. */
+	courier: CourierBooking | null;
 	/** Where a test parcel on its way is reported delivered; empty in the list and in production. */
 	courier_simulator_url: string;
 };

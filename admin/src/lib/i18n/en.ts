@@ -1,3 +1,4 @@
+import { DOKU_METHODS } from '@sa-ecommerce/api';
 import type { Messages } from './id';
 import { usersEn } from './users.en';
 
@@ -1854,7 +1855,11 @@ export const en: Messages = {
 			cancel: 'Cancel',
 			refund_done: 'Refund done',
 			edit_tracking: 'Edit tracking no.',
-			track: 'Update delivery'
+			track: 'Update delivery',
+			ship_manual: 'Enter tracking no.',
+			book_courier: 'Book courier',
+			cancel_courier: 'Cancel courier',
+			refresh_courier: 'Check status'
 		},
 		done: {
 			process: 'Order is being processed.',
@@ -1868,6 +1873,9 @@ export const en: Messages = {
 		nextStep: {
 			PAID: 'Payment received. Process the order to start packing.',
 			PROCESSING: 'Pack the items, then add the tracking number when the courier picks them up.',
+			PROCESSING_BOOK: 'Pack the items, then book the courier to collect them.',
+			PROCESSING_BOOKED:
+				'The courier is booked. The order becomes Shipped when the courier reports the pick-up.',
 			PROCESSING_PICKUP: 'Prepare the items. Mark collected when the buyer comes.',
 			PROCESSING_STORE: 'Pack the items, then ship with the store courier.',
 			SHIPPED: 'On the way. The status updates once the courier reports the delivery.',
@@ -1895,6 +1903,37 @@ export const en: Messages = {
 		trackingInvalid: 'Tracking numbers use letters, digits, - / . only (max 50).',
 		shipNote: 'Internal note (optional)',
 		editTrackingTitle: 'Edit Tracking Number',
+		booking: {
+			title: 'Pick-up',
+			status: {
+				requested: 'No answer yet',
+				booked: 'Waiting for pick-up',
+				picked_up: 'Picked up',
+				delivered: 'Delivered',
+				returned: 'Returned',
+				cancelled: 'Cancelled',
+				failed: 'Failed'
+			},
+			requestedHelp:
+				'The courier service has not answered, so it is not certain the courier is coming. Book again to find out; it will not be booked twice.',
+			numberLater: 'The courier sends it later',
+			pickupAt: 'Pick-up time',
+			price: 'Courier cost',
+			trackPage: 'Tracking page',
+			bookTitle: 'Book Courier',
+			bookText:
+				'The courier collects the parcel at the store’s origin address. The cost comes off your courier service account.',
+			to: 'Destination',
+			booking: 'Booking the courier…',
+			booked: 'Courier booked.',
+			cancelTitle: 'Cancel Courier',
+			cancelText: 'The order stays in packing and a courier can be booked again.',
+			cancelled: 'Courier cancelled.',
+			reason: 'Reason',
+			reasonPlaceholder: 'E.g. the parcel is not ready',
+			reasonRequired: 'Enter the reason.',
+			refreshed: 'Courier status updated.'
+		},
 		track: {
 			title: 'Update Delivery',
 			text: 'The store courier sends no reports of its own. The buyer sees this right away.',
@@ -1959,7 +1998,9 @@ export const en: Messages = {
 			SANDBOX_VA_BRI: 'BRI Virtual Account (sandbox)',
 			SANDBOX_QRIS: 'QRIS (sandbox)',
 			SANDBOX_EWALLET: 'E-wallet (sandbox)',
-			SANDBOX_CARD: 'Credit/debit card (sandbox)'
+			SANDBOX_CARD: 'Credit/debit card (sandbox)',
+			...DOKU_METHODS,
+			CREDIT_CARD: 'Credit/debit card'
 		} as Record<string, string>,
 		noteTitle: 'Buyer Note',
 		cancelReasonTitle: 'Cancel Reason',
@@ -1970,7 +2011,11 @@ export const en: Messages = {
 			tracking: 'Tracking number changed',
 			courier: 'Reported by the courier',
 			cancelAsked: 'Buyer asked to cancel',
-			cancelRejected: 'Cancel request rejected'
+			cancelRejected: 'Cancel request rejected',
+			courierBooked: 'Courier booked',
+			courierCancelled: 'Courier cancelled',
+			parcelReturned: 'Parcel returned to the store',
+			pickedUp: 'Parcel picked up by the courier'
 		}
 	},
 	purchasing: {

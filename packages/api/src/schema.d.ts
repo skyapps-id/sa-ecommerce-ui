@@ -5309,6 +5309,233 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/orders/{order_no}/courier': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Book a courier
+		 * @description Asks the shipping provider's courier to collect a packed order. The order becomes SHIPPED by itself when the courier reports the pick-up. After COURIER_UNAVAILABLE it is not known whether it was booked: calling again finds out and never books twice.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION, COURIER_BOOKED, COURIER_NOT_BOOKABLE, COURIER_REFUSED: details.reason is the provider's own text */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description COURIER_UNAVAILABLE */
+				503: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders/{order_no}/courier/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Cancel the booked courier
+		 * @description Before the parcel is collected. The order stays in PROCESSING and another courier can be booked.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			/** @description Reason */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['CancelCourierRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: reason */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION, COURIER_NOT_BOOKABLE, COURIER_REFUSED */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description COURIER_UNAVAILABLE */
+				503: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders/{order_no}/courier/refresh': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Ask the courier for news
+		 * @description Reads the parcel's progress from the shipping provider now, instead of waiting for its callback.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION, COURIER_NOT_BOOKABLE, COURIER_REFUSED */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description COURIER_UNAVAILABLE */
+				503: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/orders/{order_no}/deliver': {
 		parameters: {
 			query?: never;
@@ -14544,6 +14771,11 @@ export interface components {
 			cancelled_at?: string;
 			completed_at?: string;
 			contact_name?: string;
+			/**
+			 * @description Courier is the latest one booked through the shipping provider; null in
+			 *     the list and when none was.
+			 */
+			courier?: components['schemas']['CourierBookingResponse'];
 			courier_code?: string;
 			courier_name?: string;
 			/**
@@ -14572,6 +14804,7 @@ export interface components {
 			/**
 			 * @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking, track;
 			 *     or approve_cancel and reject_cancel while the shopper waits for an answer.
+			 *     Only in the detail: book_courier, cancel_courier, refresh_courier.
 			 */
 			next_actions?: string[];
 			note?: string;
@@ -14877,6 +15110,10 @@ export interface components {
 			reserved?: string;
 			warehouse_id?: string;
 			warehouse_name?: string;
+		};
+		CancelCourierRequest: {
+			/** @example Paket belum siap */
+			reason: string;
 		};
 		CancelOrderRequest: {
 			/**
@@ -15293,6 +15530,34 @@ export interface components {
 			reference_no?: string;
 			/** @enum {string} */
 			status?: 'posted' | 'cancelled';
+		};
+		CourierBookingResponse: {
+			created_at?: string;
+			/** @description Error is why it failed, was cancelled or came back. */
+			error?: string;
+			pickup_at?: string;
+			/**
+			 * @description Price is what the provider charges the store.
+			 * @example 15000
+			 */
+			price?: string;
+			/** @example biteship */
+			provider?: string;
+			/**
+			 * @description Reference is the store's number for it at the provider.
+			 * @example SA-261230-HJSQQ-S1
+			 */
+			reference?: string;
+			/**
+			 * @description Status requested means the provider did not answer: book again to find out.
+			 * @enum {string}
+			 */
+			status?:
+				'requested' | 'booked' | 'picked_up' | 'delivered' | 'returned' | 'cancelled' | 'failed';
+			track_url?: string;
+			/** @description TrackingNo is empty until the courier gives one. */
+			tracking_no?: string;
+			updated_at?: string;
 		};
 		CourierResponse: {
 			code?: string;
@@ -16281,7 +16546,7 @@ export interface components {
 			 * @description Kind: va and qris are paid with a code the store shows, the others on the gateway's page.
 			 * @enum {string}
 			 */
-			kind?: 'va' | 'qris' | 'ewallet' | 'card';
+			kind?: 'va' | 'qris' | 'ewallet' | 'card' | 'store';
 			/** @example BCA Virtual Account */
 			name?: string;
 		};

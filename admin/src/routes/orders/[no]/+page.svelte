@@ -25,6 +25,8 @@
 	import AddressMapDialog from '#lib/components/orders/AddressMapDialog.svelte';
 	import CancelOrderDialog from '#lib/components/orders/CancelOrderDialog.svelte';
 	import CancelRequestDialog from '#lib/components/orders/CancelRequestDialog.svelte';
+	import CourierDialog from '#lib/components/orders/CourierDialog.svelte';
+	import CourierPanel from '#lib/components/orders/CourierPanel.svelte';
 	import RefundPanel from '#lib/components/orders/RefundPanel.svelte';
 	import ShipmentStepDialog from '#lib/components/orders/ShipmentStepDialog.svelte';
 	import TrackingDialog from '#lib/components/orders/TrackingDialog.svelte';
@@ -67,6 +69,8 @@
 	let shipOpen = $state(false);
 	let trackOpen = $state(false);
 	let trackingMode = $state<'ship' | 'edit'>('ship');
+	let courierOpen = $state(false);
+	let courierMode = $state<'book' | 'cancel'>('book');
 	let cancelOpen = $state(false);
 	let mapOpen = $state(false);
 	let answerOpen = $state(false);
@@ -111,6 +115,11 @@
 				: { title: mo.confirmDeliver, text: mo.confirmDeliverText }
 	);
 
+	/** The courier's own number is typed only when nobody is booked for it. */
+	const byHand = $derived(
+		!!order && (can(order, 'book_courier') || order.courier?.status === 'booked')
+	);
+
 	const nextStep = $derived.by(() => {
 		const o = order;
 		// The cancel request's own banner says what to do.
@@ -126,7 +135,11 @@
 					? mo.nextStep.PROCESSING_PICKUP
 					: o.courier_code === 'store'
 						? mo.nextStep.PROCESSING_STORE
-						: mo.nextStep.PROCESSING;
+						: o.courier?.status === 'booked'
+							? mo.nextStep.PROCESSING_BOOKED
+							: can(o, 'book_courier')
+								? mo.nextStep.PROCESSING_BOOK
+								: mo.nextStep.PROCESSING;
 			case 'DELIVERED':
 				return mo.nextStep.DELIVERED(mo.completeAfterDays);
 			default:
@@ -140,12 +153,14 @@
 	const noteText = (note: string) =>
 		note === 'delivered by courier'
 			? mo.historyNote.courier
-			: SILENT_NOTES.has(note)
-				? ''
-				: note.replace(
-						/^(tracking number|refund done|needs refund|refund account|refund account refused|cancel requested|cancel rejected|paid|paid after expiry): ?/,
-						''
-					);
+			: note === 'picked up by courier'
+				? mo.historyNote.pickedUp
+				: SILENT_NOTES.has(note)
+					? ''
+					: note.replace(
+							/^(tracking number|refund done|needs refund|refund account|refund account refused|cancel requested|cancel rejected|courier booked|courier cancelled|parcel returned|paid|paid after expiry): ?(-$)?/,
+							''
+						);
 
 	const history = $derived([...(order?.admin_history ?? [])].reverse());
 
@@ -224,15 +239,33 @@
 						{mo.actions.process}
 					</Button>
 				{/if}
+				{#if can(order, 'book_courier')}
+					<Button
+						class="order-last"
+						onclick={() => {
+							courierMode = 'book';
+							courierOpen = true;
+						}}
+					>
+						<TruckIcon aria-hidden="true" />
+						{mo.actions.book_courier}
+					</Button>
+				{/if}
 				{#if can(order, 'ship')}
 					<Button
+						variant={byHand ? 'outline' : 'default'}
 						onclick={() => {
 							trackingMode = 'ship';
 							shipOpen = true;
 						}}
 					>
-						<TruckIcon aria-hidden="true" />
-						{mo.actions.ship}
+						{#if byHand}
+							<PencilIcon aria-hidden="true" />
+							{mo.actions.ship_manual}
+						{:else}
+							<TruckIcon aria-hidden="true" />
+							{mo.actions.ship}
+						{/if}
 					</Button>
 				{/if}
 				{#if can(order, 'track')}
@@ -428,7 +461,13 @@
 															? mo.historyNote.cancelAsked
 															: h.note.startsWith('cancel rejected')
 																? mo.historyNote.cancelRejected
-																: historyText(order, h.to_status)}
+																: h.note.startsWith('courier booked')
+																	? mo.historyNote.courierBooked
+																	: h.note.startsWith('courier cancelled')
+																		? mo.historyNote.courierCancelled
+																		: h.note.startsWith('parcel returned')
+																			? mo.historyNote.parcelReturned
+																			: historyText(order, h.to_status)}
 									{:else}
 										{historyText(order, h.to_status)}
 									{/if}
@@ -544,6 +583,20 @@
 								</dd>
 							</div>
 						</dl>
+						{#if order.courier}
+							<CourierPanel
+								{order}
+								booking={order.courier}
+								canRefresh={can(order, 'refresh_courier')}
+								canCancel={can(order, 'cancel_courier')}
+								onCancel={() => {
+									courierMode = 'cancel';
+									courierOpen = true;
+								}}
+								onCopy={copy}
+								onDone={updated}
+							/>
+						{/if}
 						{#if order.shipment && order.shipment.events.length > 0}
 							<div class="border-t pt-3">
 								<p class="font-medium">{mo.track.history}</p>
@@ -672,6 +725,13 @@
 
 	<ShipmentStepDialog bind:open={trackOpen} {order} onDone={updated} />
 	<TrackingDialog bind:open={shipOpen} {order} mode={trackingMode} onDone={updated} />
+	<CourierDialog
+		bind:open={courierOpen}
+		{order}
+		mode={courierMode}
+		onDone={updated}
+		onFail={() => orderQ.refetch()}
+	/>
 	<CancelOrderDialog bind:open={cancelOpen} {order} onDone={updated} />
 	<CancelRequestDialog
 		bind:open={answerOpen}

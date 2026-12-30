@@ -169,6 +169,12 @@ export function adminOrdersApi(request: Request) {
 		process: (orderNo: string) => post(orderNo, '/process'),
 		/** PROCESSING → SHIPPED with the tracking number. */
 		ship: (orderNo: string, input: ShipOrderInput) => post(orderNo, '/ship', input),
+		/** Asks the provider's courier to collect a packed order; safe to repeat after no answer. */
+		bookCourier: (orderNo: string) => post(orderNo, '/courier'),
+		/** Before the parcel is collected. */
+		cancelCourier: (orderNo: string, reason: string) =>
+			post(orderNo, '/courier/cancel', { reason }),
+		refreshCourier: (orderNo: string) => post(orderNo, '/courier/refresh'),
 		updateTracking: (orderNo: string, trackingNo: string) =>
 			request<AdminOrder>(path(orderNo, '/shipment'), {
 				method: 'PUT',

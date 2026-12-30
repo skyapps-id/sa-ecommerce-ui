@@ -1,3 +1,4 @@
+import { DOKU_METHODS } from '@sa-ecommerce/api';
 import { usersId } from './users.id';
 
 /** Indonesian admin text: the source every other language must match. */
@@ -1861,7 +1862,11 @@ export const id = {
 			cancel: 'Batalkan',
 			refund_done: 'Refund selesai',
 			edit_tracking: 'Ubah resi',
-			track: 'Perbarui pengiriman'
+			track: 'Perbarui pengiriman',
+			ship_manual: 'Input resi manual',
+			book_courier: 'Panggil kurir',
+			cancel_courier: 'Batalkan kurir',
+			refresh_courier: 'Cek status'
 		},
 		done: {
 			process: 'Pesanan diproses.',
@@ -1875,6 +1880,9 @@ export const id = {
 		nextStep: {
 			PAID: 'Pembayaran sudah masuk. Proses pesanan untuk mulai mengemas.',
 			PROCESSING: 'Kemas barang, lalu input resi saat diserahkan ke kurir.',
+			PROCESSING_BOOK: 'Kemas barang, lalu panggil kurir untuk menjemput.',
+			PROCESSING_BOOKED:
+				'Kurir sudah dipanggil. Status berubah jadi Dikirim saat kurir melapor paket diambil.',
 			PROCESSING_PICKUP: 'Siapkan barang. Tandai sudah diambil saat pembeli datang.',
 			PROCESSING_STORE: 'Kemas barang, lalu kirim dengan kurir toko.',
 			SHIPPED: 'Dalam perjalanan. Statusnya berubah sendiri saat kurir melapor sudah sampai.',
@@ -1903,6 +1911,36 @@ export const id = {
 		trackingInvalid: 'Resi hanya boleh huruf, angka, - / . (maks. 50).',
 		shipNote: 'Catatan internal (opsional)',
 		editTrackingTitle: 'Ubah No. Resi',
+		booking: {
+			title: 'Penjemputan',
+			status: {
+				requested: 'Belum ada jawaban',
+				booked: 'Menunggu dijemput',
+				picked_up: 'Sudah dijemput',
+				delivered: 'Sampai',
+				returned: 'Dikembalikan',
+				cancelled: 'Dibatalkan',
+				failed: 'Gagal'
+			},
+			requestedHelp:
+				'Layanan kurir belum menjawab, jadi belum pasti kurirnya terpanggil. Panggil lagi untuk memastikan; tidak akan terpanggil dua kali.',
+			numberLater: 'Menyusul dari kurir',
+			pickupAt: 'Jadwal jemput',
+			price: 'Biaya kurir',
+			trackPage: 'Halaman pelacakan',
+			bookTitle: 'Panggil Kurir',
+			bookText: 'Kurir menjemput di alamat asal toko. Biayanya dipotong dari akun layanan kurir.',
+			to: 'Tujuan',
+			booking: 'Memanggil kurir…',
+			booked: 'Kurir dipanggil.',
+			cancelTitle: 'Batalkan Kurir',
+			cancelText: 'Pesanan tetap Dikemas dan kurir bisa dipanggil lagi.',
+			cancelled: 'Kurir dibatalkan.',
+			reason: 'Alasan',
+			reasonPlaceholder: 'Mis. paket belum siap',
+			reasonRequired: 'Isi alasannya.',
+			refreshed: 'Status kurir diperbarui.'
+		},
 		track: {
 			title: 'Perbarui Pengiriman',
 			text: 'Kurir toko tidak mengirim laporan sendiri. Pembeli langsung melihat perubahan ini.',
@@ -1968,7 +2006,9 @@ export const id = {
 			SANDBOX_VA_BRI: 'BRI Virtual Account (sandbox)',
 			SANDBOX_QRIS: 'QRIS (sandbox)',
 			SANDBOX_EWALLET: 'E-wallet (sandbox)',
-			SANDBOX_CARD: 'Kartu kredit/debit (sandbox)'
+			SANDBOX_CARD: 'Kartu kredit/debit (sandbox)',
+			...DOKU_METHODS,
+			CREDIT_CARD: 'Kartu kredit/debit'
 		} as Record<string, string>,
 		noteTitle: 'Catatan Pembeli',
 		cancelReasonTitle: 'Alasan Batal',
@@ -1979,7 +2019,11 @@ export const id = {
 			tracking: 'Resi diubah',
 			courier: 'Dilaporkan oleh kurir',
 			cancelAsked: 'Pembeli meminta batal',
-			cancelRejected: 'Permintaan batal ditolak'
+			cancelRejected: 'Permintaan batal ditolak',
+			courierBooked: 'Kurir dipanggil',
+			courierCancelled: 'Kurir dibatalkan',
+			parcelReturned: 'Paket dikembalikan ke toko',
+			pickedUp: 'Paket diambil kurir'
 		}
 	},
 	purchasing: {

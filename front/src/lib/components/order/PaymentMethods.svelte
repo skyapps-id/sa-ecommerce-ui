@@ -2,6 +2,7 @@
 	import type { PaymentMethodOption } from '@sa-ecommerce/api';
 	import CreditCard from '@lucide/svelte/icons/credit-card';
 	import Landmark from '@lucide/svelte/icons/landmark';
+	import Store from '@lucide/svelte/icons/store';
 	import QrCode from '@lucide/svelte/icons/qr-code';
 	import Wallet from '@lucide/svelte/icons/wallet';
 	import { t } from '#lib/i18n/page.js';
@@ -16,7 +17,7 @@
 	let { methods, value = $bindable(), labelledby }: Props = $props();
 
 	const m = $derived(t().orders);
-	const icons = { va: Landmark, qris: QrCode, ewallet: Wallet, card: CreditCard };
+	const icons = { va: Landmark, qris: QrCode, ewallet: Wallet, card: CreditCard, store: Store };
 </script>
 
 <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-labelledby={labelledby}>

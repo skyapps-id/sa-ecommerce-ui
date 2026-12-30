@@ -1,4 +1,10 @@
-import type { AdminOrder, OrderStatus, RefundStatus, ShipmentStep } from '@sa-ecommerce/api';
+import type {
+	AdminOrder,
+	CourierBooking,
+	OrderStatus,
+	RefundStatus,
+	ShipmentStep
+} from '@sa-ecommerce/api';
 import type { BadgeVariant } from '#lib/components/ui/badge/badge.svelte';
 
 /** Status filter in workflow order: what needs the admin first. */
@@ -32,6 +38,22 @@ export function statusVariant(s: OrderStatus): BadgeVariant {
 			return 'destructive';
 		default:
 			return 'muted';
+	}
+}
+
+export function bookingVariant(s: CourierBooking['status']): BadgeVariant {
+	switch (s) {
+		case 'requested':
+			return 'warning';
+		case 'delivered':
+			return 'success';
+		case 'failed':
+		case 'returned':
+			return 'destructive';
+		case 'cancelled':
+			return 'muted';
+		default:
+			return 'secondary';
 	}
 }
 

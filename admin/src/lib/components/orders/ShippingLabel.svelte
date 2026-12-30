@@ -14,7 +14,12 @@
 
 	const m = $derived(t());
 	const mp = $derived(m.printing);
-	const tracking = $derived(order.shipment?.tracking_no ?? '');
+	const tracking = $derived(
+		order.shipment?.tracking_no ||
+			(order.courier && ['booked', 'picked_up'].includes(order.courier.status)
+				? order.courier.tracking_no
+				: '')
+	);
 	/** As many as fit under everything else on the label. */
 	const LINES = 4;
 	const shown = $derived(order.items.slice(0, LINES));

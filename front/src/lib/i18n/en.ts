@@ -1,3 +1,4 @@
+import { DOKU_METHODS } from '@sa-ecommerce/api';
 import type { Messages } from './id';
 
 /** English storefront text; typed by the Indonesian source so no key is missed. */
@@ -554,7 +555,8 @@ export const en: Messages = {
 			va: 'Pay to a virtual account number',
 			qris: 'Scan the QR with a banking app or e-wallet',
 			ewallet: 'Continue on the e-wallet page',
-			card: 'Continue on the card page'
+			card: 'Continue on the card page',
+			store: 'Pay in cash at the counter'
 		},
 		payCode: {
 			copy: 'Copy',
@@ -775,7 +777,9 @@ export const en: Messages = {
 			SANDBOX_VA_BRI: 'BRI Virtual Account',
 			SANDBOX_QRIS: 'QRIS',
 			SANDBOX_EWALLET: 'E-wallet',
-			SANDBOX_CARD: 'Credit/debit card'
+			SANDBOX_CARD: 'Credit/debit card',
+			...DOKU_METHODS,
+			CREDIT_CARD: 'Credit/debit card'
 		} as Record<string, string>,
 		contactTitle: 'Contact'
 	},

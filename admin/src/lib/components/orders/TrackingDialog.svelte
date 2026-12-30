@@ -30,7 +30,12 @@
 
 	$effect(() => {
 		if (!open) return;
-		tracking = mode === 'edit' ? (order.shipment?.tracking_no ?? '') : '';
+		tracking =
+			mode === 'edit'
+				? (order.shipment?.tracking_no ?? '')
+				: order.courier?.status === 'booked'
+					? order.courier.tracking_no
+					: '';
 		note = '';
 		touched = false;
 		serverError = '';
