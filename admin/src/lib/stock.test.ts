@@ -3,6 +3,7 @@ import {
 	decimalInput,
 	expiryState,
 	formatCost,
+	formatDateRange,
 	formatQty,
 	formatSigned,
 	isBarcode,
@@ -61,4 +62,16 @@ describe('isBarcode', () => {
 		for (const s of ['', '1234567', '123456789', 'PRH-019-1', '89912345678AB'])
 			expect(isBarcode(s)).toBe(false);
 	});
+});
+
+it('writes a date range as short as it can', () => {
+	const f = (from: string, to: string) =>
+		// The spaces around the dash differ between ICU versions.
+		formatDateRange(from, to, 'id', '2026-12-30').replace(/\s*–\s*/g, '–');
+	expect(f('2026-12-01', '2026-12-15')).toBe('1–15 Des');
+	expect(f('2026-11-28', '2026-12-15')).toBe('28 Nov–15 Des');
+	expect(f('2025-12-28', '2026-01-02')).toBe('28 Des 2025–2 Jan 2026');
+	expect(f('2026-12-01', '2026-12-01')).toBe('1 Des');
+	expect(f('2026-12-01', '')).toBe('1 Des–');
+	expect(f('', '')).toBe('');
 });

@@ -9,17 +9,16 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import JournalSourceCell from '#lib/components/ledger/JournalSourceCell.svelte';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
+	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import { api } from '#lib/api.js';
-	import { periodRange, type Period } from '#lib/finance.js';
 	import { formatLedger, JOURNAL_SOURCES } from '#lib/ledger.js';
 	import { formatDate, nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
-	const PERIODS = ['all', 'today', 'week', 'month', 'lastMonth', 'year', 'custom'] as const;
 	const m = $derived(t());
 	const ma = $derived(m.accounting);
 	const mj = $derived(ma.journals);
@@ -27,7 +26,6 @@
 	let searchInput = $state('');
 	let search = $state('');
 	let source = $state<JournalSource[]>([]);
-	let period = $state<Period | 'custom'>('all');
 	let from = $state('');
 	let to = $state('');
 	let page = $state(1);
@@ -42,11 +40,6 @@
 		}, 300);
 		return () => clearTimeout(timer);
 	});
-	// Choosing dates starts from the period shown before.
-	function pickPeriod() {
-		if (period !== 'custom') ({ from, to } = periodRange(period, todayJakarta()));
-		first();
-	}
 
 	const stateQ = createQuery(() => ({
 		queryKey: ['ledger', 'state'],
@@ -70,7 +63,7 @@
 
 <LedgerNotice />
 
-<div class="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1fr)_16rem_12rem]">
+<div class="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1fr)_15rem_17rem]">
 	<div class="relative max-lg:col-span-2">
 		<label for="ju-search" class="sr-only">{mj.search}</label>
 		<SearchIcon
@@ -93,26 +86,7 @@
 		onchange={first}
 		class="w-full min-w-0"
 	/>
-	<select
-		aria-label={m.finance.tx.period}
-		bind:value={period}
-		onchange={pickPeriod}
-		class="{nativeSelect} w-full min-w-0 truncate"
-	>
-		{#each PERIODS as k (k)}<option value={k}>{m.finance.tx.periods[k]}</option>{/each}
-	</select>
-	{#if period === 'custom'}
-		<div class="col-span-full grid grid-cols-2 gap-3 lg:ml-auto lg:w-96">
-			<div class="min-w-0 space-y-1.5">
-				<Label for="ju-from">{m.cash.from}</Label>
-				<Input id="ju-from" type="date" bind:value={from} max={to || undefined} onchange={first} />
-			</div>
-			<div class="min-w-0 space-y-1.5">
-				<Label for="ju-to">{m.cash.to}</Label>
-				<Input id="ju-to" type="date" bind:value={to} min={from || undefined} onchange={first} />
-			</div>
-		</div>
-	{/if}
+	<DateRangeFilter bind:from bind:to label={m.finance.tx.period} onchange={first} />
 </div>
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">

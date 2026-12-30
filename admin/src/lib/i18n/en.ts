@@ -712,8 +712,6 @@ export const en: Messages = {
 		ledgerSearchPlaceholder: 'Search product, SKU, document number or note',
 		typeLabel: 'Movement type',
 		allTypes: 'All types',
-		from: 'From',
-		to: 'To',
 		time: 'Time',
 		document: 'Document',
 		qty: 'Quantity',
@@ -1673,9 +1671,6 @@ export const en: Messages = {
 		searchLabel: 'Search orders',
 		searchPlaceholder: 'Order no., name, email, phone, tracking or invoice no.',
 		statusFilter: 'Filter by status',
-		from: 'From date',
-		to: 'To date',
-		clearDates: 'Clear dates',
 		needsRefund: 'Needs refund',
 		cancelRequested: 'Cancel requested',
 		cancelRequest: {
@@ -2466,6 +2461,14 @@ export const en: Messages = {
 			failuresHelp: 'These documents have no journal yet. The system keeps trying by itself.'
 		}
 	},
+	dateRange: {
+		prevMonth: 'Previous month',
+		nextMonth: 'Next month',
+		month: 'Month',
+		year: 'Year',
+		pickStart: 'Choose the first date',
+		pickEnd: 'Choose the last date'
+	},
 	finance: {
 		date: 'Date',
 		account: 'Account',
@@ -2505,8 +2508,7 @@ export const en: Messages = {
 				week: 'Last 7 days',
 				month: 'This month',
 				lastMonth: 'Last month',
-				year: 'This year',
-				custom: 'Choose dates'
+				year: 'This year'
 			},
 			allStatuses: 'All statuses',
 			statuses: { posted: 'Posted', voided: 'Voided' },
@@ -2690,8 +2692,6 @@ export const en: Messages = {
 		in: 'In',
 		out: 'Out',
 		balanceAfter: 'Balance',
-		from: 'From',
-		to: 'To',
 		noEntries: 'No transactions yet.',
 		more: 'Load more',
 		back: 'Back to accounts',

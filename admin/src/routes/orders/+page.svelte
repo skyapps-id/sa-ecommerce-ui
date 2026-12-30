@@ -13,6 +13,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
@@ -127,7 +128,14 @@
 		label={mo.statusFilter}
 		allLabel={m.stockDocs.allStatuses}
 		onchange={() => (page = 1)}
-		class="w-full xl:w-44 {showRefund === showCancel ? 'max-xl:col-span-full' : ''}"
+		class="w-full xl:w-44"
+	/>
+	<DateRangeFilter
+		bind:from
+		bind:to
+		label={m.finance.tx.period}
+		onchange={() => (page = 1)}
+		class="w-full xl:w-64"
 	/>
 	<!-- Side by side they would squeeze the search: then they take a row of their own. -->
 	<div
@@ -139,6 +147,7 @@
 			<Button
 				variant={cancelOnly ? 'secondary' : 'outline'}
 				aria-pressed={cancelOnly}
+				class={showRefund ? '' : 'max-xl:col-span-full'}
 				onclick={() => {
 					cancelOnly = !cancelOnly;
 					page = 1;
@@ -155,7 +164,7 @@
 			<Button
 				variant={refundOnly ? 'secondary' : 'outline'}
 				aria-pressed={refundOnly}
-				class="text-destructive hover:text-destructive"
+				class="text-destructive hover:text-destructive {showCancel ? '' : 'max-xl:col-span-full'}"
 				onclick={() => {
 					refundOnly = !refundOnly;
 					page = 1;
@@ -166,41 +175,6 @@
 				<span class="rounded-full bg-destructive/10 px-1.5 text-xs tabular-nums">
 					{refundCount}
 				</span>
-			</Button>
-		{/if}
-	</div>
-	<div class="col-span-full flex items-center gap-2">
-		<Input
-			type="date"
-			aria-label={mo.from}
-			title={mo.from}
-			bind:value={from}
-			max={to || undefined}
-			class="min-w-0 flex-1 xl:w-36 xl:flex-none"
-			onchange={() => (page = 1)}
-		/>
-		<span class="text-muted-foreground" aria-hidden="true">–</span>
-		<Input
-			type="date"
-			aria-label={mo.to}
-			title={mo.to}
-			bind:value={to}
-			min={from || undefined}
-			class="min-w-0 flex-1 xl:w-36 xl:flex-none"
-			onchange={() => (page = 1)}
-		/>
-		{#if from || to}
-			<Button
-				variant="ghost"
-				size="icon"
-				aria-label={mo.clearDates}
-				onclick={() => {
-					from = '';
-					to = '';
-					page = 1;
-				}}
-			>
-				<XIcon aria-hidden="true" />
 			</Button>
 		{/if}
 	</div>

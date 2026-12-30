@@ -55,6 +55,25 @@ export function formatDate(value: string | null | undefined, locale: Locale = 'i
 	}).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/** "1–15 Des", with the year when it is not this one. An open side stays empty: "1 Des –". */
+export function formatDateRange(
+	from: string,
+	to: string,
+	locale: Locale = 'id',
+	today = todayJakarta()
+): string {
+	if (!from && !to) return '';
+	const year = [from, to].some((d) => d && d.slice(0, 4) !== today.slice(0, 4));
+	const f = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+		day: 'numeric',
+		month: 'short',
+		year: year ? 'numeric' : undefined,
+		timeZone: 'UTC'
+	});
+	if (from && to) return f.formatRange(new Date(from), new Date(to));
+	return from ? `${f.format(new Date(from))} –` : `– ${f.format(new Date(to))}`;
+}
+
 /** Today as a business date in Jakarta: "2026-12-29". */
 export function todayJakarta(now = new Date()): string {
 	return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(now);

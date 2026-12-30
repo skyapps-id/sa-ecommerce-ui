@@ -8,6 +8,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime } from '#lib/format.js';
@@ -79,8 +80,10 @@
 
 <PageHeader title={mi.ledgerTitle} description={mi.ledgerDescription} />
 
-<div class="flex flex-wrap items-end gap-3">
-	<div class="relative w-full sm:max-w-sm">
+<div
+	class="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))_minmax(0,1.3fr)]"
+>
+	<div class="relative max-lg:col-span-2">
 		<label for="ledger-search" class="sr-only">{mi.searchLabel}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -99,7 +102,7 @@
 		id="ledger-type"
 		bind:value={type}
 		onchange={reset}
-		class={cn(nativeSelect, 'max-sm:w-full')}
+		class="{nativeSelect} w-full min-w-0 truncate"
 	>
 		<option value="">{mi.allTypes}</option>
 		{#each TYPES as ty (ty)}
@@ -111,25 +114,20 @@
 		id="ledger-warehouse"
 		bind:value={warehouseId}
 		onchange={reset}
-		class={cn(nativeSelect, 'max-sm:w-full')}
+		class="{nativeSelect} w-full min-w-0 truncate"
 	>
 		<option value="">{mi.allWarehouses}</option>
 		{#each warehousesQ.data ?? [] as w (w.id)}
 			<option value={w.id}>{w.name}</option>
 		{/each}
 	</select>
-	<div class="grid w-full grid-cols-[auto_1fr] items-center gap-2 sm:flex sm:w-auto">
-		<label for="ledger-from" class="text-sm text-muted-foreground">{mi.from}</label>
-		<Input
-			id="ledger-from"
-			type="date"
-			bind:value={from}
-			onchange={reset}
-			class="min-w-0 sm:w-auto"
-		/>
-		<label for="ledger-to" class="text-sm text-muted-foreground">{mi.to}</label>
-		<Input id="ledger-to" type="date" bind:value={to} onchange={reset} class="min-w-0 sm:w-auto" />
-	</div>
+	<DateRangeFilter
+		bind:from
+		bind:to
+		label={m.finance.tx.period}
+		onchange={reset}
+		class="max-lg:col-span-2"
+	/>
 </div>
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">

@@ -6,6 +6,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
@@ -50,16 +51,7 @@
 	back={{ href: '/cash-accounts', label: mc.back }}
 />
 
-<div class="flex flex-wrap items-end gap-3">
-	<div class="space-y-1.5">
-		<Label for="cb-from">{mc.from}</Label>
-		<Input id="cb-from" type="date" bind:value={from} max={to || undefined} class="w-44" />
-	</div>
-	<div class="space-y-1.5">
-		<Label for="cb-to">{mc.to}</Label>
-		<Input id="cb-to" type="date" bind:value={to} min={from || undefined} class="w-44" />
-	</div>
-</div>
+<DateRangeFilter bind:from bind:to label={m.finance.tx.period} align="start" class="sm:w-72" />
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 	<Table.Root>

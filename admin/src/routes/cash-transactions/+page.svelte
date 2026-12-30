@@ -13,6 +13,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import CashTxDialog from '#lib/components/finance/CashTxDialog.svelte';
+	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import ReasonDialog from '#lib/components/finance/ReasonDialog.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
@@ -61,14 +62,7 @@
 	});
 	const first = () => (page = 1);
 
-	const PERIODS = ['all', 'today', 'week', 'month', 'lastMonth', 'custom'] as const;
 	const filterSelect = `${nativeSelect} w-full min-w-0 truncate`;
-	let period = $state<Period | 'custom'>('all');
-	// Choosing dates starts from the period shown before.
-	function pickPeriod() {
-		if (period !== 'custom') ({ from, to } = periodRange(period, todayJakarta()));
-		first();
-	}
 	const filtered = $derived(!!(search || type || status.length || accountId || from || to));
 
 	const accountsQ = createQuery(() => ({
@@ -138,7 +132,9 @@
 	{/snippet}
 </PageHeader>
 
-<div class="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
+<div
+	class="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))_minmax(0,1.3fr)]"
+>
 	<div class="relative max-lg:col-span-2">
 		<label for="tx-search" class="sr-only">{mx.search}</label>
 		<SearchIcon
@@ -169,21 +165,7 @@
 		onchange={first}
 		class="w-full min-w-0"
 	/>
-	<select aria-label={mx.period} bind:value={period} onchange={pickPeriod} class={filterSelect}>
-		{#each PERIODS as k (k)}<option value={k}>{mx.periods[k]}</option>{/each}
-	</select>
-	{#if period === 'custom'}
-		<div class="col-span-full grid grid-cols-2 gap-3 lg:ml-auto lg:w-96">
-			<div class="min-w-0 space-y-1.5">
-				<Label for="tx-from">{m.cash.from}</Label>
-				<Input id="tx-from" type="date" bind:value={from} max={to || undefined} onchange={first} />
-			</div>
-			<div class="min-w-0 space-y-1.5">
-				<Label for="tx-until">{m.cash.to}</Label>
-				<Input id="tx-until" type="date" bind:value={to} min={from || undefined} onchange={first} />
-			</div>
-		</div>
-	{/if}
+	<DateRangeFilter bind:from bind:to label={mx.period} onchange={first} />
 </div>
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">

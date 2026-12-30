@@ -718,8 +718,6 @@ export const id = {
 		ledgerSearchPlaceholder: 'Cari produk, SKU, no. dokumen, atau catatan',
 		typeLabel: 'Jenis mutasi',
 		allTypes: 'Semua jenis',
-		from: 'Dari',
-		to: 'Sampai',
 		time: 'Waktu',
 		document: 'Dokumen',
 		qty: 'Jumlah',
@@ -1679,9 +1677,6 @@ export const id = {
 		searchLabel: 'Cari pesanan',
 		searchPlaceholder: 'No. pesanan, nama, email, HP, resi, atau invoice',
 		statusFilter: 'Filter status',
-		from: 'Dari tanggal',
-		to: 'Sampai tanggal',
-		clearDates: 'Hapus tanggal',
 		needsRefund: 'Perlu refund',
 		cancelRequested: 'Minta batal',
 		cancelRequest: {
@@ -2479,6 +2474,14 @@ export const id = {
 			failuresHelp: 'Dokumen ini gagal dijurnal. Sistem terus mencoba lagi secara otomatis.'
 		}
 	},
+	dateRange: {
+		prevMonth: 'Bulan sebelumnya',
+		nextMonth: 'Bulan berikutnya',
+		month: 'Bulan',
+		year: 'Tahun',
+		pickStart: 'Pilih tanggal awal',
+		pickEnd: 'Pilih tanggal akhir'
+	},
 	finance: {
 		date: 'Tanggal',
 		account: 'Akun',
@@ -2519,8 +2522,7 @@ export const id = {
 				week: '7 hari terakhir',
 				month: 'Bulan ini',
 				lastMonth: 'Bulan lalu',
-				year: 'Tahun ini',
-				custom: 'Pilih tanggal'
+				year: 'Tahun ini'
 			},
 			allStatuses: 'Semua status',
 			statuses: { posted: 'Terposting', voided: 'Dibatalkan' },
@@ -2705,8 +2707,6 @@ export const id = {
 		in: 'Masuk',
 		out: 'Keluar',
 		balanceAfter: 'Saldo',
-		from: 'Dari',
-		to: 'Sampai',
 		noEntries: 'Belum ada transaksi.',
 		more: 'Muat lebih banyak',
 		back: 'Kembali ke akun',
