@@ -3158,6 +3158,1053 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/delivery-trips': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List delivery trips
+		 * @description Newest first.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Any of these statuses, comma separated; empty for all */
+					status?: ('assigned' | 'on_road' | 'done' | 'cancelled')[];
+					/** @description Only this driver's */
+					driver_id?: string;
+					/** @description Only trips whose driver still holds cash */
+					cash_held?: boolean;
+					/** @description Trip or order number */
+					q?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Plan a delivery trip */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['TripRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DRIVER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_IN_TRIP (details: order_no, trip), ORDER_NOT_DELIVERABLE (details: order_no), DRIVER_INACTIVE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/delivery-trips/ready-orders': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Orders ready for a driver
+		 * @description Packed orders for the store's own courier, and ones a driver brought back; oldest first, at most 200.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Order number, name or district */
+					q?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ReadyOrdersResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/delivery-trips/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * One delivery trip
+		 * @description A driver only finds their own.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/**
+		 * Change a trip that has not started
+		 * @description Replaces its driver, notes and orders.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['TripRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description TRIP_NOT_FOUND, DRIVER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_INVALID_STATE, ORDER_IN_TRIP, ORDER_NOT_DELIVERABLE, DRIVER_INACTIVE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/delivery-trips/{id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Cancel a trip that has not started
+		 * @description Its orders can be put on another trip.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_INVALID_STATE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/delivery-trips/{id}/deposit': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Take over the cash of a trip
+		 * @description Books all cash the driver still holds into an account, and a cash adjustment when the amount differs.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Deposit */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['TripDepositRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_INVALID_STATE: no cash to hand over */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/delivery-trips/{id}/finish': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * End a trip
+		 * @description Once every order was delivered or marked failed. Failed ones can go on another trip or be cancelled.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_INVALID_STATE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/delivery-trips/{id}/position': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Report where the driver is
+		 * @description Only by the trip's driver, while it is on the road. Only the latest position is kept.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Position */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['PositionRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description TRIP_INVALID_STATE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/delivery-trips/{id}/start': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Start a trip
+		 * @description Its orders become SHIPPED and their shoppers are told.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_INVALID_STATE, CANCEL_REQUEST_PENDING (details: order_no) */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/delivery-trips/{id}/stops/{stop_id}/arrive': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Hand an order over
+		 * @description The order becomes DELIVERED. One to be paid at the door needs payment cash, or a QRIS payment before this. The trip ends by itself when every order was delivered.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+					/** @description Stop id */
+					stop_id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Who took it */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ArriveRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_INVALID_STATE, COD_UNPAID, COD_PAID: take no cash */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/delivery-trips/{id}/stops/{stop_id}/fail': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Record a failed delivery */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+					/** @description Stop id */
+					stop_id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Why */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['FailStopRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_INVALID_STATE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/delivery-trips/{id}/stops/{stop_id}/heading': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Head to a stop
+		 * @description One at a time. The shopper sees the driver on the map from now on. Also tries a failed stop again.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+					/** @description Stop id */
+					stop_id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_INVALID_STATE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/delivery-trips/{id}/stops/{stop_id}/qris': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Take a cashless payment at the door
+		 * @description Returns the QR the shopper scans; asking again returns the same one while it is valid. The trip's cod_due becomes 0 once it is paid.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+					/** @description Stop id */
+					stop_id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['DoorPaymentResponse'];
+						};
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_INVALID_STATE, ORDER_INVALID_TRANSITION: already paid */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description PAYMENT_UNAVAILABLE */
+				503: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/drivers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List drivers
+		 * @description Active ones first, by name.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['DriverResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Add a driver */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Driver */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['CreateDriverRequest'];
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['DriverResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DRIVER_EXISTS */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/drivers/candidates': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Users who can become a driver
+		 * @description Active users whose role may drive and who are no drivers yet.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['DriverCandidateResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/drivers/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Change a driver */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Driver id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Driver */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['UpdateDriverRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['DriverResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DRIVER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/emails': {
 		parameters: {
 			query?: never;
@@ -4926,6 +5973,54 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/my-trips': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * My delivery trips
+		 * @description The signed-in driver's own, newest first.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Any of these statuses, comma separated; empty for all */
+					status?: ('assigned' | 'on_road' | 'done' | 'cancelled')[];
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripListResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/orders': {
 		parameters: {
 			query?: never;
@@ -4941,6 +6036,7 @@ export interface paths {
 					status?: (
 						| 'PENDING_PAYMENT'
 						| 'PAID'
+						| 'CONFIRMED'
 						| 'PROCESSING'
 						| 'SHIPPED'
 						| 'DELIVERED'
@@ -13653,7 +14749,7 @@ export interface paths {
 						'application/json': components['schemas']['ErrorResponse'];
 					};
 				};
-				/** @description CART_EMPTY, CART_NOT_READY, PRICE_CHANGED (details: total), SHIPPING_UNAVAILABLE, OUT_OF_STOCK (details: variant_id), PROMOTION_USED_UP (details: promotion, code) or IDEMPOTENCY_CONFLICT */
+				/** @description CART_EMPTY, CART_NOT_READY, PRICE_CHANGED (details: total), SHIPPING_UNAVAILABLE, COD_UNAVAILABLE, OUT_OF_STOCK (details: variant_id), PROMOTION_USED_UP (details: promotion, code) or IDEMPOTENCY_CONFLICT */
 				409: {
 					headers: {
 						[name: string]: unknown;
@@ -14034,6 +15130,62 @@ export interface paths {
 				};
 			};
 		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/orders/{order_no}/driver': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Who brings my order
+		 * @description For orders the store's own driver brings. The position is only shared while the driver is heading to this address.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: {
+					/** @description Guest access token */
+					'X-Order-Token'?: string;
+				};
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OrderDriverStatusResponse'];
+						};
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -15136,10 +16288,10 @@ export interface components {
 		};
 		AdminOrderHistoryResponse: {
 			/**
-			 * @description Actor is system, customer or admin.
+			 * @description Actor is system, customer, admin or driver.
 			 * @enum {string}
 			 */
-			actor?: 'system' | 'customer' | 'admin';
+			actor?: 'system' | 'customer' | 'admin' | 'driver';
 			actor_id?: string;
 			created_at?: string;
 			from_status?: string;
@@ -15170,6 +16322,8 @@ export interface components {
 			/** @description CancelRequest: the shopper asked to cancel while the order was being packed. */
 			cancel_request?: components['schemas']['CancelRequestResponse'];
 			cancelled_at?: string;
+			/** @example 168000 */
+			cod_due?: string;
 			completed_at?: string;
 			contact_name?: string;
 			/**
@@ -15189,12 +16343,16 @@ export interface components {
 			/** @description DeliveredAt is also when a pick-up order was collected. */
 			delivered_at?: string;
 			discount?: string;
+			/** @description Driver has the parcel with them now (the store's own courier); null otherwise, and in the shopper's list. */
+			driver?: components['schemas']['OrderDriverResponse'];
 			email?: string;
 			expires_at?: string;
 			/** @description History is every status the order has had, oldest first. */
 			history?: components['schemas']['OrderHistoryResponse'][];
 			/** @description Invoice is null until the order is paid, and in lists. */
 			invoice?: components['schemas']['InvoiceResponse'];
+			/** @description IsCOD: paid at the door. CODDue is what is still to be paid there; "0" when nothing is. */
+			is_cod?: boolean;
 			/** @description IsPickup: the shopper collects the order at the store. */
 			is_pickup?: boolean;
 			items?: components['schemas']['OrderItemResponse'][];
@@ -15203,7 +16361,7 @@ export interface components {
 			/** @description NeedsRefund: money was received that must go back. */
 			needs_refund?: boolean;
 			/**
-			 * @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking, track;
+			 * @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking, track, assign_driver;
 			 *     or approve_cancel and reject_cancel while the shopper waits for an answer.
 			 *     Only in the detail: book_courier, cancel_courier, refresh_courier.
 			 */
@@ -15232,6 +16390,7 @@ export interface components {
 			status?:
 				| 'PENDING_PAYMENT'
 				| 'PAID'
+				| 'CONFIRMED'
 				| 'PROCESSING'
 				| 'SHIPPED'
 				| 'DELIVERED'
@@ -15241,6 +16400,8 @@ export interface components {
 			subtotal?: string;
 			total?: string;
 			total_weight_gram?: number;
+			/** @description Trip is its latest place on a driver's trip. */
+			trip?: components['schemas']['OrderTripResponse'];
 		};
 		AdminPasswordRequest: {
 			current_password: string;
@@ -15348,6 +16509,19 @@ export interface components {
 		ApproveCancelRequest: {
 			/** @description Restock puts the items back on hand. */
 			restock?: boolean;
+		};
+		ArriveRequest: {
+			note?: string;
+			/**
+			 * @description Payment is cash when the driver took the order's total just now; empty
+			 *     when it was paid before or with QRIS.
+			 * @enum {string}
+			 */
+			payment?: 'cash';
+			/** @description PhotoURL comes from /v1/admin/uploads/images. */
+			photo_url?: string;
+			/** @example Ibu Siti */
+			receiver_name: string;
 		};
 		AuditChangeResponse: {
 			/** @description Field is a path: "variants.SKU-1.price". */
@@ -15511,6 +16685,20 @@ export interface components {
 			reserved?: string;
 			warehouse_id?: string;
 			warehouse_name?: string;
+		};
+		CODSettingsRequest: {
+			enabled?: boolean;
+			guest_allowed?: boolean;
+			/**
+			 * @description MaxTotal caps an order's total; empty or "0" means no cap.
+			 * @example 1000000
+			 */
+			max_total?: string;
+		};
+		CODSettingsResponse: {
+			enabled?: boolean;
+			guest_allowed?: boolean;
+			max_total?: string;
 		};
 		CancelCourierRequest: {
 			/** @example Paket belum siap */
@@ -15969,6 +17157,16 @@ export interface components {
 			 */
 			provider?: string;
 		};
+		CreateDriverRequest: {
+			/** @example 081234567890 */
+			phone: string;
+			/** @example B 1234 XYZ */
+			plate_no?: string;
+			/** @description UserID is an active dashboard user whose role may drive. */
+			user_id: string;
+			/** @enum {string} */
+			vehicle: 'motorcycle' | 'car' | 'van';
+		};
 		CreateUserRequest: {
 			email: string;
 			is_active?: boolean;
@@ -16018,6 +17216,43 @@ export interface components {
 			sku?: string;
 			unit_code?: string;
 			variant_label?: string;
+		};
+		DoorPaymentResponse: {
+			amount?: string;
+			expires_at?: string;
+			/** @enum {string} */
+			kind?: 'qris' | 'link';
+			/**
+			 * @description QR is the text to draw: a QRIS code (kind qris), or the address of the
+			 *     gateway's payment page (kind link).
+			 */
+			qr?: string;
+		};
+		DriverCandidateResponse: {
+			email?: string;
+			id?: string;
+			name?: string;
+		};
+		DriverPositionResponse: {
+			/** @description Accuracy is in metres. */
+			accuracy?: number;
+			latitude?: number;
+			longitude?: number;
+			updated_at?: string;
+		};
+		DriverResponse: {
+			email?: string;
+			/** @description ID is the dashboard user's. */
+			id?: string;
+			is_active?: boolean;
+			name?: string;
+			/** @description OpenTrips are assigned or on the road; 0 inside a trip. */
+			open_trips?: number;
+			phone?: string;
+			/** @example B 1234 XYZ */
+			plate_no?: string;
+			/** @enum {string} */
+			vehicle?: 'motorcycle' | 'car' | 'van';
 		};
 		EmailListResponse: {
 			list?: components['schemas']['EmailResponse'][];
@@ -16080,6 +17315,12 @@ export interface components {
 			 * @example ads
 			 */
 			system_key?: string;
+		};
+		FailStopRequest: {
+			/** @description Note is required for other. The shopper reads it. */
+			note?: string;
+			/** @enum {string} */
+			reason: 'not_home' | 'wrong_address' | 'refused' | 'unreachable' | 'other';
 		};
 		FlashSaleItemRequest: {
 			/**
@@ -16671,6 +17912,20 @@ export interface components {
 			recipient_name?: string;
 			village?: string;
 		};
+		OrderDriverResponse: {
+			/** @description Heading: the driver is on the way to this address now. */
+			heading?: boolean;
+			name?: string;
+			phone?: string;
+			plate_no?: string;
+			/** @enum {string} */
+			vehicle?: 'motorcycle' | 'car' | 'van';
+		};
+		OrderDriverStatusResponse: {
+			driver?: components['schemas']['OrderDriverResponse'];
+			/** @description Position is only shared while the driver is heading to this address. */
+			position?: components['schemas']['DriverPositionResponse'];
+		};
 		OrderEventResponse: {
 			contact_name?: string;
 			created_at?: string;
@@ -16686,6 +17941,7 @@ export interface components {
 			status?:
 				| 'PENDING_PAYMENT'
 				| 'PAID'
+				| 'CONFIRMED'
 				| 'PROCESSING'
 				| 'SHIPPED'
 				| 'DELIVERED'
@@ -16781,6 +18037,8 @@ export interface components {
 			/** @description CancelRequest: the shopper asked to cancel while the order was being packed. */
 			cancel_request?: components['schemas']['CancelRequestResponse'];
 			cancelled_at?: string;
+			/** @example 168000 */
+			cod_due?: string;
 			completed_at?: string;
 			contact_name?: string;
 			courier_code?: string;
@@ -16789,12 +18047,16 @@ export interface components {
 			/** @description DeliveredAt is also when a pick-up order was collected. */
 			delivered_at?: string;
 			discount?: string;
+			/** @description Driver has the parcel with them now (the store's own courier); null otherwise, and in the shopper's list. */
+			driver?: components['schemas']['OrderDriverResponse'];
 			email?: string;
 			expires_at?: string;
 			/** @description History is every status the order has had, oldest first. */
 			history?: components['schemas']['OrderHistoryResponse'][];
 			/** @description Invoice is null until the order is paid, and in lists. */
 			invoice?: components['schemas']['InvoiceResponse'];
+			/** @description IsCOD: paid at the door. CODDue is what is still to be paid there; "0" when nothing is. */
+			is_cod?: boolean;
 			/** @description IsPickup: the shopper collects the order at the store. */
 			is_pickup?: boolean;
 			items?: components['schemas']['OrderItemResponse'][];
@@ -16822,6 +18084,7 @@ export interface components {
 			status?:
 				| 'PENDING_PAYMENT'
 				| 'PAID'
+				| 'CONFIRMED'
 				| 'PROCESSING'
 				| 'SHIPPED'
 				| 'DELIVERED'
@@ -16839,6 +18102,20 @@ export interface components {
 			is_hidden?: boolean;
 			rating?: number;
 			reply?: string;
+		};
+		OrderTripResponse: {
+			driver_name?: string;
+			driver_phone?: string;
+			fail_reason?: string;
+			id?: string;
+			note?: string;
+			number?: string;
+			photo_url?: string;
+			receiver_name?: string;
+			/** @enum {string} */
+			status?: 'assigned' | 'on_road' | 'done';
+			/** @enum {string} */
+			stop_status?: 'pending' | 'heading' | 'delivered' | 'failed';
 		};
 		OrderedItemOption: {
 			/** @example Ukuran */
@@ -17040,7 +18317,8 @@ export interface components {
 			expected_total: string;
 			note?: string;
 			/**
-			 * @description PaymentMethod is one of /v1/checkout/payment-methods; empty leaves the choice for the order page.
+			 * @description PaymentMethod is one of /v1/checkout/payment-methods; empty leaves the choice for the order page;
+			 *     "cod" pays at the door, for an option that allows it.
 			 * @example SANDBOX_QRIS
 			 */
 			payment_method?: string;
@@ -17058,6 +18336,11 @@ export interface components {
 			 *     pay with, or still has to ask for a method.
 			 */
 			redirect_url?: string;
+		};
+		PositionRequest: {
+			accuracy?: number;
+			latitude: number;
+			longitude: number;
 		};
 		PriceAlertResponse: {
 			/** @description NewCost is this purchase's cost per base unit. */
@@ -18094,6 +19377,11 @@ export interface components {
 			/** @example 25 */
 			count?: number;
 		};
+		ReadyOrdersResponse: {
+			/** @description HasMore: only the oldest are listed; search for the others. */
+			has_more?: boolean;
+			list?: components['schemas']['TripOrderResponse'][];
+		};
 		ReconciliationAdjustRequest: {
 			amount: string;
 			client_id: string;
@@ -18291,7 +19579,8 @@ export interface components {
 			 * @description Code is set for the built-in roles only; translate their name by it.
 			 * @enum {string}
 			 */
-			code?: '' | 'owner' | 'manager' | 'orders' | 'warehouse' | 'finance' | 'marketing';
+			code?:
+				'' | 'owner' | 'manager' | 'orders' | 'warehouse' | 'finance' | 'marketing' | 'courier';
 			id?: string;
 			name?: string;
 			permissions?: string[];
@@ -18393,6 +19682,8 @@ export interface components {
 			tracking_no?: string;
 		};
 		ShippingOptionResponse: {
+			/** @description COD: with this delivery the order may be paid at the door (payment_method "cod"). */
+			cod?: boolean;
 			/** @example kilat */
 			courier_code?: string;
 			/** @example Kilat Express (sandbox) */
@@ -18630,12 +19921,14 @@ export interface components {
 			variants?: number;
 		};
 		StoreCourierRequest: {
+			cod?: components['schemas']['CODSettingsRequest'];
 			enabled?: boolean;
 			max_weight_gram?: number;
 			name?: string;
 			zones?: components['schemas']['StoreCourierZoneRequest'][];
 		};
 		StoreCourierResponse: {
+			cod?: components['schemas']['CODSettingsResponse'];
 			enabled?: boolean;
 			max_weight_gram?: number;
 			name?: string;
@@ -18948,6 +20241,92 @@ export interface components {
 			opening?: string;
 			type?: string;
 		};
+		TripDepositRequest: {
+			/**
+			 * @description Amount is what was really handed over; a difference from cash_held is booked as a cash adjustment.
+			 * @example 350000
+			 */
+			amount: string;
+			cash_account_id: string;
+			/** @description ClientID makes sending it again safe. */
+			client_id: string;
+			note?: string;
+		};
+		TripItemResponse: {
+			image_url?: string;
+			product_name?: string;
+			quantity?: number;
+			variant_label?: string;
+		};
+		TripListResponse: {
+			list?: components['schemas']['TripResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		TripOrderResponse: {
+			address?: components['schemas']['OrderAddressResponse'];
+			/**
+			 * @description CODDue is what to collect at the door; "0" once paid.
+			 * @example 168000
+			 */
+			cod_due?: string;
+			contact_name?: string;
+			created_at?: string;
+			/** @description FailedBefore: a driver already tried to deliver it. */
+			failed_before?: boolean;
+			is_cod?: boolean;
+			items?: components['schemas']['TripItemResponse'][];
+			note?: string;
+			order_no?: string;
+			phone?: string;
+			shipping_etd?: string;
+			status?: string;
+			/** @example 168000 */
+			total?: string;
+			total_weight_gram?: number;
+		};
+		TripRequest: {
+			driver_id: string;
+			notes?: string;
+			/** @description OrderNos in the order to visit them. */
+			order_nos: string[];
+		};
+		TripResponse: {
+			/** @description CashCollected was taken at the doors; CashHeld is not handed over yet. */
+			cash_collected?: string;
+			cash_held?: string;
+			created_at?: string;
+			delivered_count?: number;
+			driver?: components['schemas']['DriverResponse'];
+			failed_count?: number;
+			finished_at?: string;
+			id?: string;
+			notes?: string;
+			/** @example JLN-2026-00001 */
+			number?: string;
+			position?: components['schemas']['DriverPositionResponse'];
+			started_at?: string;
+			/** @enum {string} */
+			status?: 'assigned' | 'on_road' | 'done' | 'cancelled';
+			stop_count?: number;
+			/** @description Stops and Position are empty in lists. */
+			stops?: components['schemas']['TripStopResponse'][];
+		};
+		TripStopResponse: {
+			/**
+			 * @description FailReason is empty unless it failed.
+			 * @enum {string}
+			 */
+			fail_reason?: 'not_home' | 'wrong_address' | 'refused' | 'unreachable' | 'other';
+			finished_at?: string;
+			id?: string;
+			note?: string;
+			order?: components['schemas']['TripOrderResponse'];
+			photo_url?: string;
+			receiver_name?: string;
+			seq?: number;
+			/** @enum {string} */
+			status?: 'pending' | 'heading' | 'delivered' | 'failed';
+		};
 		UnitRequest: {
 			allow_decimal?: boolean;
 			/** @example DUS */
@@ -18966,6 +20345,13 @@ export interface components {
 			is_active?: boolean;
 			is_system?: boolean;
 			name?: string;
+		};
+		UpdateDriverRequest: {
+			is_active?: boolean;
+			phone: string;
+			plate_no?: string;
+			/** @enum {string} */
+			vehicle: 'motorcycle' | 'car' | 'van';
 		};
 		UpdateTrackingRequest: {
 			tracking_no?: string;
@@ -18999,7 +20385,8 @@ export interface components {
 			 * @description Code is set for the built-in roles only; translate their name by it.
 			 * @enum {string}
 			 */
-			code?: '' | 'owner' | 'manager' | 'orders' | 'warehouse' | 'finance' | 'marketing';
+			code?:
+				'' | 'owner' | 'manager' | 'orders' | 'warehouse' | 'finance' | 'marketing' | 'courier';
 			id?: string;
 			name?: string;
 		};
@@ -19138,6 +20525,12 @@ export interface components {
 		TransferRequest: {
 			content: {
 				'application/json': components['schemas']['TransferRequest'];
+			};
+		};
+		/** @description Trip */
+		TripRequest: {
+			content: {
+				'application/json': components['schemas']['TripRequest'];
 			};
 		};
 		/** @description Body */

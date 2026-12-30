@@ -1,5 +1,6 @@
 import { DOKU_METHODS } from '@sa-ecommerce/api';
 import { integrationsId } from './integrations.id';
+import { deliveryId } from './delivery.id';
 import { usersId } from './users.id';
 
 /** Indonesian admin text: the source every other language must match. */
@@ -67,6 +68,9 @@ export const id = {
 		orders: 'Pesanan',
 		customers: 'Pelanggan',
 		refunds: 'Refund',
+		deliveries: 'Pengantaran',
+		drivers: 'Kurir Toko',
+		myDeliveries: 'Tampilan Kurir',
 		storefront: 'Tampilan Toko',
 		banners: 'Banner',
 		promotions: 'Promosi',
@@ -1538,6 +1542,13 @@ export const id = {
 		maxWeightHelp: '0 berarti tanpa batas.',
 		zones: 'Area layanan',
 		zonesHelp: 'Area paling spesifik yang dipakai: kelurahan dulu, lalu kecamatan, kota, provinsi.',
+		cod: 'Bayar di Tempat (COD)',
+		codHelp: 'Pembeli membayar ke kurir toko saat pesanan sampai, tunai atau QRIS.',
+		codMax: 'Batas nilai pesanan',
+		codMaxHelp: 'Total termasuk ongkir. Kosongkan bila tanpa batas.',
+		codGuest: 'Tanpa akun',
+		codGuestAllow: 'Izinkan pembeli tanpa akun',
+		codGuestHelp: 'Matikan untuk mengurangi pesanan iseng.',
 		zoneArea: 'Area',
 		zonePrice: 'Ongkir',
 		zoneEtd: 'Estimasi',
@@ -1641,6 +1652,7 @@ export const id = {
 		reset: 'Mulai ulang',
 		next: 'Nomor berikutnya',
 		invoice: 'Invoice',
+		trip: 'Perjalanan Kurir',
 		purchase: 'Pembelian',
 		supplierCode: 'Kode Supplier',
 		edit: 'Ubah format',
@@ -1768,6 +1780,7 @@ export const id = {
 		rejectDone: 'Rekening ditolak. Pembeli diminta mengisi yang lain.'
 	},
 	live: {
+		cod: (no: string) => `Pesanan COD baru: ${no}`,
 		paid: (no: string) => `Pesanan baru dibayar: ${no}`,
 		open: 'Buka'
 	},
@@ -1845,6 +1858,7 @@ export const id = {
 		status: {
 			PENDING_PAYMENT: 'Belum bayar',
 			PAID: 'Perlu diproses',
+			CONFIRMED: 'COD, perlu diproses',
 			PROCESSING: 'Dikemas',
 			SHIPPED: 'Dikirim',
 			DELIVERED: 'Sampai',
@@ -1854,6 +1868,7 @@ export const id = {
 		},
 		/** A pick-up order says "ready" and "collected" instead of "packed" and "arrived". */
 		pickupStatus: { PROCESSING: 'Disiapkan', DELIVERED: 'Sudah diambil' },
+		confirmedEvent: 'Dikonfirmasi (COD)',
 		paidEvent: 'Dibayar',
 		backToList: 'Kembali ke daftar pesanan',
 		subtitle: (date: string) => `Dibuat ${date}`,
@@ -1869,7 +1884,8 @@ export const id = {
 			ship_manual: 'Input resi manual',
 			book_courier: 'Panggil kurir',
 			cancel_courier: 'Batalkan kurir',
-			refresh_courier: 'Cek status'
+			refresh_courier: 'Cek status',
+			assign_driver: 'Tugaskan kurir'
 		},
 		done: {
 			process: 'Pesanan diproses.',
@@ -1891,6 +1907,10 @@ export const id = {
 			SHIPPED: 'Dalam perjalanan. Statusnya berubah sendiri saat kurir melapor sudah sampai.',
 			SHIPPED_STORE:
 				'Sedang diantar kurir toko. Tandai sudah sampai setelah barang diterima pembeli.',
+			CONFIRMED: 'Dibayar saat sampai. Proses pesanan untuk mulai mengemas.',
+			PROCESSING_TRIP: (driver: string) => `Akan diantar ${driver}. Menunggu kurir mulai jalan.`,
+			SHIPPED_TRIP: (driver: string) => `Sedang dibawa ${driver}.`,
+			SHIPPED_FAILED: 'Belum berhasil diantar. Tugaskan kurir lagi, atau batalkan pesanan.',
 			DELIVERED: (days: number) => `Selesai otomatis ${days} hari setelah sampai.`,
 			PENDING_PAYMENT: 'Menunggu pembayaran dari pembeli.'
 		},
@@ -1962,6 +1982,7 @@ export const id = {
 			done: 'Pengiriman diperbarui.'
 		},
 		cancelTitle: 'Batalkan pesanan?',
+		cancelCod: 'Pesanan COD ini belum dibayar, jadi tidak ada uang yang perlu dikembalikan.',
 		cancelUnpaid: 'Pesanan belum dibayar. Stok yang dipesan langsung dikembalikan.',
 		cancelPaid:
 			'Pesanan sudah dibayar. Pesanan akan masuk daftar "Perlu refund" dan uang dikembalikan manual.',
@@ -1988,7 +2009,7 @@ export const id = {
 		pickupTitle: 'Ambil di Toko',
 		courier: 'Kurir',
 		etd: 'Estimasi',
-		etdDays: (etd: string) => (/^\d/.test(etd) ? `${etd} hari` : etd),
+		etdDays: (etd: string) => (/^\d+(-\d+)?$/.test(etd) ? `${etd} hari` : etd),
 		noTracking: 'Belum ada resi',
 		copy: 'Salin',
 		copied: 'Disalin.',
@@ -1999,6 +2020,7 @@ export const id = {
 		method: 'Metode',
 		paidAt: 'Dibayar',
 		invoiceNo: 'No. invoice',
+		codDue: 'Belum dibayar (COD)',
 		notPaid: 'Belum dibayar',
 		payment: { pending: 'Menunggu', paid: 'Lunas', failed: 'Gagal', expired: 'Kedaluwarsa' },
 		methods: {
@@ -2011,13 +2033,15 @@ export const id = {
 			SANDBOX_EWALLET: 'E-wallet (sandbox)',
 			SANDBOX_CARD: 'Kartu kredit/debit (sandbox)',
 			...DOKU_METHODS,
-			CREDIT_CARD: 'Kartu kredit/debit'
+			CREDIT_CARD: 'Kartu kredit/debit',
+			CASH: 'Tunai ke kurir'
 		} as Record<string, string>,
 		noteTitle: 'Catatan Pembeli',
 		cancelReasonTitle: 'Alasan Batal',
 		historyTitle: 'Riwayat',
-		actor: { system: 'Sistem', customer: 'Pembeli', admin: 'Admin' },
+		actor: { system: 'Sistem', customer: 'Pembeli', admin: 'Admin', driver: 'Kurir' },
 		historyNote: {
+			receivedBy: (name: string) => `Diterima ${name}`,
 			refund: 'Ditandai perlu refund',
 			tracking: 'Resi diubah',
 			courier: 'Dilaporkan oleh kurir',
@@ -2943,6 +2967,7 @@ export const id = {
 		saved: 'Pengaturan pajak disimpan.'
 	},
 	...usersId,
+	delivery: deliveryId,
 	fields: {
 		productTaken: 'Sudah dipakai produk lain.',
 		skuTaken: 'SKU sudah dipakai varian lain.',

@@ -9,6 +9,7 @@
 	const tone: Record<OrderStatus, string> = {
 		PENDING_PAYMENT: 'bg-promo/10 text-promo',
 		PAID: 'bg-primary/10 text-primary',
+		CONFIRMED: 'bg-primary/10 text-primary',
 		PROCESSING: 'bg-primary/10 text-primary',
 		SHIPPED: 'bg-primary/10 text-primary',
 		DELIVERED: 'bg-primary/10 text-primary',

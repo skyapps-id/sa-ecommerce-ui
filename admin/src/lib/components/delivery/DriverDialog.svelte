@@ -1,0 +1,239 @@
+<script lang="ts">
+	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
+	import { toast } from 'svelte-sonner';
+	import type { Driver, VehicleKind } from '@sa-ecommerce/api';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import PasswordInput from '#lib/components/users/PasswordInput.svelte';
+	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
+	import { t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
+	import { nativeSelect } from '#lib/stock.js';
+	import { MIN_PASSWORD } from '#lib/users.js';
+
+	/** editing null adds a driver. */
+	let { open = $bindable(), editing }: { open: boolean; editing: Driver | null } = $props();
+	const m = $derived(t());
+	const md = $derived(m.delivery.drivers);
+	const queryClient = useQueryClient();
+	const canCreate = $derived(may('user.manage'));
+
+	let mode = $state<'new' | 'existing'>('new');
+	let name = $state('');
+	let email = $state('');
+	let password = $state('');
+	let userId = $state('');
+	let phone = $state('');
+	let vehicle = $state<VehicleKind>('motorcycle');
+	let plate = $state('');
+	let active = $state(true);
+	let errors = $state<Record<string, string | undefined>>({});
+	let busy = $state(false);
+
+	$effect(() => {
+		if (!open) return;
+		mode = canCreate ? 'new' : 'existing';
+		name = email = password = userId = '';
+		phone = editing?.phone ?? '';
+		vehicle = editing?.vehicle ?? 'motorcycle';
+		plate = editing?.plate_no ?? '';
+		active = editing?.is_active ?? true;
+		errors = {};
+	});
+
+	const candidatesQ = createQuery(() => ({
+		queryKey: ['drivers', 'candidates'],
+		queryFn: () => api.admin.delivery.drivers.candidates(),
+		enabled: open && !editing
+	}));
+	const fresh = $derived(!editing && mode === 'new');
+
+	async function save(e: SubmitEvent) {
+		e.preventDefault();
+		errors = {
+			name: fresh && !name.trim() ? md.required : undefined,
+			email: fresh && !/^\S+@\S+\.\S+$/.test(email.trim()) ? md.emailInvalid : undefined,
+			password: fresh && password.length < MIN_PASSWORD ? m.access.passwordShort : undefined,
+			user_id: !editing && !fresh && !userId ? md.required : undefined,
+			phone:
+				/^\+?[\d\s().-]+$/.test(phone.trim()) && phone.replace(/\D/g, '').length >= 8
+					? undefined
+					: md.phoneInvalid
+		};
+		if (Object.values(errors).some(Boolean)) return;
+		busy = true;
+		const input = { phone: phone.trim(), vehicle, plate_no: plate.trim() };
+		try {
+			if (editing) {
+				await api.admin.delivery.drivers.update(editing.id, { ...input, is_active: active });
+			} else {
+				let id = userId;
+				if (fresh) {
+					const role = (await api.admin.roles.list()).find((r) => r.code === 'courier');
+					if (!role) {
+						toast.error(md.noRole);
+						return;
+					}
+					const user = await api.admin.users.create({
+						name: name.trim(),
+						email: email.trim(),
+						password,
+						role_id: role.id,
+						is_active: true
+					});
+					void queryClient.invalidateQueries({ queryKey: ['users'] });
+					// The account exists now: a second try only adds the driver to it.
+					id = userId = user.id;
+					await candidatesQ.refetch();
+					mode = 'existing';
+				}
+				await api.admin.delivery.drivers.create({ ...input, user_id: id });
+			}
+			toast.success(md.saved);
+			void queryClient.invalidateQueries({ queryKey: ['drivers'] });
+			open = false;
+		} catch (err) {
+			if (err instanceof ApiError && err.code === 'EMAIL_TAKEN') {
+				errors = { email: md.emailTaken };
+				return;
+			}
+			const f = fieldErrors(err);
+			errors = Object.fromEntries(
+				Object.keys(f).map((k) => [k, k === 'phone' ? md.phoneInvalid : m.fields.fallback])
+			);
+			toast.error(errorMessage(err));
+		} finally {
+			busy = false;
+		}
+	}
+</script>
+
+{#snippet problem(key: string)}
+	{#if errors[key]}<p id="driver-{key}-error" class="text-xs text-destructive">
+			{errors[key]}
+		</p>{/if}
+{/snippet}
+
+<Dialog.Root bind:open>
+	<Dialog.Content class="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+		<Dialog.Header>
+			<Dialog.Title>{editing ? md.editTitle : md.add}</Dialog.Title>
+			<Dialog.Description>{editing ? editing.name : md.loginHelp}</Dialog.Description>
+		</Dialog.Header>
+		<form class="space-y-4" onsubmit={save} novalidate autocomplete="off">
+			{#if !editing && canCreate}
+				<div class="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="radiogroup">
+					{#each ['new', 'existing'] as const as v (v)}
+						<label
+							class="flex h-8 cursor-pointer items-center justify-center rounded-md text-sm font-medium text-muted-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:ring-2 has-focus-visible:ring-ring"
+						>
+							<input type="radio" value={v} bind:group={mode} class="sr-only" />
+							{v === 'new' ? md.newUser : md.existing}
+						</label>
+					{/each}
+				</div>
+			{/if}
+			<div class="grid gap-4 sm:grid-cols-2">
+				{#if fresh}
+					<div class="space-y-1.5">
+						<Label for="driver-name">{md.name}</Label>
+						<Input
+							id="driver-name"
+							bind:value={name}
+							maxlength={100}
+							aria-invalid={!!errors.name}
+						/>
+						{@render problem('name')}
+					</div>
+					<div class="space-y-1.5">
+						<Label for="driver-email">{md.email}</Label>
+						<Input
+							id="driver-email"
+							type="email"
+							bind:value={email}
+							maxlength={254}
+							aria-invalid={!!errors.email}
+						/>
+						{@render problem('email')}
+					</div>
+					<div class="sm:col-span-2">
+						<PasswordInput
+							id="driver-password"
+							label={md.password}
+							bind:value={password}
+							error={errors.password}
+							generate
+						/>
+					</div>
+				{:else if !editing}
+					<div class="space-y-1.5 sm:col-span-2">
+						<Label for="driver-user">{md.user}</Label>
+						<select
+							id="driver-user"
+							bind:value={userId}
+							class="{nativeSelect} w-full"
+							aria-invalid={!!errors.user_id}
+						>
+							<option value="" disabled>{md.pickUser}</option>
+							{#each candidatesQ.data ?? [] as c (c.id)}
+								<option value={c.id}>{c.name} · {c.email}</option>
+							{/each}
+						</select>
+						{#if candidatesQ.data?.length === 0}
+							<p class="text-xs text-muted-foreground">{md.noUsers}</p>
+						{/if}
+						{@render problem('user_id')}
+					</div>
+				{/if}
+				<div class="space-y-1.5 sm:col-span-2">
+					<Label for="driver-phone">{md.phone}</Label>
+					<Input
+						id="driver-phone"
+						type="tel"
+						inputmode="tel"
+						bind:value={phone}
+						maxlength={20}
+						aria-invalid={!!errors.phone}
+						aria-describedby="driver-phone-help"
+					/>
+					<p id="driver-phone-help" class="text-xs text-muted-foreground">{md.phoneHelp}</p>
+					{@render problem('phone')}
+				</div>
+				<div class="space-y-1.5">
+					<Label for="driver-vehicle">{md.vehicle}</Label>
+					<select id="driver-vehicle" bind:value={vehicle} class="{nativeSelect} w-full">
+						{#each ['motorcycle', 'car', 'van'] as const as v (v)}
+							<option value={v}>{md.vehicles[v]}</option>
+						{/each}
+					</select>
+				</div>
+				<div class="space-y-1.5">
+					<Label for="driver-plate">{md.plate}</Label>
+					<Input
+						id="driver-plate"
+						bind:value={plate}
+						maxlength={15}
+						placeholder="B 1234 XYZ"
+						class="uppercase placeholder:normal-case"
+					/>
+				</div>
+			</div>
+			{#if editing}
+				<label class="flex items-center justify-between gap-4 rounded-lg border p-3">
+					<span>
+						<span class="block text-sm font-medium">{md.active}</span>
+						<span class="block text-xs text-muted-foreground">{md.activeHelp}</span>
+					</span>
+					<Switch bind:checked={active} />
+				</label>
+			{/if}
+			<Dialog.Footer>
+				<Button variant="outline" onclick={() => (open = false)}>{m.common.cancel}</Button>
+				<Button type="submit" disabled={busy}>{busy ? m.common.saving : m.common.save}</Button>
+			</Dialog.Footer>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>

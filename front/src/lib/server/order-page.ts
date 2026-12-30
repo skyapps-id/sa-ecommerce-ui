@@ -31,7 +31,7 @@ async function refundChoices(event: OrderEvent, order: Order) {
 	const none = { banks: [] as Bank[], accounts: [] as BankAccount[] };
 	const asked = order.refund
 		? order.refund.status !== 'done'
-		: order.status === 'PAID' || order.status === 'PROCESSING';
+		: order.cod_due === '0' && (order.status === 'PAID' || order.status === 'PROCESSING');
 	if (!asked) return none;
 	const { account } = customerApi(event);
 	try {

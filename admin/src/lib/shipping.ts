@@ -20,7 +20,13 @@ export interface ZoneRow {
 export interface ShippingForm {
 	origin: ShippingSettingsInput['origin'] & { postal_code: string };
 	enabled_couriers: string[];
-	store: { enabled: boolean; name: string; max_weight_gram: string; zones: ZoneRow[] };
+	store: {
+		enabled: boolean;
+		name: string;
+		max_weight_gram: string;
+		zones: ZoneRow[];
+		cod: { enabled: boolean; max_total: string; guest_allowed: boolean };
+	};
 	pickup: ShippingSettingsInput['pickup'];
 }
 
@@ -49,7 +55,11 @@ export function formOf(s: ShippingSettings): ShippingForm {
 				region_code: z.region_code,
 				price: z.price,
 				etd: z.etd
-			}))
+			})),
+			cod: {
+				...s.store_courier.cod,
+				max_total: s.store_courier.cod.max_total === '0' ? '' : s.store_courier.cod.max_total
+			}
 		},
 		pickup: { ...s.pickup }
 	};
@@ -69,7 +79,8 @@ export function inputOf(f: ShippingForm): ShippingSettingsInput {
 				region_code: z.region_code,
 				price: parseRupiahInput(z.price) || '0',
 				etd: z.etd.trim()
-			}))
+			})),
+			cod: { ...f.store.cod, max_total: parseRupiahInput(f.store.cod.max_total) || '0' }
 		},
 		pickup: f.pickup
 	};
@@ -84,6 +95,7 @@ export function errorText(key: string, reason: string, m: Messages['shipping']['
 	if (key === 'origin.latitude' || key === 'origin.longitude') return m.pin;
 	if (key === 'store_courier.max_weight_gram') return m.weight;
 	if (key === 'store_courier.zones') return m.zones;
+	if (key === 'store_courier.cod.max_total') return m.price;
 	if (key === 'pickup.address') return m.pickupAddress;
 	if (/^store_courier\.zones\[\d+\]\.region_code$/.test(key)) return m.zoneRegion;
 	if (/^store_courier\.zones\[\d+\]\.price$/.test(key)) return m.price;

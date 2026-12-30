@@ -23,7 +23,8 @@ const settings: ShippingSettings = {
 		enabled: true,
 		name: 'Kurir Toko',
 		max_weight_gram: 5000,
-		zones: [{ region_code: '32.73', name: 'Kota Bandung', price: '5000', etd: '2-4 jam' }]
+		zones: [{ region_code: '32.73', name: 'Kota Bandung', price: '5000', etd: '2-4 jam' }],
+		cod: { enabled: true, max_total: '0', guest_allowed: false }
 	},
 	pickup: { enabled: false, name: 'Ambil di toko', address: '', hours: '', instructions: '' }
 };
@@ -35,7 +36,8 @@ describe('shipping form', () => {
 			enabled: true,
 			name: 'Kurir Toko',
 			max_weight_gram: 5000,
-			zones: [{ region_code: '32.73', price: '5000', etd: '2-4 jam' }]
+			zones: [{ region_code: '32.73', price: '5000', etd: '2-4 jam' }],
+			cod: { enabled: true, max_total: '0', guest_allowed: false }
 		});
 		expect(input.origin.region_code).toBe('32.73.01.1002');
 		expect(input.enabled_couriers).toEqual(['sandbox:kilat']);
@@ -45,8 +47,11 @@ describe('shipping form', () => {
 		const f = formOf(settings);
 		f.store.zones[0].price = 'Rp 12.500';
 		f.store.max_weight_gram = '10.000';
+		expect(f.store.cod.max_total).toBe('');
+		f.store.cod.max_total = '1.000.000';
 		const input = inputOf(f);
 		expect(input.store_courier.zones[0].price).toBe('12500');
+		expect(input.store_courier.cod.max_total).toBe('1000000');
 		expect(input.store_courier.max_weight_gram).toBe(10000);
 		f.store.max_weight_gram = 'abc';
 		expect(inputOf(f).store_courier.max_weight_gram).toBe(-1);

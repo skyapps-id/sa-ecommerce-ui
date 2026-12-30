@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { AdminOrder, ShippingSettings, StoreProfile } from '@sa-ecommerce/api';
 	import { t } from '#lib/i18n/locale.svelte.js';
+	import { formatRupiah } from '#lib/format.js';
 	import { addressLine, itemCount } from '#lib/orders.js';
 	import Barcode from './Barcode.svelte';
 
@@ -21,7 +22,7 @@
 				: '')
 	);
 	/** As many as fit under everything else on the label. */
-	const LINES = 4;
+	const LINES = $derived(Number(order.cod_due) > 0 ? 3 : 4);
 	const shown = $derived(order.items.slice(0, LINES));
 	const rest = $derived(order.items.length - shown.length);
 	const to = $derived(order.address);
@@ -48,6 +49,14 @@
 		</p>
 		<p>{tracking ? `${mp.orderNo}: ${order.order_no}` : mp.noTracking}</p>
 	</div>
+
+	{#if Number(order.cod_due) > 0}
+		<p
+			class="flex items-baseline justify-between border-b-2 border-black px-[4mm] py-[1.5mm] text-[4.6mm] font-bold"
+		>
+			<span>COD</span><span>{formatRupiah(order.cod_due)}</span>
+		</p>
+	{/if}
 
 	{#if to}
 		<section class="border-b border-black px-[4mm] py-[2.5mm]">

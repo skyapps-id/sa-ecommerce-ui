@@ -1,6 +1,7 @@
 import { DOKU_METHODS } from '@sa-ecommerce/api';
 import type { Messages } from './id';
 import { integrationsEn } from './integrations.en';
+import { deliveryEn } from './delivery.en';
 import { usersEn } from './users.en';
 
 /** English admin text; typed by the Indonesian source so no key is missed. */
@@ -68,6 +69,9 @@ export const en: Messages = {
 		orders: 'Orders',
 		customers: 'Customers',
 		refunds: 'Refunds',
+		deliveries: 'Deliveries',
+		drivers: 'Drivers',
+		myDeliveries: 'Driver View',
 		storefront: 'Store Front',
 		banners: 'Banners',
 		promotions: 'Promotions',
@@ -1533,6 +1537,13 @@ export const en: Messages = {
 		maxWeightHelp: '0 means no limit.',
 		zones: 'Service areas',
 		zonesHelp: 'The most specific area wins: village, then district, city, province.',
+		cod: 'Cash on Delivery (COD)',
+		codHelp: "Shoppers pay the store's driver when the order arrives, in cash or with QRIS.",
+		codMax: 'Highest order total',
+		codMaxHelp: 'Delivery included. Leave empty for no limit.',
+		codGuest: 'Without an account',
+		codGuestAllow: 'Allow shoppers without an account',
+		codGuestHelp: 'Switch off to get fewer prank orders.',
 		zoneArea: 'Area',
 		zonePrice: 'Fee',
 		zoneEtd: 'Estimate',
@@ -1634,6 +1645,7 @@ export const en: Messages = {
 		reset: 'Restarts',
 		next: 'Next number',
 		invoice: 'Invoice',
+		trip: 'Delivery Trip',
 		purchase: 'Purchase',
 		supplierCode: 'Supplier Code',
 		edit: 'Edit format',
@@ -1761,6 +1773,7 @@ export const en: Messages = {
 		rejectDone: 'Account refused. The buyer is asked for another.'
 	},
 	live: {
+		cod: (no: string) => `New COD order: ${no}`,
 		paid: (no: string) => `New paid order: ${no}`,
 		open: 'Open'
 	},
@@ -1839,6 +1852,7 @@ export const en: Messages = {
 		status: {
 			PENDING_PAYMENT: 'Unpaid',
 			PAID: 'To process',
+			CONFIRMED: 'COD, to process',
 			PROCESSING: 'Packing',
 			SHIPPED: 'Shipped',
 			DELIVERED: 'Delivered',
@@ -1847,6 +1861,7 @@ export const en: Messages = {
 			CANCELLED: 'Cancelled'
 		},
 		pickupStatus: { PROCESSING: 'Preparing', DELIVERED: 'Collected' },
+		confirmedEvent: 'Confirmed (COD)',
 		paidEvent: 'Paid',
 		backToList: 'Back to orders',
 		subtitle: (date: string) => `Placed ${date}`,
@@ -1862,7 +1877,8 @@ export const en: Messages = {
 			ship_manual: 'Enter tracking no.',
 			book_courier: 'Book courier',
 			cancel_courier: 'Cancel courier',
-			refresh_courier: 'Check status'
+			refresh_courier: 'Check status',
+			assign_driver: 'Assign driver'
 		},
 		done: {
 			process: 'Order is being processed.',
@@ -1883,6 +1899,11 @@ export const en: Messages = {
 			PROCESSING_STORE: 'Pack the items, then ship with the store courier.',
 			SHIPPED: 'On the way. The status updates once the courier reports the delivery.',
 			SHIPPED_STORE: 'With the store courier. Mark it delivered once the buyer has the items.',
+			CONFIRMED: 'Paid on arrival. Process the order to start packing.',
+			PROCESSING_TRIP: (driver: string) =>
+				`${driver} will deliver it. Waiting for the driver to start.`,
+			SHIPPED_TRIP: (driver: string) => `${driver} has it with them now.`,
+			SHIPPED_FAILED: 'It could not be delivered. Assign a driver again, or cancel the order.',
 			DELIVERED: (days: number) => `Completes automatically ${days} days after delivery.`,
 			PENDING_PAYMENT: 'Waiting for the buyer to pay.'
 		},
@@ -1955,6 +1976,7 @@ export const en: Messages = {
 			done: 'Delivery updated.'
 		},
 		cancelTitle: 'Cancel this order?',
+		cancelCod: 'This COD order has not been paid, so there is no money to return.',
 		cancelUnpaid: 'The order is unpaid. Its reserved stock goes back right away.',
 		cancelPaid: 'The order is paid. It moves to "Needs refund" and the money is returned by hand.',
 		cancelReason: 'Reason',
@@ -1980,7 +2002,7 @@ export const en: Messages = {
 		pickupTitle: 'Store Pick-up',
 		courier: 'Courier',
 		etd: 'Estimate',
-		etdDays: (etd: string) => (/^\d/.test(etd) ? `${etd} days` : etd),
+		etdDays: (etd: string) => (/^\d+(-\d+)?$/.test(etd) ? `${etd} days` : etd),
 		noTracking: 'No tracking number yet',
 		copy: 'Copy',
 		copied: 'Copied.',
@@ -1991,6 +2013,7 @@ export const en: Messages = {
 		method: 'Method',
 		paidAt: 'Paid',
 		invoiceNo: 'Invoice no.',
+		codDue: 'Unpaid (COD)',
 		notPaid: 'Not paid',
 		payment: { pending: 'Pending', paid: 'Paid', failed: 'Failed', expired: 'Expired' },
 		methods: {
@@ -2003,13 +2026,15 @@ export const en: Messages = {
 			SANDBOX_EWALLET: 'E-wallet (sandbox)',
 			SANDBOX_CARD: 'Credit/debit card (sandbox)',
 			...DOKU_METHODS,
-			CREDIT_CARD: 'Credit/debit card'
+			CREDIT_CARD: 'Credit/debit card',
+			CASH: 'Cash to the driver'
 		} as Record<string, string>,
 		noteTitle: 'Buyer Note',
 		cancelReasonTitle: 'Cancel Reason',
 		historyTitle: 'History',
-		actor: { system: 'System', customer: 'Buyer', admin: 'Admin' },
+		actor: { system: 'System', customer: 'Buyer', admin: 'Admin', driver: 'Driver' },
 		historyNote: {
+			receivedBy: (name: string) => `Received by ${name}`,
 			refund: 'Flagged for refund',
 			tracking: 'Tracking number changed',
 			courier: 'Reported by the courier',
@@ -2926,6 +2951,7 @@ export const en: Messages = {
 		saved: 'Tax settings saved.'
 	},
 	...usersEn,
+	delivery: deliveryEn,
 	fields: {
 		productTaken: 'Already used by another product.',
 		skuTaken: 'This SKU is used by another variant.',

@@ -32,12 +32,14 @@
 		touched = false;
 	});
 
-	const paid = $derived(order.status !== 'PENDING_PAYMENT');
+	/** Its stock has been taken, so it can come back. */
+	const taken = $derived(order.status !== 'PENDING_PAYMENT');
+	const paid = $derived(taken && Number(order.cod_due) === 0);
 	const missing = $derived(touched && !reason.trim());
 
 	const cancel = createMutation(() => ({
 		mutationFn: () =>
-			api.admin.orders.cancel(order.order_no, { reason: reason.trim(), restock: paid && restock }),
+			api.admin.orders.cancel(order.order_no, { reason: reason.trim(), restock: taken && restock }),
 		onSuccess: (o) => {
 			toast.success(mo.done.cancel);
 			open = false;
@@ -58,7 +60,9 @@
 		<form onsubmit={submit} class="space-y-4" novalidate>
 			<Dialog.Header>
 				<Dialog.Title>{mo.cancelTitle}</Dialog.Title>
-				<Dialog.Description>{paid ? mo.cancelPaid : mo.cancelUnpaid}</Dialog.Description>
+				<Dialog.Description>
+					{paid ? mo.cancelPaid : taken ? mo.cancelCod : mo.cancelUnpaid}
+				</Dialog.Description>
 			</Dialog.Header>
 
 			<div class="space-y-1.5">
@@ -80,7 +84,7 @@
 				{/if}
 			</div>
 
-			{#if paid}
+			{#if taken}
 				<div class="flex items-start justify-between gap-4 rounded-lg border p-3">
 					<div>
 						<Label for="cancel-restock">{mo.restock}</Label>

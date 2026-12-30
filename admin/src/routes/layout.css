@@ -201,3 +201,37 @@ select:not([multiple]):not([size]) {
 	transform: rotate(-45deg);
 	transform-origin: center;
 }
+
+/* Delivery maps: numbered stops and the driver. */
+.trip-stop {
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	border: 2px solid #ffffff;
+	border-radius: 50%;
+	background: #52525b;
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 700;
+	box-shadow: 0 1px 4px rgb(15 23 42 / 0.4);
+}
+.trip-stop-heading {
+	background: var(--primary);
+}
+.trip-stop-delivered {
+	background: #15803d;
+}
+.trip-stop-failed {
+	background: #b91c1c;
+}
+.driver-dot {
+	display: block;
+	z-index: 1;
+	width: 20px;
+	height: 20px;
+	border: 4px solid #ffffff;
+	border-radius: 50%;
+	background: #2563eb;
+	box-shadow: 0 0 0 5px rgb(37 99 235 / 0.25);
+}

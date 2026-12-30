@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isClosed, orderEvents, orderJourney } from './order';
+import { isClosed, orderEvents, orderJourney, payChoices } from './order';
 
 const base = {
 	status: 'SHIPPED' as const,
@@ -60,6 +60,26 @@ describe('orderJourney', () => {
 		expect(s[4]).toMatchObject({ state: 'done', at: '2026-12-29T08:00:00Z' });
 	});
 
+	it('starts a pay-at-the-door order as confirmed, without a payment step', () => {
+		const cod = { ...base, is_cod: true, paid_at: null, history: [] };
+		expect(states({ ...cod, status: 'CONFIRMED' })).toEqual([
+			'CONFIRMED:current',
+			'PROCESSING:next',
+			'SHIPPED:next',
+			'DELIVERED:next',
+			'COMPLETED:next'
+		]);
+		// Paid on arrival changes nothing about the steps.
+		expect(states({ ...cod, status: 'DELIVERED', paid_at: base.paid_at })[0]).toBe(
+			'CONFIRMED:done'
+		);
+		expect(states({ ...cod, status: 'CANCELLED' })).toEqual([
+			'CONFIRMED:done',
+			'CANCELLED:current'
+		]);
+		expect(orderEvents(cod)).toEqual([{ status: 'CONFIRMED', at: base.created_at }]);
+	});
+
 	it('ends a closed order with how it closed, without next steps', () => {
 		const closed = {
 			...base,
@@ -70,6 +90,21 @@ describe('orderJourney', () => {
 		expect(orderJourney(closed)[2].at).toBe('2026-12-27T16:00:00Z');
 		expect(isClosed('CANCELLED')).toBe(true);
 		expect(isClosed('PAID')).toBe(false);
+	});
+});
+
+describe('payChoices', () => {
+	const names = { cod: 'COD', online: 'Online' };
+	const qris = { code: 'Q', name: 'QRIS', kind: 'qris' as const };
+
+	it('adds paying at the door only where it is allowed', () => {
+		expect(payChoices([qris], false, names)).toEqual([qris]);
+		expect(payChoices([qris], true, names).map((c) => c.code)).toEqual(['Q', 'cod']);
+	});
+
+	it('keeps paying online possible when the gateway asks on its own page', () => {
+		expect(payChoices([], false, names)).toEqual([]);
+		expect(payChoices([], true, names).map((c) => c.code)).toEqual(['', 'cod']);
 	});
 });
 

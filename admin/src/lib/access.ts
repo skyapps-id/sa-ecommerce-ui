@@ -12,6 +12,10 @@ const PAGES: Record<string, string[]> = {
 	'/': [],
 	'/orders': ['order.view'],
 	'/refunds': ['order.view'],
+	'/delivery-trips': ['delivery.manage', 'delivery.deposit'],
+	'/delivery-trips/new': ['delivery.manage'],
+	'/drivers': ['delivery.manage'],
+	'/driver': ['delivery.drive'],
 	'/customers': ['customer.view'],
 
 	'/banners': ['banner.manage'],
@@ -118,6 +122,10 @@ export function mayOpen(admin: Holder, href: string): boolean {
 	const needs = pageNeeds(href.split(/[?#]/)[0]);
 	return !!admin && !!needs && (needs.length === 0 || holds(admin, ...needs));
 }
+
+/** Someone whose only work is driving: they start at their own trips. */
+export const onlyDrives = (admin: Holder): boolean =>
+	!!admin && admin.permissions.length > 0 && admin.permissions.every((p) => p === 'delivery.drive');
 
 /** The menu without what the user cannot open; a group with nothing left goes too. */
 export function visibleGroups(admin: Holder, groups: NavGroup[]): NavGroup[] {

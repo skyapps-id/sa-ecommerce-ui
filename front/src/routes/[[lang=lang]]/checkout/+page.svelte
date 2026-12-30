@@ -36,6 +36,7 @@
 	import { codesOf, savingOf } from '#lib/promotions.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
 	import { page } from '$app/state';
+	import { COD, payChoices } from '#lib/order.js';
 	import { cn } from '#lib/utils.js';
 	import type { PageProps } from './$types';
 
@@ -186,6 +187,13 @@
 	const pricing = $derived(selected?.pricing ?? quote?.pricing ?? null);
 	const total = $derived(pricing?.total ?? subtotal);
 	const free = $derived(!!selected && total === '0');
+	/** Paying the driver: only for a delivery the store brings itself, up to its limit. */
+	const choices = $derived(payChoices(data.methods, !!selected?.cod, t().orders.cod.choice));
+	// Another delivery may not take cash: fall back to the first way that is left.
+	const payWith = $derived(
+		choices.some((c) => c.code === method) ? method : (choices[0]?.code ?? '')
+	);
+	const atTheDoor = $derived(payWith === COD && !free);
 
 	// Errors from the last attempt.
 	const failure = $derived(form && 'code' in form ? form : null);
@@ -503,11 +511,15 @@
 			{/if}
 
 			<!-- How to pay; without methods the gateway's own page asks -->
-			{#if data.methods.length > 0 && !free}
+			{#if choices.length > 0 && !free}
 				<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-payment">
 					{@render heading('sec-payment', step + (receive === 'deliver' ? 3 : 2), m.paymentTitle)}
 					<div class="mt-4">
-						<PaymentMethods methods={data.methods} bind:value={method} labelledby="sec-payment" />
+						<PaymentMethods
+							methods={choices}
+							bind:value={() => payWith, (v) => (method = v)}
+							labelledby="sec-payment"
+						/>
 						{#if err('payment_method')}
 							<p role="alert" class="mt-2 text-sm text-destructive">{err('payment_method')}</p>
 						{/if}
@@ -603,7 +615,9 @@
 			<Button type="submit" size="lg" class="mt-5 w-full max-lg:hidden" disabled={waiting}>
 				{@render placeLabel()}
 			</Button>
-			{#if !free}
+			{#if atTheDoor}
+				<p class="mt-3 text-center text-xs text-muted-foreground">{t().orders.cod.how}</p>
+			{:else if !free}
 				<p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
 					<LockKeyhole class="size-3.5" aria-hidden="true" />{m.secure}
 				</p>
@@ -786,6 +800,6 @@
 	{#if placing}
 		<LoaderCircle class="animate-spin" aria-hidden="true" />{m.placing}
 	{:else}
-		<Package aria-hidden="true" />{free ? t().vouchers.placeFree : m.place}
+		<Package aria-hidden="true" />{free || atTheDoor ? t().vouchers.placeFree : m.place}
 	{/if}
 {/snippet}

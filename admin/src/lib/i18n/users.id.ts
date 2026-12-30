@@ -90,7 +90,8 @@ export const usersId = {
 			orders: 'Staf Pesanan',
 			warehouse: 'Staf Gudang',
 			finance: 'Staf Keuangan',
-			marketing: 'Staf Marketing'
+			marketing: 'Staf Marketing',
+			courier: 'Kurir'
 		} as Record<string, string>,
 		about: {
 			owner: 'Pemilik toko. Bisa semuanya.',
@@ -98,7 +99,8 @@ export const usersId = {
 			orders: 'Memproses pesanan dan membalas ulasan.',
 			warehouse: 'Menyiapkan paket dan mengurus stok.',
 			finance: 'Mengurus kas, pembayaran, refund, dan pembukuan.',
-			marketing: 'Mengurus banner, promosi, dan ulasan.'
+			marketing: 'Mengurus banner, promosi, dan ulasan.',
+			courier: 'Mengantar pesanan lewat tampilan kurir.'
 		} as Record<string, string>,
 		groups: {
 			sales: 'Penjualan',
@@ -116,6 +118,9 @@ export const usersId = {
 			'order.process': ['Proses pesanan', 'Kemas, kirim, isi resi, tandai sampai'],
 			'order.cancel': ['Batalkan pesanan', 'Termasuk menjawab permintaan batal'],
 			'order.refund': ['Kirim refund', 'Mengubah rekening tujuan dan mencatat transfer'],
+			'delivery.manage': ['Kelola pengantaran', 'Kurir, perjalanan, dan bertindak atas nama kurir'],
+			'delivery.drive': ['Tampilan kurir', 'Hanya perjalanan miliknya sendiri'],
+			'delivery.deposit': ['Terima setoran COD', 'Mencatat uang tunai yang diserahkan kurir'],
 			'customer.view': ['Lihat pelanggan', 'Profil, alamat, poin, dan riwayat belanja'],
 			'banner.manage': ['Kelola banner', 'Banner di beranda toko'],
 			'promotion.view': ['Lihat promosi', 'Promosi, voucher, dan flash sale'],
@@ -192,6 +197,8 @@ export const usersId = {
 			promotion: 'Promosi',
 			review: 'Ulasan',
 			order: 'Pesanan',
+			driver: 'Kurir',
+			delivery_trip: 'Perjalanan kurir',
 			stock_adjustment: 'Penyesuaian stok',
 			stock_transfer: 'Transfer stok',
 			stock_opname: 'Stok opname',
@@ -214,6 +221,13 @@ export const usersId = {
 			email: 'Email'
 		} as Record<string, string>,
 		verbs: {
+			start: 'Memulai',
+			finish: 'Menyelesaikan',
+			head: 'Menuju tujuan di',
+			arrive: 'Mengantar pesanan di',
+			fail: 'Gagal mengantar di',
+			qris: 'Membuka QRIS di',
+			deposit: 'Menerima setoran',
 			login: 'Masuk ke dashboard',
 			login_failed: 'Gagal masuk',
 			create: 'Menambah',
@@ -440,6 +454,7 @@ export const usersId = {
 			rejected: 'Ditolak',
 			PENDING_PAYMENT: 'Menunggu pembayaran',
 			PAID: 'Dibayar',
+			CONFIRMED: 'Dikonfirmasi (COD)',
 			PROCESSING: 'Dikemas',
 			SHIPPED: 'Dikirim',
 			DELIVERED: 'Sampai',

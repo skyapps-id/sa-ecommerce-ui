@@ -20,7 +20,7 @@
 					void queryClient.invalidateQueries({ queryKey: ['refunds'] });
 				},
 				onpaid: (o) =>
-					toast.info(t().live.paid(o.order_no), {
+					toast.info((o.status === 'CONFIRMED' ? t().live.cod : t().live.paid)(o.order_no), {
 						description: `${o.contact_name} · ${formatRupiah(o.total)}`,
 						duration: 10_000,
 						action: { label: t().live.open, onClick: () => goto(`/orders/${o.order_no}`) }

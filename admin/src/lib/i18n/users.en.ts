@@ -92,7 +92,8 @@ export const usersEn: typeof usersId = {
 			orders: 'Order Staff',
 			warehouse: 'Warehouse Staff',
 			finance: 'Finance Staff',
-			marketing: 'Marketing Staff'
+			marketing: 'Marketing Staff',
+			courier: 'Driver'
 		},
 		about: {
 			owner: 'Owns the shop. Can do everything.',
@@ -100,7 +101,8 @@ export const usersEn: typeof usersId = {
 			orders: 'Processes orders and replies to reviews.',
 			warehouse: 'Packs orders and looks after stock.',
 			finance: 'Handles cash, payments, refunds and the books.',
-			marketing: 'Handles banners, promotions and reviews.'
+			marketing: 'Handles banners, promotions and reviews.',
+			courier: 'Delivers orders with the driver view.'
 		},
 		groups: {
 			sales: 'Sales',
@@ -118,6 +120,9 @@ export const usersEn: typeof usersId = {
 			'order.process': ['Process orders', 'Pack, ship, enter tracking, mark as delivered'],
 			'order.cancel': ['Cancel orders', 'Including answering cancel requests'],
 			'order.refund': ['Send refunds', 'Change the receiving account and record transfers'],
+			'delivery.manage': ['Manage deliveries', 'Drivers, trips, and acting for a driver'],
+			'delivery.drive': ['Driver view', 'Only their own trips'],
+			'delivery.deposit': ['Take COD deposits', 'Record the cash a driver hands over'],
 			'customer.view': ['View customers', 'Profile, addresses, points and order history'],
 			'banner.manage': ['Manage banners', 'Banners on the home page'],
 			'promotion.view': ['View promotions', 'Promotions, vouchers and flash sales'],
@@ -193,6 +198,8 @@ export const usersEn: typeof usersId = {
 			promotion: 'Promotion',
 			review: 'Review',
 			order: 'Order',
+			driver: 'Driver',
+			delivery_trip: 'Delivery trip',
 			stock_adjustment: 'Stock adjustment',
 			stock_transfer: 'Stock transfer',
 			stock_opname: 'Stock opname',
@@ -215,6 +222,13 @@ export const usersEn: typeof usersId = {
 			email: 'Email'
 		},
 		verbs: {
+			start: 'Started',
+			finish: 'Finished',
+			head: 'Headed to a stop on',
+			arrive: 'Delivered an order on',
+			fail: 'Could not deliver on',
+			qris: 'Opened QRIS on',
+			deposit: 'Took the deposit of',
 			login: 'Signed in',
 			login_failed: 'Failed to sign in',
 			create: 'Added',
@@ -322,6 +336,7 @@ export const usersEn: typeof usersId = {
 			rejected: 'Rejected',
 			PENDING_PAYMENT: 'Awaiting payment',
 			PAID: 'Paid',
+			CONFIRMED: 'Confirmed (COD)',
 			PROCESSING: 'Packing',
 			SHIPPED: 'Shipped',
 			DELIVERED: 'Delivered',

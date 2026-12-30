@@ -19,6 +19,7 @@
 	import { LOGIN_PATH, safeRedirect } from '#lib/redirect.js';
 	import { adminName, brand, setBrand } from '#lib/brand.svelte.js';
 	import NoAccess from '#lib/components/layout/NoAccess.svelte';
+	import { onlyDrives } from '#lib/access.js';
 	import { canOpen, may, session } from '#lib/session.svelte.js';
 	import type { LayoutProps } from './$types';
 
@@ -38,6 +39,12 @@
 	});
 
 	const onLogin = $derived(page.url.pathname === LOGIN_PATH);
+	/** The driver's own screens: made for a phone, without the dashboard around them. */
+	const driving = $derived(/^\/driver(\/|$)/.test(page.url.pathname));
+	const drivesOnly = $derived(onlyDrives(session.admin));
+	$effect(() => {
+		if (drivesOnly && page.url.pathname === '/') void goto('/driver', { replaceState: true });
+	});
 
 	// Ask the API who we are once per page while signed out: other pages need
 	// the session (a 401 sends us to the login page, lib/api.ts); the login
@@ -122,6 +129,19 @@
 				<p class="text-sm text-muted-foreground" role="status">{t().auth.checking}</p>
 			{/if}
 		</main>
+	{:else if driving && canOpen(page.url.pathname)}
+		<header
+			class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card/90 px-4 backdrop-blur"
+		>
+			<span class="min-w-0 truncate font-semibold">{adminName()}</span>
+			<div class="ml-auto flex items-center gap-1">
+				{#if !drivesOnly}
+					<Button href="/" variant="ghost" size="sm">{t().delivery.drive.dashboard}</Button>
+				{/if}
+				<LanguageMenu /><ModeToggle /><AccountMenu />
+			</div>
+		</header>
+		<main class="mx-auto w-full max-w-lg space-y-4 p-4">{@render children()}</main>
 	{:else}
 		{#if may('order.view')}<LiveOrders />{/if}
 		<div class="flex min-h-svh print:block print:min-h-0">

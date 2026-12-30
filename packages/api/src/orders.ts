@@ -12,6 +12,7 @@ import type {
 	NumberFormatInput,
 	Order,
 	OrderedItem,
+	OrderDriverStatus,
 	OrderList,
 	OrderReview,
 	ReviewInput,
@@ -83,6 +84,11 @@ export function ordersApi(request: Request) {
 	const headers = (orderToken?: string | null) =>
 		orderToken ? { 'X-Order-Token': orderToken } : undefined;
 	return {
+		/** Who brings the order now; the position only while they head to this address. */
+		driver: (orderNo: string, orderToken?: string | null) =>
+			request<OrderDriverStatus>(`/v1/orders/${enc(orderNo)}/driver`, {
+				headers: headers(orderToken)
+			}),
 		get: (orderNo: string, orderToken?: string | null) =>
 			request<Order>(`/v1/orders/${enc(orderNo)}`, { headers: headers(orderToken) }),
 		/** One item as it was when the order was placed, beside its price now. */

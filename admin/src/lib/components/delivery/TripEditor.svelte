@@ -1,0 +1,342 @@
+<script lang="ts">
+	import {
+		createMutation,
+		createQuery,
+		keepPreviousData,
+		useQueryClient
+	} from '@tanstack/svelte-query';
+	import { untrack } from 'svelte';
+	import { toast } from 'svelte-sonner';
+	import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
+	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import XIcon from '@lucide/svelte/icons/x';
+	import type { Trip, TripOrder } from '@sa-ecommerce/api';
+	import { goto } from '$app/navigation';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import { api, errorMessage } from '#lib/api.js';
+	import { move, sumOf } from '#lib/delivery.js';
+	import { formatDateTime, formatRupiah } from '#lib/format.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { nativeSelect } from '#lib/stock.js';
+
+	interface Props {
+		/** The trip to change; without one a new trip is made. */
+		trip?: Trip;
+		/** An order chosen beforehand, from its own page. */
+		preselect?: string;
+	}
+	let { trip, preselect = '' }: Props = $props();
+	const m = $derived(t());
+	const md = $derived(m.delivery);
+	const mf = $derived(md.form);
+	const queryClient = useQueryClient();
+
+	let driverId = $state(untrack(() => trip?.driver.id ?? ''));
+	let notes = $state(untrack(() => trip?.notes ?? ''));
+	let chosen = $state<TripOrder[]>(untrack(() => trip?.stops.map((s) => s.order) ?? []));
+
+	let searchInput = $state('');
+	let search = $state('');
+	$effect(() => {
+		const value = searchInput.trim();
+		const timer = setTimeout(() => (search = value), 300);
+		return () => clearTimeout(timer);
+	});
+
+	const driversQ = createQuery(() => ({
+		queryKey: ['drivers'],
+		queryFn: () => api.admin.delivery.drivers.list()
+	}));
+	const drivers = $derived(
+		(driversQ.data ?? []).filter((d) => d.is_active || d.id === trip?.driver.id)
+	);
+	const readyQ = createQuery(() => ({
+		queryKey: ['trips', 'ready', search],
+		queryFn: () => api.admin.delivery.readyOrders(search),
+		placeholderData: keepPreviousData
+	}));
+	// What is on this trip already stays in the list, so it can be put back.
+	const ready = $derived.by(() => {
+		const list = readyQ.data?.list ?? [];
+		const own = search ? [] : (trip?.stops.map((s) => s.order) ?? []);
+		return [...own, ...list.filter((o) => !own.some((x) => x.order_no === o.order_no))];
+	});
+	const picked = $derived(new Set(chosen.map((o) => o.order_no)));
+	const allPicked = $derived(ready.length > 0 && ready.every((o) => picked.has(o.order_no)));
+
+	let preselected = false;
+	$effect(() => {
+		const list = readyQ.data?.list;
+		if (!list || preselected || !preselect) return;
+		preselected = true;
+		const o = list.find((x) => x.order_no === preselect);
+		if (o) untrack(() => toggle(o, true));
+	});
+
+	function toggle(o: TripOrder, on: boolean) {
+		if (on === picked.has(o.order_no)) return;
+		chosen = on ? [...chosen, o] : chosen.filter((x) => x.order_no !== o.order_no);
+	}
+	function toggleAll(on: boolean) {
+		const seen = new Set(ready.map((o) => o.order_no));
+		chosen = on
+			? [...chosen, ...ready.filter((o) => !picked.has(o.order_no))]
+			: chosen.filter((o) => !seen.has(o.order_no));
+	}
+
+	const kg = (g: number) =>
+		`${new Intl.NumberFormat(locale.current === 'en' ? 'en-GB' : 'id-ID', { maximumFractionDigits: 2 }).format(g / 1000)} kg`;
+	const area = (o: TripOrder) =>
+		[o.address?.district, o.address?.city].filter(Boolean).join(', ') || '-';
+	const collect = $derived(sumOf(chosen, 'cod_due'));
+
+	const save = createMutation(() => ({
+		mutationFn: () => {
+			const input = {
+				driver_id: driverId,
+				notes: notes.trim(),
+				order_nos: chosen.map((o) => o.order_no)
+			};
+			return trip ? api.admin.delivery.update(trip.id, input) : api.admin.delivery.create(input);
+		},
+		onSuccess: (x) => {
+			toast.success(mf.saved);
+			queryClient.setQueryData(['trips', 'detail', x.id], x);
+			void queryClient.invalidateQueries({ queryKey: ['trips'] });
+			void queryClient.invalidateQueries({ queryKey: ['drivers'] });
+			void queryClient.invalidateQueries({ queryKey: ['orders'] });
+			void goto(`/delivery-trips/${x.id}`);
+		},
+		onError: (e) => {
+			toast.error(errorMessage(e));
+			void readyQ.refetch();
+		}
+	}));
+</script>
+
+<PageHeader
+	title={trip ? md.editTitle(trip.number) : md.newTitle}
+	back={{ href: trip ? `/delivery-trips/${trip.id}` : '/delivery-trips', label: md.back }}
+/>
+
+<form
+	class="space-y-4"
+	onsubmit={(e) => {
+		e.preventDefault();
+		if (driverId && chosen.length) save.mutate();
+	}}
+>
+	<section class="grid gap-x-4 gap-y-4 rounded-xl border bg-card p-4 shadow-xs sm:grid-cols-2">
+		<div class="space-y-1.5">
+			<Label for="trip-driver">{mf.driver}</Label>
+			<select
+				id="trip-driver"
+				bind:value={driverId}
+				required
+				class="{nativeSelect} w-full"
+				disabled={driversQ.isPending}
+			>
+				<option value="" disabled>{mf.pickDriver}</option>
+				{#each drivers as d (d.id)}
+					<option value={d.id}>
+						{d.name}{d.plate_no ? ` · ${d.plate_no}` : ''}{d.open_trips
+							? ` (${mf.openTrips(d.open_trips)})`
+							: ''}
+					</option>
+				{/each}
+			</select>
+			{#if driversQ.data && drivers.length === 0}
+				<p class="text-xs text-destructive">
+					{mf.noDrivers}
+					<a href="/drivers" class="font-medium underline">{mf.addDriver}</a>
+				</p>
+			{/if}
+		</div>
+		<div class="space-y-1.5">
+			<Label for="trip-notes">{mf.notes}</Label>
+			<Input id="trip-notes" bind:value={notes} maxlength={300} placeholder={mf.notesPlaceholder} />
+		</div>
+	</section>
+
+	<div class="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+		<section class="rounded-xl border bg-card shadow-xs" aria-labelledby="ready-title">
+			<header class="space-y-3 border-b p-4">
+				<div>
+					<h2 id="ready-title" class="font-semibold">{mf.ready}</h2>
+					<p class="text-sm text-muted-foreground">{mf.readyHelp}</p>
+				</div>
+				<div class="relative">
+					<label for="ready-search" class="sr-only">{mf.search}</label>
+					<SearchIcon
+						class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+						aria-hidden="true"
+					/>
+					<Input
+						id="ready-search"
+						type="search"
+						bind:value={searchInput}
+						placeholder={mf.search}
+						class="pl-8"
+						onkeydown={(e) => e.key === 'Enter' && e.preventDefault()}
+					/>
+				</div>
+				{#if ready.length > 1}
+					<label class="flex w-fit cursor-pointer items-center gap-3 text-sm font-medium">
+						<input
+							type="checkbox"
+							class="size-4 accent-primary"
+							checked={allPicked}
+							onchange={(e) => toggleAll(e.currentTarget.checked)}
+						/>
+						{mf.pickAll}
+					</label>
+				{/if}
+			</header>
+			{#if readyQ.isPending}
+				<div class="space-y-3 p-4">
+					{#each { length: 3 }, i (i)}<Skeleton class="h-14 w-full" />{/each}
+				</div>
+			{:else if readyQ.isError}
+				<p class="p-8 text-center text-destructive">{errorMessage(readyQ.error)}</p>
+			{:else if ready.length === 0}
+				<div class="p-8 text-center">
+					<p class="font-medium">{mf.empty}</p>
+					{#if !search}<p class="mt-1 text-sm text-muted-foreground">{mf.emptyHelp}</p>{/if}
+				</div>
+			{:else}
+				<ul class="max-h-128 divide-y overflow-y-auto">
+					{#each ready as o (o.order_no)}
+						<li>
+							<label
+								class="flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors hover:bg-muted/50 has-checked:bg-primary/5"
+							>
+								<input
+									type="checkbox"
+									class="mt-1 size-4 shrink-0 accent-primary"
+									checked={picked.has(o.order_no)}
+									onchange={(e) => toggle(o, e.currentTarget.checked)}
+								/>
+								<span class="min-w-0 flex-1">
+									<span class="flex flex-wrap items-center gap-x-2">
+										<span class="truncate font-medium">
+											{o.address?.recipient_name ?? o.contact_name}
+										</span>
+										{#if o.failed_before}
+											<Badge variant="destructive">{mf.failedBefore}</Badge>
+										{/if}
+									</span>
+									<span class="block truncate text-sm text-muted-foreground">{area(o)}</span>
+									<span class="block text-xs text-muted-foreground">
+										<span class="font-mono">{o.order_no}</span> ·
+										{formatDateTime(o.created_at, locale.current)}
+									</span>
+								</span>
+								<span class="shrink-0 text-right text-sm">
+									{#if Number(o.cod_due) > 0}
+										<span
+											class="block font-semibold whitespace-nowrap text-warning-text tabular-nums"
+										>
+											{mf.toCollect(formatRupiah(o.cod_due))}
+										</span>
+									{/if}
+									<span class="block text-xs text-muted-foreground tabular-nums">
+										{kg(o.total_weight_gram)}
+									</span>
+								</span>
+							</label>
+						</li>
+					{/each}
+				</ul>
+				{#if readyQ.data?.has_more}
+					<p class="border-t px-4 py-3 text-xs text-muted-foreground">{mf.more}</p>
+				{/if}
+			{/if}
+		</section>
+
+		<section
+			class="rounded-xl border bg-card shadow-xs lg:sticky lg:top-20"
+			aria-labelledby="chosen-title"
+		>
+			<header class="border-b p-4">
+				<h2 id="chosen-title" class="font-semibold">{mf.chosen}</h2>
+				<p class="text-sm text-muted-foreground">{mf.chosenHelp}</p>
+			</header>
+			{#if chosen.length === 0}
+				<p class="p-8 text-center text-sm text-muted-foreground">{mf.chosenEmpty}</p>
+			{:else}
+				<ol class="max-h-96 divide-y overflow-y-auto">
+					{#each chosen as o, i (o.order_no)}
+						<li class="flex items-center gap-3 px-4 py-2.5">
+							<span
+								class="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary tabular-nums"
+							>
+								{i + 1}
+							</span>
+							<div class="min-w-0 flex-1">
+								<p class="truncate text-sm font-medium">
+									{o.address?.recipient_name ?? o.contact_name}
+								</p>
+								<p class="truncate text-xs text-muted-foreground">{area(o)}</p>
+							</div>
+							<div class="flex shrink-0">
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									disabled={i === 0}
+									aria-label={mf.up(o.order_no)}
+									onclick={() => (chosen = move(chosen, i, -1))}
+								>
+									<ArrowUpIcon aria-hidden="true" />
+								</Button>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									disabled={i === chosen.length - 1}
+									aria-label={mf.down(o.order_no)}
+									onclick={() => (chosen = move(chosen, i, 1))}
+								>
+									<ArrowDownIcon aria-hidden="true" />
+								</Button>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label={mf.remove(o.order_no)}
+									onclick={() => toggle(o, false)}
+								>
+									<XIcon aria-hidden="true" />
+								</Button>
+							</div>
+						</li>
+					{/each}
+				</ol>
+			{/if}
+			<footer class="space-y-3 border-t p-4">
+				{#if chosen.length}
+					<p class="flex flex-wrap justify-between gap-x-3 text-sm">
+						<span class="text-muted-foreground">
+							{mf.summary(chosen.length, kg(sumOf(chosen, 'total_weight_gram')))}
+						</span>
+						{#if collect > 0}
+							<span class="font-semibold tabular-nums">
+								{mf.toCollect(formatRupiah(String(collect)))}
+							</span>
+						{/if}
+					</p>
+				{/if}
+				<Button
+					type="submit"
+					class="w-full"
+					disabled={save.isPending || !driverId || chosen.length === 0}
+				>
+					{save.isPending ? m.common.saving : trip ? mf.saveChanges : mf.save}
+				</Button>
+			</footer>
+		</section>
+	</div>
+</form>

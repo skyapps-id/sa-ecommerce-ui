@@ -2,6 +2,7 @@ import { accountApi, adminAuthApi, authApi } from './auth';
 import { adminBannersApi, bannersApi } from './banners';
 import { cartsApi } from './carts';
 import { adminCustomersApi } from './customers';
+import { adminDeliveryApi } from './delivery';
 import { adminCategoriesApi, categoriesApi } from './categories';
 import { adminFlashSalesApi, flashSalesApi } from './flashsales';
 import { createRequest, type ClientOptions } from './client';
@@ -56,6 +57,7 @@ export function createApi(opts: ClientOptions) {
 			integrations: adminIntegrationsApi(request),
 			mail: adminMailApi(request),
 			orders: adminOrdersApi(request),
+			delivery: adminDeliveryApi(request),
 			customers: adminCustomersApi(request),
 			reviews: adminReviewsApi(request),
 			flashSales: adminFlashSalesApi(request),

@@ -27,7 +27,7 @@
 
 	const groups = $derived(
 		[
-			{ title: m.nav.sales, docs: { SALES_INVOICE: mn.invoice } },
+			{ title: m.nav.sales, docs: { SALES_INVOICE: mn.invoice, DELIVERY_TRIP: mn.trip } },
 			{
 				title: m.nav.inventory,
 				docs: {

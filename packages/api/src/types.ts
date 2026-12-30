@@ -653,6 +653,8 @@ export type PlaceOrderInput = CheckoutDestination & {
 export type OrderStatus =
 	| 'PENDING_PAYMENT'
 	| 'PAID'
+	/** Paid at the door: goes ahead without a payment. */
+	| 'CONFIRMED'
 	| 'PROCESSING'
 	| 'SHIPPED'
 	| 'DELIVERED'
@@ -728,6 +730,7 @@ export type Order = Omit<
 		| 'cancelled_at'
 		| 'payment'
 		| 'shipment'
+		| 'driver'
 	>,
 	| 'status'
 	| 'items'
@@ -736,6 +739,7 @@ export type Order = Omit<
 	| 'history'
 	| 'pickup'
 	| 'shipment'
+	| 'driver'
 	| 'cancel_request'
 	| 'invoice'
 	| 'refund'
@@ -750,6 +754,8 @@ export type Order = Omit<
 	invoice: Invoice | null;
 	payment: OrderPayment | null;
 	shipment: Shipment | null;
+	/** The store's driver who has it with them now; null in lists. */
+	driver: OrderDriver | null;
 	cancel_request: CancelRequest | null;
 	/** Money that goes, or went, back to the shopper; null in lists. */
 	refund: RefundInfo | null;
@@ -758,6 +764,72 @@ export type Order = Omit<
 	/** Where to collect a pick-up order; only on the order page. */
 	pickup?: PickupInfo | null;
 };
+
+// Store delivery (server RFC 0023)
+
+export type VehicleKind = 'motorcycle' | 'car' | 'van';
+export type Driver = Omit<Strict<Schemas['DriverResponse']>, 'vehicle'> & { vehicle: VehicleKind };
+export type DriverCandidate = Strict<Schemas['DriverCandidateResponse']>;
+export type NewDriverInput = Strict<Schemas['CreateDriverRequest']>;
+export type DriverInput = Strict<Schemas['UpdateDriverRequest']>;
+export type TripStatus = 'assigned' | 'on_road' | 'done' | 'cancelled';
+export type StopStatus = 'pending' | 'heading' | 'delivered' | 'failed';
+export type StopFailReason = 'not_home' | 'wrong_address' | 'refused' | 'unreachable' | 'other';
+export type TripItem = Strict<Schemas['TripItemResponse'], 'image_url'>;
+export type TripOrder = Omit<
+	Strict<Schemas['TripOrderResponse']>,
+	'address' | 'items' | 'status'
+> & { status: OrderStatus; address: OrderAddress | null; items: TripItem[] };
+export type TripStop = Omit<
+	Strict<Schemas['TripStopResponse'], 'finished_at'>,
+	'status' | 'fail_reason' | 'order'
+> & { status: StopStatus; fail_reason: '' | StopFailReason; order: TripOrder };
+export type DriverPosition = Strict<Schemas['DriverPositionResponse']>;
+/** stops and position are empty in lists. */
+export type Trip = Omit<
+	Strict<Schemas['TripResponse'], 'started_at' | 'finished_at'>,
+	'status' | 'driver' | 'stops' | 'position'
+> & { status: TripStatus; driver: Driver; stops: TripStop[]; position: DriverPosition | null };
+export interface TripListQuery {
+	status?: TripStatus[];
+	driver_id?: string;
+	cash_held?: boolean;
+	/** Trip or order number. */
+	q?: string;
+	page?: number;
+	limit?: number;
+}
+export interface ReadyOrders {
+	list: TripOrder[];
+	has_more: boolean;
+}
+/** order_nos in the order to visit them. */
+export type TripInput = Strict<Schemas['TripRequest']>;
+/** payment is "cash" when the driver took the money just now. */
+export type ArriveInput = Omit<Schemas['ArriveRequest'], 'payment'> & {
+	receiver_name: string;
+	payment?: 'cash' | '';
+};
+export type FailStopInput = { reason: StopFailReason; note?: string };
+export type PositionInput = Strict<Schemas['PositionRequest']>;
+export type TripDepositInput = Strict<Schemas['TripDepositRequest']>;
+/** kind link: the QR opens the gateway's payment page. */
+export type DoorPayment = Omit<Strict<Schemas['DoorPaymentResponse']>, 'kind'> & {
+	kind: 'qris' | 'link';
+};
+export type OrderDriver = Omit<Strict<Schemas['OrderDriverResponse']>, 'vehicle'> & {
+	vehicle: VehicleKind;
+};
+export interface OrderDriverStatus {
+	driver: OrderDriver | null;
+	position: DriverPosition | null;
+}
+/** An order's latest place on a trip. */
+export type OrderTrip = Omit<Strict<Schemas['OrderTripResponse']>, 'status' | 'stop_status'> & {
+	status: TripStatus;
+	stop_status: StopStatus;
+};
+
 // Refunds (server RFC 0019)
 
 export type Bank = Strict<Schemas['BankResponse']>;
@@ -861,7 +933,7 @@ export type OrderNumberFormat = Strict<Schemas['OrderNumberFormat']>;
 
 // Orders (admin)
 
-export type OrderActor = 'system' | 'customer' | 'admin';
+export type OrderActor = 'system' | 'customer' | 'admin' | 'driver';
 export type AdminOrderAction =
 	| 'process'
 	| 'ship'
@@ -874,7 +946,9 @@ export type AdminOrderAction =
 	| 'reject_cancel'
 	| 'book_courier'
 	| 'cancel_courier'
-	| 'refresh_courier';
+	| 'refresh_courier'
+	/** Put it on a trip of the store's own drivers. */
+	| 'assign_driver';
 /** A courier asked to collect the order through the shipping provider (server RFC 0022). */
 export type CourierBooking = Strict<Schemas['CourierBookingResponse'], 'pickup_at'>;
 /** One history row with who made it and the staff note. */
@@ -897,6 +971,8 @@ export type AdminOrder = Order & {
 	money: OrderMoney | null;
 	/** The latest courier booked through the provider; null in the list. */
 	courier: CourierBooking | null;
+	/** Its latest place on a driver's trip; null when it never was on one. */
+	trip: OrderTrip | null;
 	/** Where a test parcel on its way is reported delivered; empty in the list and in production. */
 	courier_simulator_url: string;
 };
@@ -959,8 +1035,9 @@ export type ShippingSettings = Omit<
 	'origin' | 'store_courier' | 'pickup' | 'couriers'
 > & {
 	origin: Strict<Schemas['ShippingOriginResponse'], 'latitude' | 'longitude'>;
-	store_courier: Omit<Strict<Schemas['StoreCourierResponse']>, 'zones'> & {
+	store_courier: Omit<Strict<Schemas['StoreCourierResponse']>, 'zones' | 'cod'> & {
 		zones: StoreCourierZone[];
+		cod: Strict<Schemas['CODSettingsResponse']>;
 	};
 	pickup: Strict<Schemas['StorePickupResponse']>;
 	couriers: Courier[];
@@ -981,6 +1058,7 @@ export interface ShippingSettingsInput {
 		name: string;
 		max_weight_gram: number;
 		zones: { region_code: string; price: string; etd: string }[];
+		cod: { enabled: boolean; max_total: string; guest_allowed: boolean };
 	};
 	pickup: { enabled: boolean; name: string; address: string; hours: string; instructions: string };
 }

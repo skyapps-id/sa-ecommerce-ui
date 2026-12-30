@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { holds, mayOpen, pageNeeds, visibleGroups } from './access';
+import { holds, mayOpen, onlyDrives, pageNeeds, visibleGroups } from './access';
 import { navGroups } from './nav';
 
 const user = (...permissions: string[]) => ({ permissions });
@@ -41,6 +41,17 @@ describe('mayOpen', () => {
 		['an unknown page', user('order.view'), '/nowhere', false]
 	])('%s', (_, admin, href, want) => {
 		expect(mayOpen(admin, href)).toBe(want);
+	});
+});
+
+describe('onlyDrives', () => {
+	it.each([
+		['a driver', user('delivery.drive'), true],
+		['a driver who also packs', user('delivery.drive', 'order.view'), false],
+		['a user without a role', user(), false],
+		['nobody', null, false]
+	])('%s', (_, admin, want) => {
+		expect(onlyDrives(admin)).toBe(want);
 	});
 });
 

@@ -1,4 +1,27 @@
-import type { Order, OrderStatus } from '@sa-ecommerce/api';
+import type { Order, OrderStatus, PaymentMethodOption } from '@sa-ecommerce/api';
+
+/** The payment method that pays the driver at the door (server RFC 0023). */
+export const COD = 'cod';
+
+/** A way to pay on the checkout: one of the gateway's, or at the door. */
+export interface PayChoice extends Pick<PaymentMethodOption, 'code' | 'name'> {
+	kind: PaymentMethodOption['kind'] | 'cod';
+}
+
+/**
+ * What the shopper chooses from. Without the gateway's own list, paying at the
+ * door stands beside one choice for the gateway's page.
+ */
+export function payChoices(
+	methods: PaymentMethodOption[],
+	cod: boolean,
+	names: { cod: string; online: string }
+): PayChoice[] {
+	if (!cod) return methods;
+	const online: PayChoice[] =
+		methods.length > 0 ? methods : [{ code: '', name: names.online, kind: 'card' }];
+	return [...online, { code: COD, name: names.cod, kind: 'cod' }];
+}
 
 export interface JourneyStep {
 	status: OrderStatus;
@@ -13,7 +36,9 @@ export interface OrderEvent {
 }
 
 type OrderLike = Pick<Order, 'status' | 'is_pickup' | 'created_at' | 'paid_at'> &
-	Partial<Pick<Order, 'processing_at' | 'shipped_at' | 'delivered_at' | 'completed_at'>> & {
+	Partial<
+		Pick<Order, 'is_cod' | 'processing_at' | 'shipped_at' | 'delivered_at' | 'completed_at'>
+	> & {
 		history?: { status: string; at: string }[] | null;
 	};
 
@@ -39,6 +64,7 @@ function stampOf(o: OrderLike, s: OrderStatus): string | null {
 const RANK: Record<OrderStatus, number> = {
 	PENDING_PAYMENT: 0,
 	PAID: 1,
+	CONFIRMED: 1,
 	PROCESSING: 2,
 	SHIPPED: 3,
 	DELIVERED: 4,
@@ -57,13 +83,18 @@ const DELIVERY: OrderStatus[] = [
 ];
 // Collected at the store: never handed to a courier.
 const PICKUP = DELIVERY.filter((s) => s !== 'SHIPPED');
+// Paid at the door: it goes ahead without waiting for money (server RFC 0023).
+const AT_THE_DOOR: OrderStatus[] = ['CONFIRMED', ...DELIVERY.slice(2)];
+
+/** The status an order starts with. */
+const firstOf = (o: OrderLike): OrderStatus => (o.is_cod ? 'CONFIRMED' : 'PENDING_PAYMENT');
 
 export const isClosed = (s: OrderStatus) => RANK[s] < 0;
 
 /** Every status change, oldest first; an order from before the history has its creation. */
 export function orderEvents(o: OrderLike): OrderEvent[] {
 	const h = (o.history ?? []).map((e) => ({ status: e.status as OrderStatus, at: e.at }));
-	return h.length > 0 ? h : [{ status: 'PENDING_PAYMENT', at: o.created_at }];
+	return h.length > 0 ? h : [{ status: firstOf(o), at: o.created_at }];
 }
 
 /**
@@ -73,10 +104,9 @@ export function orderEvents(o: OrderLike): OrderEvent[] {
 export function orderJourney(o: OrderLike): JourneyStep[] {
 	const events = orderEvents(o);
 	const reached = (s: OrderStatus) =>
-		s === 'PENDING_PAYMENT'
-			? o.created_at
-			: (events.find((e) => e.status === s)?.at ?? stampOf(o, s));
-	const path = (o.is_pickup ? PICKUP : DELIVERY).map((status) => ({ status, at: reached(status) }));
+		s === firstOf(o) ? o.created_at : (events.find((e) => e.status === s)?.at ?? stampOf(o, s));
+	const steps = o.is_cod ? AT_THE_DOOR : o.is_pickup ? PICKUP : DELIVERY;
+	const path = steps.map((status) => ({ status, at: reached(status) }));
 	if (isClosed(o.status)) {
 		return [
 			...path.filter((s) => s.at).map((s) => ({ ...s, state: 'done' as const })),

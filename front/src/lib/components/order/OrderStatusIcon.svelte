@@ -19,7 +19,7 @@
 	let { status, pickup, class: className }: Props = $props();
 </script>
 
-{#if status === 'PENDING_PAYMENT'}<ReceiptText class={className} />
+{#if status === 'PENDING_PAYMENT' || status === 'CONFIRMED'}<ReceiptText class={className} />
 {:else if status === 'PAID'}<Wallet class={className} />
 {:else if status === 'PROCESSING'}<PackageIcon class={className} />
 {:else if status === 'SHIPPED'}<Truck class={className} />

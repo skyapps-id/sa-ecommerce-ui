@@ -535,6 +535,7 @@ export const en: Messages = {
 			PENDING_PAYMENT: 'Awaiting payment',
 			PAID: 'Paid',
 			PROCESSING: 'Processing',
+			CONFIRMED: 'Pay on delivery',
 			SHIPPED: 'Shipped',
 			DELIVERED: 'Delivered',
 			COMPLETED: 'Completed',
@@ -556,7 +557,8 @@ export const en: Messages = {
 			qris: 'Scan the QR with a banking app or e-wallet',
 			ewallet: 'Continue on the e-wallet page',
 			card: 'Continue on the card page',
-			store: 'Pay in cash at the counter'
+			store: 'Pay in cash at the counter',
+			cod: 'Cash or QRIS to the driver'
 		},
 		payCode: {
 			copy: 'Copy',
@@ -582,6 +584,24 @@ export const en: Messages = {
 				'Choose scan QR and point the camera at this code.',
 				'Check the amount, then pay.'
 			]
+		},
+		cod: {
+			name: 'Cash on delivery (COD)',
+			choice: { cod: 'Cash on delivery (COD)', online: 'Pay online' },
+			due: 'Pay the driver',
+			how: 'Pay in cash or by QRIS when the driver arrives.',
+			cancelText: 'The order has not been processed or paid, so it is cancelled right away.',
+			askText: 'The order is being packed, so the seller has to agree first. You can only ask once.'
+		},
+		driver: {
+			vehicles: { motorcycle: 'Motorcycle', car: 'Car', van: 'Van' },
+			call: (name: string) => `Call ${name}`,
+			heading: 'The driver is on the way to your address.',
+			otherStops: 'The driver has your order. There are other stops before yours.',
+			noPosition: "The driver's location is not available yet.",
+			seeMap: 'See where the driver is',
+			map: "Driver's Position",
+			seenAt: (name: string, time: string) => `Where ${name} was at ${time}.`
 		},
 		cancelTitle: 'Cancel this order?',
 		cancelText: 'The stock held for you will be released. The order cannot be reopened.',
@@ -657,6 +677,7 @@ export const en: Messages = {
 		headline: {
 			PENDING_PAYMENT: 'Waiting for payment',
 			PAID: 'Order paid',
+			CONFIRMED: 'The store has your order',
 			PROCESSING: 'Your order is being packed',
 			SHIPPED: 'Your order is on the way',
 			DELIVERED: 'Your order has arrived',
@@ -705,6 +726,7 @@ export const en: Messages = {
 			PENDING_PAYMENT: 'Placed',
 			PAID: 'Paid',
 			PROCESSING: 'Packed',
+			CONFIRMED: 'Placed',
 			SHIPPED: 'Shipped',
 			DELIVERED: 'Arrived',
 			COMPLETED: 'Done'
@@ -755,6 +777,7 @@ export const en: Messages = {
 		events: {
 			PENDING_PAYMENT: { title: 'Order placed', text: 'The order was placed and awaits payment.' },
 			PAID: { title: 'Payment received', text: 'We have received your payment.' },
+			CONFIRMED: { title: 'Order placed', text: 'The order is paid when it arrives.' },
 			PROCESSING: { title: 'Being packed', text: 'The seller is preparing your order.' },
 			SHIPPED: { title: 'In transit', text: 'The parcel was handed to the courier.' },
 			DELIVERED: { title: 'Arrived', text: 'The order has arrived.' },
@@ -779,7 +802,8 @@ export const en: Messages = {
 			SANDBOX_EWALLET: 'E-wallet',
 			SANDBOX_CARD: 'Credit/debit card',
 			...DOKU_METHODS,
-			CREDIT_CARD: 'Credit/debit card'
+			CREDIT_CARD: 'Credit/debit card',
+			CASH: 'Cash to the driver'
 		} as Record<string, string>,
 		contactTitle: 'Contact'
 	},

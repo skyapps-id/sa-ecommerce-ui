@@ -25,9 +25,11 @@
 	import StarIcon from '@lucide/svelte/icons/star';
 	import Store from '@lucide/svelte/icons/store';
 	import Truck from '@lucide/svelte/icons/truck';
+	import Wallet from '@lucide/svelte/icons/wallet';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import CancelDialog from './CancelDialog.svelte';
 	import CopyButton from './CopyButton.svelte';
+	import DriverCard from './DriverCard.svelte';
 	import OrderStatusIcon from './OrderStatusIcon.svelte';
 	import OrderSteps from './OrderSteps.svelte';
 	import PaymentCode from './PaymentCode.svelte';
@@ -77,6 +79,9 @@
 	const locale = $derived(currentLocale());
 	const pending = $derived(order.status === 'PENDING_PAYMENT');
 	const closed = $derived(isClosed(order.status));
+	/** Still to be paid to the driver at the door. */
+	const owes = $derived(!closed && order.cod_due !== '0');
+	const driver = $derived(order.status === 'SHIPPED' ? order.driver : null);
 	const journey = $derived(orderJourney(order));
 	/** What already happened, newest first. */
 	const past = $derived(journey.filter((s) => s.state !== 'next').toReversed());
@@ -171,7 +176,9 @@
 	let confirmCancel = $state(false);
 	/** Paid but not sent: cancelled at once, or by asking once it is being packed. */
 	const canCancel = $derived(
-		order.status === 'PAID' || (order.status === 'PROCESSING' && !order.cancel_request)
+		order.status === 'PAID' ||
+			order.status === 'CONFIRMED' ||
+			(order.status === 'PROCESSING' && !order.cancel_request)
 	);
 
 	const reload = () => invalidate('app:order');
@@ -290,6 +297,27 @@
 
 		{#if !closed}
 			<OrderSteps {order} class="mt-6" />
+		{/if}
+
+		{#if owes || driver}
+			<div class={cn('mt-5 grid items-start gap-3', owes && driver && 'md:grid-cols-2')}>
+				{#if driver}<DriverCard {order} {driver} />{/if}
+				{#if owes}
+					<div class="flex items-start gap-3 rounded-xl bg-card p-4 text-sm">
+						<span
+							class="grid size-11 shrink-0 place-items-center rounded-xl bg-promo/10 text-promo"
+							aria-hidden="true"
+						>
+							<Wallet class="size-5" />
+						</span>
+						<div class="min-w-0">
+							<p class="text-muted-foreground">{m.cod.due}</p>
+							<p class="text-xl font-semibold tabular-nums">{formatRupiah(order.cod_due)}</p>
+							<p class="mt-1 text-muted-foreground">{m.cod.how}</p>
+						</div>
+					</div>
+				{/if}
+			</div>
 		{/if}
 
 		{#if failed}
@@ -508,7 +536,9 @@
 					{#if order.invoice}{@render cost(m.invoice.number, order.invoice.number)}{/if}
 					{@render cost(
 						m.paymentMethod,
-						method || (order.total === '0' ? t().vouchers.paidByPromo : m.notPaid)
+						owes
+							? m.cod.name
+							: method || (order.total === '0' ? t().vouchers.paidByPromo : m.notPaid)
 					)}
 				</dl>
 				<dl class="mt-4 space-y-2.5 border-t border-dashed pt-4 text-sm">
@@ -580,7 +610,7 @@
 								<p class="font-mono font-semibold break-all">{order.shipment.tracking_no}</p>
 								<CopyButton value={order.shipment.tracking_no} label={m.copy} />
 							</div>
-						{:else if order.shipment}
+						{:else if order.shipment || order.courier_code === 'store'}
 							<p class="mt-1 text-muted-foreground">{m.storeCourierNoTracking}</p>
 						{:else if !closed && order.status !== 'COMPLETED'}
 							<p class="mt-1 text-muted-foreground">{m.trackingSoon}</p>

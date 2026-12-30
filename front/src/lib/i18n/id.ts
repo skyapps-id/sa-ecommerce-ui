@@ -529,6 +529,7 @@ export const id = {
 			PENDING_PAYMENT: 'Menunggu pembayaran',
 			PAID: 'Dibayar',
 			PROCESSING: 'Diproses',
+			CONFIRMED: 'Bayar di tempat',
 			SHIPPED: 'Dikirim',
 			DELIVERED: 'Sampai',
 			COMPLETED: 'Selesai',
@@ -550,7 +551,8 @@ export const id = {
 			qris: 'Scan QR dari m-banking atau e-wallet',
 			ewallet: 'Lanjut ke halaman e-wallet',
 			card: 'Lanjut ke halaman kartu',
-			store: 'Bayar tunai di kasir'
+			store: 'Bayar tunai di kasir',
+			cod: 'Tunai atau QRIS ke kurir'
 		},
 		payCode: {
 			copy: 'Salin',
@@ -577,6 +579,25 @@ export const id = {
 				'Pilih menu scan QR, lalu arahkan kamera ke kode ini.',
 				'Pastikan jumlahnya sesuai, lalu bayar.'
 			]
+		},
+		cod: {
+			name: 'Bayar di tempat (COD)',
+			choice: { cod: 'Bayar di tempat (COD)', online: 'Bayar online' },
+			due: 'Bayar ke kurir',
+			how: 'Bayar tunai atau QRIS saat kurir sampai.',
+			cancelText: 'Pesanan belum diproses dan belum dibayar, jadi langsung dibatalkan.',
+			askText:
+				'Pesanan sudah dikemas, jadi penjual perlu menyetujui dulu. Pengajuan hanya bisa sekali.'
+		},
+		driver: {
+			vehicles: { motorcycle: 'Motor', car: 'Mobil', van: 'Mobil box' },
+			call: (name: string) => `Telepon ${name}`,
+			heading: 'Kurir sedang menuju alamatmu.',
+			otherStops: 'Pesananmu sudah dibawa kurir. Ada tujuan lain sebelum alamatmu.',
+			noPosition: 'Lokasi kurir belum tersedia.',
+			seeMap: 'Lihat posisi kurir',
+			map: 'Posisi Kurir',
+			seenAt: (name: string, time: string) => `Posisi ${name} pada ${time}.`
 		},
 		cancelTitle: 'Batalkan pesanan ini?',
 		cancelText: 'Stok yang disimpan untukmu akan dilepas. Pesanan tidak bisa dibuka lagi.',
@@ -652,6 +673,7 @@ export const id = {
 		headline: {
 			PENDING_PAYMENT: 'Menunggu pembayaran',
 			PAID: 'Pesanan dibayar',
+			CONFIRMED: 'Pesanan diterima toko',
 			PROCESSING: 'Pesanan sedang dikemas',
 			SHIPPED: 'Pesanan sedang dikirim',
 			DELIVERED: 'Pesanan telah tiba',
@@ -697,6 +719,7 @@ export const id = {
 			PENDING_PAYMENT: 'Dibuat',
 			PAID: 'Dibayar',
 			PROCESSING: 'Dikemas',
+			CONFIRMED: 'Dibuat',
 			SHIPPED: 'Dikirim',
 			DELIVERED: 'Tiba',
 			COMPLETED: 'Selesai'
@@ -749,6 +772,7 @@ export const id = {
 		events: {
 			PENDING_PAYMENT: { title: 'Pesanan dibuat', text: 'Pesanan dibuat dan menunggu pembayaran.' },
 			PAID: { title: 'Pembayaran diterima', text: 'Pembayaran sudah kami terima.' },
+			CONFIRMED: { title: 'Pesanan dibuat', text: 'Pesanan dibayar saat barang sampai.' },
 			PROCESSING: { title: 'Pesanan dikemas', text: 'Penjual sedang menyiapkan pesananmu.' },
 			SHIPPED: { title: 'Dalam pengiriman', text: 'Pesanan sudah diserahkan ke kurir.' },
 			DELIVERED: { title: 'Pesanan tiba', text: 'Pesanan sudah sampai.' },
@@ -773,7 +797,8 @@ export const id = {
 			SANDBOX_EWALLET: 'E-wallet',
 			SANDBOX_CARD: 'Kartu kredit/debit',
 			...DOKU_METHODS,
-			CREDIT_CARD: 'Kartu kredit/debit'
+			CREDIT_CARD: 'Kartu kredit/debit',
+			CASH: 'Tunai ke kurir'
 		} as Record<string, string>,
 		contactTitle: 'Kontak Pemesan'
 	},

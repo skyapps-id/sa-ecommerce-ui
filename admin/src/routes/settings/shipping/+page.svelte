@@ -457,6 +457,51 @@
 						</div>
 					{/if}
 				</div>
+
+				<div class="border-t pt-5">
+					<div class="flex items-start justify-between gap-4">
+						<div class="min-w-0">
+							<Label for="cod-enabled" class="font-semibold">{ms.cod}</Label>
+							<p class="mt-0.5 text-xs text-muted-foreground">{ms.codHelp}</p>
+						</div>
+						<Switch id="cod-enabled" bind:checked={form.store.cod.enabled} />
+					</div>
+					{#if form.store.cod.enabled}
+						<div class="mt-4 grid gap-x-4 gap-y-5 sm:grid-cols-2">
+							<div class="space-y-2">
+								<Label for="cod-max">{ms.codMax}</Label>
+								<div class="relative">
+									<span
+										class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground"
+										aria-hidden="true"
+									>
+										Rp
+									</span>
+									<Input
+										id="cod-max"
+										bind:value={form.store.cod.max_total}
+										inputmode="numeric"
+										class="pl-9 tabular-nums"
+										aria-describedby="cod-max-help"
+										aria-invalid={!!err('store_courier.cod.max_total')}
+									/>
+								</div>
+								<p id="cod-max-help" class="text-xs text-muted-foreground">{ms.codMaxHelp}</p>
+								{@render fieldError('cod-max', 'store_courier.cod.max_total')}
+							</div>
+							<div class="space-y-2">
+								<span class="block text-sm leading-none font-medium">{ms.codGuest}</span>
+								<label
+									class="flex h-9 cursor-pointer items-center justify-between gap-3 rounded-md border px-3 text-sm"
+								>
+									{ms.codGuestAllow}
+									<Switch bind:checked={form.store.cod.guest_allowed} />
+								</label>
+								<p class="text-xs text-muted-foreground">{ms.codGuestHelp}</p>
+							</div>
+						</div>
+					{/if}
+				</div>
 			</div>
 		</section>
 

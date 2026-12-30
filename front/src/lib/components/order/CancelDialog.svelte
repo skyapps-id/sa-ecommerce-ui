@@ -22,14 +22,26 @@
 
 	const m = $derived(t().orders);
 	const unpaid = $derived(order.status === 'PENDING_PAYMENT');
+	/** To be paid at the door: no money has come in yet. */
+	const owes = $derived(order.cod_due !== '0');
 	/** Being packed: the store has to agree. */
 	const asking = $derived(order.status === 'PROCESSING');
 	const copy = $derived(
 		unpaid
 			? { title: m.cancelTitle, text: m.cancelText, submit: m.cancel, busy: m.cancelling }
 			: asking
-				? { title: m.askTitle, text: m.askText, submit: m.askSubmit, busy: m.asking }
-				: { title: m.cancelTitle, text: m.cancelPaidText, submit: m.cancel, busy: m.cancelling }
+				? {
+						title: m.askTitle,
+						text: owes ? m.cod.askText : m.askText,
+						submit: m.askSubmit,
+						busy: m.asking
+					}
+				: {
+						title: m.cancelTitle,
+						text: owes ? m.cod.cancelText : m.cancelPaidText,
+						submit: m.cancel,
+						busy: m.cancelling
+					}
 	);
 	const reasons = $derived(
 		order.is_pickup
@@ -38,7 +50,7 @@
 	);
 
 	/** A free order received nothing to give back. */
-	const refunds = $derived(!unpaid && order.total !== '0');
+	const refunds = $derived(!unpaid && !owes && order.total !== '0');
 	let failure = $state<FormFailure>({});
 	let sending = $state(false);
 	let picked = $state('');

@@ -157,10 +157,12 @@
 			shown: orders,
 			icon: ShoppingBagIcon,
 			tone: 'bg-chart-3/10 text-chart-3',
-			value: ordersQ.data ? String(ordersQ.data.counts.PAID ?? 0) : null,
+			value: ordersQ.data
+				? String((ordersQ.data.counts.PAID ?? 0) + (ordersQ.data.counts.CONFIRMED ?? 0))
+				: null,
 			loading: ordersQ.isPending,
 			note: md.newOrdersNote,
-			href: '/orders?status=PAID'
+			href: '/orders?status=PAID,CONFIRMED'
 		},
 		{
 			label: md.toShip,

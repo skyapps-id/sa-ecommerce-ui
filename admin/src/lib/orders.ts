@@ -10,6 +10,7 @@ import type { BadgeVariant } from '#lib/components/ui/badge/badge.svelte';
 /** Status filter in workflow order: what needs the admin first. */
 export const STATUS_FILTERS: OrderStatus[] = [
 	'PAID',
+	'CONFIRMED',
 	'PROCESSING',
 	'SHIPPED',
 	'DELIVERED',
@@ -27,6 +28,7 @@ export function isOrderStatus(s: string | null): s is OrderStatus {
 export function statusVariant(s: OrderStatus): BadgeVariant {
 	switch (s) {
 		case 'PAID':
+		case 'CONFIRMED':
 			return 'warning';
 		case 'PROCESSING':
 		case 'SHIPPED':

@@ -53,6 +53,11 @@ export function watchOrders(
 	};
 }
 
-export function isNews(o: Pick<OrderEvent, 'status' | 'paid_at'>, now = Date.now()): boolean {
-	return o.status === 'PAID' && !!o.paid_at && now - Date.parse(o.paid_at) < NEWS_MS;
+/** A new order to pack: just paid, or just placed to be paid at the door. */
+export function isNews(
+	o: Pick<OrderEvent, 'status' | 'paid_at' | 'created_at'>,
+	now = Date.now()
+): boolean {
+	const at = o.status === 'PAID' ? o.paid_at : o.status === 'CONFIRMED' ? o.created_at : null;
+	return !!at && now - Date.parse(at) < NEWS_MS;
 }

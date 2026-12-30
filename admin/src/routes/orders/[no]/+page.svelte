@@ -4,6 +4,7 @@
 	import { toast } from 'svelte-sonner';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import BanIcon from '@lucide/svelte/icons/ban';
+	import BikeIcon from '@lucide/svelte/icons/bike';
 	import CopyIcon from '@lucide/svelte/icons/copy';
 	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 	import ImageIcon from '@lucide/svelte/icons/image';
@@ -26,6 +27,7 @@
 	import CancelOrderDialog from '#lib/components/orders/CancelOrderDialog.svelte';
 	import CancelRequestDialog from '#lib/components/orders/CancelRequestDialog.svelte';
 	import CourierDialog from '#lib/components/orders/CourierDialog.svelte';
+	import OrderTripPanel from '#lib/components/delivery/OrderTripPanel.svelte';
 	import CourierPanel from '#lib/components/orders/CourierPanel.svelte';
 	import RefundPanel from '#lib/components/orders/RefundPanel.svelte';
 	import ShipmentStepDialog from '#lib/components/orders/ShipmentStepDialog.svelte';
@@ -102,7 +104,7 @@
 
 	/** In the history a payment reads "paid", not "to process". */
 	const historyText = (o: AdminOrder, s: AdminOrder['status']) =>
-		s === 'PAID' ? mo.paidEvent : statusText(o, s);
+		s === 'PAID' ? mo.paidEvent : s === 'CONFIRMED' ? mo.confirmedEvent : statusText(o, s);
 
 	const statusText = (o: Pick<AdminOrder, 'status' | 'is_pickup'>, s = o.status) =>
 		(o.is_pickup && mo.pickupStatus[s as keyof typeof mo.pickupStatus]) || mo.status[s];
@@ -126,15 +128,20 @@
 		if (!o || can(o, 'approve_cancel')) return '';
 		switch (o.status) {
 			case 'PAID':
+			case 'CONFIRMED':
 			case 'PENDING_PAYMENT':
 				return mo.nextStep[o.status];
 			case 'SHIPPED':
+				if (o.trip?.status === 'on_road') return mo.nextStep.SHIPPED_TRIP(o.trip.driver_name);
+				if (o.trip?.stop_status === 'failed') return mo.nextStep.SHIPPED_FAILED;
 				return o.courier_code === 'store' ? mo.nextStep.SHIPPED_STORE : mo.nextStep.SHIPPED;
 			case 'PROCESSING':
 				return o.is_pickup
 					? mo.nextStep.PROCESSING_PICKUP
 					: o.courier_code === 'store'
-						? mo.nextStep.PROCESSING_STORE
+						? o.trip?.status === 'assigned'
+							? mo.nextStep.PROCESSING_TRIP(o.trip.driver_name)
+							: mo.nextStep.PROCESSING_STORE
 						: o.courier?.status === 'booked'
 							? mo.nextStep.PROCESSING_BOOKED
 							: can(o, 'book_courier')
@@ -157,10 +164,15 @@
 				? mo.historyNote.pickedUp
 				: SILENT_NOTES.has(note)
 					? ''
-					: note.replace(
-							/^(tracking number|refund done|needs refund|refund account|refund account refused|cancel requested|cancel rejected|courier booked|courier cancelled|parcel returned|paid|paid after expiry): ?(-$)?/,
-							''
-						);
+					: note
+							.replace(
+								/^received by (.*), driver: /,
+								(_, who: string) => `${mo.historyNote.receivedBy(who)} · `
+							)
+							.replace(
+								/^(tracking number|refund done|needs refund|refund account|refund account refused|cancel requested|cancel rejected|courier booked|courier cancelled|parcel returned|paid|paid in cash|driver|paid after expiry): ?(-$)?/,
+								''
+							);
 
 	const history = $derived([...(order?.admin_history ?? [])].reverse());
 
@@ -227,7 +239,7 @@
 						{m.printing.invoice}
 					</Button>
 				{/if}
-				{#if order.invoice && order.address && order.status !== 'CANCELLED'}
+				{#if order.address && !['PENDING_PAYMENT', 'EXPIRED', 'CANCELLED'].includes(order.status)}
 					<Button variant="outline" href="/orders/{order.order_no}/print?doc=label">
 						<TagIcon aria-hidden="true" />
 						{m.printing.label}
@@ -253,7 +265,7 @@
 				{/if}
 				{#if can(order, 'ship')}
 					<Button
-						variant={byHand ? 'outline' : 'default'}
+						variant={byHand || order.next_actions.includes('assign_driver') ? 'outline' : 'default'}
 						onclick={() => {
 							trackingMode = 'ship';
 							shipOpen = true;
@@ -266,6 +278,12 @@
 							<TruckIcon aria-hidden="true" />
 							{mo.actions.ship}
 						{/if}
+					</Button>
+				{/if}
+				{#if order.next_actions.includes('assign_driver') && may('delivery.manage')}
+					<Button class="order-last" href="/delivery-trips/new?order={order.order_no}">
+						<BikeIcon aria-hidden="true" />
+						{mo.actions.assign_driver}
 					</Button>
 				{/if}
 				{#if can(order, 'track')}
@@ -467,7 +485,9 @@
 																		? mo.historyNote.courierCancelled
 																		: h.note.startsWith('parcel returned')
 																			? mo.historyNote.parcelReturned
-																			: historyText(order, h.to_status)}
+																			: h.note.startsWith('paid')
+																				? mo.paidEvent
+																				: historyText(order, h.to_status)}
 									{:else}
 										{historyText(order, h.to_status)}
 									{/if}
@@ -564,24 +584,26 @@
 									<dd>{mo.etdDays(order.shipping_etd)}</dd>
 								</div>
 							{/if}
-							<div class="flex items-center justify-between gap-4">
-								<dt class="text-muted-foreground">{mo.trackingNo}</dt>
-								<dd class="flex items-center gap-1">
-									{#if order.shipment?.tracking_no}
-										<span class="font-mono">{order.shipment.tracking_no}</span>
-										<Button
-											variant="ghost"
-											size="icon-sm"
-											aria-label={mo.copy}
-											onclick={() => copy(order.shipment!.tracking_no)}
-										>
-											<CopyIcon aria-hidden="true" />
-										</Button>
-									{:else}
-										<span class="text-muted-foreground">{mo.noTracking}</span>
-									{/if}
-								</dd>
-							</div>
+							{#if order.courier_code !== 'store' || order.shipment?.tracking_no}
+								<div class="flex items-center justify-between gap-4">
+									<dt class="text-muted-foreground">{mo.trackingNo}</dt>
+									<dd class="flex items-center gap-1">
+										{#if order.shipment?.tracking_no}
+											<span class="font-mono">{order.shipment.tracking_no}</span>
+											<Button
+												variant="ghost"
+												size="icon-sm"
+												aria-label={mo.copy}
+												onclick={() => copy(order.shipment!.tracking_no)}
+											>
+												<CopyIcon aria-hidden="true" />
+											</Button>
+										{:else}
+											<span class="text-muted-foreground">{mo.noTracking}</span>
+										{/if}
+									</dd>
+								</div>
+							{/if}
 						</dl>
 						{#if order.courier}
 							<CourierPanel
@@ -597,6 +619,7 @@
 								onDone={updated}
 							/>
 						{/if}
+						{#if order.trip}<OrderTripPanel trip={order.trip} />{/if}
 						{#if order.shipment && order.shipment.events.length > 0}
 							<div class="border-t pt-3">
 								<p class="font-medium">{mo.track.history}</p>
@@ -653,11 +676,13 @@
 						<div class="flex justify-between gap-4">
 							<dt class="text-muted-foreground">{m.common.status}</dt>
 							<dd>
-								{order.payment
-									? mo.payment[order.payment.status]
-									: order.total === '0'
-										? mo.paidByPromo
-										: mo.notPaid}
+								{Number(order.cod_due) > 0
+									? mo.codDue
+									: order.payment
+										? mo.payment[order.payment.status]
+										: order.total === '0'
+											? mo.paidByPromo
+											: mo.notPaid}
 							</dd>
 						</div>
 						{#if order.invoice}
