@@ -205,10 +205,10 @@
 					<label
 						class={cn(
 							'grid rounded-xl has-checked:ring-2 has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring',
-							canPick(v) ? 'cursor-pointer' : 'cursor-not-allowed opacity-70'
+							canPick(v) || draft.includes(v.code ?? '') ? 'cursor-pointer' : 'cursor-not-allowed'
 						)}
 					>
-						<PromoTicket promotion={v}>
+						<PromoTicket promotion={v} disabled={!canPick(v)}>
 							{#snippet action()}
 								<span class="ml-auto flex items-center gap-2">
 									{#if v.reason === '' && isPositiveMoney(v.saving)}

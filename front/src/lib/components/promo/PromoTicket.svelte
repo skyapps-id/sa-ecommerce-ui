@@ -16,9 +16,11 @@
 		action?: Snippet;
 		/** Offer a way to the products when there is no code to copy. */
 		shop?: boolean;
+		/** Grey: it cannot be used now. */
+		disabled?: boolean;
 	}
 
-	let { promotion: p, action, shop = false }: Props = $props();
+	let { promotion: p, action, shop = false, disabled = false }: Props = $props();
 	const m = $derived(t().vouchers);
 	const locale = $derived(currentLocale());
 	const headline = $derived(promotionHeadline(p, locale));
@@ -33,11 +35,11 @@
 					? m.endsTomorrow
 					: m.until(formatDate(p.ends_at, locale))
 	);
-	const soon = $derived(days !== null && days <= 1);
+	const soon = $derived(!disabled && days !== null && days <= 1);
 </script>
 
 <!-- A low ticket: the reward in the shop's colour, torn off from its conditions. -->
-<div class="ticket @container min-w-0">
+<div class={['ticket @container min-w-0', disabled && 'off text-muted-foreground']}>
 	<div class="grid h-full grid-cols-[2fr_3fr] @sm:grid-cols-[3fr_5fr]">
 		<div
 			class="value relative isolate flex min-w-0 flex-col justify-center overflow-hidden px-3 py-2.5 text-ticket-foreground @sm:px-4"
@@ -76,7 +78,9 @@
 					</p>
 				{/if}
 				{#if p.used_percent !== null && p.used_percent >= 50}
-					<p class="text-xs font-semibold text-promo">{m.usedPercent(p.used_percent)}</p>
+					<p class={['text-xs font-semibold', !disabled && 'text-promo']}>
+						{m.usedPercent(p.used_percent)}
+					</p>
 				{/if}
 				{#if action}
 					{@render action()}
@@ -105,6 +109,10 @@
 		--r: 0.8rem;
 		--notch: 0.5rem;
 		filter: drop-shadow(0 0 0.5px rgb(15 23 42 / 0.45)) drop-shadow(0 2px 5px rgb(15 23 42 / 0.1));
+	}
+	.off {
+		--ticket: var(--border);
+		--ticket-foreground: var(--muted-foreground);
 	}
 	/* The colour is cut, not the content: a "copied" note may stick out. */
 	.value::before,
