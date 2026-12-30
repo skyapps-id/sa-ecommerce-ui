@@ -1,0 +1,138 @@
+<script lang="ts">
+	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+	import type { StatementGroup } from '@sa-ecommerce/api';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
+	import StatementRows from '#lib/components/ledger/StatementRows.svelte';
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import TableState from '#lib/components/layout/TableState.svelte';
+	import { api } from '#lib/api.js';
+	import { cents, fromCents } from '#lib/ledger.js';
+	import { isZero } from '#lib/reports.js';
+	import { todayJakarta } from '#lib/stock.js';
+	import { t } from '#lib/i18n/locale.svelte.js';
+	import { cn } from '#lib/utils.js';
+
+	const ma = $derived(t().accounting);
+	const mb = $derived(ma.sheet);
+	let date = $state(todayJakarta());
+
+	const q = createQuery(() => ({
+		queryKey: ['ledger', 'balance-sheet', date],
+		queryFn: () => api.admin.ledger.balanceSheet(date),
+		enabled: !!date,
+		placeholderData: keepPreviousData
+	}));
+	const data = $derived(q.data);
+	const rowsOf = (g: StatementGroup) => g.rows.map((row) => ({ row, cells: [row.amount] }));
+	const filled = (gs: StatementGroup[]) => gs.filter((g) => g.rows.length);
+	const funded = $derived(
+		data && fromCents(cents(data.total_liabilities) + cents(data.total_equity))
+	);
+	// Earnings have no account of their own.
+	const equity = $derived(
+		data && [
+			...rowsOf(data.equity),
+			...[
+				{ name: mb.retained, amount: data.retained },
+				{ name: mb.currentEarnings, amount: data.current_earnings }
+			]
+				.filter((e) => !isZero(e.amount))
+				.map((e) => ({
+					row: { account_id: '', code: '', name: e.name, name_en: '' },
+					cells: [e.amount]
+				}))
+		]
+	);
+</script>
+
+<PageHeader title={mb.title} description={mb.description} />
+<LedgerNotice />
+
+<div class="flex flex-wrap items-end gap-3">
+	<div class="space-y-1.5 max-sm:flex-1 sm:w-48">
+		<Label for="bs-date">{mb.asOf}</Label>
+		<Input id="bs-date" type="date" bind:value={date} />
+	</div>
+	{#if date !== todayJakarta()}
+		<Button variant="outline" onclick={() => (date = todayJakarta())}>{mb.today}</Button>
+	{/if}
+	{#if data && !(isZero(data.total_assets) && isZero(data.total_equity))}
+		<div class="flex h-9 items-center">
+			<Badge variant={data.balanced ? 'success' : 'destructive'}>
+				{data.balanced ? mb.balanced : mb.unbalanced}
+			</Badge>
+		</div>
+	{/if}
+</div>
+
+<div
+	class={cn(
+		'grid items-stretch gap-6 transition-opacity lg:grid-cols-2',
+		q.isPlaceholderData && 'opacity-50'
+	)}
+	aria-busy={q.isFetching}
+>
+	<section class="flex flex-col overflow-hidden rounded-xl border bg-card shadow-xs">
+		<h2 class="border-b px-5 py-4 font-semibold">{mb.assets}</h2>
+		<Table.Root>
+			<Table.Body>
+				{#if !data}
+					<TableState cols={2} pending={q.isPending} error={q.error} empty="" />
+				{:else}
+					{#each filled(data.assets) as g (g.type)}
+						<StatementRows title={ma.types[g.type]} rows={rowsOf(g)} />
+					{:else}
+						<StatementRows rows={[]} empty={mb.none} />
+					{/each}
+				{/if}
+			</Table.Body>
+		</Table.Root>
+		{@render grand(mb.totalAssets, data?.total_assets)}
+	</section>
+
+	<section class="flex flex-col overflow-hidden rounded-xl border bg-card shadow-xs">
+		<h2 class="border-b px-5 py-4 font-semibold">{mb.fundedBy}</h2>
+		<Table.Root>
+			<Table.Body>
+				{#if !data}
+					<TableState cols={2} pending={q.isPending} error={q.error} empty="" />
+				{:else}
+					{#each filled(data.liabilities) as g (g.type)}
+						<StatementRows title={ma.types[g.type]} rows={rowsOf(g)} />
+					{:else}
+						<StatementRows title={mb.liabilities} rows={[]} empty={mb.none} />
+					{/each}
+					<StatementRows
+						rows={[]}
+						total={{ label: mb.totalLiabilities, cells: [data.total_liabilities] }}
+					/>
+					<StatementRows
+						title={mb.equity}
+						rows={equity ?? []}
+						empty={mb.none}
+						total={{ label: mb.totalEquity, cells: [data.total_equity] }}
+					/>
+				{/if}
+			</Table.Body>
+		</Table.Root>
+		{@render grand(mb.totalFunded, funded)}
+	</section>
+</div>
+
+<!-- At the foot of both cards, so the two totals sit side by side. -->
+{#snippet grand(label: string, amount: string | undefined)}
+	{#if amount !== undefined}
+		<div class="mt-auto">
+			<Table.Root>
+				<Table.Body>
+					<StatementRows rows={[]} total={{ label, cells: [amount], strong: true }} />
+				</Table.Body>
+			</Table.Root>
+		</div>
+	{/if}
+{/snippet}

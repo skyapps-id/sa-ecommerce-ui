@@ -26,6 +26,13 @@ import LandmarkIcon from '@lucide/svelte/icons/landmark';
 import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
 import MessageSquareTextIcon from '@lucide/svelte/icons/message-square-text';
 import ZapIcon from '@lucide/svelte/icons/zap';
+import ListTreeIcon from '@lucide/svelte/icons/list-tree';
+import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
+import BookOpenIcon from '@lucide/svelte/icons/book-open';
+import ScaleIcon from '@lucide/svelte/icons/scale';
+import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
+import FileSpreadsheetIcon from '@lucide/svelte/icons/file-spreadsheet';
+import WavesIcon from '@lucide/svelte/icons/waves';
 import type { Messages } from './i18n/index';
 
 type NavKey = keyof Messages['nav'];
@@ -110,6 +117,18 @@ export const navGroups: NavGroup[] = [
 			{ href: '/cash-transactions', label: 'cashTransactions', icon: ArrowDownUpIcon },
 			{ href: '/payouts', label: 'payouts', icon: BanknoteIcon },
 			{ href: '/bank-reconciliations', label: 'reconciliations', icon: LandmarkIcon }
+		]
+	},
+	{
+		label: 'accounting',
+		items: [
+			{ href: '/accounts', label: 'chartOfAccounts', icon: ListTreeIcon },
+			{ href: '/journals', label: 'journals', icon: NotebookPenIcon },
+			{ href: '/general-ledger', label: 'generalLedger', icon: BookOpenIcon },
+			{ href: '/trial-balance', label: 'trialBalance', icon: ScaleIcon },
+			{ href: '/income-statement', label: 'incomeStatement', icon: TrendingUpIcon },
+			{ href: '/balance-sheet', label: 'balanceSheet', icon: FileSpreadsheetIcon },
+			{ href: '/cash-flow', label: 'cashFlow', icon: WavesIcon }
 		]
 	}
 ];

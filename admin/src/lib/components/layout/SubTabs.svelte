@@ -8,6 +8,10 @@
 	}
 
 	let { label, tabs }: Props = $props();
+	// On a phone the open tab may start out of sight.
+	const reveal = (current: boolean) => (el: HTMLElement) => {
+		if (current) el.scrollIntoView({ block: 'nearest', inline: 'center' });
+	};
 	const items = $derived(tabs.map((t) => ({ ...t, current: page.url.pathname === t.href })));
 </script>
 
@@ -16,6 +20,7 @@
 		{#each items as tab (tab.href)}
 			<li>
 				<a
+					{@attach reveal(tab.current)}
 					href={tab.href}
 					aria-current={tab.current ? 'page' : undefined}
 					class={cn(

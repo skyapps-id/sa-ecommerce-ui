@@ -52,7 +52,8 @@
 					CLEARING_SETTLEMENT: m.nav.payouts,
 					BANK_RECONCILIATION: m.nav.reconciliations
 				}
-			}
+			},
+			{ title: m.nav.accounting, docs: { JOURNAL: m.nav.journals } }
 		].map(({ title, docs }) => ({
 			title,
 			rows: Object.entries(docs).flatMap(([type, name]) => {

@@ -1,0 +1,170 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page as appPage } from '$app/state';
+	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+	import * as Table from '#lib/components/ui/table/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import JournalSourceCell from '#lib/components/ledger/JournalSourceCell.svelte';
+	import LedgerAccountSelect from '#lib/components/ledger/LedgerAccountSelect.svelte';
+	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
+	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import Pager from '#lib/components/layout/Pager.svelte';
+	import TableState from '#lib/components/layout/TableState.svelte';
+	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
+	import ReportStat from '#lib/components/reports/ReportStat.svelte';
+	import { api } from '#lib/api.js';
+	import { formatLedger } from '#lib/ledger.js';
+	import { reportPeriod } from '#lib/report-period.svelte.js';
+	import { validPeriod } from '#lib/reports.js';
+	import { formatDate } from '#lib/stock.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { cn } from '#lib/utils.js';
+
+	const m = $derived(t());
+	const ma = $derived(m.accounting);
+
+	const accountsQ = createQuery(() => ({
+		queryKey: ['ledger', 'accounts'],
+		queryFn: () => api.admin.ledger.accounts.list()
+	}));
+	const accounts = $derived(accountsQ.data ?? []);
+	// Without a choice: the first cash or bank account.
+	const id = $derived(
+		appPage.url.searchParams.get('account') ||
+			(accounts.find((a) => a.type === 'cash_bank') ?? accounts[0])?.id ||
+			''
+	);
+	const range = $derived({ from: reportPeriod.from, to: reportPeriod.to });
+	// Another account or period starts at its first page.
+	const view = $derived(`${id}|${range.from}|${range.to}`);
+	let paging = $state({ view: '', page: 1 });
+	const page = $derived(paging.view === view ? paging.page : 1);
+
+	const ledgerQ = createQuery(() => ({
+		queryKey: ['ledger', 'entries', id, range, page],
+		queryFn: () => api.admin.ledger.accounts.entries(id, { ...range, page, limit: 50 }),
+		enabled: !!id && validPeriod(range),
+		placeholderData: keepPreviousData
+	}));
+	const data = $derived(ledgerQ.data);
+	// Two cards side by side on a phone.
+	const SMALL = 'max-sm:text-base';
+	const stat = (v: string | undefined) => (ledgerQ.isError ? '-' : v && formatLedger(v));
+</script>
+
+<PageHeader title={ma.ledger.title} description={ma.ledger.description} />
+<LedgerNotice />
+
+<div class="grid gap-3 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+	<div class="min-w-0 space-y-1.5">
+		<Label for="gl-account">{ma.account}</Label>
+		<LedgerAccountSelect
+			id="gl-account"
+			value={id}
+			{accounts}
+			onchange={(next) => goto(`?account=${next}`, { replace: true, reset: false })}
+		/>
+	</div>
+	<div class="min-w-0 space-y-3"><PeriodFilter /></div>
+</div>
+
+<div
+	class={cn('space-y-6 transition-opacity', ledgerQ.isPlaceholderData && 'opacity-50')}
+	aria-busy={ledgerQ.isFetching}
+>
+	<div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+		<ReportStat label={ma.opening} value={stat(data?.opening)} tone={SMALL} />
+		<ReportStat label={ma.debit} value={stat(data?.debit)} tone={SMALL} />
+		<ReportStat label={ma.credit} value={stat(data?.credit)} tone={SMALL} />
+		<ReportStat
+			label={ma.closing}
+			value={stat(data?.closing)}
+			tone={cn(SMALL, data?.closing.startsWith('-') && 'text-destructive')}
+		/>
+	</div>
+
+	<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
+		<Table.Root>
+			<Table.Header>
+				<Table.Row>
+					<Table.Head class="pl-5">{ma.journals.title}</Table.Head>
+					<Table.Head class="hidden md:table-cell">{ma.journals.source}</Table.Head>
+					<Table.Head class="hidden xl:table-cell">{ma.journals.about}</Table.Head>
+					<Table.Head class="pr-5 text-right sm:hidden">{m.finance.amount}</Table.Head>
+					<Table.Head class="hidden text-right sm:table-cell">{ma.debit}</Table.Head>
+					<Table.Head class="hidden text-right sm:table-cell">{ma.credit}</Table.Head>
+					<Table.Head class="hidden pr-5 text-right sm:table-cell">{ma.balance}</Table.Head>
+				</Table.Row>
+			</Table.Header>
+			<Table.Body>
+				{#if !data?.entries.length}
+					<TableState
+						cols={7}
+						pending={ledgerQ.isPending && !accountsQ.isError}
+						error={ledgerQ.error ?? accountsQ.error}
+						empty={ma.noMovement}
+					/>
+				{/if}
+				{#each data?.entries ?? [] as e, i (`${e.journal_id}-${i}`)}
+					<Table.Row>
+						<Table.Cell class="pl-5 align-top whitespace-normal">
+							<a href="/journals/{e.journal_id}" class="font-mono font-medium hover:underline">
+								{e.journal_number}
+							</a>
+							<p class="text-xs text-muted-foreground">
+								{formatDate(e.entry_date, locale.current)}
+							</p>
+							<div class="mt-1 text-xs md:hidden">
+								<JournalSourceCell
+									source={e.source}
+									sourceId={e.source_id}
+									number={e.source_number}
+									isVoid={e.is_void}
+								/>
+							</div>
+						</Table.Cell>
+						<Table.Cell class="hidden align-top whitespace-normal md:table-cell">
+							<JournalSourceCell
+								source={e.source}
+								sourceId={e.source_id}
+								number={e.source_number}
+								isVoid={e.is_void}
+							/>
+						</Table.Cell>
+						<Table.Cell
+							class="hidden align-top whitespace-normal text-muted-foreground xl:table-cell"
+						>
+							{e.memo || e.description}
+						</Table.Cell>
+						<Table.Cell class="pr-5 text-right align-top tabular-nums sm:hidden">
+							{formatLedger(e.debit === '0' ? e.credit : e.debit)}
+							<p class="text-xs text-muted-foreground">
+								{e.debit === '0' ? ma.credit : ma.debit}
+							</p>
+							<p class="mt-1 text-xs text-muted-foreground">
+								{ma.balance}
+								{formatLedger(e.balance)}
+							</p>
+						</Table.Cell>
+						<Table.Cell class="hidden text-right align-top tabular-nums sm:table-cell">
+							{e.debit === '0' ? '' : formatLedger(e.debit)}
+						</Table.Cell>
+						<Table.Cell class="hidden text-right align-top tabular-nums sm:table-cell">
+							{e.credit === '0' ? '' : formatLedger(e.credit)}
+						</Table.Cell>
+						<Table.Cell
+							class="hidden pr-5 text-right align-top text-muted-foreground tabular-nums sm:table-cell"
+						>
+							{formatLedger(e.balance)}
+						</Table.Cell>
+					</Table.Row>
+				{/each}
+			</Table.Body>
+		</Table.Root>
+	</div>
+</div>
+
+<Pager
+	bind:page={() => page, (next) => (paging = { view, page: next })}
+	hasMore={data?.has_more ?? false}
+/>

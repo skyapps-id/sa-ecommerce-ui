@@ -3060,6 +3060,1032 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/ledger/accounts': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Chart of accounts with balances */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerAccountResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Add an account */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['LedgerAccountRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerAccountResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/accounts/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Edit an account */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['LedgerAccountRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerAccountResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/** Delete an unused account */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/accounts/{id}/entries': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** General ledger of one account */
+		get: {
+			parameters: {
+				query?: {
+					/** @description From date (yyyy-mm-dd), default the first of the month */
+					from?: string;
+					/** @description To date (yyyy-mm-dd), default today */
+					to?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AccountLedgerResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/balance-sheet': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Balance sheet */
+		get: {
+			parameters: {
+				query?: {
+					/** @description As of (yyyy-mm-dd), default today */
+					date?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BalanceSheetResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/cash-flow': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Cash flow statement */
+		get: {
+			parameters: {
+				query?: {
+					/** @description From date (yyyy-mm-dd), default the first of the month */
+					from?: string;
+					/** @description To date (yyyy-mm-dd), default today */
+					to?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerCashFlowResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/close': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Close a month */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Body */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['LedgerCloseRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerStateResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/close-check': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** What stands between the next month and its closing */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerCloseCheckResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/income-statement': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Income statement */
+		get: {
+			parameters: {
+				query?: {
+					/** @description From date (yyyy-mm-dd), default the first of the month */
+					from?: string;
+					/** @description To date (yyyy-mm-dd), default today */
+					to?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['IncomeStatementResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/journals': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Journal entries, newest first */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Any of these, comma separated; empty for all */
+					source?: string[];
+					/** @description Journal or document number, or description */
+					search?: string;
+					/** @description From date (yyyy-mm-dd) */
+					from?: string;
+					/** @description To date (yyyy-mm-dd) */
+					to?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['JournalListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Post a manual journal */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Body */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['JournalRequest'];
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['JournalResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/journals/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** A journal entry */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['JournalResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/journals/{id}/reverse': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Undo a manual journal with an opposite one dated today */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Body */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['JournalReverseRequest'];
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['JournalResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/links': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Accounts of the cash accounts and expense categories */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerLinkResponse'][];
+						};
+					};
+				};
+			};
+		};
+		/** Move an expense category to another account */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Body */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['LedgerLinkRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerLinkResponse'][];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/reopen': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Reopen the last closed month */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerStateResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/start': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Choose the day bookkeeping starts */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Body */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['LedgerStartRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerStateResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/state': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Bookkeeping: start date, closed months and failures */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerStateResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/trial-balance': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Trial balance */
+		get: {
+			parameters: {
+				query?: {
+					/** @description From date (yyyy-mm-dd), default the first of the month */
+					from?: string;
+					/** @description To date (yyyy-mm-dd), default today */
+					to?: string;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TrialBalanceResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/orders': {
 		parameters: {
 			query?: never;
@@ -10522,6 +11548,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
 	schemas: {
+		AccountLedgerResponse: {
+			account?: components['schemas']['LedgerAccountResponse'];
+			closing?: string;
+			credit?: string;
+			debit?: string;
+			entries?: components['schemas']['LedgerEntryResponse'][];
+			has_more?: boolean;
+			opening?: string;
+			page?: number;
+			period?: components['schemas']['PeriodResponse'];
+		};
 		ActiveRequest: {
 			is_active?: boolean;
 		};
@@ -10786,6 +11823,19 @@ export interface components {
 			/** @description Restock puts the items back on hand. */
 			restock?: boolean;
 		};
+		BalanceSheetResponse: {
+			assets?: components['schemas']['StatementGroupResponse'][];
+			balanced?: boolean;
+			current_earnings?: string;
+			date?: string;
+			equity?: components['schemas']['StatementGroupResponse'];
+			liabilities?: components['schemas']['StatementGroupResponse'][];
+			/** @description Retained is the profit of earlier years, CurrentEarnings this year's. */
+			retained?: string;
+			total_assets?: string;
+			total_equity?: string;
+			total_liabilities?: string;
+		};
 		BankReconciliationListResponse: {
 			list?: components['schemas']['BankReconciliationResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
@@ -11018,6 +12068,10 @@ export interface components {
 			/** @description Ticked in a bank reconciliation: its document cannot be voided. */
 			ticked?: boolean;
 			user_name?: string;
+		};
+		CashFlowGroupResponse: {
+			rows?: components['schemas']['StatementRowResponse'][];
+			total?: string;
 		};
 		CashTransactionListResponse: {
 			list?: components['schemas']['CashTransactionResponse'][];
@@ -11470,10 +12524,210 @@ export interface components {
 		ImageUploadResponse: {
 			url?: string;
 		};
+		IncomeStatementResponse: {
+			gross_profit?: string;
+			/** @description Groups are income, cogs, expense, other_income and other_expense, in that order. */
+			groups?: components['schemas']['StatementGroupResponse'][];
+			net_profit?: string;
+			net_sales?: string;
+			/** @description OperatingProfit is before other income and expenses. */
+			operating_profit?: string;
+			period?: components['schemas']['PeriodResponse'];
+		};
 		InvoiceResponse: {
 			issued_at?: string;
 			/** @example INV-2026-00001 */
 			number?: string;
+		};
+		JournalLineRequest: {
+			account_id: string;
+			/** @example  */
+			credit?: string;
+			/**
+			 * @description Exactly one of Debit and Credit is above 0; "" counts as 0.
+			 * @example 150000
+			 */
+			debit?: string;
+			memo?: string;
+		};
+		JournalLineResponse: {
+			account_code?: string;
+			account_id?: string;
+			account_name?: string;
+			account_name_en?: string;
+			credit?: string;
+			debit?: string;
+			memo?: string;
+		};
+		JournalListResponse: {
+			has_more?: boolean;
+			limit?: number;
+			list?: components['schemas']['JournalResponse'][];
+			page?: number;
+		};
+		JournalRequest: {
+			client_id: string;
+			description: string;
+			/** @example 2027-01-31 */
+			entry_date?: string;
+			lines: components['schemas']['JournalLineRequest'][];
+		};
+		JournalResponse: {
+			created_at?: string;
+			created_by_name?: string;
+			description?: string;
+			entry_date?: string;
+			id?: string;
+			/** @description IsVoid: it undoes an earlier journal of the same document. */
+			is_void?: boolean;
+			/** @description Lines are empty in the list. */
+			lines?: components['schemas']['JournalLineResponse'][];
+			number?: string;
+			reversed_by_id?: string;
+			reversed_by_number?: string;
+			reverses_id?: string;
+			reverses_number?: string;
+			/** @enum {string} */
+			source?:
+				| 'manual'
+				| 'opening_balance'
+				| 'order_payment'
+				| 'order_stock'
+				| 'order_completed'
+				| 'order_cancelled'
+				| 'order_refund'
+				| 'clearing_settlement'
+				| 'purchase'
+				| 'purchase_return'
+				| 'supplier_payment'
+				| 'cash_transaction'
+				| 'cash_opening'
+				| 'stock_adjustment'
+				| 'stock_opname';
+			/** @description SourceID and SourceNumber are the document's. */
+			source_id?: string;
+			source_number?: string;
+			total?: string;
+		};
+		JournalReverseRequest: {
+			reason: string;
+		};
+		LedgerAccountRequest: {
+			code: string;
+			is_active?: boolean;
+			name: string;
+			name_en?: string;
+			/** @enum {string} */
+			type:
+				| 'receivable'
+				| 'inventory'
+				| 'other_asset'
+				| 'fixed_asset'
+				| 'payable'
+				| 'other_liability'
+				| 'long_term_liability'
+				| 'equity'
+				| 'income'
+				| 'cogs'
+				| 'expense'
+				| 'other_income'
+				| 'other_expense';
+		};
+		LedgerAccountResponse: {
+			balance?: string;
+			code?: string;
+			has_entries?: boolean;
+			id?: string;
+			is_active?: boolean;
+			/** @description IsControlled: only documents post to it. */
+			is_controlled?: boolean;
+			/** @description IsSystem: the automatic journals need it, so it stays on and keeps its type. */
+			is_system?: boolean;
+			name?: string;
+			name_en?: string;
+			/**
+			 * @description NormalBalance is the side Balance is on when it is above 0.
+			 * @enum {string}
+			 */
+			normal_balance?: 'debit' | 'credit';
+			/** @enum {string} */
+			type?:
+				| 'cash_bank'
+				| 'receivable'
+				| 'inventory'
+				| 'other_asset'
+				| 'fixed_asset'
+				| 'payable'
+				| 'other_liability'
+				| 'long_term_liability'
+				| 'equity'
+				| 'income'
+				| 'cogs'
+				| 'expense'
+				| 'other_income'
+				| 'other_expense';
+		};
+		LedgerCashFlowResponse: {
+			closing?: string;
+			financing?: components['schemas']['CashFlowGroupResponse'];
+			investing?: components['schemas']['CashFlowGroupResponse'];
+			net?: string;
+			opening?: string;
+			operating?: components['schemas']['CashFlowGroupResponse'];
+			period?: components['schemas']['PeriodResponse'];
+		};
+		LedgerCloseCheckResponse: {
+			/** @description Banks have money moved that no completed bank reconciliation has ticked. */
+			banks?: string[];
+			clearing_amount?: string;
+			/** @description Payments still waiting for a payout: a warning, not a blocker. */
+			clearing_count?: number;
+			ended?: boolean;
+			/** @description Month that closes next (yyyy-mm), null before bookkeeping starts. */
+			month?: string;
+			ready?: boolean;
+			/** @description Waiting: a document still has no journal. */
+			waiting?: boolean;
+		};
+		LedgerCloseRequest: {
+			/** @description Month to close, yyyy-mm; months close in order. */
+			month: string;
+		};
+		LedgerEntryResponse: {
+			/** @description Balance after the line, on the account's normal side. */
+			balance?: string;
+			credit?: string;
+			debit?: string;
+			description?: string;
+			entry_date?: string;
+			is_void?: boolean;
+			journal_id?: string;
+			journal_number?: string;
+			memo?: string;
+			source?: string;
+			source_id?: string;
+			source_number?: string;
+		};
+		LedgerFailureResponse: {
+			error?: string;
+			since?: string;
+			source?: string;
+			source_id?: string;
+		};
+		LedgerLinkRequest: {
+			account_id: string;
+			/** @enum {string} */
+			kind: 'expense_category';
+			ref_id: string;
+		};
+		LedgerLinkResponse: {
+			account_id?: string;
+			/** @enum {string} */
+			kind?: 'cash_account' | 'expense_category';
+			ref_id?: string;
+			ref_name?: string;
+			/** @description SystemKey is set on built-in expense categories. */
+			system_key?: string;
 		};
 		LedgerResponse: {
 			list?: components['schemas']['LedgerRowResponse'][];
@@ -11531,6 +12785,18 @@ export interface components {
 			variant_label?: string;
 			warehouse_id?: string;
 			warehouse_name?: string;
+		};
+		LedgerStartRequest: {
+			/** @description StartDate is the day bookkeeping starts (yyyy-mm-dd), today or later; null turns it off. */
+			start_date?: string;
+		};
+		LedgerStateResponse: {
+			/** @description ClosedThrough: nothing may be booked up to and on this day. */
+			closed_through?: string;
+			/** @description Failures are documents whose journal could not be written yet; the server keeps trying. */
+			failures?: components['schemas']['LedgerFailureResponse'][];
+			start_date?: string;
+			started_at?: string;
 		};
 		LiveProductResponse: {
 			in_stock?: boolean;
@@ -13022,6 +14288,18 @@ export interface components {
 			name?: string;
 			value?: string;
 		};
+		StatementGroupResponse: {
+			rows?: components['schemas']['StatementRowResponse'][];
+			total?: string;
+			type?: string;
+		};
+		StatementRowResponse: {
+			account_id?: string;
+			amount?: string;
+			code?: string;
+			name?: string;
+			name_en?: string;
+		};
 		StockDocListResponse: {
 			list?: components['schemas']['StockDocSummaryResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
@@ -13435,6 +14713,30 @@ export interface components {
 			 */
 			status?: 'draft' | 'posted' | 'cancelled';
 		};
+		TrialBalanceResponse: {
+			closing_credit?: string;
+			closing_debit?: string;
+			credit?: string;
+			debit?: string;
+			opening_credit?: string;
+			opening_debit?: string;
+			period?: components['schemas']['PeriodResponse'];
+			/** @description Retained is the profit of earlier years, debits less credits. */
+			retained?: string;
+			rows?: components['schemas']['TrialBalanceRowResponse'][];
+		};
+		TrialBalanceRowResponse: {
+			account_id?: string;
+			closing?: string;
+			code?: string;
+			credit?: string;
+			debit?: string;
+			name?: string;
+			name_en?: string;
+			/** @description Opening and Closing are debits less credits: below 0 is a credit balance. */
+			opening?: string;
+			type?: string;
+		};
 		UnitRequest: {
 			allow_decimal?: boolean;
 			/** @example DUS */
@@ -13581,6 +14883,12 @@ export interface components {
 		ActiveRequest: {
 			content: {
 				'application/json': components['schemas']['ActiveRequest'];
+			};
+		};
+		/** @description Body */
+		LedgerAccountRequest: {
+			content: {
+				'application/json': components['schemas']['LedgerAccountRequest'];
 			};
 		};
 		/** @description Return */

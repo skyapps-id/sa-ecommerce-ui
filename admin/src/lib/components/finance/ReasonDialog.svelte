@@ -13,8 +13,9 @@
 		body: string;
 		action: string;
 		onconfirm: (reason: string) => Promise<unknown>;
+		maxlength?: number;
 	}
-	let { open = $bindable(), title, body, action, onconfirm }: Props = $props();
+	let { open = $bindable(), title, body, action, onconfirm, maxlength = 500 }: Props = $props();
 	const m = $derived(t());
 
 	let reason = $state('');
@@ -46,7 +47,7 @@
 		<form class="space-y-4" onsubmit={submit}>
 			<div class="space-y-1.5">
 				<Label for="reason-text">{m.finance.reason}</Label>
-				<Textarea id="reason-text" bind:value={reason} rows={2} maxlength={500} required />
+				<Textarea id="reason-text" bind:value={reason} rows={2} {maxlength} required />
 			</div>
 			<Dialog.Footer>
 				<Button type="button" variant="outline" onclick={() => (open = false)}>

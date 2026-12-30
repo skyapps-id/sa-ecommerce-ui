@@ -13,6 +13,7 @@ import { adminReviewsApi, reviewsApi } from './reviews';
 import { storeApi } from './store';
 import { adminInventoryApi, adminStockDocsApi } from './inventory';
 import { adminFinanceApi } from './finance';
+import { adminLedgerApi } from './ledger';
 import { adminCashApi, adminPurchasingApi } from './purchasing';
 
 export { ApiError, codeMessage, ERROR_MESSAGES, errorMessage, fieldErrors } from './errors';
@@ -54,6 +55,7 @@ export function createApi(opts: ClientOptions) {
 			stockDocs: adminStockDocsApi(request),
 			cash: adminCashApi(request),
 			finance: adminFinanceApi(request),
+			ledger: adminLedgerApi(request),
 			purchasing: adminPurchasingApi(request)
 		}
 	};

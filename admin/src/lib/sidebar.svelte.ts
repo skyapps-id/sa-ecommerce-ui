@@ -1,6 +1,7 @@
 import { parseOpenGroups, type NavGroup } from './nav';
 
-const KEY = 'admin-nav-groups';
+// A new group needs a new key: a stored list from before it would keep it shut.
+const KEY = 'admin-nav-groups-2';
 
 type Label = NavGroup['label'];
 

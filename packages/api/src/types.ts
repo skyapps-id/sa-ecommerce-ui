@@ -998,6 +998,76 @@ export type TableReport = Omit<
 	'period' | 'columns' | 'pagination'
 > & { period: ReportPeriod; columns: ReportColumn[]; pagination: Pagination };
 
+// Accounting (server RFC 0017). Amounts may have cents: "1234.5".
+
+export type LedgerAccountType = NonNullable<Schemas['LedgerAccountResponse']['type']>;
+export type LedgerAccount = Strict<Schemas['LedgerAccountResponse']>;
+/** cash_bank only when editing one: they are added under Cash & Bank. */
+export type LedgerAccountInput = Omit<Schemas['LedgerAccountRequest'], 'type'> & {
+	type: LedgerAccountType;
+};
+export type LedgerLink = Strict<Schemas['LedgerLinkResponse']>;
+export type LedgerFailure = Strict<Schemas['LedgerFailureResponse']>;
+export type LedgerState = Omit<
+	Strict<Schemas['LedgerStateResponse'], 'start_date' | 'started_at' | 'closed_through'>,
+	'failures'
+> & { failures: LedgerFailure[] };
+export type LedgerCloseCheck = Strict<Schemas['LedgerCloseCheckResponse'], 'month'>;
+
+export type JournalSource = NonNullable<Schemas['JournalResponse']['source']>;
+export type JournalLine = Strict<Schemas['JournalLineResponse']>;
+/** lines are empty in a list. */
+export type Journal = Omit<
+	Strict<Schemas['JournalResponse'], 'source_id' | 'reverses_id' | 'reversed_by_id'>,
+	'lines'
+> & { lines: JournalLine[] };
+export type JournalInput = Schemas['JournalRequest'];
+export type JournalList = Omit<Strict<Schemas['JournalListResponse']>, 'list'> & {
+	list: Journal[];
+};
+export interface JournalQuery {
+	source?: JournalSource[];
+	search?: string;
+	from?: string;
+	to?: string;
+	page?: number;
+	limit?: number;
+}
+
+export type LedgerEntry = Omit<Strict<Schemas['LedgerEntryResponse'], 'source_id'>, 'source'> & {
+	source: JournalSource;
+};
+export type AccountLedger = Omit<
+	Strict<Schemas['AccountLedgerResponse']>,
+	'account' | 'period' | 'entries'
+> & { account: LedgerAccount; period: ReportPeriod; entries: LedgerEntry[] };
+
+export type TrialBalanceRow = Strict<Schemas['TrialBalanceRowResponse']>;
+export type TrialBalance = Omit<Strict<Schemas['TrialBalanceResponse']>, 'period' | 'rows'> & {
+	period: ReportPeriod;
+	rows: TrialBalanceRow[];
+};
+export type StatementRow = Strict<Schemas['StatementRowResponse']>;
+export type StatementGroup = { type: LedgerAccountType; rows: StatementRow[]; total: string };
+export type IncomeStatement = Omit<
+	Strict<Schemas['IncomeStatementResponse']>,
+	'period' | 'groups'
+> & { period: ReportPeriod; groups: StatementGroup[] };
+export type BalanceSheet = Omit<
+	Strict<Schemas['BalanceSheetResponse']>,
+	'assets' | 'liabilities' | 'equity'
+> & { assets: StatementGroup[]; liabilities: StatementGroup[]; equity: StatementGroup };
+export type CashFlowGroup = { rows: StatementRow[]; total: string };
+export type LedgerCashFlow = Omit<
+	Strict<Schemas['LedgerCashFlowResponse']>,
+	'period' | 'operating' | 'investing' | 'financing'
+> & {
+	period: ReportPeriod;
+	operating: CashFlowGroup;
+	investing: CashFlowGroup;
+	financing: CashFlowGroup;
+};
+
 // Store identity & SEO (server RFC 0013). Empty strings mean "not set".
 
 export type StoreProfile = Omit<Strict<Schemas['StoreProfileBody']>, 'translations'> & {

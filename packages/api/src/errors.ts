@@ -57,6 +57,20 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		RECONCILIATION_NOT_LATEST: 'Hanya rekonsiliasi terakhir akun ini yang bisa dibuka kembali.',
 		ENTRY_RECONCILED:
 			'Uang ini sudah dicentang di rekonsiliasi bank. Hapus centangnya, atau buka kembali rekonsiliasinya, dulu.',
+		LEDGER_ACCOUNT_NOT_FOUND: 'Akun tidak ditemukan.',
+		LEDGER_CODE_TAKEN: 'Kode akun sudah dipakai.',
+		LEDGER_ACCOUNT_IN_USE:
+			'Akun sudah dipakai, jadi tidak bisa dihapus, diganti jenisnya, atau dimatikan.',
+		LEDGER_ACCOUNT_CONTROLLED:
+			'Akun ini hanya diisi otomatis dari dokumennya, supaya selalu sama dengan buku kas, stok, dan hutang.',
+		LEDGER_NOT_STARTED: 'Pembukuan belum dimulai. Atur tanggal mulainya di Pengaturan.',
+		LEDGER_STARTED: 'Pembukuan sudah berjalan, jadi tanggal mulainya tidak bisa diubah.',
+		LEDGER_UNBALANCED: 'Total debit dan kredit harus sama.',
+		LEDGER_PERIOD_CLOSED: 'Tanggal itu ada di bulan yang pembukuannya sudah ditutup.',
+		LEDGER_CLOSE_BLOCKED: 'Bulan ini belum bisa ditutup. Selesaikan dulu daftar syaratnya.',
+		LEDGER_ALREADY_REVERSED: 'Jurnal ini sudah dibalik.',
+		LEDGER_JOURNAL_AUTOMATIC: 'Jurnal otomatis dikoreksi lewat dokumen asalnya.',
+
 		SUPPLIER_NOT_FOUND: 'Supplier tidak ditemukan.',
 		SUPPLIER_CODE_TAKEN: 'Kode supplier sudah dipakai.',
 		SUPPLIER_INACTIVE: 'Supplier sedang nonaktif.',
@@ -165,6 +179,20 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		RECONCILIATION_NOT_LATEST: 'Only the latest reconciliation of the account can be reopened.',
 		ENTRY_RECONCILED:
 			'This money is ticked in a bank reconciliation. Untick it, or reopen the reconciliation, first.',
+		LEDGER_ACCOUNT_NOT_FOUND: 'Account not found.',
+		LEDGER_CODE_TAKEN: 'This account code is already in use.',
+		LEDGER_ACCOUNT_IN_USE:
+			'The account is in use, so it cannot be deleted, change type or be switched off.',
+		LEDGER_ACCOUNT_CONTROLLED:
+			'Only documents post to this account, so it always matches the cash, stock and supplier books.',
+		LEDGER_NOT_STARTED: 'Bookkeeping has not started. Set its start date in Settings.',
+		LEDGER_STARTED: 'Bookkeeping is running, so its start date can no longer change.',
+		LEDGER_UNBALANCED: 'Total debits and credits must be equal.',
+		LEDGER_PERIOD_CLOSED: 'That date is in a month whose books are closed.',
+		LEDGER_CLOSE_BLOCKED: 'This month cannot be closed yet. Finish its checklist first.',
+		LEDGER_ALREADY_REVERSED: 'This journal has already been reversed.',
+		LEDGER_JOURNAL_AUTOMATIC: 'Correct an automatic journal through its document.',
+
 		SUPPLIER_NOT_FOUND: 'Supplier not found.',
 		SUPPLIER_CODE_TAKEN: 'Supplier code already used.',
 		SUPPLIER_INACTIVE: 'The supplier is inactive.',
