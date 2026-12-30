@@ -10,10 +10,12 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
 	import { api } from '#lib/api.js';
-	import { debitAdds, formatLedger } from '#lib/ledger.js';
+	import { TooManyRowsError, type SheetTable } from '#lib/export.js';
+	import { accountName, debitAdds, formatLedger } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { validPeriod } from '#lib/reports.js';
 	import { formatDate } from '#lib/stock.js';
@@ -51,6 +53,53 @@
 	const SMALL = 'max-sm:text-base';
 	const side = (debit: boolean) =>
 		data ? (debitAdds(data.account.type) === debit ? ma.addsTo : ma.takesFrom) : '';
+	/** Reads every page: a file has the whole period. */
+	async function table(): Promise<SheetTable> {
+		const MAX_PAGES = 100;
+		const read = (page: number) =>
+			api.admin.ledger.accounts.entries(id, { ...range, page, limit: 100 });
+		let part = await read(1);
+		const entries = [...part.entries];
+		for (let page = 2; part.has_more; page++) {
+			if (page > MAX_PAGES) throw new TooManyRowsError();
+			part = await read(page);
+			entries.push(...part.entries);
+		}
+		return {
+			columns: [
+				{ label: m.reports.columns.date, type: 'date' },
+				{ label: ma.journals.title, type: 'text' },
+				{ label: ma.journals.source, type: 'text' },
+				{ label: m.reports.columns.number, type: 'text' },
+				{ label: ma.journals.about, type: 'text' },
+				...[ma.debit, ma.credit, ma.balance].map((label) => ({ label, type: 'number' as const }))
+			],
+			rows: [
+				{ cells: ['', '', '', '', ma.opening, '', '', part.opening], bold: true },
+				...entries.map((e) => ({
+					cells: [
+						e.entry_date,
+						e.journal_number,
+						ma.sources[e.source],
+						e.source_number,
+						e.memo || e.description,
+						e.debit === '0' ? '' : e.debit,
+						e.credit === '0' ? '' : e.credit,
+						e.balance
+					]
+				})),
+				{
+					cells: ['', '', '', '', ma.closing, part.debit, part.credit, part.closing],
+					bold: true
+				}
+			]
+		};
+	}
+	const accountTitle = $derived(
+		data
+			? `${ma.ledger.title} ${data.account.code} ${accountName(data.account, locale.current)}`
+			: ma.ledger.title
+	);
 	const stat = (v: string | undefined) => (ledgerQ.isError ? '-' : v && formatLedger(v));
 </script>
 
@@ -67,7 +116,16 @@
 			onchange={(next) => goto(`?account=${next}`, { replace: true, reset: false })}
 		/>
 	</div>
-	<div class="min-w-0 space-y-3"><PeriodFilter /></div>
+	<div class="min-w-0 space-y-3">
+		<PeriodFilter>
+			<DownloadMenu
+				title={accountTitle}
+				dates={[range.from, range.to]}
+				{table}
+				disabled={!data || ledgerQ.isPlaceholderData}
+			/>
+		</PeriodFilter>
+	</div>
 </div>
 
 <div

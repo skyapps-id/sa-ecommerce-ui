@@ -48,6 +48,7 @@
 	"dependencies": {
 		"@sa-ecommerce/api": "workspace:*",
 		"@tanstack/svelte-query": "^6.4.13",
+		"fflate": "^0.8.4",
 		"maplibre-gl": "^6.23.1"
 	}
 }

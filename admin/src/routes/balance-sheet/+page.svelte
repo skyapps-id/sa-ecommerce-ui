@@ -10,12 +10,14 @@
 	import SheetBars from '#lib/components/ledger/SheetBars.svelte';
 	import StatementRows from '#lib/components/ledger/StatementRows.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import { api } from '#lib/api.js';
-	import { cents, fromCents } from '#lib/ledger.js';
+	import type { SheetTable } from '#lib/export.js';
+	import { accountName, cents, fromCents } from '#lib/ledger.js';
 	import { isZero } from '#lib/reports.js';
 	import { todayJakarta } from '#lib/stock.js';
-	import { t } from '#lib/i18n/locale.svelte.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
 
 	const ma = $derived(t().accounting);
@@ -49,6 +51,37 @@
 				}))
 		]
 	);
+
+	const table = (): SheetTable => {
+		type Line = {
+			row: Pick<StatementGroup['rows'][number], 'code' | 'name' | 'name_en'>;
+			cells: string[];
+		};
+		const accounts = (list: Line[]) =>
+			list.map(({ row, cells }) => ({
+				cells: [row.code, accountName(row, locale.current), cells[0]]
+			}));
+		const total = (label: string, amount = '') => ({ cells: ['', label, amount], bold: true });
+		const groups = (list: StatementGroup[] = []) =>
+			filled(list).flatMap((g) => [total(ma.types[g.type]), ...accounts(rowsOf(g))]);
+		return {
+			columns: [
+				{ label: ma.code, type: 'text' },
+				{ label: ma.account, type: 'text' },
+				{ label: t().finance.amount, type: 'number' }
+			],
+			rows: [
+				...groups(data?.assets),
+				total(mb.totalAssets, data?.total_assets),
+				...groups(data?.liabilities),
+				total(mb.totalLiabilities, data?.total_liabilities),
+				total(mb.equity),
+				...accounts(equity ?? []),
+				total(mb.totalEquity, data?.total_equity),
+				total(mb.totalFunded, funded)
+			]
+		};
+	};
 </script>
 
 <PageHeader title={mb.title} description={mb.description} />
@@ -62,6 +95,7 @@
 	{#if date !== todayJakarta()}
 		<Button variant="outline" onclick={() => (date = todayJakarta())}>{mb.today}</Button>
 	{/if}
+	<DownloadMenu title={mb.title} dates={[date]} {table} disabled={!data || q.isPlaceholderData} />
 </div>
 
 {#if data && !(isZero(data.total_assets) && isZero(data.total_equity))}

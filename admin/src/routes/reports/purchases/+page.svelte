@@ -2,9 +2,11 @@
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
 	import { api } from '#lib/api.js';
+	import type { SheetTable } from '#lib/export.js';
 	import { formatRupiah } from '#lib/format.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { isZero, validPeriod } from '#lib/reports.js';
@@ -24,12 +26,47 @@
 	}));
 	const r = $derived(q.data);
 	const rows = $derived(r?.suppliers ?? []);
-	const net = (total: string, returns: string) =>
-		formatRupiah(String(Number(total) - Number(returns)));
+	const less = (total: string, returns: string) => String(Number(total) - Number(returns));
+	const net = (total: string, returns: string) => formatRupiah(less(total, returns));
+	const table = (): SheetTable => ({
+		columns: [
+			{ label: m.purchasing.supplier, type: 'text' },
+			{ label: mb.invoices, type: 'number' },
+			{ label: mb.total, type: 'number' },
+			{ label: mb.returns, type: 'number' },
+			{ label: mb.net, type: 'number' }
+		],
+		rows: [
+			...rows.map((s) => ({
+				cells: [
+					s.supplier || mb.noSupplier,
+					String(s.invoices),
+					s.total,
+					s.returns,
+					less(s.total, s.returns)
+				]
+			})),
+			...(r
+				? [
+						{
+							cells: [mr.total, String(r.invoices), r.total, r.returns, less(r.total, r.returns)],
+							bold: true
+						}
+					]
+				: [])
+		]
+	});
 	const shown = (v: string | undefined) => (q.isError ? '-' : v);
 </script>
 
-<PeriodFilter />
+<PeriodFilter>
+	<DownloadMenu
+		title={mb.title}
+		dates={[range.from, range.to]}
+		{table}
+		disabled={!rows.length || q.isPlaceholderData}
+	/>
+</PeriodFilter>
 
 <div
 	class={cn('space-y-6 transition-opacity', q.isPlaceholderData && 'opacity-50')}

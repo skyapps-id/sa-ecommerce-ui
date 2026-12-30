@@ -7902,7 +7902,7 @@ export interface paths {
 		};
 		/**
 		 * A report that is one table
-		 * @description Codes: sales-summary, sales-transactions, sales-by-product, sales-by-category, sales-by-hour, sales-by-method, sales-by-courier, sales-by-region, sales-flash, sales-promotions, sales-cancelled, top-customers, payments, cash-book, cash-flow, expenses, tax-vat, stock-low, stock-movements, stock-slow, stock-expiry, stock-opname, purchases-by-product (RFC 0014 §6).
+		 * @description Codes: sales-summary, sales-transactions, sales-by-product, sales-by-category, sales-by-hour, sales-by-method, sales-by-courier, sales-by-region, sales-flash, sales-promotions, sales-cancelled, sales-unpaid, delivery-speed, flash-sessions, top-customers, customers-retention, loyalty-tiers, loyalty-points, reviews-by-product, payments, cash-book, cash-flow, expenses, tax-vat, stock-as-of (its date is "to"), stock-low, stock-movements, stock-slow, stock-expiry, stock-opname, purchases-by-product (RFC 0014 §6).
 		 */
 		get: {
 			parameters: {
@@ -7915,6 +7915,8 @@ export interface paths {
 					group?: 'day' | 'week' | 'month';
 					/** @description Page, from 1 */
 					page?: number;
+					/** @description Every row at once, for a file; has_more is true when there are over 50,000 */
+					all?: boolean;
 				};
 				header?: never;
 				path: {
@@ -16718,6 +16720,9 @@ export interface components {
 				| 'int'
 				| 'qty'
 				| 'money'
+				| 'percent'
+				| 'rating'
+				| 'duration'
 				| 'order'
 				| 'status'
 				| 'provider'
@@ -17264,6 +17269,8 @@ export interface components {
 			tax_id?: string;
 		};
 		TableReportResponse: {
+			/** @description AsOf: as of the last day of the period. */
+			as_of?: boolean;
 			/** @example sales-by-product */
 			code?: string;
 			columns?: components['schemas']['ReportColumnResponse'][];

@@ -6,12 +6,20 @@
 	import CalendarClockIcon from '@lucide/svelte/icons/calendar-clock';
 	import ChartLineIcon from '@lucide/svelte/icons/chart-line';
 	import CircleXIcon from '@lucide/svelte/icons/circle-x';
+	import CalendarSearchIcon from '@lucide/svelte/icons/calendar-search';
 	import ClipboardCheckIcon from '@lucide/svelte/icons/clipboard-check';
 	import ClockIcon from '@lucide/svelte/icons/clock';
 	import CreditCardIcon from '@lucide/svelte/icons/credit-card';
+	import CoinsIcon from '@lucide/svelte/icons/coins';
 	import CrownIcon from '@lucide/svelte/icons/crown';
 	import HourglassIcon from '@lucide/svelte/icons/hourglass';
 	import ListChecksIcon from '@lucide/svelte/icons/list-checks';
+	import MedalIcon from '@lucide/svelte/icons/medal';
+	import RepeatIcon from '@lucide/svelte/icons/repeat';
+	import StarIcon from '@lucide/svelte/icons/star';
+	import TimerIcon from '@lucide/svelte/icons/timer';
+	import TimerOffIcon from '@lucide/svelte/icons/timer-off';
+	import FlameIcon from '@lucide/svelte/icons/flame';
 	import MapPinIcon from '@lucide/svelte/icons/map-pin';
 	import PackageIcon from '@lucide/svelte/icons/package';
 	import PackagePlusIcon from '@lucide/svelte/icons/package-plus';
@@ -42,10 +50,13 @@
 				{ key: 'sales-by-category', icon: TagsIcon },
 				{ key: 'sales-by-method', icon: CreditCardIcon },
 				{ key: 'sales-by-courier', icon: TruckIcon },
+				{ key: 'delivery-speed', icon: TimerIcon },
 				{ key: 'sales-by-region', icon: MapPinIcon },
 				{ key: 'sales-by-hour', icon: ClockIcon },
 				{ key: 'sales-promotions', icon: TicketPercentIcon },
 				{ key: 'sales-flash', icon: ZapIcon },
+				{ key: 'flash-sessions', icon: FlameIcon },
+				{ key: 'sales-unpaid', icon: TimerOffIcon },
 				{ key: 'sales-cancelled', icon: CircleXIcon }
 			]
 		},
@@ -65,6 +76,7 @@
 			key: 'goods',
 			reports: [
 				{ key: 'stock', icon: PackageIcon },
+				{ key: 'stock-as-of', icon: CalendarSearchIcon },
 				{ key: 'stock-low', icon: TriangleAlertIcon },
 				{ key: 'stock-movements', icon: ArrowLeftRightIcon },
 				{ key: 'stock-slow', icon: TurtleIcon },
@@ -80,7 +92,16 @@
 				{ key: 'payables', icon: HourglassIcon }
 			]
 		},
-		{ key: 'customers', reports: [{ key: 'top-customers', icon: CrownIcon }] }
+		{
+			key: 'customers',
+			reports: [
+				{ key: 'top-customers', icon: CrownIcon },
+				{ key: 'customers-retention', icon: RepeatIcon },
+				{ key: 'reviews-by-product', icon: StarIcon },
+				{ key: 'loyalty-tiers', icon: MedalIcon },
+				{ key: 'loyalty-points', icon: CoinsIcon }
+			]
+		}
 	];
 
 	const own = (k: Key): k is ReportKey => (REPORTS as readonly string[]).includes(k);

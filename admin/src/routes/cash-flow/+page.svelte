@@ -6,12 +6,14 @@
 	import StatementRows from '#lib/components/ledger/StatementRows.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import { api } from '#lib/api.js';
-	import { cents, formatLedger, fromCents } from '#lib/ledger.js';
+	import type { SheetTable } from '#lib/export.js';
+	import { accountName, cents, formatLedger, fromCents } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { validPeriod } from '#lib/reports.js';
-	import { t } from '#lib/i18n/locale.svelte.js';
+	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
 
 	const m = $derived(t());
@@ -48,12 +50,36 @@
 			{ label: mc.moneyOut, amount: moneyOut, color: 'bg-chart-3' }
 		].map((f) => ({ ...f, width: (Number(f.amount) / most) * 100 }));
 	});
+	const table = (): SheetTable => ({
+		columns: [
+			{ label: ma.code, type: 'text' },
+			{ label: ma.account, type: 'text' },
+			{ label: m.finance.amount, type: 'number' }
+		],
+		rows: [
+			{ cells: ['', mc.opening, data?.opening ?? ''], bold: true },
+			...(sections ?? []).flatMap((s) => [
+				{ cells: ['', s.title], bold: true },
+				...s.group.rows.map((r) => ({ cells: [r.code, accountName(r, locale.current), r.amount] })),
+				{ cells: ['', `${ma.total} ${s.title}`, s.group.total], bold: true }
+			]),
+			{ cells: ['', mc.net, data?.net ?? ''], bold: true },
+			{ cells: ['', mc.closing, data?.closing ?? ''], bold: true }
+		]
+	});
 	const net = $derived(cents(data?.net ?? '0'));
 </script>
 
 <PageHeader title={mc.title} description={mc.description} />
 <LedgerNotice />
-<PeriodFilter />
+<PeriodFilter>
+	<DownloadMenu
+		title={mc.title}
+		dates={[range.from, range.to]}
+		{table}
+		disabled={!data || q.isPlaceholderData}
+	/>
+</PeriodFilter>
 
 {#if data}
 	<StatementSummary

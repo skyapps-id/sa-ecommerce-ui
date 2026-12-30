@@ -25,8 +25,11 @@ export function adminReportsApi(request: Request) {
 		gatewayFees: (query: ReportPeriod) =>
 			request<GatewayFeeReport>('/v1/admin/reports/gateway-fees', { query: { ...query } }),
 		/** A report that is one table, by code; see the server's RFC 0014 §6. */
-		table: (code: string, query: ReportPeriod & { group?: ReportGroup; page?: number }) =>
-			request<TableReport>(`/v1/admin/reports/tables/${code}`, { query: { ...query } }),
+		table: (
+			code: string,
+			// all: every row at once, for a file.
+			query: ReportPeriod & { group?: ReportGroup; page?: number; all?: boolean }
+		) => request<TableReport>(`/v1/admin/reports/tables/${code}`, { query: { ...query } }),
 		/** As of now. */
 		stockValue: () => request<StockValueReport>('/v1/admin/reports/stock-value'),
 		/** As of today. */

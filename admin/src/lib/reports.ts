@@ -19,7 +19,7 @@ export type TableReportCode = keyof Messages['reports']['tables'];
 
 export const REPORT_GROUPINGS: ReportGroup[] = ['day', 'week', 'month'];
 
-const NUMERIC: ReportColumn['type'][] = ['int', 'qty', 'money'];
+const NUMERIC: ReportColumn['type'][] = ['int', 'qty', 'money', 'percent', 'rating', 'duration'];
 export const isNumeric = (c: ReportColumn) => NUMERIC.includes(c.type);
 
 /** One value of a table report as text; "-" when there is none. */
@@ -37,6 +37,12 @@ export function reportCell(
 		case 'int':
 		case 'qty':
 			return formatQty(value, locale);
+		case 'percent':
+			return `${formatQty(value, locale)}%`;
+		case 'rating':
+			return formatQty(value, locale);
+		case 'duration':
+			return formatMinutes(Number(value), m);
 		case 'date':
 			return formatDate(value, locale);
 		case 'datetime':
@@ -64,6 +70,29 @@ export function reportCell(
 			return value;
 	}
 }
+
+/** 95 -> "1 jam 35 mnt", 3000 -> "2 hari 2 jam": the two biggest units. */
+export function formatMinutes(minutes: number, m: Messages): string {
+	const u = m.reports.duration;
+	if (minutes < 60) return u.minutes(minutes);
+	const hours = Math.floor(minutes / 60);
+	const [big, small] =
+		hours < 24
+			? [u.hours(hours), minutes % 60 && u.minutes(minutes % 60)]
+			: [u.days(Math.floor(hours / 24)), hours % 24 && u.hours(hours % 24)];
+	return small ? `${big} ${small}` : big;
+}
+
+/** Reports grouped by day, week or month, and what they start with. */
+export const GROUPED: Partial<Record<TableReportCode, ReportGroup>> = {
+	'sales-summary': 'day',
+	'customers-retention': 'month',
+	'loyalty-points': 'month'
+};
+/** As of now: no period to choose. */
+export const SNAPSHOTS: TableReportCode[] = ['stock-low', 'stock-expiry', 'loyalty-tiers'];
+/** As of one day. */
+export const AS_OF: TableReportCode[] = ['stock-as-of'];
 
 /** The server's limit: a leap year (RFC 0014). */
 export const MAX_REPORT_DAYS = 366;

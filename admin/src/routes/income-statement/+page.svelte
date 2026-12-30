@@ -8,9 +8,11 @@
 	import StatementRows from '#lib/components/ledger/StatementRows.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import { api } from '#lib/api.js';
-	import { cents, formatLedger, fromCents, periodBefore } from '#lib/ledger.js';
+	import type { SheetTable } from '#lib/export.js';
+	import { accountName, cents, formatLedger, fromCents, periodBefore } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { isZero, percentOf, validPeriod } from '#lib/reports.js';
 	import { formatDate } from '#lib/stock.js';
@@ -107,12 +109,51 @@
 		if (!lost) list.push(part(mi.left, now.net_profit, 'bg-chart-1'));
 		return list;
 	});
+	const table = (): SheetTable => {
+		const accounts = (list: ReturnType<typeof rows>) =>
+			list.map(({ row, cells: c }) => ({
+				cells: [row.code, accountName(row, locale.current), c[0], c[2]]
+			}));
+		const total = (label: string, c: string[]) => ({
+			cells: ['', label, c[0], c[2]],
+			bold: true
+		});
+		return {
+			columns: [
+				{ label: ma.code, type: 'text' },
+				{ label: ma.account, type: 'text' },
+				{ label: m.reports.now, type: 'number' },
+				{ label: m.reports.previous, type: 'number' }
+			],
+			rows: [
+				...SECTIONS.flatMap((s) => [
+					{ cells: ['', s.title], bold: true },
+					...accounts(rows(s.i)),
+					total(s.total, sum(s.of))
+				]),
+				...other
+					.filter((o) => o.rows.length)
+					.flatMap((o) => [{ cells: ['', o.title], bold: true }, ...accounts(o.rows)]),
+				total(
+					mi.netProfit,
+					sum((s) => s.net_profit)
+				)
+			]
+		};
+	};
 	const EXTRA = 'hidden sm:table-cell';
 </script>
 
 <PageHeader title={mi.title} description={mi.description} />
 <LedgerNotice />
-<PeriodFilter />
+<PeriodFilter>
+	<DownloadMenu
+		title={mi.fileTitle}
+		dates={[range.from, range.to]}
+		{table}
+		disabled={!used || q.isPlaceholderData}
+	/>
+</PeriodFilter>
 
 {#if now && used}
 	<StatementSummary

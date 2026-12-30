@@ -3,31 +3,46 @@
 	import type { OrderStatus, ReportColumn, ReportGroup } from '@sa-ecommerce/api';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import { api, errorMessage } from '#lib/api.js';
+	import { tableSheet, TooManyRowsError } from '#lib/export.js';
 	import { statusVariant } from '#lib/orders.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
-	import { isNumeric, REPORT_GROUPINGS, reportCell, validPeriod } from '#lib/reports.js';
-	import { nativeSelect } from '#lib/stock.js';
+	import {
+		AS_OF,
+		GROUPED,
+		isNumeric,
+		REPORT_GROUPINGS,
+		reportCell,
+		SNAPSHOTS,
+		validPeriod
+	} from '#lib/reports.js';
+	import { nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	/** As of now: no period to choose. */
-	const SNAPSHOTS = ['stock-low', 'stock-expiry'];
 	const m = $derived(t());
 	const mr = $derived(m.reports);
 	const code = $derived(data.code);
 	const snapshot = $derived(SNAPSHOTS.includes(code));
+	const asOf = $derived(AS_OF.includes(code));
 
-	let group = $state<ReportGroup>('day');
-	const range = $derived({ from: reportPeriod.from, to: reportPeriod.to });
+	let groups = $state<Partial<Record<string, ReportGroup>>>({});
+	const group = $derived(groups[code] ?? GROUPED[code] ?? 'day');
+	let day = $state(todayJakarta());
+	const range = $derived(
+		asOf ? { from: day, to: day } : { from: reportPeriod.from, to: reportPeriod.to }
+	);
 	// Another report or period starts at its first page.
 	const scope = $derived(`${code} ${range.from} ${range.to} ${group}`);
 	let at = $state({ scope: '', page: 1 });
@@ -48,6 +63,11 @@
 	const label = (key: string) => mr.columns[key] ?? key;
 	const text = (c: ReportColumn, v: string | undefined) =>
 		reportCell(c.type, v, m, locale.current, c.key === 'month' ? 'month' : (r?.group ?? 'day'));
+	async function download() {
+		const all = await api.admin.reports.table(code, { ...range, group, all: true });
+		if (all.pagination.has_more) throw new TooManyRowsError();
+		return tableSheet(all, m, locale.current);
+	}
 	const negative = (c: ReportColumn, v: string | undefined) => isNumeric(c) && !!v?.startsWith('-');
 </script>
 
@@ -63,18 +83,48 @@
 	{/if}
 {/snippet}
 
+{#snippet file()}
+	<DownloadMenu
+		title={mr.tables[code].title}
+		dates={snapshot ? [todayJakarta()] : [range.from, range.to]}
+		table={download}
+		disabled={rows.length === 0 || q.isPlaceholderData}
+	/>
+{/snippet}
+
 {#if snapshot}
-	<p class="text-sm text-muted-foreground">{mr.snapshot}</p>
+	<div class="flex flex-wrap items-center gap-3">
+		<p class="text-sm text-muted-foreground">{mr.snapshot}</p>
+		{@render file()}
+	</div>
+{:else if asOf}
+	<div class="flex flex-wrap items-end gap-3">
+		<div class="space-y-1.5 max-sm:flex-1 sm:w-48">
+			<Label for="report-day">{m.accounting.sheet.asOf}</Label>
+			<Input id="report-day" type="date" max={todayJakarta()} bind:value={day} />
+		</div>
+		{#if day !== todayJakarta()}
+			<Button variant="outline" onclick={() => (day = todayJakarta())}>
+				{m.accounting.sheet.today}
+			</Button>
+		{/if}
+		{@render file()}
+	</div>
 {:else}
 	<PeriodFilter>
-		{#if code === 'sales-summary'}
+		{#if GROUPED[code]}
 			<div class="space-y-1.5 max-sm:w-full sm:w-40">
 				<Label for="report-group">{mr.groupBy}</Label>
-				<select id="report-group" bind:value={group} class="{nativeSelect} w-full">
+				<select
+					id="report-group"
+					bind:value={() => group, (g) => (groups[code] = g)}
+					class="{nativeSelect} w-full"
+				>
 					{#each REPORT_GROUPINGS as g (g)}<option value={g}>{mr.groupings[g]}</option>{/each}
 				</select>
 			</div>
 		{/if}
+		{@render file()}
 	</PeriodFilter>
 {/if}
 
@@ -100,7 +150,11 @@
 						cols={Math.max(columns.length, 1)}
 						pending={q.isPending}
 						error={q.error}
-						empty={snapshot ? m.reports.stock.empty : mr.noData}
+						empty={code === 'loyalty-tiers'
+							? mr.noPoints
+							: snapshot || asOf
+								? m.reports.stock.empty
+								: mr.noData}
 					/>
 				{/if}
 				{#each rows as row, i (i)}
@@ -109,7 +163,8 @@
 							<Table.Cell
 								class={cn(
 									isNumeric(c) ? 'text-right tabular-nums' : 'max-w-72 whitespace-normal',
-									['datetime', 'date', 'order'].includes(c.type) && 'whitespace-nowrap',
+									['date', 'order'].includes(c.type) && 'whitespace-nowrap',
+									c.type === 'datetime' && 'min-w-28',
 									n === 0 && 'font-medium'
 								)}
 							>
@@ -143,7 +198,11 @@
 			<p class="text-destructive">{errorMessage(q.error)}</p>
 		{:else if rows.length === 0}
 			<p class="rounded-xl border bg-card p-4 text-center text-muted-foreground shadow-xs">
-				{snapshot ? m.reports.stock.empty : mr.noData}
+				{code === 'loyalty-tiers'
+					? mr.noPoints
+					: snapshot || asOf
+						? m.reports.stock.empty
+						: mr.noData}
 			</p>
 		{:else}
 			{#if totals.length > 0}

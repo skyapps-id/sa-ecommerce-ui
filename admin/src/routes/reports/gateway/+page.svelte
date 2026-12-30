@@ -2,9 +2,11 @@
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
 	import { api } from '#lib/api.js';
+	import type { SheetTable } from '#lib/export.js';
 	import { formatRupiah } from '#lib/format.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { providerName } from '#lib/finance.js';
@@ -25,10 +27,43 @@
 	const r = $derived(q.data);
 	const rows = $derived(r?.channels ?? []);
 	const rate = $derived(r && percentOf(r.fee, r.gross, locale.current));
+	const table = (): SheetTable => ({
+		columns: [
+			{ label: mg.source, type: 'text' },
+			{ label: mg.channel, type: 'text' },
+			...[mg.received, mg.paidOut, mg.fee, mg.net, mg.waitingShort].map((label) => ({
+				label,
+				type: 'number' as const
+			}))
+		],
+		rows: [
+			...rows.map((c) => ({
+				cells: [
+					providerName(c.provider),
+					c.channel,
+					c.received_amount,
+					c.gross,
+					c.fee,
+					c.net,
+					c.waiting
+				]
+			})),
+			...(r
+				? [{ cells: [mr.total, '', r.received, r.gross, r.fee, r.net, r.waiting], bold: true }]
+				: [])
+		]
+	});
 	const shown = (v: string | undefined) => (q.isError ? '-' : v);
 </script>
 
-<PeriodFilter />
+<PeriodFilter>
+	<DownloadMenu
+		title={mg.title}
+		dates={[range.from, range.to]}
+		{table}
+		disabled={!rows.length || q.isPlaceholderData}
+	/>
+</PeriodFilter>
 
 <div
 	class={cn('space-y-6 transition-opacity', q.isPlaceholderData && 'opacity-50')}

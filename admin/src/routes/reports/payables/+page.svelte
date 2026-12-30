@@ -3,10 +3,13 @@
 	import type { DebtAging } from '@sa-ecommerce/api';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
 	import { api } from '#lib/api.js';
+	import type { SheetTable } from '#lib/export.js';
 	import { formatRupiah } from '#lib/format.js';
 	import { isZero } from '#lib/reports.js';
+	import { todayJakarta } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
 
@@ -28,8 +31,33 @@
 		{ key: 'over_90', label: mh.over90 }
 	] as const);
 	const late = (d: DebtAging) => String(Number(d.total) - Number(d.not_due));
+	const table = (): SheetTable => ({
+		columns: [
+			{ label: m.purchasing.supplier, type: 'text' },
+			{ label: mr.purchases.invoices, type: 'number' },
+			...buckets.map((b) => ({ label: b.label, type: 'number' as const })),
+			{ label: mr.total, type: 'number' }
+		],
+		rows: [
+			...rows.map((s) => ({
+				cells: [s.supplier, String(s.invoices), ...buckets.map((b) => s.debt[b.key]), s.debt.total]
+			})),
+			...(r
+				? [
+						{
+							cells: [mr.total, '', ...buckets.map((b) => r.total[b.key]), r.total.total],
+							bold: true
+						}
+					]
+				: [])
+		]
+	});
 	const shown = (v: string | undefined) => (q.isError ? '-' : v);
 </script>
+
+<div class="flex">
+	<DownloadMenu title={mh.title} dates={[todayJakarta()]} {table} disabled={!rows.length} />
+</div>
 
 <div class="grid gap-3 sm:grid-cols-3">
 	<ReportStat label={mh.debt} value={shown(r && formatRupiah(r.total.total))} />

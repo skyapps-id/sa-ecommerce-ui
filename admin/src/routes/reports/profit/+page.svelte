@@ -5,10 +5,12 @@
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
 	import ShareList from '#lib/components/reports/ShareList.svelte';
 	import { api } from '#lib/api.js';
+	import type { SheetTable } from '#lib/export.js';
 	import { percentChange } from '#lib/dashboard.js';
 	import { formatRupiah } from '#lib/format.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
@@ -76,6 +78,21 @@
 		{ label: mp.grossProfit, of: (f: ProfitFigures) => f.gross_profit, margin: true },
 		{ label: mp.netProfit, of: (f: ProfitFigures) => f.net_profit, margin: true }
 	]);
+	const table = (): SheetTable => ({
+		columns: [
+			{ label: mp.item, type: 'text' },
+			{ label: mr.now, type: 'number' },
+			{ label: mr.previous, type: 'number' }
+		],
+		rows: [
+			...rows.map((r) => ({
+				cells: [r.label, now ? r.of(now) : '', previous ? r.of(previous) : ''],
+				bold: r.sum
+			})),
+			...(now?.expense_categories.length ? [{ cells: [mp.expensesTitle], bold: true }] : []),
+			...(now?.expense_categories.map((e) => ({ cells: [e.name, e.amount] })) ?? [])
+		]
+	});
 	const loss = (v: string) => (Number(v) < 0 ? 'text-destructive' : '');
 </script>
 
@@ -88,7 +105,14 @@
 	{/if}
 {/snippet}
 
-<PeriodFilter />
+<PeriodFilter>
+	<DownloadMenu
+		title={mp.title}
+		dates={[range.from, range.to]}
+		{table}
+		disabled={!now || q.isPlaceholderData}
+	/>
+</PeriodFilter>
 
 {#if now && now.uncosted_orders > 0}
 	<p

@@ -6,8 +6,10 @@
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import { api } from '#lib/api.js';
+	import type { SheetTable } from '#lib/export.js';
 	import { accountName, cents, formatLedger, fromCents, sides } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { isZero, validPeriod } from '#lib/reports.js';
@@ -65,12 +67,32 @@
 			data.closing_credit
 		]
 	);
+	const table = (): SheetTable => ({
+		columns: [
+			{ label: ma.code, type: 'text' },
+			{ label: ma.account, type: 'text' },
+			...[ma.opening, ma.movement, ma.closing].flatMap((part) =>
+				[ma.debit, ma.credit].map((side) => ({ label: `${part} ${side}`, type: 'number' as const }))
+			)
+		],
+		rows: [
+			...rows.map((r) => ({ cells: [r.code, r.name, ...r.cells] })),
+			{ cells: ['', ma.total, ...(totals ?? [])], bold: true }
+		]
+	});
 	const gap = $derived(cents(data?.closing_debit ?? '0') - cents(data?.closing_credit ?? '0'));
 </script>
 
 <PageHeader title={ma.trial.title} description={ma.trial.description} />
 <LedgerNotice />
-<PeriodFilter />
+<PeriodFilter>
+	<DownloadMenu
+		title={ma.trial.title}
+		dates={[range.from, range.to]}
+		{table}
+		disabled={!rows.length || q.isPlaceholderData}
+	/>
+</PeriodFilter>
 
 {#if data && rows.length}
 	<section
