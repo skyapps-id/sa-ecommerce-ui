@@ -25,6 +25,7 @@ export function failureOf(e: unknown): FormFailure {
  */
 export function fieldText(field: string, reason: string, m: Messages['auth']['errors']): string {
 	if (reason === 'taken') return m.emailTaken;
+	if (reason === 'disposable') return m.emailDisposable;
 	if (reason === 'incorrect') return m.incorrect;
 	if (field === 'region_code') return m.region;
 	if ((field === 'latitude' || field === 'longitude') && reason.startsWith('required'))

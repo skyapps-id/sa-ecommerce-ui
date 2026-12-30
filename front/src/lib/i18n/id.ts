@@ -66,6 +66,7 @@ export const id = {
 			required: 'Wajib diisi.',
 			email: 'Format email belum benar.',
 			emailTaken: 'Email ini sudah terdaftar.',
+			emailDisposable: 'Email sekali pakai tidak bisa dipakai. Gunakan email pribadi Anda.',
 			password: 'Password harus 8–72 karakter.',
 			incorrect: 'Password saat ini salah.',
 			phone: 'Nomor HP harus 8–15 digit.',

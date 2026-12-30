@@ -68,6 +68,7 @@ export const en: Messages = {
 			required: 'This field is required.',
 			email: 'Enter a valid email address.',
 			emailTaken: 'This email is already registered.',
+			emailDisposable: 'Disposable email addresses are not accepted. Use your own email.',
 			password: 'Password must be 8–72 characters.',
 			incorrect: 'Your current password is incorrect.',
 			phone: 'Phone number must be 8–15 digits.',

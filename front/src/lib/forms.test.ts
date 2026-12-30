@@ -8,6 +8,7 @@ const m = messages('id').auth.errors;
 describe('fieldText', () => {
 	it('picks text by reason, then by field', () => {
 		expect(fieldText('email', 'taken', m)).toBe(m.emailTaken);
+		expect(fieldText('email', 'disposable', m)).toBe(m.emailDisposable);
 		expect(fieldText('latitude', 'required: pin the address on the map', m)).toBe(m.pinRequired);
 		expect(fieldText('latitude', 'outside Indonesia', m)).toBe(m.pin);
 		expect(fieldText('current_password', 'incorrect', m)).toBe(m.incorrect);
