@@ -262,6 +262,7 @@
 								<span class="min-w-0 flex-1">
 									<span class="flex flex-wrap items-center gap-x-2">
 										<span class="truncate font-medium">
+											<span class="font-normal text-muted-foreground">{mf.recipient}</span>
 											{o.address?.recipient_name ?? o.contact_name}
 										</span>
 										{#if o.failed_before}
@@ -327,6 +328,7 @@
 							</span>
 							<div class="min-w-0 flex-1">
 								<p class="truncate text-sm font-medium">
+									<span class="font-normal text-muted-foreground">{mf.recipient}</span>
 									{o.address?.recipient_name ?? o.contact_name}
 								</p>
 								<p class="truncate text-xs text-muted-foreground">{area(o)}</p>

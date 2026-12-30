@@ -58,6 +58,7 @@ export const deliveryId = {
 		up: (no: string) => `Naikkan ${no}`,
 		down: (no: string) => `Turunkan ${no}`,
 		remove: (no: string) => `Keluarkan ${no}`,
+		recipient: 'Penerima:',
 		failedBefore: 'Pernah gagal',
 		summary: (orders: number, weight: string) => `${orders} pesanan · ${weight}`,
 		toCollect: (amount: string) => `COD ${amount}`,

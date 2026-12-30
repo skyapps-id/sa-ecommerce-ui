@@ -59,6 +59,7 @@ export const deliveryEn: typeof deliveryId = {
 		up: (no: string) => `Move ${no} up`,
 		down: (no: string) => `Move ${no} down`,
 		remove: (no: string) => `Take ${no} off`,
+		recipient: 'Recipient:',
 		failedBefore: 'Failed before',
 		summary: (orders: number, weight: string) =>
 			`${orders} ${orders === 1 ? 'order' : 'orders'} · ${weight}`,
