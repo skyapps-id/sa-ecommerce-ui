@@ -2199,6 +2199,7 @@ export const en: Messages = {
 		account: 'Account',
 		accounts: 'Accounts',
 		chooseAccount: 'Choose an account',
+		noAccountMatch: 'No account matches.',
 		code: 'Code',
 		type: 'Type',
 		date: 'Date',

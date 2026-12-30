@@ -2209,6 +2209,7 @@ export const id = {
 		account: 'Akun',
 		accounts: 'Akun',
 		chooseAccount: 'Pilih akun',
+		noAccountMatch: 'Tidak ada akun yang cocok.',
 		code: 'Kode',
 		type: 'Jenis',
 		date: 'Tanggal',

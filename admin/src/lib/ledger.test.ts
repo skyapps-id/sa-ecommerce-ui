@@ -7,6 +7,7 @@ import {
 	cents,
 	closingMonths,
 	debitAdds,
+	findAccounts,
 	fiscalName,
 	fiscalYearOf,
 	formatLedger,
@@ -145,4 +146,21 @@ it('names accounts and months in the language', () => {
 	expect(accountName({ name: 'Kas', name_en: '' }, 'en')).toBe('Kas');
 	expect(accountName({ name: 'Modal', name_en: 'Capital' }, 'en')).toBe('Capital');
 	expect(formatMonth('2027-01', 'id')).toBe('Januari 2027');
+});
+
+it('finds accounts by code or by name in either language', () => {
+	const a = (code: string, name: string, name_en = '') =>
+		({ code, name, name_en }) as LedgerAccount;
+	const list = [
+		a('1-1101', 'Rekening BCA'),
+		a('6-2005', 'Sewa', 'Rent'),
+		a('6-2009', 'Biaya Bank & Admin', 'Bank & Admin Fees')
+	];
+	const codes = (q: string) => findAccounts(list, q).map((x) => x.code);
+	expect(codes('  ')).toHaveLength(3);
+	expect(codes('6-20')).toEqual(['6-2005', '6-2009']);
+	expect(codes('11101')).toEqual(['1-1101']);
+	expect(codes('RENT')).toEqual(['6-2005']);
+	expect(codes('admin biaya')).toEqual(['6-2009']);
+	expect(codes('zzz')).toEqual([]);
 });

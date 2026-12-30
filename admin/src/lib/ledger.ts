@@ -76,6 +76,16 @@ export function byClass(
 	})).filter((g) => g.accounts.length > 0);
 }
 
+/** Accounts whose code or name, in either language, holds every word of `q`. */
+export function findAccounts(accounts: LedgerAccount[], q: string): LedgerAccount[] {
+	const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+	return accounts.filter((a) => {
+		// The code also without its dash: 11101 finds 1-1101.
+		const text = `${a.code} ${a.code.replace(/\W/g, '')} ${a.name} ${a.name_en}`.toLowerCase();
+		return words.every((w) => text.includes(w));
+	});
+}
+
 /** Whether a debit adds to the balance of this type of account; a credit does the opposite. */
 export const debitAdds = (type: LedgerAccountType): boolean =>
 	['asset', 'cogs', 'expense'].includes(TYPE_CLASS[type]) || type === 'other_expense';
