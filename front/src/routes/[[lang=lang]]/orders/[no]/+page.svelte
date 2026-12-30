@@ -15,6 +15,7 @@
 			order={data.order}
 			payment={data.payment}
 			serverTime={data.serverTime}
+			refundTo={data.refundTo}
 			guest={data.guest}
 			{form}
 		/>

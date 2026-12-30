@@ -11,7 +11,8 @@
 	import PackageCheckIcon from '@lucide/svelte/icons/package-check';
 	import PackageOpenIcon from '@lucide/svelte/icons/package-open';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
-	import ReceiptIcon from '@lucide/svelte/icons/receipt';
+	import PrinterIcon from '@lucide/svelte/icons/printer';
+	import TagIcon from '@lucide/svelte/icons/tag';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import TruckIcon from '@lucide/svelte/icons/truck';
 	import { addMoney, promotionLine, type AdminOrder } from '@sa-ecommerce/api';
@@ -24,7 +25,7 @@
 	import AddressMapDialog from '#lib/components/orders/AddressMapDialog.svelte';
 	import CancelOrderDialog from '#lib/components/orders/CancelOrderDialog.svelte';
 	import CancelRequestDialog from '#lib/components/orders/CancelRequestDialog.svelte';
-	import RefundDialog from '#lib/components/orders/RefundDialog.svelte';
+	import RefundPanel from '#lib/components/orders/RefundPanel.svelte';
 	import TrackingDialog from '#lib/components/orders/TrackingDialog.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
@@ -54,6 +55,7 @@
 	function updated(o: AdminOrder) {
 		queryClient.setQueryData(['orders', 'detail', no], o);
 		queryClient.invalidateQueries({ queryKey: ['orders', 'list'] });
+		queryClient.invalidateQueries({ queryKey: ['refunds'] });
 	}
 
 	// Process, deliver and collect only need a yes: one confirm dialog serves them.
@@ -63,7 +65,6 @@
 	let shipOpen = $state(false);
 	let trackingMode = $state<'ship' | 'edit'>('ship');
 	let cancelOpen = $state(false);
-	let refundOpen = $state(false);
 	let mapOpen = $state(false);
 	let answerOpen = $state(false);
 	let answerMode = $state<'approve' | 'reject'>('approve');
@@ -136,7 +137,7 @@
 			: SILENT_NOTES.has(note)
 				? ''
 				: note.replace(
-						/^(tracking number|refund done|needs refund|cancel requested|cancel rejected|paid|paid after expiry): ?/,
+						/^(tracking number|refund done|needs refund|refund account|refund account refused|cancel requested|cancel rejected|paid|paid after expiry): ?/,
 						''
 					);
 
@@ -199,10 +200,16 @@
 						{mo.actions.edit_tracking}
 					</Button>
 				{/if}
-				{#if can(order, 'refund_done')}
-					<Button variant="outline" onclick={() => (refundOpen = true)}>
-						<ReceiptIcon aria-hidden="true" />
-						{mo.actions.refund_done}
+				{#if order.invoice}
+					<Button variant="outline" href="/orders/{order.order_no}/print?doc=invoice">
+						<PrinterIcon aria-hidden="true" />
+						{m.printing.invoice}
+					</Button>
+				{/if}
+				{#if order.invoice && order.address && order.status !== 'CANCELLED'}
+					<Button variant="outline" href="/orders/{order.order_no}/print?doc=label">
+						<TagIcon aria-hidden="true" />
+						{m.printing.label}
 					</Button>
 				{/if}
 				{#if can(order, 'process')}
@@ -283,17 +290,8 @@
 		</div>
 	{/if}
 
-	{#if order.needs_refund}
-		<div
-			class="flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4"
-			role="status"
-		>
-			<TriangleAlertIcon class="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
-			<div>
-				<p class="font-medium text-destructive">{mo.refundBanner}</p>
-				<p class="mt-0.5 text-sm text-muted-foreground">{mo.refundBannerText}</p>
-			</div>
-		</div>
+	{#if order.refund && order.refund.status !== 'done'}
+		<RefundPanel {order} refund={order.refund} onDone={updated} />
 	{/if}
 
 	<div class="grid gap-4 lg:grid-cols-3">
@@ -410,13 +408,15 @@
 											? mo.historyNote.refund
 											: h.note.startsWith('tracking')
 												? mo.historyNote.tracking
-												: h.note.startsWith('refund done')
-													? mo.actions.refund_done
-													: h.note.startsWith('cancel requested')
-														? mo.historyNote.cancelAsked
-														: h.note.startsWith('cancel rejected')
-															? mo.historyNote.cancelRejected
-															: historyText(order, h.to_status)}
+												: h.note.startsWith('refund account')
+													? m.refunds.account
+													: h.note.startsWith('refund done')
+														? mo.actions.refund_done
+														: h.note.startsWith('cancel requested')
+															? mo.historyNote.cancelAsked
+															: h.note.startsWith('cancel rejected')
+																? mo.historyNote.cancelRejected
+																: historyText(order, h.to_status)}
 									{:else}
 										{historyText(order, h.to_status)}
 									{/if}
@@ -648,5 +648,4 @@
 			longitude={order.address.longitude}
 		/>
 	{/if}
-	<RefundDialog bind:open={refundOpen} {order} onDone={updated} />
 {/if}

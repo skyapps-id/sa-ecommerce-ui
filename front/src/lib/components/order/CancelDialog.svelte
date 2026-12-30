@@ -1,17 +1,24 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { Order } from '@sa-ecommerce/api';
+	import { invalidate } from '$app/navigation';
+	import type { Bank, BankAccount, Order } from '@sa-ecommerce/api';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import RefundAccountFields from '#lib/components/bank/RefundAccountFields.svelte';
+	import FormAlert from '#lib/components/form/FormAlert.svelte';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import type { FormFailure } from '#lib/forms.js';
 	import { t } from '#lib/i18n/page.js';
 
 	interface Props {
 		open: boolean;
 		order: Order;
+		banks: Bank[];
+		accounts: BankAccount[];
+		guest: boolean;
 	}
 
-	let { open = $bindable(), order }: Props = $props();
+	let { open = $bindable(), order, banks, accounts, guest }: Props = $props();
 
 	const m = $derived(t().orders);
 	const unpaid = $derived(order.status === 'PENDING_PAYMENT');
@@ -30,6 +37,9 @@
 			: [m.reasons.address, m.reasons.items, m.reasons.mind, m.reasons.slow]
 	);
 
+	/** A free order received nothing to give back. */
+	const refunds = $derived(!unpaid && order.total !== '0');
+	let failure = $state<FormFailure>({});
 	let sending = $state(false);
 	let picked = $state('');
 	let other = $state('');
@@ -39,6 +49,7 @@
 		if (!open) return;
 		picked = '';
 		other = '';
+		failure = {};
 	});
 </script>
 
@@ -50,7 +61,7 @@
 		}
 	}
 >
-	<AlertDialog.Content>
+	<AlertDialog.Content class="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
 		<AlertDialog.Header>
 			<AlertDialog.Title>{copy.title}</AlertDialog.Title>
 			<AlertDialog.Description>{copy.text}</AlertDialog.Description>
@@ -61,13 +72,22 @@
 			class="space-y-4"
 			{@attach enhance(() => {
 				sending = true;
-				return async ({ update }) => {
+				failure = {};
+				return async ({ result, update }) => {
+					if (result.type === 'failure') {
+						// Paid in the meantime, perhaps: show the order as it is now.
+						failure = result.data ?? {};
+						await invalidate('app:order');
+						sending = false;
+						return;
+					}
 					await update();
 					sending = false;
 					open = false;
 				};
 			})}
 		>
+			{#if !Object.keys(failure.errors ?? {}).length}<FormAlert code={failure.code} />{/if}
 			{#if !unpaid}
 				<fieldset class="space-y-1">
 					<legend class="mb-1 text-sm font-medium">{m.reasonLabel}</legend>
@@ -87,6 +107,11 @@
 						placeholder={m.reasonOther}
 						class="w-full rounded-lg border bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
 					></textarea>
+				{/if}
+				{#if refunds}
+					<div class="border-t pt-4">
+						<RefundAccountFields {banks} {accounts} {guest} errors={failure.errors} />
+					</div>
 				{/if}
 			{/if}
 			<AlertDialog.Footer>

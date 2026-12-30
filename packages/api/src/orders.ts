@@ -27,7 +27,13 @@ import type {
 	ShippingSettingsInput,
 	StoreProfile,
 	StoreSeo,
-	RefundDoneInput
+	RefundDoneInput,
+	Bank,
+	BankAccountInput,
+	RefundAccountInput,
+	RefundListQuery,
+	RefundRow,
+	ListResult
 } from './types';
 
 const enc = encodeURIComponent;
@@ -86,13 +92,24 @@ export function ordersApi(request: Request) {
 			}),
 		/**
 		 * Cancels an order that is not being packed yet; later it only asks, and
-		 * the order comes back with a pending cancel_request. reason is required
-		 * once the order is paid.
+		 * the order comes back with a pending cancel_request. reason and
+		 * refund_account are required once the order is paid.
 		 */
-		cancel: (orderNo: string, orderToken?: string | null, reason?: string) =>
+		cancel: (
+			orderNo: string,
+			orderToken?: string | null,
+			input: { reason?: string; refund_account?: RefundAccountInput } = {}
+		) =>
 			request<Order>(`/v1/orders/${enc(orderNo)}/cancel`, {
 				method: 'POST',
-				body: { reason: reason ?? '' },
+				body: input,
+				headers: headers(orderToken)
+			}),
+		/** Says, or corrects, where a pending refund goes. */
+		setRefundAccount: (orderNo: string, input: RefundAccountInput, orderToken?: string | null) =>
+			request<Order>(`/v1/orders/${enc(orderNo)}/refund-account`, {
+				method: 'PUT',
+				body: input,
 				headers: headers(orderToken)
 			}),
 		/**
@@ -165,7 +182,18 @@ export function adminOrdersApi(request: Request) {
 		/** The order goes on; the shopper reads the reason. */
 		rejectCancel: (orderNo: string, reason: string) =>
 			post(orderNo, '/cancel-request/reject', { reason }),
-		refundDone: (orderNo: string, input: RefundDoneInput) => post(orderNo, '/refund-done', input)
+		refundDone: (orderNo: string, input: RefundDoneInput) => post(orderNo, '/refund-done', input),
+		/** For a shopper who tells the store by phone. */
+		setRefundAccount: (orderNo: string, input: BankAccountInput) =>
+			request<AdminOrder>(path(orderNo, '/refund-account'), { method: 'PUT', body: input }),
+		/** The transfer failed: the shopper reads why and gives another account. */
+		rejectRefundAccount: (orderNo: string, reason: string) =>
+			post(orderNo, '/refund-account/reject', { reason }),
+		refunds: (q: RefundListQuery = {}) =>
+			request<ListResult<RefundRow>>('/v1/admin/refunds', {
+				query: { ...q, q: q.q || undefined }
+			}),
+		banks: () => request<Bank[]>('/v1/banks')
 	};
 }
 

@@ -705,6 +705,7 @@ export type Order = Omit<
 	| 'shipment'
 	| 'cancel_request'
 	| 'invoice'
+	| 'refund'
 	| 'promotions'
 > & {
 	status: OrderStatus;
@@ -717,11 +718,43 @@ export type Order = Omit<
 	payment: OrderPayment | null;
 	shipment: Shipment | null;
 	cancel_request: CancelRequest | null;
+	/** Money that goes, or went, back to the shopper; null in lists. */
+	refund: RefundInfo | null;
 	/** Every status the order has had, oldest first. */
 	history: OrderHistoryEntry[];
 	/** Where to collect a pick-up order; only on the order page. */
 	pickup?: PickupInfo | null;
 };
+// Refunds (server RFC 0019)
+
+export type Bank = Strict<Schemas['BankResponse']>;
+export type BankAccount = Strict<Schemas['BankAccountResponse']>;
+export type BankAccountInput = Strict<Schemas['BankAccountRequest']>;
+export type SaveBankAccountInput = Strict<Schemas['SaveBankAccountRequest']>;
+/** A saved account by its id, or a new one; save keeps the new one with the customer. */
+export type RefundAccountInput = Partial<Strict<Schemas['RefundAccountRequest']>>;
+export type RefundStatus = 'waiting_account' | 'ready' | 'done';
+export type RefundAccount = Strict<Schemas['RefundAccountResponse']>;
+export type RefundInfo = Omit<
+	Strict<Schemas['OrderRefundInfoResponse'], 'done_on'>,
+	'status' | 'account'
+> & { status: RefundStatus; account: RefundAccount | null };
+export type RefundRow = Omit<
+	Strict<Schemas['RefundRowResponse'], 'customer_id'>,
+	'status' | 'via' | 'order_status'
+> & { status: RefundStatus; order_status: OrderStatus; via: '' | 'account' | 'gateway' };
+export interface RefundListQuery {
+	status?: RefundStatus[];
+	/** Order number, shopper, phone, account number or holder. */
+	q?: string;
+	page?: number;
+	limit?: number;
+}
+/** One line about an order that was placed or changed. */
+export type OrderEvent = Omit<Strict<Schemas['OrderEventResponse'], 'paid_at'>, 'status'> & {
+	status: OrderStatus;
+};
+
 export type OrderTab = 'to_pay' | 'to_ship' | 'to_receive' | 'completed' | 'cancelled';
 /** A page of the shopper's orders, with how many orders sit under every tab. */
 export interface OrderList extends ListResult<Order> {

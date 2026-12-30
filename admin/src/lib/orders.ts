@@ -1,4 +1,4 @@
-import type { AdminOrder, OrderStatus } from '@sa-ecommerce/api';
+import type { AdminOrder, OrderStatus, RefundStatus } from '@sa-ecommerce/api';
 import type { BadgeVariant } from '#lib/components/ui/badge/badge.svelte';
 
 /** Status filter in workflow order: what needs the admin first. */
@@ -57,3 +57,27 @@ export const TRACKING_PATTERN = /^[A-Z0-9\-/.]{1,50}$/;
 
 /** The store's own courier may ship without a tracking number. */
 export const needsTracking = (o: Pick<AdminOrder, 'courier_code'>) => o.courier_code !== 'store';
+
+/** What the store can act on first. */
+export const REFUND_STATUSES: RefundStatus[] = ['ready', 'waiting_account', 'done'];
+
+export const isRefundStatus = (s: string): s is RefundStatus =>
+	(REFUND_STATUSES as string[]).includes(s);
+
+export function refundVariant(s: RefundStatus): BadgeVariant {
+	return s === 'ready' ? 'warning' : s === 'done' ? 'success' : 'muted';
+}
+
+/** An address on one line. */
+export function addressLine(a: {
+	address_line: string;
+	village: string;
+	district: string;
+	city: string;
+	province: string;
+	postal_code: string;
+}): string {
+	return [a.address_line, a.village, a.district, a.city, a.province, a.postal_code]
+		.filter(Boolean)
+		.join(', ');
+}

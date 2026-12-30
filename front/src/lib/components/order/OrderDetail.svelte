@@ -3,7 +3,14 @@
 	import { discountRows, fullShipping } from '#lib/promotions.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { invalidate } from '$app/navigation';
-	import { codeMessage, type Order, type OrderItem, type PaymentOptions } from '@sa-ecommerce/api';
+	import {
+		codeMessage,
+		type Bank,
+		type BankAccount,
+		type Order,
+		type OrderItem,
+		type PaymentOptions
+	} from '@sa-ecommerce/api';
 	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Clock from '@lucide/svelte/icons/clock';
@@ -25,6 +32,7 @@
 	import OrderSteps from './OrderSteps.svelte';
 	import PaymentCode from './PaymentCode.svelte';
 	import PaymentMethods from './PaymentMethods.svelte';
+	import RefundCard from './RefundCard.svelte';
 	import ReviewDialog from '#lib/components/review/ReviewDialog.svelte';
 	import Stars from '#lib/components/review/Stars.svelte';
 	import Countdown from '#lib/components/flash/Countdown.svelte';
@@ -43,6 +51,8 @@
 		serverTime: string;
 		/** Opened without an account: only this browser can open it again. */
 		guest: boolean;
+		/** What a refund may go to, while it still can be chosen. */
+		refundTo: { banks: Bank[]; accounts: BankAccount[] };
 		/** The page's form result (pay, cancel or complete). */
 		form:
 			| {
@@ -52,6 +62,7 @@
 					requested?: boolean;
 					completed?: boolean;
 					reviewed?: boolean;
+					refundSaved?: boolean;
 			  }
 			| null
 			| undefined;
@@ -59,7 +70,7 @@
 		backHref?: string;
 	}
 
-	let { order, payment, serverTime, guest, form, backHref }: Props = $props();
+	let { order, payment, serverTime, guest, refundTo, form, backHref }: Props = $props();
 
 	const m = $derived(t().orders);
 	const locale = $derived(currentLocale());
@@ -75,7 +86,9 @@
 			m.headline[order.status]
 	);
 	const failed = $derived(
-		form?.code && form.action !== 'review' ? codeMessage(form.code, locale) : ''
+		form?.code && !['review', 'refundAccount', 'cancel'].includes(form.action ?? '')
+			? codeMessage(form.code, locale)
+			: ''
 	);
 	const method = $derived(
 		order.payment?.status === 'paid' && order.payment.method
@@ -180,7 +193,10 @@
 	// Payment, packing, shipping and the store's answers all happen elsewhere:
 	// the server says when to look again.
 	const orderNo = $derived(order.order_no);
-	const live = $derived(order.status !== 'COMPLETED' && order.status !== 'CANCELLED');
+	const live = $derived(
+		(order.status !== 'COMPLETED' && order.status !== 'CANCELLED') ||
+			(!!order.refund && order.refund.status !== 'done')
+	);
 	$effect(() => {
 		if (live) return watchOrder(orderNo, reload);
 	});
@@ -199,6 +215,9 @@
 {/if}
 {#if form?.requested}
 	<p role="status" class="sr-only">{m.requested}</p>
+{/if}
+{#if form?.refundSaved}
+	<p role="status" class="sr-only">{m.refund.saved}</p>
 {/if}
 {#if form?.reviewed}
 	<p role="status" class="sr-only">{t().reviews.saved}</p>
@@ -242,7 +261,7 @@
 						{/if}
 					{:else if closed}
 						<p>{order.status === 'EXPIRED' ? m.expiredText : m.cancelledText}</p>
-						{#if order.status === 'CANCELLED' && order.paid_at}<p>{m.refundText}</p>{/if}
+
 						{#if closedAt}
 							<p class="text-muted-foreground">{m.closedOn(formatDateTime(closedAt, locale))}</p>
 						{/if}
@@ -402,6 +421,10 @@
 
 	<div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
 		<div class="min-w-0 space-y-4">
+			{#if order.refund}
+				<RefundCard {order} refund={order.refund} {...refundTo} {guest} />
+			{/if}
+
 			<!-- What happened so far -->
 			<section class="rounded-2xl border bg-card p-5 sm:p-6" aria-labelledby="sec-journey">
 				<h2 id="sec-journey" class="text-lg font-semibold">{m.historyTitle}</h2>
@@ -673,7 +696,7 @@
 {/snippet}
 
 <ReviewDialog bind:item={reviewing} />
-<CancelDialog bind:open={confirmCancel} {order} />
+<CancelDialog bind:open={confirmCancel} {order} {...refundTo} {guest} />
 
 <AlertDialog.Root
 	bind:open={

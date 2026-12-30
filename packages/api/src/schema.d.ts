@@ -353,6 +353,199 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/account/bank-accounts': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * My bank accounts
+		 * @description Where refunds go; the default first.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankAccountResponse'][];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Add a bank account */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['SaveBankAccountRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankAccountResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description BANK_ACCOUNT_EXISTS or BANK_ACCOUNT_LIMIT_REACHED */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/account/bank-accounts/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Change a bank account
+		 * @description Orders that already use it keep what it was.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Bank account ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['SaveBankAccountRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankAccountResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description BANK_ACCOUNT_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description BANK_ACCOUNT_EXISTS */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/** Delete a bank account */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Bank account ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'];
+					};
+				};
+				/** @description BANK_ACCOUNT_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/account/loyalty': {
 		parameters: {
 			query?: never;
@@ -4499,6 +4692,45 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/orders/events': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Follow every order
+		 * @description A server-sent event stream: an "order" event (model.OrderEventResponse) each time an order is placed or changes, and "resync" when some may have been missed. The stream ends by itself after half an hour, and the browser reconnects.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'text/event-stream': components['schemas']['OrderEventResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/orders/{order_no}': {
 		parameters: {
 			query?: never;
@@ -4892,6 +5124,158 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/orders/{order_no}/refund-account': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Set where a refund goes (admin)
+		 * @description For a shopper who tells the store by phone or chat.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			/** @description The bank account */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['BankAccountRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION: no refund pending */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/orders/{order_no}/refund-account/reject': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Refuse a refund account
+		 * @description The transfer failed or the holder does not match: the shopper reads why and gives another account.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			/** @description Why, shown to the shopper */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['RejectRefundAccountRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: reason */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/orders/{order_no}/refund-done': {
 		parameters: {
 			query?: never;
@@ -4951,7 +5335,7 @@ export interface paths {
 						'application/json': components['schemas']['ErrorResponse'];
 					};
 				};
-				/** @description ORDER_INVALID_TRANSITION: no refund pending */
+				/** @description ORDER_INVALID_TRANSITION: no refund pending; REFUND_ACCOUNT_REQUIRED: via account before the shopper gave a usable bank account */
 				409: {
 					headers: {
 						[name: string]: unknown;
@@ -6897,6 +7281,65 @@ export interface paths {
 				};
 			};
 		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/refunds': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List refunds
+		 * @description Orders waiting for a refund, then refunds made, each newest first.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Any of these; empty for all */
+					status?: ('waiting_account' | 'ready' | 'done')[];
+					/** @description Order number, shopper, phone, account number or holder */
+					q?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['RefundListResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -10784,6 +11227,44 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/banks': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Banks a refund can go to */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BankResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/banners': {
 		parameters: {
 			query?: never;
@@ -11510,7 +11991,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Cancel an order, or ask to
-		 * @description Unpaid: cancelled, the stock goes back. Paid but not processed: cancelled and flagged for a refund. Being packed (PROCESSING): the order keeps its status and gets a pending cancel_request for the store to answer; the store may refuse once, and that is final. Later it can no longer be cancelled. reason is required once the order is paid.
+		 * @description Unpaid: cancelled, the stock goes back. Paid but not processed: cancelled and flagged for a refund. Being packed (PROCESSING): the order keeps its status and gets a pending cancel_request for the store to answer; the store may refuse once, and that is final. Later it can no longer be cancelled. reason and refund_account are required once the order is paid.
 		 */
 		post: {
 			parameters: {
@@ -11561,7 +12042,7 @@ export interface paths {
 						'application/json': components['schemas']['ErrorResponse'];
 					};
 				};
-				/** @description ORDER_INVALID_TRANSITION or CANCEL_REQUEST_REJECTED */
+				/** @description ORDER_INVALID_TRANSITION, CANCEL_REQUEST_REJECTED or REFUND_ACCOUNT_REQUIRED */
 				409: {
 					headers: {
 						[name: string]: unknown;
@@ -11924,6 +12405,85 @@ export interface paths {
 				};
 			};
 		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/orders/{order_no}/refund-account': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Say where a refund goes
+		 * @description While the order waits for a refund, or for the store to answer a cancel request. It can be corrected until the money was sent.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: {
+					/** @description The order's access token (guest) */
+					'X-Order-Token'?: string;
+				};
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			/** @description A saved bank account, or a new one */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['RefundAccountRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OrderResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_NOT_FOUND or BANK_ACCOUNT_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION: no refund pending */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -12738,6 +13298,8 @@ export interface components {
 			processing_at?: string;
 			/** @description Promotions are already in discount and shipping_cost; empty in lists. */
 			promotions?: components['schemas']['OrderPromotionResponse'][];
+			/** @description Refund is null unless money goes, or went, back to the shopper; lists have none. */
+			refund?: components['schemas']['OrderRefundInfoResponse'];
 			service_code?: string;
 			service_name?: string;
 			shipment?: components['schemas']['ShipmentResponse'];
@@ -12870,6 +13432,22 @@ export interface components {
 			total_equity?: string;
 			total_liabilities?: string;
 		};
+		BankAccountRequest: {
+			/** @example SITI AMINAH */
+			account_holder?: string;
+			/** @example 1234567890 */
+			account_number?: string;
+			/** @example 014 */
+			bank_code?: string;
+		};
+		BankAccountResponse: {
+			account_holder?: string;
+			account_number?: string;
+			bank_code?: string;
+			bank_name?: string;
+			id?: string;
+			is_default?: boolean;
+		};
 		BankReconciliationListResponse: {
 			list?: components['schemas']['BankReconciliationResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
@@ -12903,6 +13481,12 @@ export interface components {
 			status?: 'draft' | 'completed';
 			ticked_amount?: string;
 			ticked_count?: number;
+		};
+		BankResponse: {
+			/** @example 014 */
+			code?: string;
+			/** @example BCA */
+			name?: string;
 		};
 		BannerListResponse: {
 			list?: components['schemas']['BannerResponse'][];
@@ -12977,6 +13561,8 @@ export interface components {
 			 * @example Ingin mengubah alamat
 			 */
 			reason?: string;
+			/** @description RefundAccount is required once the order is paid. */
+			refund_account?: components['schemas']['RefundAccountRequest'];
 		};
 		CancelRequestResponse: {
 			/** @description Answer is why the store refused. */
@@ -14040,6 +14626,15 @@ export interface components {
 			recipient_name?: string;
 			village?: string;
 		};
+		OrderEventResponse: {
+			contact_name?: string;
+			created_at?: string;
+			needs_refund?: boolean;
+			order_no?: string;
+			paid_at?: string;
+			status?: string;
+			total?: string;
+		};
 		OrderHistoryResponse: {
 			at?: string;
 			/** @enum {string} */
@@ -14104,6 +14699,24 @@ export interface components {
 			/** @description ShippingDiscount is already taken off shipping_cost. */
 			shipping_discount?: string;
 		};
+		OrderRefundInfoResponse: {
+			/** @description Account is null until known, and when the money went back through the gateway. */
+			account?: components['schemas']['RefundAccountResponse'];
+			/**
+			 * @description Amount to give back, or given back once done.
+			 * @example 150000
+			 */
+			amount?: string;
+			/** @description DoneOn is the day the last of it was sent (YYYY-MM-DD). */
+			done_on?: string;
+			/**
+			 * @description Status: waiting_account asks the shopper where to send it, ready waits for the store.
+			 * @enum {string}
+			 */
+			status?: 'waiting_account' | 'ready' | 'done';
+			/** @description ViaGateway: it went back the way it was paid. */
+			via_gateway?: boolean;
+		};
 		OrderRefundResponse: {
 			amount?: string;
 			cash_account?: string;
@@ -14152,6 +14765,8 @@ export interface components {
 			processing_at?: string;
 			/** @description Promotions are already in discount and shipping_cost; empty in lists. */
 			promotions?: components['schemas']['OrderPromotionResponse'][];
+			/** @description Refund is null unless money goes, or went, back to the shopper; lists have none. */
+			refund?: components['schemas']['OrderRefundInfoResponse'];
 			service_code?: string;
 			service_name?: string;
 			shipment?: components['schemas']['ShipmentResponse'];
@@ -15355,6 +15970,29 @@ export interface components {
 			entry_ids?: string[];
 			ticked?: boolean;
 		};
+		RefundAccountRequest: {
+			/** @example SITI AMINAH */
+			account_holder?: string;
+			/** @example 1234567890 */
+			account_number?: string;
+			bank_account_id?: string;
+			/** @example 014 */
+			bank_code?: string;
+			/** @description Save keeps a new account with the signed-in customer. */
+			save?: boolean;
+		};
+		RefundAccountResponse: {
+			account_holder?: string;
+			/**
+			 * @description AccountNumber shows only the last four digits to shoppers; admins see all.
+			 * @example •••• 7890
+			 */
+			account_number?: string;
+			bank_code?: string;
+			bank_name?: string;
+			/** @description RejectReason: why the store asks for another account. */
+			reject_reason?: string;
+		};
 		RefundDoneRequest: {
 			/**
 			 * @description Amount defaults to money.suggested.
@@ -15370,6 +16008,34 @@ export interface components {
 			 * @enum {string}
 			 */
 			via: 'account' | 'gateway';
+		};
+		RefundListResponse: {
+			list?: components['schemas']['RefundRowResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		RefundRowResponse: {
+			account_holder?: string;
+			account_number?: string;
+			amount?: string;
+			/** @description At is when the refund came up, or when it was made. */
+			at?: string;
+			bank_name?: string;
+			cash_account?: string;
+			contact_name?: string;
+			customer_id?: string;
+			note?: string;
+			order_no?: string;
+			order_status?: string;
+			phone?: string;
+			reason?: string;
+			reject_reason?: string;
+			/** @enum {string} */
+			status?: 'waiting_account' | 'ready' | 'done';
+			/**
+			 * @description Via and the fields below are empty until it is done.
+			 * @enum {string}
+			 */
+			via?: 'account' | 'gateway';
 		};
 		RegionListResponse: {
 			list?: components['schemas']['RegionResponse'][];
@@ -15401,6 +16067,10 @@ export interface components {
 		};
 		RejectCancelRequest: {
 			/** @example Paket sudah diserahkan ke kurir */
+			reason: string;
+		};
+		RejectRefundAccountRequest: {
+			/** @example Nama pemilik tidak cocok */
 			reason: string;
 		};
 		RejectedVoucherResponse: {
@@ -15505,6 +16175,16 @@ export interface components {
 			orders?: number;
 			/** @example 1250000 */
 			revenue?: string;
+		};
+		SaveBankAccountRequest: {
+			/** @example SITI AMINAH */
+			account_holder?: string;
+			/** @example 1234567890 */
+			account_number?: string;
+			/** @example 014 */
+			bank_code?: string;
+			/** @description IsDefault makes this the default; the default cannot be unset, only replaced. */
+			is_default?: boolean;
 		};
 		SaveVoucherRequest: {
 			/** @example HEMAT50 */
@@ -16267,6 +16947,12 @@ export interface components {
 		FlashSaleRequest: {
 			content: {
 				'application/json': components['schemas']['FlashSaleRequest'];
+			};
+		};
+		/** @description The account */
+		SaveBankAccountRequest: {
+			content: {
+				'application/json': components['schemas']['SaveBankAccountRequest'];
 			};
 		};
 		/** @description Body */

@@ -4,7 +4,8 @@
 
 	interface Props {
 		label: string;
-		tabs: { href: string; label: string }[];
+		/** current: for tabs that differ in more than the path. */
+		tabs: { href: string; label: string; current?: boolean }[];
 	}
 
 	let { label, tabs }: Props = $props();
@@ -12,7 +13,9 @@
 	const reveal = (current: boolean) => (el: HTMLElement) => {
 		if (current) el.scrollIntoView({ block: 'nearest', inline: 'center' });
 	};
-	const items = $derived(tabs.map((t) => ({ ...t, current: page.url.pathname === t.href })));
+	const items = $derived(
+		tabs.map((t) => ({ ...t, current: t.current ?? page.url.pathname === t.href }))
+	);
 </script>
 
 <nav aria-label={label} class="border-b">

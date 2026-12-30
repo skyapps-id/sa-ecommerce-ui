@@ -31,6 +31,10 @@
 		order.money ? String(Number(order.money.paid) - Number(order.money.refunded)) : order.total
 	);
 
+	/** Without a bank account of the shopper only the gateway can give it back. */
+	const payable = $derived(order.refund?.status === 'ready');
+	const target = $derived(order.refund?.account);
+
 	let via = $state<RefundDoneInput['via']>('account');
 	let amount = $state('');
 	let accountId = $state('');
@@ -38,7 +42,7 @@
 	let wasOpen = false;
 	$effect(() => {
 		if (open && !wasOpen) {
-			via = 'account';
+			via = payable ? 'account' : 'gateway';
 			amount = suggested;
 			accountId = '';
 			note = '';
@@ -82,12 +86,21 @@
 				<div class="space-y-1.5">
 					<Label for="refund-via">{mr.via}</Label>
 					<select id="refund-via" bind:value={via} class="{nativeSelect} w-full">
-						<option value="account">{mr.account}</option>
+						<option value="account" disabled={!payable}>{mr.account}</option>
 						<option value="gateway">{mr.gateway}</option>
 					</select>
 					{#if via === 'gateway'}
 						<p class="text-xs text-muted-foreground">{mr.gatewayHint}</p>
 					{/if}
+				</div>
+			{/if}
+			{#if via === 'account' && target}
+				<div class="rounded-lg border bg-muted/50 px-3 py-2 text-sm">
+					<p class="text-xs text-muted-foreground">{m.refunds.account}</p>
+					<p class="font-medium">
+						{target.bank_name} <span class="font-mono">{target.account_number}</span>
+					</p>
+					<p>{target.account_holder}</p>
 				</div>
 			{/if}
 			{#if via === 'account'}

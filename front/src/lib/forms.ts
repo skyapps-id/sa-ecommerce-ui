@@ -29,10 +29,12 @@ export function fieldText(field: string, reason: string, m: Messages['auth']['er
 	if (field === 'region_code') return m.region;
 	if ((field === 'latitude' || field === 'longitude') && reason.startsWith('required'))
 		return m.pinRequired;
+	if (field === 'bank_code') return m.bank;
 	if (reason.includes("'required'") || reason === 'required') return m.required;
 	if (field === 'email') return m.email;
 	if (field === 'password' || field === 'new_password') return m.password;
 	if (field === 'phone') return m.phone;
+	if (field === 'account_number') return m.accountNumber;
 	if (field === 'postal_code') return m.postalCode;
 	if (field === 'latitude' || field === 'longitude') return m.pin;
 	if (reason.includes("'max'") || reason.includes('at most')) return m.tooLong;

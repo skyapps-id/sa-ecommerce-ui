@@ -1,6 +1,9 @@
 import type { Request } from './client';
 import type { Locale } from './locale';
 import type {
+	Bank,
+	BankAccount,
+	SaveBankAccountInput,
 	Address,
 	AddressInput,
 	Admin,
@@ -57,7 +60,22 @@ export function accountApi(request: Request) {
 				request<Address>(`/v1/account/addresses/${enc(id)}`, { method: 'PUT', body: input }),
 			remove: (id: string) =>
 				request<Message>(`/v1/account/addresses/${enc(id)}`, { method: 'DELETE' })
-		}
+		},
+		/** Where refunds go; the default first. */
+		bankAccounts: {
+			list: () => request<BankAccount[]>('/v1/account/bank-accounts'),
+			create: (input: SaveBankAccountInput) =>
+				request<BankAccount>('/v1/account/bank-accounts', { method: 'POST', body: input }),
+			update: (id: string, input: SaveBankAccountInput) =>
+				request<BankAccount>(`/v1/account/bank-accounts/${enc(id)}`, {
+					method: 'PUT',
+					body: input
+				}),
+			remove: (id: string) =>
+				request<Message>(`/v1/account/bank-accounts/${enc(id)}`, { method: 'DELETE' })
+		},
+		/** Banks a refund can go to. */
+		banks: () => request<Bank[]>('/v1/banks')
 	};
 }
 

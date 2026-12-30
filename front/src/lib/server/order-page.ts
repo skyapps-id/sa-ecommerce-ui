@@ -1,5 +1,13 @@
 import { error, fail, type RequestEvent } from '@sveltejs/kit';
-import { ApiError, type PaymentOptions } from '@sa-ecommerce/api';
+import {
+	ApiError,
+	fieldErrors,
+	type Bank,
+	type BankAccount,
+	type Order,
+	type PaymentOptions
+} from '@sa-ecommerce/api';
+import { refundAccountInput } from '#lib/bank.js';
 import { text } from '#lib/forms.js';
 import { localeFromParam } from '#lib/i18n/index.js';
 import { customerApi } from '#lib/server/api.js';
@@ -18,6 +26,26 @@ export async function paymentOptions(event: RequestEvent): Promise<PaymentOption
 	}
 }
 
+/** What a refund may go to, while the shopper still has a say in it. */
+async function refundChoices(event: OrderEvent, order: Order) {
+	const none = { banks: [] as Bank[], accounts: [] as BankAccount[] };
+	const asked = order.refund
+		? order.refund.status !== 'done'
+		: order.status === 'PAID' || order.status === 'PROCESSING';
+	if (!asked) return none;
+	const { account } = customerApi(event);
+	try {
+		const [banks, accounts] = await Promise.all([
+			account.banks(),
+			event.locals.customer ? account.bankAccounts.list() : none.accounts
+		]);
+		return { banks, accounts };
+	} catch (e) {
+		if (!(e instanceof ApiError)) throw e;
+		return none;
+	}
+}
+
 /** One order, as the shopper may see it: signed in, or by the token in this browser. */
 export async function loadOrder(event: OrderEvent & { depends: (dep: `app:${string}`) => void }) {
 	const { params, cookies, locals } = event;
@@ -30,6 +58,7 @@ export async function loadOrder(event: OrderEvent & { depends: (dep: `app:${stri
 		return {
 			order,
 			guest: !locals.customer,
+			refundTo: await refundChoices(event, order),
 			payment: order.status === 'PENDING_PAYMENT' ? await paymentOptions(event) : null,
 			serverTime: new Date().toISOString()
 		};
@@ -41,9 +70,13 @@ export async function loadOrder(event: OrderEvent & { depends: (dep: `app:${stri
 	}
 }
 
-function failure(e: unknown, action: 'pay' | 'cancel' | 'complete' | 'review') {
+function failure(e: unknown, action: 'pay' | 'cancel' | 'complete' | 'review' | 'refundAccount') {
 	if (!(e instanceof ApiError)) throw e;
-	return fail(e.status >= 400 && e.status < 500 ? e.status : 503, { action, code: e.code });
+	return fail(e.status >= 400 && e.status < 500 ? e.status : 503, {
+		action,
+		code: e.code,
+		errors: fieldErrors(e)
+	});
 }
 
 export const orderActions = {
@@ -74,7 +107,7 @@ export const orderActions = {
 			const order = await customerApi(event).orders.cancel(
 				params.no,
 				orderToken(cookies, params.no),
-				reason.slice(0, 300)
+				{ reason: reason.slice(0, 300), refund_account: refundAccountInput(form) }
 			);
 			// While it is packed the store has to agree first.
 			const cancelled = order.status === 'CANCELLED';
@@ -82,6 +115,21 @@ export const orderActions = {
 		} catch (e) {
 			return failure(e, 'cancel');
 		}
+	},
+	/** Says where a refund goes. */
+	refundAccount: async (event: OrderEvent) => {
+		const { params, cookies } = event;
+		const input = refundAccountInput(await event.request.formData());
+		try {
+			await customerApi(event).orders.setRefundAccount(
+				params.no,
+				input ?? {},
+				orderToken(cookies, params.no)
+			);
+		} catch (e) {
+			return failure(e, 'refundAccount');
+		}
+		return { action: 'refundAccount' as const, refundSaved: true };
 	},
 	/** Writes or changes the review of one item. */
 	review: async (event: OrderEvent) => {

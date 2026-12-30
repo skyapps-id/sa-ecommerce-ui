@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import LandmarkIcon from '@lucide/svelte/icons/landmark';
 	import LockKeyholeIcon from '@lucide/svelte/icons/lock-keyhole';
 	import MapPinIcon from '@lucide/svelte/icons/map-pin';
 	import ReceiptTextIcon from '@lucide/svelte/icons/receipt-text';
@@ -18,6 +19,7 @@
 		{ path: '/account/orders', label: m.ordersNav, icon: ReceiptTextIcon },
 		{ path: '/account/vouchers', label: t().vouchers.nav, icon: TicketPercentIcon },
 		{ path: '/account/addresses', label: m.addressesNav, icon: MapPinIcon },
+		{ path: '/account/bank-accounts', label: t().banks.nav, icon: LandmarkIcon },
 		{ path: '/account/password', label: m.passwordNav, icon: LockKeyholeIcon }
 	]);
 	/** An order's own page still belongs to "orders". */
@@ -36,7 +38,7 @@
 		<!-- Phones: equal tabs, nothing to scroll sideways. -->
 		<nav aria-label={m.menu} class="md:sticky md:top-24 md:self-start">
 			<ul
-				class="grid grid-cols-5 gap-1 rounded-xl border bg-card p-1.5 shadow-xs md:grid-cols-1 md:p-2"
+				class="grid grid-cols-3 gap-1 rounded-xl border bg-card p-1.5 shadow-xs sm:grid-cols-6 md:grid-cols-1 md:p-2"
 			>
 				{#each links as link (link.path)}
 					<li>

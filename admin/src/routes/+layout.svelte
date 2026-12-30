@@ -9,6 +9,7 @@
 	import ModeToggle from '#lib/components/layout/ModeToggle.svelte';
 	import MobileNav from '#lib/components/layout/MobileNav.svelte';
 	import LanguageMenu from '#lib/components/layout/LanguageMenu.svelte';
+	import LiveOrders from '#lib/components/orders/LiveOrders.svelte';
 	import AccountMenu from '#lib/components/layout/AccountMenu.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { page } from '$app/state';
@@ -108,11 +109,12 @@
 			{/if}
 		</main>
 	{:else}
-		<div class="flex min-h-svh">
+		<LiveOrders />
+		<div class="flex min-h-svh print:block print:min-h-0">
 			<AppSidebar />
 			<div class="flex min-w-0 flex-1 flex-col">
 				<header
-					class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card/90 px-4 backdrop-blur lg:px-6"
+					class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card/90 px-4 backdrop-blur lg:px-6 print:hidden"
 				>
 					<div class="lg:hidden"><MobileNav /></div>
 					<span class="min-w-0 truncate font-semibold lg:hidden">{adminName()}</span>
@@ -120,7 +122,9 @@
 						<LanguageMenu /><ModeToggle /><AccountMenu />
 					</div>
 				</header>
-				<main class="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 lg:p-8">
+				<main
+					class="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 lg:p-8 print:max-w-none print:p-0"
+				>
 					{@render children()}
 				</main>
 			</div>
@@ -128,4 +132,4 @@
 	{/if}
 </QueryClientProvider>
 
-<Toaster richColors position="top-right" closeButton />
+<div class="print:hidden"><Toaster richColors position="top-right" closeButton /></div>
