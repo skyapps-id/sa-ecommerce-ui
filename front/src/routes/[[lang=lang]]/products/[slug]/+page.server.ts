@@ -2,7 +2,9 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import {
 	ApiError,
 	type ListResult,
+	type Locale,
 	type PublicProduct,
+	type PublicProductSummary,
 	type PublicReview
 } from '@sa-ecommerce/api';
 import { REVIEWS_PER_PAGE } from '#lib/review.js';
@@ -28,8 +30,26 @@ export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
 
 	// Short cache: stock changes, but a minute of staleness is fine for crawlers.
 	setHeaders({ 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
-	return { product, alternates, reviews: await firstReviews(fetch, product) };
+	const [reviews, related] = await Promise.all([
+		firstReviews(fetch, product),
+		relatedProducts(fetch, product.id, locale)
+	]);
+	return { product, alternates, reviews, related };
 };
+
+/** Products like this one; the page still opens when they cannot be read. */
+async function relatedProducts(
+	fetch: typeof globalThis.fetch,
+	id: string,
+	locale: Locale
+): Promise<PublicProductSummary[]> {
+	try {
+		return (await serverApi(fetch).products.related(id, locale)).list;
+	} catch (e) {
+		if (!(e instanceof ApiError)) throw e;
+		return [];
+	}
+}
 
 /** The newest reviews; the page still opens when they cannot be read. */
 async function firstReviews(

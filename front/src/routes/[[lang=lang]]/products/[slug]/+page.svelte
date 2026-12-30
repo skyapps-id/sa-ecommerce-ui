@@ -13,6 +13,7 @@
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
 	import BuyingInfo from '#lib/components/product/BuyingInfo.svelte';
 	import ProductGallery from '#lib/components/product/ProductGallery.svelte';
+	import RelatedProducts from '#lib/components/product/RelatedProducts.svelte';
 	import ProductDetails from '#lib/components/product/ProductDetails.svelte';
 	import ProductReviews from '#lib/components/review/ProductReviews.svelte';
 	import Stars from '#lib/components/review/Stars.svelte';
@@ -440,6 +441,9 @@
 		{#key p.id}
 			<ProductReviews productId={p.id} rating={p.rating} first={data.reviews} />
 		{/key}
+	{/if}
+	{#if data.related.length}
+		{#key p.id}<RelatedProducts products={data.related} category={p.category} />{/key}
 	{/if}
 </div>
 

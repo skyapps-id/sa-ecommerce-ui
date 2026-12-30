@@ -283,6 +283,7 @@ export const id = {
 					: `Stok tersisa ${available}.`,
 		description: 'Deskripsi',
 		images: 'Gambar produk',
+		related: 'Mungkin Kamu Juga Suka',
 		specs: 'Spesifikasi',
 		specsAll: (n: number) => `Lihat semua ${n} spesifikasi`,
 		specsLess: 'Tampilkan lebih sedikit',

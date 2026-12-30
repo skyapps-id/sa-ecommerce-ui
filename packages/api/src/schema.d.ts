@@ -10124,6 +10124,62 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/products/{id}/related': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List related products
+		 * @description Up to ten products like this one: same category, then sibling categories, nearest price first. Fewer than five are filled up with others.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: never;
+				path: {
+					/** @description Product ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PublicProductListResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/products/{id}/reviews': {
 		parameters: {
 			query?: never;

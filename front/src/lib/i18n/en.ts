@@ -287,6 +287,7 @@ export const en: Messages = {
 					: `Only ${available} left.`,
 		description: 'Description',
 		images: 'Product images',
+		related: 'You May Also Like',
 		specs: 'Specifications',
 		specsAll: (n: number) => `Show all ${n} specifications`,
 		specsLess: 'Show less',

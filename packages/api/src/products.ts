@@ -20,7 +20,12 @@ export function productsApi(request: Request) {
 			request<ListResult<PublicProductSummary>>('/v1/products', { query }),
 		/** The slug may be in any language; compare it with slugs[locale] to redirect. */
 		getBySlug: (slug: string, locale?: Locale) =>
-			request<PublicProduct>(`/v1/products/slug/${enc(slug)}`, { query: { locale } })
+			request<PublicProduct>(`/v1/products/slug/${enc(slug)}`, { query: { locale } }),
+		/** Up to ten products like this one, the closest first. */
+		related: (id: string, locale?: Locale) =>
+			request<ListResult<PublicProductSummary>>(`/v1/products/${enc(id)}/related`, {
+				query: { locale }
+			})
 	};
 }
 
