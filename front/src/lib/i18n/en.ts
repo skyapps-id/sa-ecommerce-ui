@@ -294,7 +294,6 @@ export const en: Messages = {
 		until: (date: string) => `Valid until ${date}`,
 		endsToday: 'Ends today',
 		endsTomorrow: 'Ends tomorrow',
-		noEnd: 'No end date',
 		usedPercent: (n: number) => `${n}% used`,
 		copy: (code: string) => `Copy code ${code}`,
 		signIn: 'Sign in to use it',

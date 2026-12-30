@@ -291,7 +291,6 @@ export const id = {
 		until: (date: string) => `Berlaku sampai ${date}`,
 		endsToday: 'Berakhir hari ini',
 		endsTomorrow: 'Berakhir besok',
-		noEnd: 'Tanpa batas waktu',
 		usedPercent: (n: number) => `Terpakai ${n}%`,
 		copy: (code: string) => `Salin kode ${code}`,
 		signIn: 'Masuk untuk memakai',
