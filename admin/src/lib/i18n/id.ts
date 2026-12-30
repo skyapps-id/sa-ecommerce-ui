@@ -379,9 +379,8 @@ export const id = {
 		shipping: 'Pengiriman',
 		payment: 'Pembayaran',
 		loyalty: 'Loyalty',
-		reviews: 'Ulasan',
 		numbering: 'Penomoran',
-		generalHelp: 'Identitas toko, kontak, dan pajak.',
+		generalHelp: 'Identitas toko, kontak, tampilan ulasan, dan pajak.',
 		leave: 'Ada perubahan yang belum disimpan. Tinggalkan tanpa menyimpan?'
 	},
 	dashboard: {
@@ -1231,15 +1230,12 @@ export const id = {
 		replyRemoved: 'Balasan dihapus.',
 		offTitle: 'Ulasan sedang disembunyikan di toko.',
 		offLink: 'Ubah di Pengaturan',
-		settingsHelp: 'Tampilkan atau sembunyikan ulasan di toko.',
 		settingsTitle: 'Tampilan Ulasan',
 		settingsNote:
 			'Berlaku untuk seluruh toko. Satu ulasan bisa disembunyikan sendiri di menu Ulasan.',
 		enabled: 'Tampilkan ulasan produk',
 		enabledHelp:
-			'Bintang dan ulasan tampil di toko, dan pembeli bisa memberi ulasan. Saat dimatikan semuanya disembunyikan, tapi tidak ada yang dihapus.',
-		turnedOn: 'Ulasan sekarang tampil di toko.',
-		turnedOff: 'Ulasan sekarang disembunyikan dari toko.'
+			'Bintang dan ulasan tampil di toko, dan pembeli bisa memberi ulasan. Saat dimatikan semuanya disembunyikan, tapi tidak ada yang dihapus.'
 	},
 	customers: {
 		title: 'Pelanggan',

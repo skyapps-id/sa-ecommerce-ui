@@ -102,7 +102,9 @@
 	>
 		<EyeOffIcon class="size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
 		<p class="font-medium">{mr.offTitle}</p>
-		<a href="/settings/reviews" class="font-medium text-primary hover:underline">{mr.offLink}</a>
+		<a href="/settings/general#sec-reviews" class="font-medium text-primary hover:underline">
+			{mr.offLink}
+		</a>
 	</div>
 {/if}
 

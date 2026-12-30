@@ -2,6 +2,7 @@
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import ContactIcon from '@lucide/svelte/icons/contact';
+	import MessageSquareTextIcon from '@lucide/svelte/icons/message-square-text';
 	import PaletteIcon from '@lucide/svelte/icons/palette';
 	import PercentIcon from '@lucide/svelte/icons/percent';
 	import Share2Icon from '@lucide/svelte/icons/share-2';
@@ -27,9 +28,11 @@
 	const m = $derived(t());
 	const ms = $derived(m.storeSettings);
 	const mt = $derived(m.tax);
+	const mr = $derived(m.reviews);
 
 	const STORE_KEY = ['settings', 'store'];
 	const TAX_KEY = ['purchasing', 'tax'];
+	const REVIEWS_KEY = ['settings', 'reviews'];
 	const storeQ = createQuery(() => ({
 		queryKey: STORE_KEY,
 		queryFn: () => api.admin.settings.store()
@@ -38,11 +41,16 @@
 		queryKey: TAX_KEY,
 		queryFn: () => api.admin.purchasing.tax()
 	}));
-	const failed = $derived(storeQ.error ?? taxQ.error);
+	const reviewsQ = createQuery(() => ({
+		queryKey: REVIEWS_KEY,
+		queryFn: () => api.admin.settings.reviews()
+	}));
+	const failed = $derived(storeQ.error ?? taxQ.error ?? reviewsQ.error);
 
 	// Each form starts from the saved settings, and again after each save.
 	let form = $state<ProfileForm | null>(null);
 	let tax = $state<TaxSettings | null>(null);
+	let showReviews = $state<boolean | null>(null);
 	let storeFrom: StoreProfile | undefined;
 	let taxFrom: TaxSettings | undefined;
 	$effect(() => {
@@ -58,6 +66,17 @@
 		}
 	});
 
+	$effect(() => {
+		if (reviewsQ.data) showReviews = reviewsQ.data.enabled;
+	});
+
+	// A link to one card (#sec-reviews) arrives before the cards are there.
+	const ready = $derived(!!form && !!tax && showReviews !== null);
+	$effect(() => {
+		if (ready && location.hash)
+			document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' });
+	});
+
 	let errors = $state<Record<string, string>>({});
 	let busy = $state(false);
 	const err = (key: string) => (errors[key] ? storeError(key, errors[key], ms.errors) : undefined);
@@ -71,7 +90,8 @@
 			(tax.tax_enabled !== taxQ.data.tax_enabled ||
 				tax.purchase_tax_rate !== taxQ.data.purchase_tax_rate)
 	);
-	const dirty = $derived(storeDirty || taxDirty);
+	const reviewsDirty = $derived(!!reviewsQ.data && showReviews !== reviewsQ.data.enabled);
+	const dirty = $derived(storeDirty || taxDirty || reviewsDirty);
 
 	// Switching tabs is one click, so ask before dropping edits.
 	beforeNavigate(({ cancel, type }) => {
@@ -81,12 +101,13 @@
 	function discard() {
 		if (storeQ.data) form = profileForm(storeQ.data);
 		if (taxQ.data) tax = { ...taxQ.data };
+		if (reviewsQ.data) showReviews = reviewsQ.data.enabled;
 		errors = {};
 	}
 
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
-		if (!form || !tax || !dirty) return;
+		if (!form || !tax || showReviews === null || !dirty) return;
 		busy = true;
 		errors = {};
 		try {
@@ -103,6 +124,12 @@
 						tax_enabled: tax.tax_enabled,
 						purchase_tax_rate: decimalInput(rate) || rate.trim()
 					})
+				);
+			}
+			if (reviewsDirty) {
+				queryClient.setQueryData(
+					REVIEWS_KEY,
+					await api.admin.settings.saveReviews({ enabled: showReviews })
 				);
 			}
 			toast.success(ms.saved);
@@ -129,12 +156,13 @@
 			onclick={() => {
 				void storeQ.refetch();
 				void taxQ.refetch();
+				void reviewsQ.refetch();
 			}}
 		>
 			{m.common.retry}
 		</Button>
 	</div>
-{:else if !form || !tax}
+{:else if !form || !tax || showReviews === null}
 	<div class="space-y-6">
 		{#each { length: 3 }, i (i)}<Skeleton class="h-56 w-full rounded-xl" />{/each}
 	</div>
@@ -325,6 +353,25 @@
 					maxlength={300}
 					placeholder="@"
 					error={err('youtube')}
+				/>
+			</div>
+		</SettingsCard>
+
+		<SettingsCard
+			id="sec-reviews"
+			icon={MessageSquareTextIcon}
+			title={mr.settingsTitle}
+			help={mr.settingsNote}
+		>
+			<div class="flex items-start justify-between gap-4">
+				<div class="min-w-0 space-y-1">
+					<Label for="reviews-enabled">{mr.enabled}</Label>
+					<p id="reviews-enabled-note" class="text-xs text-muted-foreground">{mr.enabledHelp}</p>
+				</div>
+				<Switch
+					id="reviews-enabled"
+					bind:checked={showReviews}
+					aria-describedby="reviews-enabled-note"
 				/>
 			</div>
 		</SettingsCard>

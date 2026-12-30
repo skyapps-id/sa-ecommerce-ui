@@ -376,9 +376,8 @@ export const en: Messages = {
 		shipping: 'Shipping',
 		payment: 'Payment',
 		loyalty: 'Loyalty',
-		reviews: 'Reviews',
 		numbering: 'Numbering',
-		generalHelp: 'Store identity, contact details and tax.',
+		generalHelp: 'Store identity, contact details, review visibility and tax.',
 		leave: 'You have unsaved changes. Leave without saving?'
 	},
 	dashboard: {
@@ -1224,14 +1223,11 @@ export const en: Messages = {
 		replyRemoved: 'Reply removed.',
 		offTitle: 'Reviews are hidden in the store right now.',
 		offLink: 'Change in Settings',
-		settingsHelp: 'Show or hide reviews in the store.',
 		settingsTitle: 'Review Visibility',
 		settingsNote: 'For the whole store. Hide a single review in the Reviews menu.',
 		enabled: 'Show product reviews',
 		enabledHelp:
-			'Stars and reviews appear in the store, and shoppers can write them. When off, everything is hidden but nothing is deleted.',
-		turnedOn: 'Reviews now appear in the store.',
-		turnedOff: 'Reviews are now hidden from the store.'
+			'Stars and reviews appear in the store, and shoppers can write them. When off, everything is hidden but nothing is deleted.'
 	},
 	customers: {
 		title: 'Customers',
