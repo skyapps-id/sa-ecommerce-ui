@@ -1,4 +1,4 @@
-import type { AdminOrder, OrderStatus, RefundStatus } from '@sa-ecommerce/api';
+import type { AdminOrder, OrderStatus, RefundStatus, ShipmentStep } from '@sa-ecommerce/api';
 import type { BadgeVariant } from '#lib/components/ui/badge/badge.svelte';
 
 /** Status filter in workflow order: what needs the admin first. */
@@ -80,4 +80,19 @@ export function addressLine(a: {
 	return [a.address_line, a.village, a.district, a.city, a.province, a.postal_code]
 		.filter(Boolean)
 		.join(', ');
+}
+
+/** The steps of a parcel, in the order they happen. */
+export const SHIPMENT_STEPS: ShipmentStep[] = [
+	'picked_up',
+	'in_transit',
+	'out_for_delivery',
+	'delivery_failed'
+];
+
+/** The step most likely to come after the last one reported. */
+export function nextShipmentStep(last?: ShipmentStep): ShipmentStep {
+	if (!last) return 'picked_up';
+	// A short delivery goes straight to the door; a failed one is tried again.
+	return 'out_for_delivery';
 }

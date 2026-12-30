@@ -721,6 +721,14 @@ export const id = {
 		notYet: 'Belum',
 		receivedDone: 'Terima kasih! Pesanan selesai.',
 		preparingPickup: 'Pesanan sedang disiapkan. Datang ke toko sesuai jam buka.',
+		shipmentTitle: 'Perjalanan paket',
+		shipmentSteps: {
+			picked_up: 'Paket sudah diambil kurir',
+			in_transit: 'Paket dalam perjalanan',
+			out_for_delivery: 'Paket sedang diantar ke tujuan',
+			delivery_failed: 'Paket gagal diantar'
+		},
+		shippedAt: (step: string) => `${step}. Tekan "Sudah saya terima" setelah paket sampai.`,
 		shippedText: 'Paket sedang dalam perjalanan. Tekan "Sudah saya terima" setelah paket sampai.',
 		pickedUpText: 'Pesanan sudah diambil. Tekan "Sudah saya terima" kalau semuanya sesuai.',
 		deliveredText: (date: string) =>

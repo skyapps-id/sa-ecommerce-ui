@@ -1778,7 +1778,8 @@ export const id = {
 			collect: 'Sudah diambil',
 			cancel: 'Batalkan',
 			refund_done: 'Refund selesai',
-			edit_tracking: 'Ubah resi'
+			edit_tracking: 'Ubah resi',
+			track: 'Perbarui pengiriman'
 		},
 		done: {
 			process: 'Pesanan diproses.',
@@ -1811,13 +1812,30 @@ export const id = {
 		shipText: (courier: string) => `Dikirim dengan ${courier}.`,
 		trackingNo: 'No. resi',
 		courierSimulator: 'Buka simulator kurir',
-		courierSimulatorHelp: 'Mode uji coba: laporkan paket sampai dari sisi kurir.',
+		courierSimulatorHelp: 'Mode uji coba: laporkan perjalanan paket dari sisi kurir.',
 		trackingOptional: 'No. resi (opsional)',
 		trackingHelp: 'Huruf, angka, - / . saja. Spasi dibuang otomatis.',
 		trackingRequired: 'Isi no. resi dari kurir.',
 		trackingInvalid: 'Resi hanya boleh huruf, angka, - / . (maks. 50).',
 		shipNote: 'Catatan internal (opsional)',
 		editTrackingTitle: 'Ubah No. Resi',
+		track: {
+			title: 'Perbarui Pengiriman',
+			text: 'Kurir toko tidak mengirim laporan sendiri. Pembeli langsung melihat perubahan ini.',
+			step: 'Posisi paket',
+			steps: {
+				picked_up: 'Sudah diambil kurir',
+				in_transit: 'Dalam perjalanan',
+				out_for_delivery: 'Sedang diantar ke tujuan',
+				delivery_failed: 'Gagal diantar'
+			},
+			location: 'Lokasi (opsional)',
+			locationPlaceholder: 'Mis. Gudang Bandung',
+			note: 'Keterangan untuk pembeli (opsional)',
+			notePlaceholder: 'Mis. diantar Pak Budi, 0812…',
+			history: 'Perjalanan paket',
+			done: 'Pengiriman diperbarui.'
+		},
 		cancelTitle: 'Batalkan pesanan?',
 		cancelUnpaid: 'Pesanan belum dibayar. Stok yang dipesan langsung dikembalikan.',
 		cancelPaid:

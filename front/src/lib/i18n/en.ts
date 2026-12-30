@@ -728,6 +728,14 @@ export const en: Messages = {
 		notYet: 'Not yet',
 		receivedDone: 'Thank you! The order is completed.',
 		preparingPickup: 'Your order is being prepared. Come to the store during opening hours.',
+		shipmentTitle: 'Parcel steps',
+		shipmentSteps: {
+			picked_up: 'Picked up by the courier',
+			in_transit: 'Your parcel is in transit',
+			out_for_delivery: 'Your parcel is out for delivery',
+			delivery_failed: 'The courier could not deliver your parcel'
+		},
+		shippedAt: (step: string) => `${step}. Press "I have received it" once it arrives.`,
 		shippedText: 'Your parcel is on its way. Press "I have received it" once it arrives.',
 		pickedUpText: 'You collected the order. Press "I have received it" if everything is right.',
 		deliveredText: (date: string) =>

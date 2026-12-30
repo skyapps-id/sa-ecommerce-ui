@@ -26,6 +26,7 @@
 	import CancelOrderDialog from '#lib/components/orders/CancelOrderDialog.svelte';
 	import CancelRequestDialog from '#lib/components/orders/CancelRequestDialog.svelte';
 	import RefundPanel from '#lib/components/orders/RefundPanel.svelte';
+	import ShipmentStepDialog from '#lib/components/orders/ShipmentStepDialog.svelte';
 	import TrackingDialog from '#lib/components/orders/TrackingDialog.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
@@ -63,6 +64,7 @@
 	let confirmStep = $state<Step | null>(null);
 	let confirmOpen = $state(false);
 	let shipOpen = $state(false);
+	let trackOpen = $state(false);
 	let trackingMode = $state<'ship' | 'edit'>('ship');
 	let cancelOpen = $state(false);
 	let mapOpen = $state(false);
@@ -227,6 +229,12 @@
 					>
 						<TruckIcon aria-hidden="true" />
 						{mo.actions.ship}
+					</Button>
+				{/if}
+				{#if can(order, 'track')}
+					<Button variant="outline" onclick={() => (trackOpen = true)}>
+						<TruckIcon aria-hidden="true" />
+						{mo.actions.track}
 					</Button>
 				{/if}
 				{#if can(order, 'deliver')}
@@ -532,6 +540,33 @@
 								</dd>
 							</div>
 						</dl>
+						{#if order.shipment && order.shipment.events.length > 0}
+							<div class="border-t pt-3">
+								<p class="font-medium">{mo.track.history}</p>
+								<ol class="relative mt-3 ml-1 space-y-3 border-l pl-4">
+									{#each order.shipment.events as e, i (e.status + e.at + e.location)}
+										<li class="relative">
+											<span
+												class="absolute top-1.5 left-[-1.3rem] size-2.5 rounded-full ring-4 ring-card {i ===
+												0
+													? 'bg-primary'
+													: 'bg-muted-foreground/40'}"
+												aria-hidden="true"
+											></span>
+											<p class={i === 0 ? 'font-medium' : ''}>{mo.track.steps[e.status]}</p>
+											<p class="text-xs text-muted-foreground">
+												{formatDateTime(e.at, locale.current)}
+											</p>
+											{#if e.location || e.note}
+												<p class="wrap-break-word text-muted-foreground">
+													{[e.location, e.note].filter(Boolean).join(' · ')}
+												</p>
+											{/if}
+										</li>
+									{/each}
+								</ol>
+							</div>
+						{/if}
 						{#if order.courier_simulator_url}
 							<div class="mt-3 border-t border-dashed pt-3">
 								<p class="text-muted-foreground">{mo.courierSimulatorHelp}</p>
@@ -631,6 +666,7 @@
 		</AlertDialog.Content>
 	</AlertDialog.Root>
 
+	<ShipmentStepDialog bind:open={trackOpen} {order} onDone={updated} />
 	<TrackingDialog bind:open={shipOpen} {order} mode={trackingMode} onDone={updated} />
 	<CancelOrderDialog bind:open={cancelOpen} {order} onDone={updated} />
 	<CancelRequestDialog

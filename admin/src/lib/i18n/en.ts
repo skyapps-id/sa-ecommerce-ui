@@ -1772,7 +1772,8 @@ export const en: Messages = {
 			collect: 'Mark collected',
 			cancel: 'Cancel',
 			refund_done: 'Refund done',
-			edit_tracking: 'Edit tracking no.'
+			edit_tracking: 'Edit tracking no.',
+			track: 'Update delivery'
 		},
 		done: {
 			process: 'Order is being processed.',
@@ -1805,13 +1806,30 @@ export const en: Messages = {
 		shipText: (courier: string) => `Shipping with ${courier}.`,
 		trackingNo: 'Tracking no.',
 		courierSimulator: 'Open the courier simulator',
-		courierSimulatorHelp: 'Test mode: report the parcel delivered as the courier would.',
+		courierSimulatorHelp: "Test mode: report the parcel's steps as the courier would.",
 		trackingOptional: 'Tracking no. (optional)',
 		trackingHelp: 'Letters, digits, - / . only. Spaces are removed.',
 		trackingRequired: 'Enter the courier tracking number.',
 		trackingInvalid: 'Tracking numbers use letters, digits, - / . only (max 50).',
 		shipNote: 'Internal note (optional)',
 		editTrackingTitle: 'Edit Tracking Number',
+		track: {
+			title: 'Update Delivery',
+			text: 'The store courier sends no reports of its own. The buyer sees this right away.',
+			step: 'Where the parcel is',
+			steps: {
+				picked_up: 'Picked up by the courier',
+				in_transit: 'In transit',
+				out_for_delivery: 'Out for delivery',
+				delivery_failed: 'Delivery failed'
+			},
+			location: 'Location (optional)',
+			locationPlaceholder: 'E.g. Bandung warehouse',
+			note: 'Note for the buyer (optional)',
+			notePlaceholder: 'E.g. delivered by Budi, 0812…',
+			history: 'Parcel steps',
+			done: 'Delivery updated.'
+		},
 		cancelTitle: 'Cancel this order?',
 		cancelUnpaid: 'The order is unpaid. Its reserved stock goes back right away.',
 		cancelPaid: 'The order is paid. It moves to "Needs refund" and the money is returned by hand.',

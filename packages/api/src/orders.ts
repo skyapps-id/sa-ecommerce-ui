@@ -23,6 +23,7 @@ import type {
 	PlacedOrder,
 	PlaceOrderInput,
 	ShipOrderInput,
+	TrackShipmentInput,
 	ShippingSettings,
 	ShippingSettingsInput,
 	StoreProfile,
@@ -173,6 +174,8 @@ export function adminOrdersApi(request: Request) {
 				method: 'PUT',
 				body: { tracking_no: trackingNo }
 			}),
+		/** Adds a step of a parcel the store's own courier carries. */
+		track: (orderNo: string, input: TrackShipmentInput) => post(orderNo, '/shipment/events', input),
 		/** SHIPPED → DELIVERED, or a pick-up order collected. */
 		deliver: (orderNo: string) => post(orderNo, '/deliver'),
 		cancel: (orderNo: string, input: AdminCancelOrderInput) => post(orderNo, '/cancel', input),

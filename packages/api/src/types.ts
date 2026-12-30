@@ -674,7 +674,21 @@ export interface OrderHistoryEntry {
 	at: string;
 }
 /** The courier carrying the order; tracking_no may be empty for the store's own courier. */
-export type Shipment = Strict<Schemas['ShipmentResponse']>;
+export type Shipment = Omit<Strict<Schemas['ShipmentResponse']>, 'events'> & {
+	/** Steps so far, newest first; empty in lists. Arrival is the order's DELIVERED. */
+	events: ShipmentEvent[];
+};
+/** Where a parcel can be between the store and the door. */
+export type ShipmentStep = 'picked_up' | 'in_transit' | 'out_for_delivery' | 'delivery_failed';
+export type ShipmentEvent = Omit<Strict<Schemas['ShipmentEventResponse']>, 'status'> & {
+	status: ShipmentStep;
+};
+export interface TrackShipmentInput {
+	status: ShipmentStep;
+	/** Both are shown to the shopper. */
+	location?: string;
+	note?: string;
+}
 /** The shopper asked to cancel while the order was being packed; answer is why the store refused. */
 export type CancelRequest = Omit<
 	Strict<Schemas['CancelRequestResponse'], 'decided_at'>,
@@ -836,6 +850,7 @@ export type AdminOrderAction =
 	| 'cancel'
 	| 'refund_done'
 	| 'edit_tracking'
+	| 'track'
 	| 'approve_cancel'
 	| 'reject_cancel';
 /** One history row with who made it and the staff note. */

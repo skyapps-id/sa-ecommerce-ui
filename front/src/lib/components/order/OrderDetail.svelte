@@ -33,6 +33,7 @@
 	import PaymentCode from './PaymentCode.svelte';
 	import PaymentMethods from './PaymentMethods.svelte';
 	import RefundCard from './RefundCard.svelte';
+	import ShipmentEvents from './ShipmentEvents.svelte';
 	import ReviewDialog from '#lib/components/review/ReviewDialog.svelte';
 	import Stars from '#lib/components/review/Stars.svelte';
 	import Countdown from '#lib/components/flash/Countdown.svelte';
@@ -101,6 +102,8 @@
 			: `${order.courier_name} ${order.service_name}`.trim()
 	);
 
+	/** Where the parcel has been, newest first. */
+	const shipmentEvents = $derived(order.shipment?.events ?? []);
 	const canReceive = $derived(order.status === 'SHIPPED' || order.status === 'DELIVERED');
 	/** A pick-up order is prepared and collected, not packed and delivered. */
 	function eventText(status: Order['status']) {
@@ -127,7 +130,9 @@
 						? m.etdText(order.shipping_etd)
 						: courier;
 			case 'SHIPPED':
-				return m.shippedText;
+				return shipmentEvents[0]
+					? m.shippedAt(m.shipmentSteps[shipmentEvents[0].status])
+					: m.shippedText;
 			case 'DELIVERED':
 				return order.is_pickup ? m.pickedUpText : m.deliveredText(autoCompleteOn);
 			case 'COMPLETED':
@@ -458,6 +463,9 @@
 									{/if}
 								</div>
 								<p class="text-muted-foreground">{eventText(step.status).text}</p>
+								{#if step.status === 'SHIPPED' && shipmentEvents.length > 0}
+									<ShipmentEvents events={shipmentEvents} live={order.status === 'SHIPPED'} />
+								{/if}
 							</div>
 						</li>
 					{/each}

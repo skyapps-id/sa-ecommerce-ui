@@ -5675,6 +5675,82 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/orders/{order_no}/shipment/events': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Report a step of a store delivery
+		 * @description Where the parcel is, for orders the store's own courier carries: nobody else reports those. Other couriers report through their webhook. Shown to the shopper.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Order number */
+					order_no: string;
+				};
+				cookie?: never;
+			};
+			/** @description Step */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['TrackShipmentRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminOrderResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_INVALID_TRANSITION */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/payables': {
 		parameters: {
 			query?: never;
@@ -11547,7 +11623,7 @@ export interface paths {
 						};
 					};
 				};
-				/** @description Bad Request */
+				/** @description VALIDATION_FAILED; details.email is 'disposable' for a throwaway email service */
 				400: {
 					headers: {
 						[name: string]: unknown;
@@ -13476,7 +13552,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Courier callback
-		 * @description One endpoint for every carrier adapter: the adapter named in the path verifies the signature and reads the body. A delivered parcel makes its order DELIVERED; other steps are accepted and ignored, and repeats are harmless.
+		 * @description One endpoint for every carrier adapter: the adapter named in the path verifies the signature and reads the body. A delivered parcel makes its order DELIVERED; pick-up, transit, out for delivery and failed attempts are added to the parcel's steps. Anything else is accepted and ignored, and repeats are harmless.
 		 */
 		post: {
 			parameters: {
@@ -13765,7 +13841,7 @@ export interface components {
 			/** @description NeedsRefund: money was received that must go back. */
 			needs_refund?: boolean;
 			/**
-			 * @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking;
+			 * @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking, track;
 			 *     or approve_cancel and reject_cancel while the shopper waits for an answer.
 			 */
 			next_actions?: string[];
@@ -16728,9 +16804,25 @@ export interface components {
 			 */
 			tracking_no?: string;
 		};
+		ShipmentEventResponse: {
+			at?: string;
+			/**
+			 * @description Location may be empty.
+			 * @example Gudang Bandung
+			 */
+			location?: string;
+			note?: string;
+			/** @enum {string} */
+			status?: 'picked_up' | 'in_transit' | 'out_for_delivery' | 'delivery_failed';
+		};
 		ShipmentResponse: {
 			courier_code?: string;
 			courier_name?: string;
+			/**
+			 * @description Events are the parcel's steps so far, newest first; empty in lists.
+			 *     Arrival is the order's DELIVERED.
+			 */
+			events?: components['schemas']['ShipmentEventResponse'][];
 			service_name?: string;
 			/**
 			 * @description TrackingNo may be empty for the store's own courier.
@@ -17215,6 +17307,16 @@ export interface components {
 			revenue?: string;
 			/** @example bola-basket */
 			slug?: string;
+		};
+		TrackShipmentRequest: {
+			/**
+			 * @description Location and Note are shown to the shopper.
+			 * @example Gudang Bandung
+			 */
+			location?: string;
+			note?: string;
+			/** @enum {string} */
+			status: 'picked_up' | 'in_transit' | 'out_for_delivery' | 'delivery_failed';
 		};
 		TransferLineResponse: {
 			batch_id?: string;
