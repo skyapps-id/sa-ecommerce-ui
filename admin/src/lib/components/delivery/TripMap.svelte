@@ -24,7 +24,8 @@
 	let styled = $state(false);
 	let markers: MapLibre.Marker[] = [];
 	let driver: MapLibre.Marker | null = null;
-	let fitted = false;
+	/** 1 once the stops were brought into view, 2 with the way. */
+	let fitted = 0;
 
 	const stops = $derived(
 		trip.stops.filter((s) => s.order.address?.latitude != null && s.order.address.longitude != null)
@@ -70,7 +71,7 @@
 			styled = false;
 			markers = [];
 			driver = null;
-			fitted = false;
+			fitted = 0;
 		};
 	});
 
@@ -133,9 +134,12 @@
 			driver?.remove();
 			driver = null;
 		}
-		// Once: later the admin may be looking somewhere else.
-		if (!fitted && !bounds.isEmpty()) {
-			fitted = true;
+		const line = route?.line ?? [];
+		for (const at of line) bounds.extend(at);
+		// Once each: later the admin may be looking somewhere else.
+		const level = line.length ? 2 : 1;
+		if (fitted < level && !bounds.isEmpty()) {
+			fitted = level;
 			map.fitBounds(bounds, { padding: 48, maxZoom: 15, duration: 0 });
 		}
 	});
