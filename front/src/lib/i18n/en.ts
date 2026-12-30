@@ -301,6 +301,12 @@ export const en: Messages = {
 		specsLess: 'Show less',
 		showImage: (n: number) => `Show image ${n}`,
 		unavailable: '(sold out)',
+		info: {
+			label: 'Buying information',
+			payment: { title: 'Payment', text: 'QRIS or virtual account' },
+			shipping: { title: 'Delivery', text: 'Choose a courier at checkout' },
+			cancel: { title: 'Cancellation', text: 'Cancel before it is processed' }
+		},
 		metaFallback: (name: string, site: string) => `Buy ${name} at ${site}.`
 	},
 	cart: {

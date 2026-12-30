@@ -2,13 +2,16 @@
 	import { PUBLIC_SITE_URL } from '$app/env/public';
 	import { enhance } from '$app/forms';
 	import { codeMessage } from '@sa-ecommerce/api';
+	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
+	import WeightIcon from '@lucide/svelte/icons/weight';
 	import XIcon from '@lucide/svelte/icons/x';
 	import ZapIcon from '@lucide/svelte/icons/zap';
 	import Countdown from '#lib/components/flash/Countdown.svelte';
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
+	import BuyingInfo from '#lib/components/product/BuyingInfo.svelte';
 	import ProductGallery from '#lib/components/product/ProductGallery.svelte';
 	import ProductDetails from '#lib/components/product/ProductDetails.svelte';
 	import Seo from '#lib/components/Seo.svelte';
@@ -177,10 +180,10 @@
 			{#key p.id}<ProductGallery images={p.images} name={p.name} />{/key}
 		</div>
 
-		<div class="min-w-0">
+		<div class="flex min-w-0 flex-col">
 			<a
 				href={href(`/categories/${p.category.slug}`)}
-				class="inline-flex h-8 items-center rounded-full bg-secondary px-3 text-sm font-medium text-secondary-foreground hover:underline"
+				class="inline-flex h-8 items-center self-start rounded-full bg-secondary px-3 text-sm font-medium text-secondary-foreground hover:underline"
 			>
 				{p.category.name}
 			</a>
@@ -290,16 +293,33 @@
 				})}
 			>
 				<input type="hidden" name="variant_id" value={variant.id} />
-				<p class="text-sm" role="status">
-					{#if !variant.in_stock}
-						<span class="font-semibold text-destructive">{m.product.soldOut}</span>
-					{:else if variant.low_stock}
-						<span class="font-semibold text-promo">{m.product.lowStock}</span>
-					{:else}
-						<span class="text-primary">{m.product.inStock}</span>
-					{/if}
-					<span class="text-muted-foreground">· {m.product.weight(variant.weight_gram)}</span>
-				</p>
+				<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
+					<p
+						role="status"
+						class={cn(
+							'flex items-center gap-1.5 font-semibold',
+							!variant.in_stock
+								? 'text-destructive'
+								: variant.low_stock
+									? 'text-promo'
+									: 'text-primary'
+						)}
+					>
+						{#if variant.in_stock && !variant.low_stock}
+							<CircleCheck class="size-4" aria-hidden="true" />
+						{:else}
+							<CircleAlert class="size-4" aria-hidden="true" />
+						{/if}
+						{!variant.in_stock
+							? m.product.soldOut
+							: variant.low_stock
+								? m.product.lowStock
+								: m.product.inStock}
+					</p>
+					<p class="flex items-center gap-1.5 text-muted-foreground">
+						<WeightIcon class="size-4" aria-hidden="true" />{m.product.weight(variant.weight_gram)}
+					</p>
+				</div>
 				{#if variant.in_stock}
 					<div class="mt-4 flex items-center justify-between gap-4 border-t pt-4">
 						<label for="product-qty" class="font-semibold">{m.product.quantity}</label>
@@ -361,6 +381,15 @@
 					{/if}
 				</div>
 			</form>
+
+			<!-- Without options to choose from this column is shorter than the photo;
+			     the panel grows to the photo's lower edge. -->
+			{#if !p.option_names.length}
+				<BuyingInfo
+					compact={p.images.length > 1 || !!flash}
+					class="mt-4 md:max-lg:hidden lg:flex-1"
+				/>
+			{/if}
 		</div>
 	</div>
 	{#if p.specs.length || p.description}

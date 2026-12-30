@@ -297,6 +297,12 @@ export const id = {
 		specsLess: 'Tampilkan lebih sedikit',
 		showImage: (n: number) => `Tampilkan gambar ${n}`,
 		unavailable: '(habis)',
+		info: {
+			label: 'Info belanja',
+			payment: { title: 'Pembayaran', text: 'QRIS atau virtual account' },
+			shipping: { title: 'Pengiriman', text: 'Pilih kurir saat checkout' },
+			cancel: { title: 'Pembatalan', text: 'Bisa batal sebelum diproses' }
+		},
 		metaFallback: (name: string, site: string) => `Beli ${name} di ${site}.`
 	},
 	cart: {
