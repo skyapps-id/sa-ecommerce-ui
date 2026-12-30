@@ -834,6 +834,8 @@ export type OrderDriver = Omit<Strict<Schemas['OrderDriverResponse']>, 'vehicle'
 export interface OrderDriverStatus {
 	driver: OrderDriver | null;
 	position: DriverPosition | null;
+	/** From the driver to this address; [longitude, latitude] of every bend. */
+	way: { line: [number, number][]; distance: number; duration: number } | null;
 }
 /** An order's latest place on a trip. */
 export type OrderTrip = Omit<Strict<Schemas['OrderTripResponse']>, 'status' | 'stop_status'> & {

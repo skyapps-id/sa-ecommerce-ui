@@ -30,6 +30,7 @@
 	import CancelDialog from './CancelDialog.svelte';
 	import CopyButton from './CopyButton.svelte';
 	import DriverCard from './DriverCard.svelte';
+	import DriverMap from './DriverMap.svelte';
 	import OrderStatusIcon from './OrderStatusIcon.svelte';
 	import OrderSteps from './OrderSteps.svelte';
 	import PaymentCode from './PaymentCode.svelte';
@@ -42,6 +43,8 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatDateTime, formatRupiah, formatShortDateTime } from '#lib/format.js';
 	import { currentLocale, href, store, t } from '#lib/i18n/page.js';
+	import { distanceText, minutesOf } from '#lib/driver.js';
+	import { DriverWatch } from '#lib/driver-watch.svelte.js';
 	import { watchOrder } from '#lib/order-events.js';
 	import { isClosed, orderJourney } from '#lib/order.js';
 	import { cn } from '#lib/utils.js';
@@ -82,6 +85,47 @@
 	/** Still to be paid to the driver at the door. */
 	const owes = $derived(!closed && order.cod_due !== '0');
 	const driver = $derived(order.status === 'SHIPPED' ? order.driver : null);
+	/** The delivery address, as [lng, lat]. */
+	const home = $derived.by((): [number, number] | null => {
+		const a = order.address;
+		return a?.latitude != null && a.longitude != null ? [a.longitude, a.latitude] : null;
+	});
+	const watch = new DriverWatch(() => home);
+	const coming = $derived(!!driver?.heading);
+	$effect(() => {
+		if (coming) return watch.follow(order.order_no);
+	});
+	const position = $derived(coming ? (watch.latest?.position ?? null) : null);
+	/** What the shopper wants to know most while the driver heads here. */
+	const near = $derived.by(() => {
+		if (!driver || !coming) return null;
+		const md = m.driver;
+		const metres = distanceText(watch.left.distance, locale);
+		switch (watch.stage) {
+			case 'here':
+				return { title: md.here(driver.name), text: md.hereText, note: '' };
+			case 'soon':
+				return {
+					title: md.soon,
+					text: md.soonText(driver.name),
+					note: watch.latest?.way ? md.left(metres) : ''
+				};
+			case 'way':
+				return {
+					title: md.minutes(minutesOf(watch.left.duration)),
+					text: md.comingText(driver.name),
+					note: `${md.left(metres)} · ${md.estimate}`
+				};
+			default:
+				return {
+					title: md.coming,
+					text: md.comingText(driver.name),
+					note: position
+						? md.seenAt(driver.name, formatShortDateTime(position.updated_at, locale))
+						: md.noPosition
+				};
+		}
+	});
 	const journey = $derived(orderJourney(order));
 	/** What already happened, newest first. */
 	const past = $derived(journey.filter((s) => s.state !== 'next').toReversed());
@@ -257,13 +301,37 @@
 		)}
 		aria-labelledby="order-headline"
 	>
+		{#if driver && position}
+			<div class="mb-6">
+				<DriverMap
+					{position}
+					vehicle={driver.vehicle}
+					{home}
+					line={watch.latest?.way?.line ?? []}
+				/>
+			</div>
+		{/if}
 		<div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
 			<div class="min-w-0 flex-1 basis-72" aria-live="polite">
-				<h1 id="order-headline" class="text-2xl leading-tight font-semibold sm:text-3xl">
-					{headline}
+				<h1
+					id="order-headline"
+					class="text-title font-semibold wrap-break-word tabular-nums {near &&
+					watch.stage === 'here'
+						? 'text-green-700'
+						: ''}"
+				>
+					{near?.title ?? headline}
 				</h1>
-				<div class="mt-2 max-w-prose space-y-1 text-sm sm:text-base">
-					{#if pending}
+				<div class="mt-2 max-w-prose space-y-1 text-base">
+					{#if near}
+						<p>{near.text}</p>
+						<!-- Runs down all the time: not for a screen reader to read out. -->
+						<p class="text-note text-muted-foreground tabular-nums empty:hidden" aria-live="off">
+							{near.note}
+						</p>
+					{:else if driver && order.shipment?.events[0]?.status !== 'delivery_failed'}
+						<p>{m.driver.otherStops}</p>
+					{:else if pending}
 						<p class="font-semibold text-promo">
 							{m.payBefore(formatDateTime(order.expires_at, locale))}
 						</p>
@@ -300,19 +368,19 @@
 		{/if}
 
 		{#if owes || driver}
-			<div class={cn('mt-5 grid items-start gap-3', owes && driver && 'md:grid-cols-2')}>
-				{#if driver}<DriverCard {order} {driver} />{/if}
+			<div class={cn('mt-6 grid gap-4', owes && driver && 'md:grid-cols-2')}>
+				{#if driver}<DriverCard {driver} orderNo={order.order_no} />{/if}
 				{#if owes}
-					<div class="flex items-start gap-3 rounded-xl bg-card p-4 text-sm">
+					<div class="flex items-start gap-4 rounded-xl bg-card p-4 text-note">
 						<span
-							class="grid size-11 shrink-0 place-items-center rounded-xl bg-promo/10 text-promo"
+							class="grid size-12 shrink-0 place-items-center rounded-xl bg-promo/10 text-promo"
 							aria-hidden="true"
 						>
 							<Wallet class="size-5" />
 						</span>
 						<div class="min-w-0">
 							<p class="text-muted-foreground">{m.cod.due}</p>
-							<p class="text-xl font-semibold tabular-nums">{formatRupiah(order.cod_due)}</p>
+							<p class="text-base font-semibold tabular-nums">{formatRupiah(order.cod_due)}</p>
 							<p class="mt-1 text-muted-foreground">{m.cod.how}</p>
 						</div>
 					</div>
@@ -634,6 +702,9 @@
 		</div>
 	</div>
 </div>
+
+{#if driver}<!-- Room for the bar at the foot of a phone. -->
+	<div class="h-20 lg:hidden"></div>{/if}
 
 {#snippet payLabel(text: string)}
 	{#if paying}

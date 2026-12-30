@@ -26,15 +26,15 @@
 <section class="rounded-xl border bg-card p-4 shadow-xs" aria-labelledby="week-title">
 	<div class="flex items-start justify-between gap-3">
 		<div>
-			<h2 id="week-title" class="font-semibold">{mv.week}</h2>
-			<p class="text-sm text-muted-foreground">
+			<h2 id="week-title" class="text-base font-semibold">{mv.week}</h2>
+			<p class="text-note text-muted-foreground">
 				{rate === null ? mv.weekNone : mv.weekTotal(arrived)}
 			</p>
 		</div>
 		{#if rate !== null}
 			<p class="text-right">
-				<span class="block text-2xl leading-none font-bold tabular-nums">{rate}%</span>
-				<span class="text-xs text-muted-foreground">{mv.rate}</span>
+				<span class="block text-base font-bold tabular-nums">{rate}%</span>
+				<span class="text-note text-muted-foreground">{mv.rate}</span>
 			</p>
 		{/if}
 	</div>
@@ -64,7 +64,7 @@
 				</button>
 			{/each}
 		</div>
-		<div class="mt-1.5 grid grid-cols-7 text-center text-xs" aria-hidden="true">
+		<div class="mt-1.5 grid grid-cols-7 text-center text-note" aria-hidden="true">
 			{#each days as d (d.date)}
 				<span
 					class={d.date === day?.date ? 'font-semibold text-foreground' : 'text-muted-foreground'}
@@ -76,7 +76,7 @@
 
 		{#if day}
 			<p
-				class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm"
+				class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-note"
 				aria-live="polite"
 			>
 				<span class="font-medium">{long(day.date)}</span>

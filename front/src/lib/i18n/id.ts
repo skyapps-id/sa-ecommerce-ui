@@ -592,10 +592,24 @@ export const id = {
 		driver: {
 			vehicles: { motorcycle: 'Motor', car: 'Mobil', van: 'Mobil box' },
 			call: (name: string) => `Telepon ${name}`,
-			heading: 'Kurir sedang menuju alamatmu.',
+			chat: (name: string) => `Chat ${name}`,
+			chatText: (name: string, no: string) => `Halo ${name}, saya mau tanya soal pesanan ${no}.`,
+			minutes: (n: number) => `${n} menit lagi`,
+			soon: 'Sebentar lagi',
+			here: (name: string) => `${name} sampai`,
+			coming: 'Kurir menuju alamatmu',
+			comingText: (name: string) => `${name} sedang menuju alamatmu.`,
+			soonText: (name: string) => `${name} hampir sampai. Siapkan diri untuk menerima paket.`,
+			hereText: 'Kurir sudah di sekitar alamatmu. Silakan temui untuk menerima paket.',
+			left: (distance: string) => `${distance} lagi`,
+			estimate: 'perkiraan, belum termasuk macet',
+			gesture: {
+				ctrl: 'Tahan Ctrl sambil scroll untuk memperbesar peta',
+				cmd: 'Tahan ⌘ sambil scroll untuk memperbesar peta',
+				touch: 'Geser peta dengan dua jari'
+			},
 			otherStops: 'Pesananmu sudah dibawa kurir. Ada tujuan lain sebelum alamatmu.',
 			noPosition: 'Lokasi kurir belum tersedia.',
-			seeMap: 'Lihat posisi kurir',
 			map: 'Posisi Kurir',
 			seenAt: (name: string, time: string) => `Posisi ${name} pada ${time}.`
 		},

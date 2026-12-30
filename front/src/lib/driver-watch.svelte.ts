@@ -1,0 +1,59 @@
+import type { OrderDriverStatus } from '@sa-ecommerce/api';
+import { linear } from 'svelte/easing';
+import { prefersReducedMotion, Tween } from 'svelte/motion';
+import { approachOf, DRIVER_EVERY_MS, type Approach } from './driver.js';
+
+/** Follows the driver of an order on its way; asks only while the page is seen. */
+export class DriverWatch {
+	latest = $state.raw<OrderDriverStatus | null>(null);
+	#now = $state(0);
+	#home: () => [number, number] | null;
+	/** Metres and seconds left; they run down between two reports. */
+	#left = new Tween({ distance: 0, duration: 0 }, { easing: linear });
+	stage: Approach = $derived.by(() => approachOf(this.latest, this.#home(), this.#now));
+
+	constructor(home: () => [number, number] | null) {
+		this.#home = home;
+	}
+
+	get left() {
+		return this.#left.current;
+	}
+
+	/** Starts following; the result stops it. */
+	follow(orderNo: string): () => void {
+		const url = `/api/orders/${encodeURIComponent(orderNo)}/driver`;
+		let gone = false;
+		const look = async () => {
+			if (document.visibilityState !== 'visible') return;
+			try {
+				const r = await fetch(url);
+				if (r.ok && !gone) this.#take((await r.json()) as OrderDriverStatus);
+			} catch {
+				// Offline: the next look tries again.
+			}
+			// Also when it failed: a position gets old by itself.
+			this.#now = Date.now();
+		};
+		void look();
+		const timer = setInterval(look, DRIVER_EVERY_MS);
+		document.addEventListener('visibilitychange', look);
+		return () => {
+			gone = true;
+			this.latest = null;
+			clearInterval(timer);
+			document.removeEventListener('visibilitychange', look);
+		};
+	}
+
+	#take(s: OrderDriverStatus) {
+		const first = !this.latest?.way;
+		this.latest = s;
+		this.#now = Date.now();
+		if (!s.way) return;
+		void this.#left.set(
+			{ distance: s.way.distance, duration: s.way.duration },
+			{ duration: first || prefersReducedMotion.current ? 0 : DRIVER_EVERY_MS / 2 }
+		);
+	}
+}

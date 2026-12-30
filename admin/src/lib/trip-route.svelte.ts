@@ -18,6 +18,6 @@ export const tripRouteQuery = (trip: () => Trip | undefined) =>
 			queryFn: () => api.admin.delivery.route(x!.id),
 			enabled: open,
 			placeholderData: open ? keepPreviousData : undefined,
-			refetchInterval: x?.status === 'on_road' ? 20_000 : (false as const)
+			refetchInterval: x?.status === 'on_road' ? 10_000 : (false as const)
 		};
 	});

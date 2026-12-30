@@ -141,7 +141,7 @@
 				<LanguageMenu /><ModeToggle /><AccountMenu />
 			</div>
 		</header>
-		<main class="mx-auto w-full max-w-lg space-y-4 p-4">{@render children()}</main>
+		<main class="three-sizes mx-auto w-full max-w-lg space-y-4 p-4">{@render children()}</main>
 	{:else}
 		{#if may('order.view')}<LiveOrders />{/if}
 		<div class="flex min-h-svh print:block print:min-h-0">

@@ -6,6 +6,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { distanceText, minutesOf, stopsLeft } from '#lib/delivery.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { glide, halt } from '#lib/map-glide.js';
 	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import PinDialog from './PinDialog.svelte';
@@ -15,8 +16,12 @@
 		class?: string;
 		/** Set for those who may mark a stop without a pin, right from the map. */
 		onDone?: (t: Trip) => void;
+		/** The driver's own phone knows better than the last report. */
+		at?: [number, number] | null;
+		/** The whole way under the map; off where it is said elsewhere. */
+		total?: boolean;
 	}
-	let { trip, class: className = 'h-72', onDone }: Props = $props();
+	let { trip, class: className = 'h-72', onDone, at: own = null, total = true }: Props = $props();
 	const routeQ = tripRouteQuery(() => trip);
 	const open = $derived(trip.status === 'assigned' || trip.status === 'on_road');
 	const route = $derived(open ? routeQ.data : undefined);
@@ -36,6 +41,10 @@
 	let failed = $state(false);
 	/** The style is there, so a line can be drawn on it. */
 	let styled = $state(false);
+	const BIKE =
+		'<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>';
+	const TRUCK =
+		'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>';
 	let markers: MapLibre.Marker[] = [];
 	let driver: MapLibre.Marker | null = null;
 	let store: MapLibre.Marker | null = null;
@@ -97,6 +106,7 @@
 		void show();
 		return () => {
 			closed = true;
+			halt(driver);
 			made?.remove();
 			map = null;
 			styled = false;
@@ -165,17 +175,19 @@
 			store = null;
 		}
 		const p = trip.status === 'on_road' ? trip.position : null;
-		if (p) {
-			const at: [number, number] = [p.longitude, p.latitude];
+		const at: [number, number] | null = own ?? (p ? [p.longitude, p.latitude] : null);
+		if (trip.status === 'on_road' && at) {
 			// A driver in another city would zoom the stops away.
 			const b = bounds.isEmpty() ? null : bounds.getCenter();
 			if (!b || (Math.abs(b.lat - at[1]) < 0.5 && Math.abs(b.lng - at[0]) < 0.5)) bounds.extend(at);
 			if (!driver) {
 				const dot = document.createElement('span');
-				dot.className = 'driver-dot';
+				dot.className = 'driver-mark';
+				dot.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${trip.driver.vehicle === 'motorcycle' ? BIKE : TRUCK}</svg>`;
 				driver = new lib.Marker({ element: dot }).setLngLat(at).addTo(map);
-			} else driver.setLngLat(at);
+			} else glide(driver, at, own ? 1000 : 10_000);
 		} else {
+			halt(driver);
 			driver?.remove();
 			driver = null;
 		}
@@ -199,7 +211,7 @@
 			<div
 				class="absolute inset-x-3 bottom-9 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 shadow-md"
 			>
-				<p class="min-w-40 flex-1 text-sm">
+				<p class="min-w-40 flex-1 text-base">
 					{md.markFirst(noPins[0].order.address?.recipient_name ?? '')}
 				</p>
 				<Button
@@ -214,19 +226,19 @@
 			</div>
 		{/if}
 	</div>
-	{#if route?.line.length}
-		<p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+	{#if total && route?.line.length}
+		<p class="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 text-base">
 			<span class="font-semibold tabular-nums">
 				{md.way(distanceText(route.distance, locale.current), minutesOf(route.duration))}
 			</span>
-			<span class="text-xs text-muted-foreground">{md.wayHelp}</span>
+			<span class="text-note text-muted-foreground">{md.wayHelp}</span>
 		</p>
 	{/if}
 	{#if route?.line.length && route.from_store && trip.status === 'on_road'}
-		<p class="mt-2 text-xs text-warning-text">{md.fromStore}</p>
+		<p class="mt-2 text-note text-warning-text">{md.fromStore}</p>
 	{/if}
 	{#if noPins.length > (onDone ? 1 : 0)}
-		<p class="mt-2 text-xs text-warning-text">{md.noPinN(noPins.length)}</p>
+		<p class="mt-2 text-note text-warning-text">{md.noPinN(noPins.length)}</p>
 	{/if}
 {/if}
 

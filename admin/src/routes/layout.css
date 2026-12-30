@@ -96,6 +96,11 @@
 }
 
 @theme inline {
+	/* Tracking and driver screens: a title, the body (text-base) and notes, nothing else. */
+	--text-title: 2rem;
+	--text-title--line-height: 1.15;
+	--text-note: 0.8125rem;
+	--text-note--line-height: 1.45;
 	--font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
 	/* For SKUs, slugs and IDs. Prices and counts use tabular-nums instead. */
 	--font-mono: 'Fira Code Variable', ui-monospace, monospace;
@@ -225,6 +230,13 @@ select:not([multiple]):not([size]) {
 .trip-stop-failed {
 	background: #b91c1c;
 }
+/* Screens that keep to the three sizes: badges are notes, buttons are body. */
+.three-sizes [data-slot='badge'] {
+	font-size: 0.8125rem;
+}
+.three-sizes [data-slot='button'] {
+	font-size: 1rem;
+}
 .store-dot {
 	padding: 2px 8px;
 	border: 2px solid #ffffff;
@@ -235,13 +247,48 @@ select:not([multiple]):not([size]) {
 	font-weight: 600;
 	box-shadow: 0 1px 4px rgb(15 23 42 / 0.4);
 }
-.driver-dot {
-	display: block;
+.driver-mark {
+	display: grid;
 	z-index: 1;
-	width: 20px;
-	height: 20px;
-	border: 4px solid #ffffff;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border: 3px solid #ffffff;
 	border-radius: 50%;
 	background: #2563eb;
-	box-shadow: 0 0 0 5px rgb(37 99 235 / 0.25);
+	box-shadow: 0 2px 8px rgb(15 23 42 / 0.35);
+}
+.driver-mark::before {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: 50%;
+	background: #2563eb;
+	content: '';
+	animation: driver-pulse 2s ease-out infinite;
+}
+.driver-mark svg {
+	width: 20px;
+	height: 20px;
+	fill: none;
+	stroke: #ffffff;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+@keyframes driver-pulse {
+	from {
+		opacity: 0.45;
+		transform: scale(1);
+	}
+	to {
+		opacity: 0;
+		transform: scale(2);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.driver-mark::before {
+		animation: none;
+		opacity: 0;
+	}
 }

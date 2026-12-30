@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
+	import BikeIcon from '@lucide/svelte/icons/bike';
+	import MessageCircleIcon from '@lucide/svelte/icons/message-circle';
+	import PhoneIcon from '@lucide/svelte/icons/phone';
+	import TruckIcon from '@lucide/svelte/icons/truck';
 	import BanIcon from '@lucide/svelte/icons/ban';
 	import FlagIcon from '@lucide/svelte/icons/flag';
 	import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
@@ -8,19 +12,27 @@
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import type { Trip } from '@sa-ecommerce/api';
 	import { page } from '$app/state';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import ConfirmDialog from '#lib/components/delivery/ConfirmDialog.svelte';
 	import DepositDialog from '#lib/components/delivery/DepositDialog.svelte';
 	import StopCard from '#lib/components/delivery/StopCard.svelte';
+	import TripProgress from '#lib/components/delivery/TripProgress.svelte';
 	import TripMap from '#lib/components/delivery/TripMap.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
-	import { canFinish, tripVariant } from '#lib/delivery.js';
+	import {
+		canFinish,
+		distanceText,
+		minutesOf,
+		stopsLeft,
+		tripVariant,
+		whatsappLink
+	} from '#lib/delivery.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
 	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
@@ -37,7 +49,61 @@
 	}));
 	const trip = $derived(tripQ.data);
 	const manage = $derived(may('delivery.manage'));
+	const routeQ = tripRouteQuery(() => trip);
+	const left = $derived(stopsLeft(trip?.stops ?? []));
+	/** The one of now first, those already visited last. */
+	const ordered = $derived([
+		...left,
+		...(trip?.stops ?? []).filter((s) => s.status === 'failed' || s.status === 'delivered')
+	]);
+	/** What the office wants to know most. */
+	const now = $derived.by(() => {
+		if (!trip) return { title: '', text: '', note: '' };
+		const stop = left[0];
+		const name = stop?.order.address?.recipient_name ?? stop?.order.contact_name ?? '';
+		if (trip.status === 'done' || trip.status === 'cancelled')
+			return { title: md.status[trip.status], text: '', note: '' };
+		if (!stop) return { title: mt.allVisited, text: mt.finishHelp, note: '' };
+		const leg = routeQ.data?.legs.find((l) => l.stop_id === stop.id);
+		const text =
+			trip.status === 'assigned'
+				? mt.firstTo(name)
+				: stop.status === 'heading'
+					? mt.headsTo(trip.driver.name, name)
+					: mt.nextTo(name);
+		if (!leg) return { title: trip.status === 'assigned' ? mt.ready : mt.onTheWay, text, note: '' };
+		const note = `${distanceText(leg.distance, locale.current)} · ${mt.estimate}`;
+		const minutes = minutesOf(leg.duration);
+		return {
+			title: routeQ.data?.from_store
+				? md.drive.minutesFromStore(minutes)
+				: md.drive.minutes(minutes),
+			text,
+			note
+		};
+	});
+	const facts = $derived.by(() => {
+		if (!trip) return [];
+		const at = (v: string | null) => (v ? formatDateTime(v, locale.current) : '');
+		return (
+			[
+				[mt.created, at(trip.created_at)],
+				[mt.startedAt, at(trip.started_at)],
+				[mt.finishedAt, trip.status === 'done' ? at(trip.finished_at) : ''],
+				[
+					mt.lastSeen,
+					trip.status === 'on_road'
+						? trip.position
+							? at(trip.position.updated_at)
+							: mt.noPosition
+						: ''
+				]
+			] as const
+		).filter(([, v]) => v);
+	});
 	const hasPin = $derived(!!trip?.stops.some((s) => s.order.address?.latitude != null));
+
+	const showMap = $derived(hasPin || trip?.status === 'assigned' || trip?.status === 'on_road');
 
 	function updated(x: Trip) {
 		queryClient.setQueryData(['trips', 'detail', x.id], x);
@@ -114,36 +180,10 @@
 		{/snippet}
 	</PageHeader>
 
-	<div class="flex flex-wrap items-center gap-2" aria-live="polite">
-		<Badge variant={tripVariant(trip.status)}>{md.status[trip.status]}</Badge>
-		<span class="text-sm text-muted-foreground">
-			{md.delivered(trip.delivered_count, trip.stop_count)}{trip.failed_count
-				? ` · ${md.failedN(trip.failed_count)}`
-				: ''}
-		</span>
-	</div>
-
-	{#if hasPin || trip.status === 'assigned' || trip.status === 'on_road'}
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>{mt.map}</Card.Title>
-				{#if trip.status === 'on_road'}
-					<Card.Description>
-						{trip.position
-							? mt.positionAt(formatDateTime(trip.position.updated_at, locale.current))
-							: mt.noPosition}
-					</Card.Description>
-				{/if}
-			</Card.Header>
-			<Card.Content>
-				<TripMap {trip} class="h-80 lg:h-96" onDone={manage ? updated : undefined} />
-			</Card.Content>
-		</Card.Root>
-	{/if}
-
-	<div class="grid items-start gap-4 lg:grid-cols-3">
-		<section class="space-y-3 lg:col-span-2" aria-label={mt.stops}>
-			{#each trip.stops as s (s.id)}
+	{#snippet stops()}
+		<section class="space-y-4" aria-label={mt.stops}>
+			<h2 class="text-base font-semibold">{mt.stops}</h2>
+			{#each ordered as s (s.id)}
 				<StopCard
 					{trip}
 					stop={s}
@@ -154,52 +194,122 @@
 				/>
 			{/each}
 		</section>
+	{/snippet}
 
-		<div class="space-y-4">
-			<Card.Root>
-				<Card.Header>
-					<Card.Title>{trip.driver.name}</Card.Title>
-					<Card.Description>
-						<a href="tel:{trip.driver.phone}" class="hover:underline">{trip.driver.phone}</a>
-					</Card.Description>
-				</Card.Header>
-				<Card.Content>
-					<dl class="space-y-1.5 text-sm">
-						{#each [[mt.vehicle, [md.drivers.vehicles[trip.driver.vehicle], trip.driver.plate_no]
-									.filter(Boolean)
-									.join(' · ')], [mt.created, formatDateTime(trip.created_at, locale.current)], [mt.startedAt, trip.started_at ? formatDateTime(trip.started_at, locale.current) : ''], [mt.finishedAt, trip.finished_at && trip.status === 'done' ? formatDateTime(trip.finished_at, locale.current) : ''], [mt.notes, trip.notes]] as [label, value] (label)}
-							{#if value}
-								<div class="flex justify-between gap-4">
-									<dt class="shrink-0 text-muted-foreground">{label}</dt>
-									<dd class="min-w-0 text-right wrap-break-word">{value}</dd>
-								</div>
-							{/if}
-						{/each}
-					</dl>
-				</Card.Content>
-			</Card.Root>
-
-			{#if Number(trip.cash_collected) > 0}
-				<Card.Root>
-					<Card.Header><Card.Title>{mt.cash}</Card.Title></Card.Header>
-					<Card.Content>
-						<dl class="space-y-1.5 text-sm">
-							<div class="flex justify-between gap-4">
-								<dt class="text-muted-foreground">{mt.collected}</dt>
-								<dd class="tabular-nums">{formatRupiah(trip.cash_collected)}</dd>
+	<div class="three-sizes grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+		<!-- What to know first; on a phone above the map. -->
+		<div class="space-y-4 lg:order-2">
+			<section class="rounded-xl border bg-card shadow-xs" aria-labelledby="trip-now">
+				<div class="p-4">
+					<div class="flex items-center justify-between gap-4">
+						<p class="text-note text-muted-foreground">
+							{md.delivered(trip.delivered_count, trip.stop_count)}{trip.failed_count
+								? ` · ${md.failedN(trip.failed_count)}`
+								: ''}
+						</p>
+						<Badge variant={tripVariant(trip.status)}>{md.status[trip.status]}</Badge>
+					</div>
+					<TripProgress stops={trip.stops} class="mt-2" />
+					<div class="mt-4" aria-live="polite">
+						<h2
+							id="trip-now"
+							class="text-title font-bold tracking-tight wrap-break-word tabular-nums"
+						>
+							{now.title}
+						</h2>
+						{#if now.text}<p class="mt-1 text-base wrap-break-word">{now.text}</p>{/if}
+						{#if now.note}
+							<p class="mt-1 text-note text-muted-foreground tabular-nums">{now.note}</p>
+						{/if}
+					</div>
+				</div>
+				<div class="flex items-center gap-3 border-t p-4">
+					<span
+						class="grid size-11 shrink-0 place-items-center rounded-full bg-secondary text-primary"
+						aria-hidden="true"
+					>
+						{#if trip.driver.vehicle === 'motorcycle'}<BikeIcon class="size-5" />{:else}<TruckIcon
+								class="size-5"
+							/>{/if}
+					</span>
+					<div class="min-w-0 flex-1">
+						<p class="truncate text-base font-semibold">{trip.driver.name}</p>
+						<p class="text-note text-muted-foreground">
+							{[md.drivers.vehicles[trip.driver.vehicle], trip.driver.plate_no]
+								.filter(Boolean)
+								.join(' · ')}
+						</p>
+					</div>
+					<Button
+						variant="outline"
+						size="icon"
+						class="size-11 shrink-0"
+						href="tel:{trip.driver.phone}"
+						aria-label="{md.drive.call} {trip.driver.name}"
+					>
+						<PhoneIcon aria-hidden="true" />
+					</Button>
+					<Button
+						variant="outline"
+						size="icon"
+						class="size-11 shrink-0"
+						href={whatsappLink(trip.driver.phone, '')}
+						target="_blank"
+						rel="noopener"
+						aria-label="{md.drive.whatsapp} {trip.driver.name}"
+					>
+						<MessageCircleIcon aria-hidden="true" />
+					</Button>
+				</div>
+				{#if Number(trip.cash_collected) > 0}
+					<dl class="space-y-2 border-t p-4 text-base">
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">{mt.collected}</dt>
+							<dd class="tabular-nums">{formatRupiah(trip.cash_collected)}</dd>
+						</div>
+						{#if Number(trip.cash_held) > 0}
+							<div class="flex justify-between gap-4 font-semibold">
+								<dt>{mt.held}</dt>
+								<dd class="tabular-nums">{formatRupiah(trip.cash_held)}</dd>
 							</div>
-							{#if Number(trip.cash_held) > 0}
-								<div class="flex justify-between gap-4 font-semibold">
-									<dt>{mt.held}</dt>
-									<dd class="tabular-nums">{formatRupiah(trip.cash_held)}</dd>
-								</div>
-							{:else}
-								<p class="text-success-text">{mt.settled}</p>
-							{/if}
-						</dl>
-					</Card.Content>
-				</Card.Root>
+						{:else}
+							<div class="text-note text-success-text">{mt.settled}</div>
+						{/if}
+					</dl>
+				{/if}
+			</section>
+			{#if showMap}<div class="max-lg:hidden">{@render stops()}</div>{/if}
+		</div>
+
+		<div class="min-w-0 space-y-4 lg:sticky lg:top-20 lg:order-1">
+			{#if showMap}
+				<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mt.map}>
+					<TripMap
+						{trip}
+						class="h-80 lg:h-128"
+						onDone={manage ? updated : undefined}
+						total={left.length > 1}
+					/>
+				</section>
+				<div class="lg:hidden">{@render stops()}</div>
+			{:else}
+				{@render stops()}
 			{/if}
+			<section class="rounded-xl border bg-card p-4 shadow-xs">
+				<dl class="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+					{#each facts as [label, value] (label)}
+						<div class="min-w-0">
+							<dt class="text-note text-muted-foreground">{label}</dt>
+							<dd class="text-base wrap-break-word tabular-nums">{value}</dd>
+						</div>
+					{/each}
+				</dl>
+				{#if trip.notes}
+					<p class="mt-4 border-t pt-4 text-base wrap-break-word">
+						<span class="block text-note text-muted-foreground">{mt.notes}</span>{trip.notes}
+					</p>
+				{/if}
+			</section>
 		</div>
 	</div>
 

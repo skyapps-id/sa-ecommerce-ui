@@ -15317,7 +15317,7 @@ export interface paths {
 		};
 		/**
 		 * Who brings my order
-		 * @description For orders the store's own driver brings. The position is only shared while the driver is heading to this address.
+		 * @description For orders the store's own driver brings. The position and the way from there are only shared while the driver is heading to this address.
 		 */
 		get: {
 			parameters: {
@@ -18116,6 +18116,8 @@ export interface components {
 			driver?: components['schemas']['OrderDriverResponse'];
 			/** @description Position is only shared while the driver is heading to this address. */
 			position?: components['schemas']['DriverPositionResponse'];
+			/** @description Way goes from there to this address along the roads; null when it is not known. */
+			way?: components['schemas']['OrderWayResponse'];
 		};
 		OrderEventResponse: {
 			contact_name?: string;
@@ -18307,6 +18309,13 @@ export interface components {
 			status?: 'assigned' | 'on_road' | 'done';
 			/** @enum {string} */
 			stop_status?: 'pending' | 'heading' | 'delivered' | 'failed';
+		};
+		OrderWayResponse: {
+			/** @description Metres and seconds. */
+			distance?: number;
+			duration?: number;
+			/** @description Line is [longitude, latitude] of every bend. */
+			line?: number[][];
 		};
 		OrderedItemOption: {
 			/** @example Ukuran */

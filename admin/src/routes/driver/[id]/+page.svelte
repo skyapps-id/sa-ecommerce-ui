@@ -14,6 +14,7 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import ConfirmDialog from '#lib/components/delivery/ConfirmDialog.svelte';
 	import StopCard from '#lib/components/delivery/StopCard.svelte';
+	import TripProgress from '#lib/components/delivery/TripProgress.svelte';
 	import TripMap from '#lib/components/delivery/TripMap.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { canFinish, stopsLeft, tripVariant } from '#lib/delivery.js';
@@ -32,7 +33,7 @@
 	const tripQ = createQuery(() => ({
 		queryKey: ['trips', 'detail', id],
 		queryFn: () => api.admin.delivery.get(id),
-		refetchInterval: 20_000,
+		refetchInterval: 10_000,
 		refetchOnWindowFocus: true
 	}));
 	const trip = $derived(tripQ.data);
@@ -63,7 +64,13 @@
 		window.scrollTo({ top: 0 });
 	}
 
-	const gps = new DriverLocation((p) => api.admin.delivery.position(id, p));
+	/** The minutes on screen count from the last report: from another day until the first of now. */
+	let reported = false;
+	const gps = new DriverLocation(async (p) => {
+		await api.admin.delivery.position(id, p);
+		if (!reported) void routeQ.refetch();
+		reported = true;
+	});
 	const sharing = $derived(trip?.status === 'on_road' && trip.driver.id === session.admin?.id);
 	$effect(() => {
 		if (sharing) gps.start();
@@ -101,50 +108,29 @@
 		{errorMessage(tripQ.error)}
 	</p>
 {:else}
-	<header class="space-y-4 rounded-2xl border bg-card p-4 shadow-xs">
-		<div>
-			<div class="flex items-center justify-between gap-3">
-				<h1 class="text-lg font-bold">
-					{trip.status === 'assigned'
-						? mv.stopsN(trip.stop_count)
-						: md.delivered(trip.delivered_count, trip.stop_count)}
-				</h1>
-				<Badge variant={tripVariant(trip.status)}>{md.status[trip.status]}</Badge>
-			</div>
-			<p class="font-mono text-xs text-muted-foreground">{trip.number}</p>
+	<header>
+		<div class="flex items-center justify-between gap-3">
+			<h1 class="text-base font-semibold tabular-nums">
+				{trip.status === 'assigned'
+					? mv.stopsN(trip.stop_count)
+					: md.delivered(trip.delivered_count, trip.stop_count)}
+			</h1>
+			<Badge variant={tripVariant(trip.status)}>{md.status[trip.status]}</Badge>
 		</div>
-		<div class="flex gap-1" aria-hidden="true">
-			{#each trip.stops as s (s.id)}
-				<span
-					class="h-2 flex-1 rounded-full {s.status === 'delivered'
-						? 'bg-success'
-						: s.status === 'failed'
-							? 'bg-destructive'
-							: s.status === 'heading'
-								? 'animate-pulse bg-primary motion-reduce:animate-none'
-								: 'bg-muted-foreground/25'}"
-				></span>
-			{/each}
-		</div>
-		<dl class="grid grid-cols-3 divide-x text-center">
-			{#each figures as f (f.label)}
-				<div class="min-w-0 px-1">
-					<dd class="text-base font-bold tabular-nums">{f.value}</dd>
-					<dt class="text-xs text-muted-foreground">{f.label}</dt>
-				</div>
-			{/each}
-		</dl>
-		{#if trip.notes}
-			<p class="rounded-lg bg-muted/60 px-3 py-2 text-sm wrap-break-word">{trip.notes}</p>
-		{/if}
+		<TripProgress stops={trip.stops} class="mt-2" />
 	</header>
+
+	{#if left.length}
+		<section aria-label={mv.route}>
+			<TripMap {trip} class="h-80" onDone={updated} at={gps.at} total={left.length > 1} />
+		</section>
+	{/if}
 
 	{#if sharing && gps.state !== 'off'}
 		<p
-			class="flex items-start gap-2 rounded-lg px-3 py-2 text-sm {gps.state === 'on' ||
-			gps.state === 'waiting'
-				? 'bg-success/10 text-success-text'
-				: 'bg-warning/10 text-warning-text'}"
+			class="flex items-start gap-2 text-note {gps.state === 'on' || gps.state === 'waiting'
+				? 'text-success-text'
+				: 'rounded-lg bg-warning/10 p-3 text-warning-text'}"
 			role="status"
 		>
 			{#if gps.state === 'on' || gps.state === 'waiting'}
@@ -157,15 +143,14 @@
 	{/if}
 
 	{#if left.length}
-		<section class="rounded-2xl border bg-card p-3 shadow-xs" aria-label={mv.route}>
-			<TripMap {trip} class="h-80" onDone={updated} />
-		</section>
-		<section class="space-y-3" aria-label={md.detail.stops}>
+		<section class="space-y-4" aria-label={md.detail.stops}>
 			{#each left as s, i (s.id)}
 				<StopCard
 					{trip}
 					stop={s}
 					next={i === 0 && trip.status === 'on_road'}
+					dock={i === 0 && trip.status === 'on_road'}
+					fromStore={routeQ.data?.from_store}
 					leg={legs.get(s.id)}
 					onDone={updated}
 					onStale={() => tripQ.refetch()}
@@ -173,9 +158,25 @@
 			{/each}
 		</section>
 	{/if}
+
+	<section class="rounded-xl border bg-card p-4 shadow-xs">
+		<dl class="grid grid-cols-3 divide-x text-center">
+			{#each figures as f (f.label)}
+				<div class="min-w-0 px-2">
+					<dd class="text-base font-bold tabular-nums">{f.value}</dd>
+					<dt class="text-note text-muted-foreground">{f.label}</dt>
+				</div>
+			{/each}
+		</dl>
+		{#if trip.notes}
+			<p class="mt-4 border-t pt-4 text-base wrap-break-word">{trip.notes}</p>
+		{/if}
+		<p class="mt-4 border-t pt-4 text-note text-muted-foreground">{trip.number}</p>
+	</section>
+
 	{#if visited.length}
-		<section class="space-y-3">
-			<h2 class="font-semibold">{mv.visited}</h2>
+		<section class="space-y-4">
+			<h2 class="text-base font-semibold">{mv.visited}</h2>
 			{#each visited as s (s.id)}
 				<StopCard
 					{trip}
@@ -188,22 +189,28 @@
 		</section>
 	{/if}
 
+	<!-- Room for the bar at the foot. -->
+	<div class="h-24" aria-hidden="true"></div>
 	{#if trip.status === 'assigned' || canFinish(trip)}
-		<div class="sticky bottom-0 -mx-4 border-t bg-background/95 p-4 backdrop-blur">
-			{#if trip.status === 'assigned'}
-				<Button class="h-12 w-full text-base" onclick={() => (startOpen = true)}>
-					<NavigationIcon aria-hidden="true" />{md.detail.start}
-				</Button>
-			{:else}
-				<p class="mb-2 text-center text-sm text-muted-foreground">{md.detail.finishHelp}</p>
-				<Button
-					class="h-12 w-full text-base"
-					disabled={step.isPending}
-					onclick={() => step.mutate('finish')}
-				>
-					<FlagIcon aria-hidden="true" />{md.detail.finish}
-				</Button>
-			{/if}
+		<div
+			class="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur"
+		>
+			<div class="mx-auto max-w-lg">
+				{#if trip.status === 'assigned'}
+					<Button class="h-12 w-full text-base" onclick={() => (startOpen = true)}>
+						<NavigationIcon aria-hidden="true" />{md.detail.start}
+					</Button>
+				{:else}
+					<p class="mb-2 text-center text-note text-muted-foreground">{md.detail.finishHelp}</p>
+					<Button
+						class="h-12 w-full text-base"
+						disabled={step.isPending}
+						onclick={() => step.mutate('finish')}
+					>
+						<FlagIcon aria-hidden="true" />{md.detail.finish}
+					</Button>
+				{/if}
+			</div>
 		</div>
 	{/if}
 

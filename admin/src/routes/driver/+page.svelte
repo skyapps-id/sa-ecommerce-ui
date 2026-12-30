@@ -27,7 +27,7 @@
 	const openQ = createQuery(() => ({
 		queryKey: ['trips', 'mine', 'open'],
 		queryFn: () => api.admin.delivery.mine({ status: ['on_road', 'assigned'], limit: 50 }),
-		refetchInterval: 20_000,
+		refetchInterval: 10_000,
 		refetchOnWindowFocus: true
 	}));
 	const doneQ = createQuery(() => ({
@@ -45,7 +45,7 @@
 		queryKey: ['trips', 'detail', current?.id],
 		queryFn: () => api.admin.delivery.get(current.id),
 		enabled: !!current,
-		refetchInterval: 20_000
+		refetchInterval: 10_000
 	}));
 	const next = $derived(stopsLeft(currentQ.data?.stops ?? [])[0]);
 	const routeQ = tripRouteQuery(() => currentQ.data);
@@ -109,21 +109,21 @@
 				<span class="font-semibold">{mv.stopsN(r.stop_count)}</span>
 				<Badge variant={tripVariant(r.status)}>{md.status[r.status]}</Badge>
 			</span>
-			<span class="mt-0.5 block text-sm text-muted-foreground">
+			<span class="mt-0.5 block text-note text-muted-foreground">
 				{formatDateTime(r.created_at, locale.current)}
 			</span>
 			{#if r.status !== 'assigned'}
-				<span class="mt-0.5 block text-sm">
+				<span class="mt-0.5 block text-note">
 					{md.delivered(r.delivered_count, r.stop_count)}{r.failed_count
 						? ` · ${md.failedN(r.failed_count)}`
 						: ''}
 				</span>
 			{/if}
 			{#if r.notes}
-				<span class="mt-1 block text-sm wrap-break-word italic">{r.notes}</span>
+				<span class="mt-1 block text-note wrap-break-word italic">{r.notes}</span>
 			{/if}
 			{#if Number(r.cash_held) > 0}
-				<span class="mt-1 block text-sm font-medium text-warning-text">
+				<span class="mt-1 block text-note font-medium text-warning-text">
 					{md.detail.held}: {formatRupiah(r.cash_held)}
 				</span>
 			{/if}
@@ -133,7 +133,7 @@
 {/snippet}
 
 <div>
-	<p class="text-sm text-muted-foreground">
+	<p class="text-note text-muted-foreground">
 		{new Intl.DateTimeFormat(locale.current === 'en' ? 'en-GB' : 'id-ID', {
 			weekday: 'long',
 			day: 'numeric',
@@ -141,7 +141,7 @@
 			timeZone: 'Asia/Jakarta'
 		}).format(new Date())}
 	</p>
-	<h1 class="text-2xl font-bold tracking-tight">{mv.hello(session.admin?.name ?? '')}</h1>
+	<h1 class="text-base font-semibold">{mv.hello(session.admin?.name ?? '')}</h1>
 </div>
 
 {#if openQ.isPending}
@@ -157,7 +157,7 @@
 		aria-labelledby="now-title"
 	>
 		<div>
-			<div class="flex items-center justify-between gap-3 text-sm">
+			<div class="flex items-center justify-between gap-3 text-note">
 				<span class="font-medium">{current.status === 'on_road' ? mv.now : mv.newTrip}</span>
 				<span class="tabular-nums">
 					{current.status === 'on_road'
@@ -180,44 +180,42 @@
 		</div>
 		{#if next}
 			<div>
-				<p class="text-xs font-medium opacity-80">
+				{#if leg}
+					<p class="text-title font-bold tracking-tight tabular-nums">
+						{routeQ.data?.from_store
+							? mv.minutesFromStore(minutesOf(leg.duration))
+							: mv.minutes(minutesOf(leg.duration))}
+					</p>
+					<p class="mt-1 text-note tabular-nums opacity-90">
+						{distanceText(leg.distance, locale.current)} · {md.detail.estimate}
+					</p>
+				{/if}
+				<p class="text-note opacity-90 {leg ? 'mt-4' : ''}">
 					{current.status === 'on_road' ? mv.nextStop : mv.firstStop}
 				</p>
-				<h2 id="now-title" class="mt-0.5 text-xl font-bold wrap-break-word">
+				<h2 id="now-title" class="text-base font-semibold wrap-break-word">
 					{next.order.address?.recipient_name ?? next.order.contact_name}
 				</h2>
 				{#if next.order.address}
-					<p class="mt-1 text-sm leading-relaxed wrap-break-word opacity-90">
+					<p class="text-base wrap-break-word opacity-90">
 						{next.order.address.address_line}, {next.order.address.district}
-					</p>
-				{/if}
-				{#if leg}
-					<p class="mt-1 text-sm font-medium tabular-nums">
-						{md.detail.way(distanceText(leg.distance, locale.current), minutesOf(leg.duration))}
 					</p>
 				{/if}
 				{#if Number(next.order.cod_due) > 0}
 					<p class="mt-3 flex items-baseline justify-between border-t border-current/25 pt-3">
-						<span class="text-sm">{mv.collect}</span>
-						<span class="text-lg font-bold tabular-nums">{formatRupiah(next.order.cod_due)}</span>
+						<span class="text-note">{mv.collect}</span>
+						<span class="text-base font-bold tabular-nums">{formatRupiah(next.order.cod_due)}</span>
 					</p>
 				{/if}
 			</div>
 		{:else}
-			<h2 id="now-title" class="text-lg font-semibold">
+			<h2 id="now-title" class="text-base font-semibold">
 				{currentQ.data ? mv.allVisited : current.number}
 			</h2>
 		{/if}
 		{#if current.notes}
-			<p class="text-sm wrap-break-word italic opacity-90">{current.notes}</p>
+			<p class="text-note wrap-break-word italic opacity-90">{current.notes}</p>
 		{/if}
-		<a
-			href="/driver/{current.id}"
-			class="flex h-12 items-center justify-center gap-2 rounded-lg bg-primary-foreground font-semibold text-primary outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-		>
-			{current.status === 'on_road' ? mv.continue : mv.seeTrip}
-			<ArrowRightIcon class="size-5" aria-hidden="true" />
-		</a>
 	</section>
 {:else}
 	<div class="flex items-center gap-4 rounded-2xl border border-dashed p-5">
@@ -226,7 +224,7 @@
 		</span>
 		<div>
 			<p class="font-medium">{mv.empty}</p>
-			<p class="mt-0.5 text-sm text-muted-foreground">{mv.emptyHelp}</p>
+			<p class="mt-0.5 text-note text-muted-foreground">{mv.emptyHelp}</p>
 		</div>
 	</div>
 {/if}
@@ -237,11 +235,11 @@
 	<dl class="grid grid-cols-2 gap-3">
 		{#each tiles as x (x.label)}
 			<div class="rounded-xl border bg-card p-4 shadow-xs">
-				<dt class="flex items-center gap-2 text-sm text-muted-foreground">
+				<dt class="flex items-center gap-2 text-note text-muted-foreground">
 					<x.Icon class="size-4 shrink-0" aria-hidden="true" />{x.label}
 				</dt>
-				<dd class="mt-2 text-2xl leading-tight font-bold tracking-tight tabular-nums">{x.value}</dd>
-				<dd class="mt-0.5 text-xs {x.warn ? 'text-warning-text' : 'text-muted-foreground'}">
+				<dd class="mt-2 text-base font-bold tabular-nums">{x.value}</dd>
+				<dd class="mt-0.5 text-note {x.warn ? 'text-warning-text' : 'text-muted-foreground'}">
 					{x.help}
 				</dd>
 			</div>
@@ -251,21 +249,21 @@
 {/if}
 
 {#if open.length > 1}
-	<section class="space-y-3">
-		<h2 class="font-semibold">{mv.others}</h2>
+	<section class="space-y-4">
+		<h2 class="text-base font-semibold">{mv.others}</h2>
 		{#each open.slice(1) as r (r.id)}{@render card(r)}{/each}
 	</section>
 {/if}
 
 {#if done.length}
-	<section class="space-y-3">
-		<h2 class="font-semibold">{mv.history}</h2>
+	<section class="space-y-4">
+		<h2 class="text-base font-semibold">{mv.history}</h2>
 		<ul class="divide-y rounded-xl border bg-card shadow-xs">
 			{#each done as r (r.id)}
 				<li>
 					<a
 						href="/driver/{r.id}"
-						class="flex items-center gap-3 px-4 py-3 text-sm outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring active:bg-muted/50"
+						class="flex items-center gap-3 px-4 py-3 text-note outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring active:bg-muted/50"
 					>
 						<span class="min-w-0 flex-1">
 							<span class="block font-medium">{formatDateTime(r.created_at, locale.current)}</span>
@@ -287,4 +285,17 @@
 			{/each}
 		</ul>
 	</section>
+{/if}
+
+{#if current}
+	<!-- The one thing to do now, at the thumb; with room for it under the page. -->
+	<div class="h-20" aria-hidden="true"></div>
+	<div
+		class="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur"
+	>
+		<Button href="/driver/{current.id}" class="mx-auto flex h-12 w-full max-w-lg text-base">
+			{current.status === 'on_road' ? mv.continue : mv.seeTrip}
+			<ArrowRightIcon aria-hidden="true" />
+		</Button>
+	</div>
 {/if}

@@ -95,6 +95,7 @@ export const deliveryEn: typeof deliveryId = {
 		stops: 'Stops',
 		map: 'Trip Map',
 		way: (distance: string, minutes: number) => `${distance} · about ${minutes} min`,
+		estimate: 'estimated, without traffic',
 		wayHelp: 'Along the roads, without traffic and time at the door.',
 		noPinN: (n: number) =>
 			n === 1
@@ -103,6 +104,13 @@ export const deliveryEn: typeof deliveryId = {
 		fromStore:
 			'The driver has no position yet, or is outside the road map. The route starts at the store.',
 		store: 'Store',
+		ready: 'Ready to leave',
+		onTheWay: 'On the road',
+		allVisited: 'Every stop visited',
+		firstTo: (name: string) => `First stop: ${name}`,
+		nextTo: (name: string) => `Next stop: ${name}`,
+		headsTo: (driver: string, name: string) => `${driver} is heading to ${name}`,
+		lastSeen: "Driver's last position",
 		markFirst: (name: string) => `Mark where ${name} lives to see the route on the map.`,
 		gesture: {
 			ctrl: 'Hold Ctrl and scroll to zoom the map',
@@ -111,7 +119,6 @@ export const deliveryEn: typeof deliveryId = {
 			enter: 'Full screen',
 			exit: 'Leave full screen'
 		},
-		positionAt: (time: string) => `Driver's position ${time}`,
 		noPosition: 'The driver has not shared a location yet.',
 		cash: 'COD Cash',
 		collected: 'Taken by the driver',
@@ -211,6 +218,9 @@ export const deliveryEn: typeof deliveryId = {
 		dashboard: 'Dashboard',
 		back: 'All trips',
 		stopsN: (n: number) => `${n} ${n === 1 ? 'order' : 'orders'}`,
+		minutes: (n: number) => `${n} ${n === 1 ? 'minute' : 'minutes'} away`,
+		minutesFromStore: (n: number) => `${n} ${n === 1 ? 'minute' : 'minutes'} from the store`,
+		atDoor: 'At the destination',
 		head: 'Head here',
 		again: 'Try again',
 		arrived: 'Arrived',

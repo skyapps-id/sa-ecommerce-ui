@@ -2,7 +2,7 @@ import type { PositionInput } from '@sa-ecommerce/api';
 
 export type GpsState = 'off' | 'waiting' | 'on' | 'denied' | 'unavailable' | 'offline';
 
-const SEND_EVERY_MS = 15_000;
+const SEND_EVERY_MS = 10_000;
 
 /**
  * Shares where the driver is while a trip is on the road (server RFC 0023 §4),
@@ -13,6 +13,8 @@ const SEND_EVERY_MS = 15_000;
  */
 export class DriverLocation {
 	state = $state<GpsState>('off');
+	/** Where this phone is now, [lng, lat]. */
+	at = $state.raw<[number, number] | null>(null);
 	#send: (p: PositionInput) => Promise<unknown>;
 	#watch: number | null = null;
 	#timer: ReturnType<typeof setInterval> | undefined;
@@ -39,6 +41,7 @@ export class DriverLocation {
 					longitude: coords.longitude,
 					accuracy: Math.round(coords.accuracy)
 				};
+				this.at = [coords.longitude, coords.latitude];
 				if (first) void this.#flush();
 			},
 			(e) => {
@@ -61,6 +64,7 @@ export class DriverLocation {
 		void this.#lock?.release().catch(() => {});
 		this.#lock = null;
 		this.#last = null;
+		this.at = null;
 		this.state = 'off';
 	}
 

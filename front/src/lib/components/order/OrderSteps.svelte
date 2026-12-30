@@ -13,7 +13,7 @@
 	const journey = $derived(orderJourney(order));
 </script>
 
-<ol class={cn('flex', className)} aria-label={m.progress}>
+<ol class="text-note {cn('flex', className)}" aria-label={m.progress}>
 	{#each journey as step, i (step.status)}
 		<li
 			class="relative flex min-w-0 flex-1 flex-col items-center gap-2 text-center"
@@ -44,7 +44,7 @@
 			</span>
 			<span
 				class={cn(
-					'text-xs leading-tight sm:text-sm',
+					'leading-tight',
 					step.state === 'current' && 'font-semibold',
 					step.state === 'next' && 'text-muted-foreground'
 				)}

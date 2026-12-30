@@ -40,6 +40,10 @@
 		next?: boolean;
 		/** From the stop before it, or from the driver. */
 		leg?: { distance: number; duration: number };
+		/** The stop of now: its minutes stand out and its buttons are at the thumb. */
+		dock?: boolean;
+		/** The way starts at the store, not at the driver. */
+		fromStore?: boolean;
 		/** Only what came of it, for stops already visited. */
 		brief?: boolean;
 		onDone: (t: Trip) => void;
@@ -52,6 +56,8 @@
 		act = true,
 		next = false,
 		leg,
+		dock = false,
+		fromStore = false,
 		brief = false,
 		onDone,
 		onStale
@@ -70,6 +76,15 @@
 	let arriveOpen = $state(false);
 	let failOpen = $state(false);
 	let pinOpen = $state(false);
+	const away = $derived(
+		!dock || !leg
+			? ''
+			: fromStore
+				? mv.minutesFromStore(minutesOf(leg.duration))
+				: leg.distance <= 50
+					? mv.atDoor
+					: mv.minutes(minutesOf(leg.duration))
+	);
 	/** Without a pin this stop is not on the route. */
 	const noPin = $derived(
 		act &&
@@ -95,18 +110,31 @@
 		(heading || next) && 'border-primary ring-1 ring-primary'
 	)}
 >
+	{#if away}
+		<p
+			class="mb-4 border-b pb-4 {!fromStore && leg && leg.distance <= 50
+				? 'text-success-text'
+				: ''}"
+			aria-live="polite"
+		>
+			<span class="block text-title font-bold tracking-tight tabular-nums">{away}</span>
+			{#if leg}
+				<span class="mt-1 block text-note text-muted-foreground tabular-nums">
+					{distanceText(leg.distance, locale.current)} · {md.detail.estimate}
+				</span>
+			{/if}
+		</p>
+	{/if}
 	<div class="flex items-start gap-3">
 		<span
-			class={cn(
-				'grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums',
-				stop.status === 'delivered'
-					? 'bg-success/10 text-success-text'
-					: stop.status === 'failed'
-						? 'bg-destructive/10 text-destructive'
-						: heading || next
-							? 'bg-primary text-primary-foreground'
-							: 'bg-muted text-muted-foreground'
-			)}
+			class="grid size-8 shrink-0 place-items-center rounded-full text-note font-bold tabular-nums {stop.status ===
+			'delivered'
+				? 'bg-success/10 text-success-text'
+				: stop.status === 'failed'
+					? 'bg-destructive/10 text-destructive'
+					: heading || next
+						? 'bg-primary text-primary-foreground'
+						: 'bg-muted text-muted-foreground'}"
 			aria-hidden="true"
 		>
 			{#if stop.status === 'delivered'}<CheckIcon class="size-4" />
@@ -115,24 +143,28 @@
 		</span>
 		<div class="min-w-0 flex-1">
 			<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-				<h3 class="min-w-0 truncate font-semibold">{a?.recipient_name ?? o.contact_name}</h3>
+				<h3 class="min-w-0 truncate text-base font-semibold">
+					{a?.recipient_name ?? o.contact_name}
+				</h3>
 				<Badge variant={stopVariant(stop.status)}>{md.stopStatus[stop.status]}</Badge>
 			</div>
-			<p class="text-xs text-muted-foreground">
+			<p class="text-note text-muted-foreground">
 				{#if link}
 					<a href="/orders/{o.order_no}" class="font-mono hover:underline">{o.order_no}</a>
 				{:else}<span class="font-mono">{o.order_no}</span>{/if}
 				· {mv.items(count)}
 			</p>
 			{#if a && !brief}
-				<p class="mt-2 text-sm leading-relaxed wrap-break-word">
+				<p class="mt-2 text-base wrap-break-word">
 					{a.address_line}, {a.village}, {a.district}, {a.city}
 				</p>
-				{#if a.note}<p class="mt-0.5 text-sm text-muted-foreground italic">{a.note}</p>{/if}
+				{#if a.note}<p class="mt-0.5 text-note text-muted-foreground italic">{a.note}</p>{/if}
 			{/if}
-			{#if o.note && !brief}<p class="mt-0.5 text-sm text-muted-foreground italic">{o.note}</p>{/if}
-			{#if leg}
-				<p class="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-primary tabular-nums">
+			{#if o.note && !brief}<p class="mt-0.5 text-note text-muted-foreground italic">
+					{o.note}
+				</p>{/if}
+			{#if leg && !dock}
+				<p class="mt-1.5 flex items-center gap-1.5 text-note font-medium text-primary tabular-nums">
 					<RouteIcon class="size-4 shrink-0" aria-hidden="true" />
 					{md.detail.way(distanceText(leg.distance, locale.current), minutesOf(leg.duration))}
 				</p>
@@ -144,7 +176,7 @@
 		<div
 			class="mt-3 flex items-center justify-between gap-3 rounded-lg border border-dashed py-2 pr-2 pl-3"
 		>
-			<p class="text-sm text-muted-foreground">{md.pin.missing}</p>
+			<p class="text-note text-muted-foreground">{md.pin.missing}</p>
 			<Button variant="outline" class="h-11 shrink-0" onclick={() => (pinOpen = true)}>
 				<MapPinPlusIcon aria-hidden="true" />{md.pin.add}
 			</Button>
@@ -152,7 +184,7 @@
 	{/if}
 
 	{#if heading || (!act && !brief)}
-		<ul class="mt-3 space-y-1 border-t pt-3 text-sm">
+		<ul class="mt-3 space-y-1 border-t pt-3 text-note">
 			{#each o.items as it, i (i)}
 				<li class="flex justify-between gap-3">
 					<span class="min-w-0 truncate">
@@ -166,14 +198,13 @@
 
 	{#if !brief}
 		<div
-			class={cn(
-				'mt-3 flex items-baseline justify-between rounded-lg px-3 py-2 text-sm',
-				due ? 'bg-warning/10 text-warning-text' : 'bg-muted/60 text-muted-foreground'
-			)}
+			class="mt-4 flex items-baseline justify-between rounded-lg px-3 py-2 text-note {due
+				? 'bg-warning/10 text-warning-text'
+				: 'bg-muted/60 text-muted-foreground'}"
 		>
 			{#if due}
 				<span class="font-medium">{mv.collect}</span>
-				<span class="text-lg font-bold tabular-nums">{formatRupiah(o.cod_due)}</span>
+				<span class="text-base font-bold tabular-nums">{formatRupiah(o.cod_due)}</span>
 			{:else}
 				<span>{mv.paid}</span>
 				<span class="tabular-nums">{formatRupiah(o.total)}</span>
@@ -182,7 +213,7 @@
 	{/if}
 
 	{#if stop.status === 'delivered' || stop.status === 'failed'}
-		<div class="mt-3 flex items-start justify-between gap-3 text-sm">
+		<div class="mt-3 flex items-start justify-between gap-3 text-note">
 			<div class="min-w-0">
 				{#if stop.receiver_name}<p>{mv.receivedBy(stop.receiver_name)}</p>{/if}
 				{#if stop.fail_reason}
@@ -190,7 +221,7 @@
 				{/if}
 				{#if stop.note}<p class="wrap-break-word text-muted-foreground">{stop.note}</p>{/if}
 				{#if stop.finished_at}
-					<p class="text-xs text-muted-foreground">
+					<p class="text-note text-muted-foreground">
 						{formatDateTime(stop.finished_at, locale.current)}
 					</p>
 				{/if}
@@ -209,56 +240,88 @@
 	{/if}
 
 	{#if act && heading}
-		<div class="mt-3 grid grid-cols-3 gap-2">
-			<Button variant="outline" class="h-11 px-2" href="tel:{phone}">
-				<PhoneIcon aria-hidden="true" />{mv.call}
-			</Button>
-			<Button
-				variant="outline"
-				class="h-11 px-2"
-				href={whatsappLink(phone, mv.contact(a?.recipient_name ?? '', brand.name, o.order_no))}
-				target="_blank"
-				rel="noopener"
-			>
-				<MessageCircleIcon aria-hidden="true" />{mv.whatsapp}
-			</Button>
-			{#if a}
-				<Button
-					variant="outline"
-					class="h-11 px-2 whitespace-normal"
-					href={directionsLink(a)}
-					target="_blank"
-					rel="noopener"
-					aria-label={mv.navigate}
-				>
-					<MapPinnedIcon aria-hidden="true" />Maps
-				</Button>
-			{/if}
-		</div>
-		<div class="mt-2 grid grid-cols-[1fr_2fr] gap-2">
-			<Button
-				variant="outline"
-				class="h-12 px-2 text-destructive hover:text-destructive"
-				onclick={() => (failOpen = true)}
-			>
-				{mv.failed}
-			</Button>
-			<Button class="h-12 text-base" onclick={() => (arriveOpen = true)}>
-				<PackageCheckIcon aria-hidden="true" />{mv.arrived}
-			</Button>
-		</div>
-	{:else if act && onRoad && (stop.status === 'pending' || stop.status === 'failed')}
+		{#if !dock}
+			<div class="mt-4 flex gap-2">{@render reach('size-11')}{@render arrived('h-11')}</div>
+		{/if}
+		<!-- Seldom needed and hard to take back: away from the thumb, and red. -->
 		<Button
-			variant={next ? 'default' : 'outline'}
-			class={cn('mt-3 w-full', next ? 'h-12 text-base' : 'h-11')}
-			disabled={head.isPending}
-			onclick={() => head.mutate()}
+			variant="ghost"
+			class="mt-2 h-11 w-full text-destructive hover:text-destructive"
+			onclick={() => (failOpen = true)}
 		>
-			<NavigationIcon aria-hidden="true" />
-			{stop.status === 'failed' ? mv.again : mv.head}
+			{mv.failed}
 		</Button>
+	{:else if act && !dock && onRoad && (stop.status === 'pending' || stop.status === 'failed')}
+		{@render go('mt-4 h-11 w-full', 'outline')}
 	{/if}
 </article>
+
+{#if act && dock && (heading || next)}
+	<div
+		class="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur"
+	>
+		<div class="mx-auto flex max-w-lg gap-2">
+			{@render reach('size-12')}
+			{#if heading}{@render arrived('h-12')}{:else}{@render go(
+					'h-12 min-w-0 flex-1',
+					'default'
+				)}{/if}
+		</div>
+	</div>
+{/if}
+
+{#snippet reach(size: string)}
+	<Button
+		variant="outline"
+		size="icon"
+		class="{size} shrink-0 bg-card"
+		href="tel:{phone}"
+		aria-label={mv.call}
+	>
+		<PhoneIcon aria-hidden="true" />
+	</Button>
+	<Button
+		variant="outline"
+		size="icon"
+		class="{size} shrink-0 bg-card"
+		href={whatsappLink(phone, mv.contact(a?.recipient_name ?? '', brand.name, o.order_no))}
+		target="_blank"
+		rel="noopener"
+		aria-label={mv.whatsapp}
+	>
+		<MessageCircleIcon aria-hidden="true" />
+	</Button>
+	{#if a}
+		<Button
+			variant="outline"
+			size="icon"
+			class="{size} shrink-0 bg-card"
+			href={directionsLink(a)}
+			target="_blank"
+			rel="noopener"
+			aria-label={mv.navigate}
+		>
+			<MapPinnedIcon aria-hidden="true" />
+		</Button>
+	{/if}
+{/snippet}
+
+{#snippet arrived(height: string)}
+	<Button class="{height} min-w-0 flex-1 text-base" onclick={() => (arriveOpen = true)}>
+		<PackageCheckIcon aria-hidden="true" />{mv.arrived}
+	</Button>
+{/snippet}
+
+{#snippet go(size: string, variant: 'default' | 'outline')}
+	<Button
+		{variant}
+		class="{size} text-base"
+		disabled={head.isPending}
+		onclick={() => head.mutate()}
+	>
+		<NavigationIcon aria-hidden="true" />{stop.status === 'failed' ? mv.again : mv.head}
+	</Button>
+{/snippet}
 
 {#if act}
 	<ArriveDialog bind:open={arriveOpen} tripId={trip.id} {stop} {onDone} {onStale} />

@@ -596,10 +596,24 @@ export const en: Messages = {
 		driver: {
 			vehicles: { motorcycle: 'Motorcycle', car: 'Car', van: 'Van' },
 			call: (name: string) => `Call ${name}`,
-			heading: 'The driver is on the way to your address.',
+			chat: (name: string) => `Chat with ${name}`,
+			chatText: (name: string, no: string) => `Hello ${name}, I have a question about order ${no}.`,
+			minutes: (n: number) => `${n} ${n === 1 ? 'minute' : 'minutes'} away`,
+			soon: 'Almost there',
+			here: (name: string) => `${name} is here`,
+			coming: 'The driver is on the way',
+			comingText: (name: string) => `${name} is on the way to your address.`,
+			soonText: (name: string) => `${name} is close. Get ready to receive your parcel.`,
+			hereText: 'The driver is at your address. Go and meet them for your parcel.',
+			left: (distance: string) => `${distance} to go`,
+			estimate: 'estimated, without traffic',
+			gesture: {
+				ctrl: 'Hold Ctrl and scroll to zoom the map',
+				cmd: 'Hold ⌘ and scroll to zoom the map',
+				touch: 'Move the map with two fingers'
+			},
 			otherStops: 'The driver has your order. There are other stops before yours.',
 			noPosition: "The driver's location is not available yet.",
-			seeMap: 'See where the driver is',
 			map: "Driver's Position",
 			seenAt: (name: string, time: string) => `Where ${name} was at ${time}.`
 		},
