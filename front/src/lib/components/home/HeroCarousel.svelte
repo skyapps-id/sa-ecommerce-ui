@@ -166,7 +166,9 @@
 			<ChevronRightIcon class="size-5" aria-hidden="true" />
 		</button>
 
-		<div class="mt-2 flex items-center justify-center gap-1">
+		<div
+			class="mt-1 flex items-center justify-center gap-1 lg:absolute lg:right-4 lg:bottom-4 lg:mt-0 lg:h-9 lg:rounded-full lg:bg-background/90 lg:pr-2 lg:shadow-md"
+		>
 			<!-- Hidden by CSS, not script: it must not pop in after the page shows. -->
 			<button
 				type="button"

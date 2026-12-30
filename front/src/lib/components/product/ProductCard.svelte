@@ -1,7 +1,7 @@
 <script lang="ts">
-	import ImageIcon from '@lucide/svelte/icons/image';
 	import ZapIcon from '@lucide/svelte/icons/zap';
 	import type { PublicProductSummary } from '@sa-ecommerce/api';
+	import { categoryIcon } from '#lib/category-icon.js';
 	import { discountPercent, formatRupiah } from '#lib/format.js';
 	import { href, t } from '#lib/i18n/page.js';
 
@@ -15,6 +15,8 @@
 
 	const m = $derived(t().product);
 
+	// Without a photo the card shows what kind of product it is.
+	const PlaceholderIcon = $derived(categoryIcon([product.category.slug]));
 	const discount = $derived(
 		product.compare_at_price ? discountPercent(product.price_min, product.compare_at_price) : 0
 	);
@@ -32,8 +34,11 @@
 				class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
 			/>
 		{:else}
-			<div class="flex size-full items-center justify-center" aria-hidden="true">
-				<ImageIcon class="size-10 text-muted-foreground/50" />
+			<div
+				class="flex size-full items-center justify-center bg-secondary/60 text-primary/40"
+				aria-hidden="true"
+			>
+				<PlaceholderIcon class="size-14 stroke-1" />
 			</div>
 		{/if}
 		{#if discount > 0}
@@ -69,14 +74,14 @@
 				{product.name}
 			</a>
 		</h3>
-		<p class="mt-auto pt-1">
+		<p class="mt-auto flex flex-wrap items-baseline gap-x-1.5 pt-1">
 			<span class="font-semibold">
 				{product.price_min === product.price_max ? '' : `${m.from} `}{formatRupiah(
 					product.price_min
 				)}
 			</span>
 			{#if product.compare_at_price && discount > 0}
-				<span class="ml-1 text-xs text-muted-foreground line-through">
+				<span class="text-xs text-muted-foreground line-through">
 					<span class="sr-only">{m.beforeDiscount}</span>
 					{formatRupiah(product.compare_at_price)}
 				</span>

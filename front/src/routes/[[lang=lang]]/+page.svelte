@@ -2,11 +2,10 @@
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
 	import PercentIcon from '@lucide/svelte/icons/percent';
-	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
-	import TruckIcon from '@lucide/svelte/icons/truck';
-	import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
 	import { PUBLIC_SITE_URL } from '$app/env/public';
 	import Seo from '#lib/components/Seo.svelte';
+	import BuyingInfo from '#lib/components/product/BuyingInfo.svelte';
+	import CategoryShelf from '#lib/components/home/CategoryShelf.svelte';
 	import ProductCard from '#lib/components/product/ProductCard.svelte';
 	import ProductGrid from '#lib/components/product/ProductGrid.svelte';
 	import HeroCarousel from '#lib/components/home/HeroCarousel.svelte';
@@ -23,22 +22,19 @@
 	const m = $derived(t());
 	const home = $derived(m.home);
 	const s = $derived(store());
-	// One row of categories, the last tile leading to all of them: 3 + "more"
-	// on phones, 5 + 1 on tablets, 7 + 1 on desktop.
+	// One row, the last tile leading to all of them: swipeable on phones and
+	// tablets, 7 + 1 on desktop.
 	const categories = $derived(
-		data.categories.map((c) => ({ ...c, Icon: categoryIcon([c.slugs?.id, c.slug]) }))
+		data.categories.map((c) => ({
+			...c,
+			photo: data.photos[c.id],
+			Icon: categoryIcon([c.slugs?.id, c.slug])
+		}))
 	);
-	const tileVisibility = (i: number) =>
-		i < 3 ? '' : i < 5 ? 'hidden sm:block' : i < 7 ? 'hidden lg:block' : 'hidden';
 	const tile =
-		'flex h-full flex-col items-center gap-2 rounded-xl p-2 text-center text-sm font-medium transition-colors duration-200 hover:bg-secondary sm:p-3';
-	const tileIcon =
-		'grid size-14 place-items-center rounded-2xl bg-secondary text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground sm:size-16';
-	const benefits = $derived([
-		{ icon: TruckIcon, title: home.freeShipping, text: home.freeShippingText },
-		{ icon: ShieldCheckIcon, title: home.securePayment, text: home.securePaymentText },
-		{ icon: RotateCcwIcon, title: home.returns, text: home.returnsText }
-	]);
+		'group flex h-full flex-col gap-2 rounded-2xl text-center text-sm font-medium focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none';
+	const tileArt =
+		'grid aspect-square w-full place-items-center overflow-hidden rounded-2xl bg-secondary text-primary';
 </script>
 
 <Seo
@@ -82,23 +78,11 @@
 	</section>
 {/if}
 
-<section aria-label={home.benefitsLabel} class="border-b">
-	<ul class="mx-auto grid max-w-7xl gap-4 px-4 py-6 sm:grid-cols-3 sm:px-6">
-		{#each benefits as b (b.title)}
-			<li class="flex items-center gap-3">
-				<span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary">
-					<b.icon class="size-5 text-primary" aria-hidden="true" />
-				</span>
-				<span>
-					<span class="block font-semibold">{b.title}</span>
-					<span class="block text-sm text-muted-foreground">{b.text}</span>
-				</span>
-			</li>
-		{/each}
-	</ul>
-</section>
+<div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 md:pt-6">
+	<BuyingInfo layout="wide" />
+</div>
 
-<section id="categories" class="mx-auto max-w-7xl scroll-mt-20 px-4 py-12 sm:px-6">
+<section id="categories" class="mx-auto max-w-7xl scroll-mt-20 px-4 py-10 sm:px-6">
 	<h2 class="text-2xl font-bold">{home.byCategory}</h2>
 
 	{#if data.apiDown}
@@ -110,21 +94,42 @@
 			{home.noCategories}
 		</p>
 	{:else}
-		<ul class="mt-6 grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3 lg:grid-cols-8">
+		<ul
+			class="-mx-4 mt-5 flex snap-x scroll-px-4 scrollbar-none gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:scroll-px-6 sm:gap-4 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0"
+		>
 			{#each categories as c, i (c.id)}
-				<li class={tileVisibility(i)}>
-					<a href={href(`/categories/${c.slug}`)} class={cn('group', tile)}>
-						<span class={tileIcon}><c.Icon class="size-6 sm:size-7" aria-hidden="true" /></span>
-						<span class="line-clamp-2 leading-snug">{c.name}</span>
+				<li class={cn('w-22 shrink-0 snap-start sm:w-28 lg:w-auto', i >= 7 && 'lg:hidden')}>
+					<a href={href(`/categories/${c.slug}`)} class={tile}>
+						<span class={tileArt}>
+							{#if c.photo}
+								<img
+									src={c.photo}
+									alt=""
+									width="200"
+									height="200"
+									class="size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+								/>
+							{:else}
+								<c.Icon class="size-8" aria-hidden="true" />
+							{/if}
+						</span>
+						<span class="line-clamp-2 leading-snug group-hover:text-primary">{c.name}</span>
 					</a>
 				</li>
 			{/each}
-			<li>
-				<a href={href('/categories')} class={cn('group', tile)}>
-					<span class={tileIcon}>
-						<LayoutGridIcon class="size-6 sm:size-7" aria-hidden="true" />
+			<li class="w-22 shrink-0 snap-start sm:w-28 lg:w-auto">
+				<a href={href('/categories')} class={tile}>
+					<span
+						class={cn(
+							tileArt,
+							'transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground'
+						)}
+					>
+						<LayoutGridIcon class="size-8" aria-hidden="true" />
 					</span>
-					<span class="line-clamp-2 leading-snug">{home.moreCategories}</span>
+					<span class="line-clamp-2 leading-snug group-hover:text-primary">
+						{home.moreCategories}
+					</span>
 				</a>
 			</li>
 		</ul>
@@ -178,16 +183,24 @@
 	</section>
 {/if}
 
+{#each data.shelves as shelf, i (shelf.category.id)}
+	<CategoryShelf {shelf} light={i % 2 === 1} />
+{/each}
+
 {#if !data.apiDown}
 	<section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-		<div class="flex items-end justify-between gap-3">
+		<div class="flex items-center justify-between gap-3">
 			<h2 class="text-2xl font-bold">{home.newest}</h2>
-			<a href={href('/search')} class="text-sm font-semibold text-primary hover:underline">
+			<a
+				href={href('/search')}
+				class="inline-flex h-11 shrink-0 items-center gap-0.5 text-sm font-semibold text-primary hover:underline"
+			>
 				{home.seeAll}
+				<ChevronRightIcon class="size-4" aria-hidden="true" />
 			</a>
 		</div>
-		<div class="mt-6">
-			<ProductGrid products={data.products} />
+		<div class="mt-3">
+			<ProductGrid products={data.products} dense />
 		</div>
 	</section>
 {/if}

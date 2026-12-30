@@ -5,6 +5,7 @@
 	import type { PublicProductSummary } from '@sa-ecommerce/api';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { pageHref } from '#lib/listing.js';
+	import { cn } from '#lib/utils.js';
 	import { t } from '#lib/i18n/page.js';
 	import ProductCard from './ProductCard.svelte';
 
@@ -14,9 +15,11 @@
 		pageNumber?: number;
 		hasMore?: boolean;
 		empty?: string;
+		/** Smaller cards, five in a row on desktop; meant for ten products. */
+		dense?: boolean;
 	}
 
-	let { products, pageNumber, hasMore = false, empty }: Props = $props();
+	let { products, pageNumber, hasMore = false, empty, dense = false }: Props = $props();
 
 	const m = $derived(t().listing);
 </script>
@@ -24,9 +27,17 @@
 {#if products.length === 0}
 	<p class="rounded-lg border border-dashed p-6 text-muted-foreground">{empty ?? m.empty}</p>
 {:else}
-	<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+	<ul
+		class={cn(
+			'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4',
+			dense ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
+		)}
+	>
 		{#each products as p, i (p.id)}
-			<li><ProductCard product={p} eager={i < 4} /></li>
+			<!-- Three in a row leaves the tenth alone. -->
+			<li class={dense && i === 9 ? 'sm:max-lg:hidden' : undefined}>
+				<ProductCard product={p} eager={!dense && i < 4} />
+			</li>
 		{/each}
 	</ul>
 {/if}
