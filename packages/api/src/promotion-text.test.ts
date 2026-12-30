@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	promotionHeadline,
 	promotionLine,
 	promotionReward,
 	promotionTerms,
@@ -23,6 +24,20 @@ const base: PromotionTerms = {
 const plain = (s: string) => s.replace(/\u00a0/g, ' ');
 
 describe('promotion texts', () => {
+	it('splits the reward for a ticket', () => {
+		const of = (p: Partial<PromotionTerms>, locale?: 'id' | 'en') => {
+			const h = promotionHeadline({ ...base, ...p }, locale);
+			return [h.lead, plain(h.value)];
+		};
+		expect(of({})).toEqual(['Diskon', '12,5%']);
+		expect(of({ reward: 'fixed_amount', amount: '5000' })).toEqual(['Potongan', 'Rp 5.000']);
+		expect(of({ reward: 'buy_x_get_y', buy_quantity: 2, get_quantity: 1 }, 'en')).toEqual([
+			'Buy 2',
+			'Get 1 free'
+		]);
+		expect(of({ reward: 'free_shipping' })).toEqual(['', 'Gratis ongkir']);
+	});
+
 	it('says what kind of discount a line is', () => {
 		const goods = { name: 'HP MURAH', code: 'HP-MURAH', shipping_discount: '0' };
 		expect(promotionLine(goods)).toEqual({ label: 'Diskon voucher', detail: 'HP-MURAH' });

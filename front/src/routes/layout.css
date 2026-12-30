@@ -43,6 +43,9 @@
 	--border: #e2e8f0;
 	--input: #8492a6;
 	--ring: #4338ca;
+	/* Promo tickets: the header's colour when it has one. */
+	--ticket: #4338ca;
+	--ticket-foreground: #ffffff;
 	--radius: 0.75rem;
 }
 
@@ -77,6 +80,8 @@
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
+	--color-ticket: var(--ticket);
+	--color-ticket-foreground: var(--ticket-foreground);
 	--radius-sm: calc(var(--radius) * 0.6);
 	--radius-md: calc(var(--radius) * 0.8);
 	--radius-lg: var(--radius);

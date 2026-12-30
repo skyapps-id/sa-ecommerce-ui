@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	daysLeft,
 	canPick,
 	codesOf,
 	discountRows,
@@ -57,5 +58,15 @@ describe('order discounts', () => {
 	it('measures the way to a minimum spend', () => {
 		expect(hintProgress({ min_spend: '200000', missing_amount: '50000' })).toBe(75);
 		expect(hintProgress({ min_spend: '0', missing_amount: '0' })).toBeNull();
+	});
+});
+
+describe('daysLeft', () => {
+	it('counts days on the store calendar', () => {
+		// 23:59 and 00:30 in Jakarta.
+		const end = '2026-12-31T23:59:00+07:00';
+		expect(daysLeft(end, new Date('2026-12-31T00:30:00+07:00'))).toBe(0);
+		expect(daysLeft(end, new Date('2026-12-30T23:59:00+07:00'))).toBe(1);
+		expect(daysLeft(end, new Date('2026-12-28T10:00:00+07:00'))).toBe(3);
 	});
 });

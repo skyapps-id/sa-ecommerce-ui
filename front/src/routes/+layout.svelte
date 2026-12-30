@@ -27,9 +27,9 @@
 	<!-- Our own constant (lib/fonts.ts), no outside text. -->
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html `<style>${FONT_FACES}</style>`}
-	<!-- Only #rrggbb values computed by deriveTheme. -->
+	<!-- Only #rrggbb values computed by deriveTheme and deriveSurface. -->
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-	{@html `<style>${themeCss(theme)}</style>`}
+	{@html `<style>${themeCss(theme, header)}</style>`}
 	<meta name="theme-color" content={header?.background ?? theme.primary} />
 	<link rel="icon" href={store().icon_url || letterIcon(store().name, theme)} />
 	{#if store().icon_url}<link rel="apple-touch-icon" href={store().icon_url} />{/if}

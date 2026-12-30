@@ -1,7 +1,10 @@
 import type { Surface, Theme } from '@sa-ecommerce/api';
 
-/** The picked colours as CSS variables; `:root:root` outranks layout.css. */
-export function themeCss(t: Theme): string {
+/**
+ * The picked colours as CSS variables; `:root:root` outranks layout.css.
+ * Promo tickets wear the header's colour, the shop's most visible one.
+ */
+export function themeCss(t: Theme, header: Surface | null = null): string {
 	const vars = {
 		primary: t.primary,
 		'primary-hover': t.primaryHover,
@@ -12,7 +15,9 @@ export function themeCss(t: Theme): string {
 		'secondary-foreground': t.tintForeground,
 		accent: t.tint,
 		'accent-foreground': t.tintForeground,
-		ring: t.primaryStrong
+		ring: t.primaryStrong,
+		ticket: header?.background ?? t.primary,
+		'ticket-foreground': header?.foreground ?? t.primaryForeground
 	};
 	const body = Object.entries(vars).map(([k, v]) => `--${k}:${v}`);
 	return `:root:root{${body.join(';')}}`;

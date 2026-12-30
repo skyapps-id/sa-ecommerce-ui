@@ -44,6 +44,14 @@ export function discountRows(
 	return isPositiveMoney(o.discount) ? [{ label: fallback, detail: '', amount: o.discount }] : [];
 }
 
+const storeDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' });
+
+/** Days until a promotion's last day on the store's calendar: 0 is today. */
+export function daysLeft(endsAt: string, now = new Date()): number {
+	const day = (d: Date) => Date.parse(storeDay.format(d));
+	return Math.round((day(new Date(endsAt)) - day(now)) / 86_400_000);
+}
+
 /** How far the cart is towards a promotion's minimum, 0 to 100. */
 export function hintProgress(
 	h: Pick<PromotionHint, 'min_spend' | 'missing_amount'>

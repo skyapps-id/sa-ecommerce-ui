@@ -25,6 +25,8 @@ interface Texts {
 	fixed_amount: (rp: string) => string;
 	buy_x_get_y: (buy: number, get: number) => string;
 	free_shipping: string;
+	/** The same rewards in two parts, for a ticket: a small lead and the big value. */
+	split: { off: string; discount: string; buy: (n: number) => string; get: (n: number) => string };
 	max: (rp: string) => string;
 	minSpend: (rp: string) => string;
 	minQuantity: (n: number) => string;
@@ -44,6 +46,12 @@ const TEXTS: Record<Locale, Texts> = {
 		fixed_amount: (rp) => `Potongan ${rp}`,
 		buy_x_get_y: (buy, get) => `Beli ${buy} gratis ${get}`,
 		free_shipping: 'Gratis ongkir',
+		split: {
+			off: 'Potongan',
+			discount: 'Diskon',
+			buy: (n) => `Beli ${n}`,
+			get: (n) => `Gratis ${n}`
+		},
 		max: (rp) => `Maks. ${rp}`,
 		minSpend: (rp) => `Min. belanja ${rp}`,
 		minQuantity: (n) => `Min. ${n} barang`,
@@ -87,6 +95,12 @@ const TEXTS: Record<Locale, Texts> = {
 		fixed_amount: (rp) => `${rp} off`,
 		buy_x_get_y: (buy, get) => `Buy ${buy} get ${get} free`,
 		free_shipping: 'Free shipping',
+		split: {
+			off: 'Discount',
+			discount: 'Discount',
+			buy: (n) => `Buy ${n}`,
+			get: (n) => `Get ${n} free`
+		},
 		max: (rp) => `Up to ${rp}`,
 		minSpend: (rp) => `Min. spend ${rp}`,
 		minQuantity: (n) => `Min. ${n} ${n === 1 ? 'item' : 'items'}`,
@@ -127,20 +141,39 @@ const TEXTS: Record<Locale, Texts> = {
 	}
 };
 
+const percentText = (p: PromotionTerms, locale: Locale) =>
+	new Intl.NumberFormat(INTL[locale], { maximumFractionDigits: 2 }).format(Number(p.percent));
+
 /** "Diskon 10%", "Beli 2 gratis 1", … */
 export function promotionReward(p: PromotionTerms, locale: Locale = DEFAULT_LOCALE): string {
 	const x = TEXTS[locale];
 	switch (p.reward) {
 		case 'percentage':
-			return x.percentage(
-				new Intl.NumberFormat(INTL[locale], { maximumFractionDigits: 2 }).format(Number(p.percent))
-			);
+			return x.percentage(percentText(p, locale));
 		case 'fixed_amount':
 			return x.fixed_amount(formatRupiah(p.amount));
 		case 'buy_x_get_y':
 			return x.buy_x_get_y(p.buy_quantity, p.get_quantity);
 		case 'free_shipping':
 			return x.free_shipping;
+	}
+}
+
+/** The reward for a ticket: "Diskon" above a large "10%". No lead for free shipping. */
+export function promotionHeadline(
+	p: PromotionTerms,
+	locale: Locale = DEFAULT_LOCALE
+): { lead: string; value: string } {
+	const x = TEXTS[locale];
+	switch (p.reward) {
+		case 'percentage':
+			return { lead: x.split.discount, value: `${percentText(p, locale)}%` };
+		case 'fixed_amount':
+			return { lead: x.split.off, value: formatRupiah(p.amount) };
+		case 'buy_x_get_y':
+			return { lead: x.split.buy(p.buy_quantity), value: x.split.get(p.get_quantity) };
+		case 'free_shipping':
+			return { lead: '', value: x.free_shipping };
 	}
 }
 
