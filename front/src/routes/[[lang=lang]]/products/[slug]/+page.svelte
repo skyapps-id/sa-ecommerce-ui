@@ -361,13 +361,9 @@
 					{/if}
 				</div>
 			</form>
-
-			{#if !p.specs.length && p.description}
-				<ProductDetails description={p.description} />
-			{/if}
 		</div>
 	</div>
-	{#if p.specs.length}
+	{#if p.specs.length || p.description}
 		{#key p.id}<ProductDetails specs={p.specs} description={p.description} />{/key}
 	{/if}
 </div>

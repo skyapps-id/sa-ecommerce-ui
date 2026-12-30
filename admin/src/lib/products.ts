@@ -298,7 +298,10 @@ export interface StockTarget {
  */
 export function fieldText(key: string, reason: string, m: Messages['fields']): string {
 	const field = key.replace(/^.*\./, '').replace(/\[\d+\]$/, '');
-	if (key.startsWith('specs[')) return field === 'name' ? m.spec_name : m.spec_value;
+	if (key.startsWith('specs[')) {
+		if (field === 'is_highlight') return m.spec_highlight;
+		return field === 'name' ? m.spec_name : m.spec_value;
+	}
 	if (reason === 'taken') {
 		if (field === 'barcode') return m.barcodeTaken;
 		return field === 'sku' ? m.skuTaken : m.productTaken;

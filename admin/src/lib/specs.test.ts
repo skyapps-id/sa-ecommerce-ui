@@ -3,6 +3,7 @@ import type { Category, CategorySpec } from '@sa-ecommerce/api';
 import {
 	categorySpecs,
 	emptySpec,
+	highlightsFull,
 	moveSpec,
 	productSpecInput,
 	specErrorKey,
@@ -10,8 +11,9 @@ import {
 	type SpecRow
 } from './specs';
 
-const spec = (name: string, en = ''): CategorySpec => ({
+const spec = (name: string, en = '', is_highlight = false): CategorySpec => ({
 	name,
+	is_highlight,
 	translations: { en: { name: en } }
 });
 const row = (name: string, value = '', extra: Partial<SpecRow> = {}): SpecRow => ({
@@ -54,13 +56,30 @@ describe('suggestSpecs', () => {
 	});
 });
 
+it('suggestSpecs takes over highlights while there is room', () => {
+	const typed = ['A', 'B', 'C'].map((n) => row(n, 'x', { highlight: true }));
+	const out = suggestSpecs(typed, [spec('D'), spec('E', '', true), spec('F', '', true)]);
+	expect(out.filter((r) => r.highlight).map((r) => r.name)).toEqual(['A', 'B', 'C', 'E']);
+	expect(highlightsFull(out)).toBe(true);
+	expect(highlightsFull(typed)).toBe(false);
+});
+
 describe('saving', () => {
-	const rows = [row('RAM'), row(' Baterai ', ' 5000 mAh ', { nameEn: 'Battery' }), row('', '4G')];
+	const rows = [
+		row('RAM'),
+		row(' Baterai ', ' 5000 mAh ', { nameEn: 'Battery', highlight: true }),
+		row('', '4G')
+	];
 
 	it('sends only rows with a value', () => {
 		expect(productSpecInput(rows)).toEqual([
-			{ name: 'Baterai', value: '5000 mAh', translations: { en: { name: 'Battery', value: '' } } },
-			{ name: '', value: '4G', translations: { en: { name: '', value: '' } } }
+			{
+				name: 'Baterai',
+				value: '5000 mAh',
+				is_highlight: true,
+				translations: { en: { name: 'Battery', value: '' } }
+			},
+			{ name: '', value: '4G', is_highlight: false, translations: { en: { name: '', value: '' } } }
 		]);
 	});
 

@@ -8,7 +8,8 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
-	import { MAX_SPECS, emptySpec, moveSpec, type SpecRow } from '#lib/specs.js';
+	import HighlightToggle from './HighlightToggle.svelte';
+	import { MAX_SPECS, emptySpec, highlightsFull, moveSpec, type SpecRow } from '#lib/specs.js';
 
 	interface Props {
 		rows: SpecRow[];
@@ -19,8 +20,9 @@
 	let { rows = $bindable(), errors }: Props = $props();
 
 	const m = $derived(t().specs);
+	const full = $derived(highlightsFull(rows));
 	const columns = $derived([m.name, m.value, m.nameEn, m.valueEn]);
-	const grid = 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,2fr)_minmax(0,3fr)_6.5rem]';
+	const grid = 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,2fr)_minmax(0,3fr)_8.5rem]';
 
 	async function add() {
 		rows = [...rows, emptySpec()];
@@ -97,6 +99,7 @@
 					/>
 				</div>
 				<div class="col-span-2 flex h-9 items-center justify-end lg:col-span-1">
+					<HighlightToggle bind:pressed={row.highlight} {full} name={row.name || String(i + 1)} />
 					<Button
 						type="button"
 						variant="ghost"
@@ -141,7 +144,7 @@
 			{m.add}
 		</Button>
 	{/if}
-	<p class="text-xs text-muted-foreground">{m.help}</p>
+	<p class="text-xs text-muted-foreground">{m.help} {m.highlightHelp}</p>
 </div>
 {@render error('specs')}
 

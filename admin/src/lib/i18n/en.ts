@@ -517,6 +517,11 @@ export const en: Messages = {
 		columns: 'Specification Fields',
 		columnsHelp:
 			'Appear by themselves in the product form of this category and its subcategories. Leave empty to use the parent’s fields.',
+		highlight: (name: string) => `Highlight ${name}`,
+		unhighlight: (name: string) => `Remove the highlight from ${name}`,
+		highlightsFull: 'Already 4 highlights. Remove one first.',
+		highlightHelp: 'Star: shows as a tile above the list on the product page, at most 4.',
+		highlightColumnHelp: 'Star: in the product form, this field starts as a highlight. At most 4.',
 		addColumn: 'Add field'
 	},
 	productForm: {
@@ -2017,6 +2022,7 @@ export const en: Messages = {
 		alt: 'At most 150 characters.',
 		specs: 'At most 50 specifications.',
 		spec_name: 'Required, at most 60 characters, and unique.',
-		spec_value: 'Required, at most 500 characters.'
+		spec_value: 'Required, at most 500 characters.',
+		spec_highlight: 'At most 4 highlighted specifications.'
 	}
 };

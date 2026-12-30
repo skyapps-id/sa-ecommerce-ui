@@ -521,6 +521,11 @@ export const id = {
 		columns: 'Kolom Spesifikasi',
 		columnsHelp:
 			'Muncul otomatis di form produk kategori ini dan sub-kategorinya. Kosongkan untuk memakai kolom milik induknya.',
+		highlight: (name: string) => `Tandai ${name} sebagai unggulan`,
+		unhighlight: (name: string) => `Hapus tanda unggulan ${name}`,
+		highlightsFull: 'Sudah 4 unggulan. Hapus satu tanda dulu.',
+		highlightHelp: 'Bintang: tampil sebagai kotak di atas daftar pada halaman produk, maksimal 4.',
+		highlightColumnHelp: 'Bintang: di form produk, kolom ini langsung jadi unggulan. Maksimal 4.',
 		addColumn: 'Tambah kolom'
 	},
 	productForm: {
@@ -2032,7 +2037,8 @@ export const id = {
 		alt: 'Maksimal 150 karakter.',
 		specs: 'Maksimal 50 spesifikasi.',
 		spec_name: 'Wajib diisi, maksimal 60 karakter, dan tidak boleh sama.',
-		spec_value: 'Wajib diisi, maksimal 500 karakter.'
+		spec_value: 'Wajib diisi, maksimal 500 karakter.',
+		spec_highlight: 'Maksimal 4 spesifikasi unggulan.'
 	}
 };
 

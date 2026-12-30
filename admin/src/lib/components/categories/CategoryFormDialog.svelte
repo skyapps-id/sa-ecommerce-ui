@@ -3,6 +3,7 @@
 	import { toast } from 'svelte-sonner';
 	import type { Category, CategoryInput } from '@sa-ecommerce/api';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import HighlightToggle from '#lib/components/products/HighlightToggle.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -14,6 +15,7 @@
 		MAX_SPECS,
 		categorySpecInput,
 		emptySpec,
+		highlightsFull,
 		specErrorKey,
 		specRows,
 		type SpecRow
@@ -221,17 +223,20 @@
 
 			<fieldset class="space-y-3 rounded-md border p-3">
 				<legend class="px-1 text-sm font-medium">{m.specs.columns}</legend>
-				<p class="text-xs text-muted-foreground">{m.specs.columnsHelp}</p>
+				<p class="text-xs text-muted-foreground">
+					{m.specs.columnsHelp}
+					{m.specs.highlightColumnHelp}
+				</p>
 				{#if specs.length}
 					<div class="space-y-2">
 						<div
-							class="grid grid-cols-[1fr_1fr_2rem] gap-2 text-xs font-medium text-muted-foreground"
+							class="grid grid-cols-[1fr_1fr_2rem_2rem] gap-2 text-xs font-medium text-muted-foreground"
 							aria-hidden="true"
 						>
 							<span>{m.specs.name}</span><span>{m.specs.nameEn}</span>
 						</div>
 						{#each specs as row, i (i)}
-							<div class="grid grid-cols-[1fr_1fr_2rem] items-center gap-2">
+							<div class="grid grid-cols-[1fr_1fr_2rem_2rem] items-center gap-2">
 								<Input
 									bind:value={row.name}
 									maxlength={60}
@@ -246,6 +251,11 @@
 									placeholder={row.name}
 									aria-label="{m.specs.nameEn} {i + 1}"
 								/>
+								<HighlightToggle
+									bind:pressed={row.highlight}
+									full={highlightsFull(specs)}
+									name={row.name || String(i + 1)}
+								/>
 								<Button
 									type="button"
 									variant="ghost"
@@ -257,7 +267,7 @@
 									<Trash2Icon aria-hidden="true" />
 								</Button>
 								{#if fieldErrors[`specs[${i}].name`]}
-									<p class="col-span-3 text-xs text-destructive">
+									<p class="col-span-4 text-xs text-destructive">
 										{fieldErrors[`specs[${i}].name`]}
 									</p>
 								{/if}

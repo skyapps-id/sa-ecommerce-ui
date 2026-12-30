@@ -28,7 +28,11 @@ export interface ListResult<T> {
 // Categories
 
 /** A row to fill in for the products of a category. */
-export type CategorySpec = { name: string; translations: Translations<{ name: string }> };
+export type CategorySpec = {
+	name: string;
+	is_highlight: boolean;
+	translations: Translations<{ name: string }>;
+};
 export type CategoryTranslation = Strict<Schemas['CategoryTranslationResponse']>;
 export type Category = Omit<
 	Strict<Schemas['CategoryResponse'], 'parent_id'>,
@@ -73,7 +77,7 @@ export type ProductVariant = Omit<
 
 /** A specification in the storefront language, such as RAM: 8 GB. */
 export type Spec = Strict<Schemas['SpecResponse']>;
-export type ProductSpec = Spec & { translations: Translations<Spec> };
+export type ProductSpec = Spec & { translations: Translations<Pick<Spec, 'name' | 'value'>> };
 export type ProductTranslation = Strict<Schemas['ProductTranslationResponse']>;
 export type Product = Omit<
 	Strict<Schemas['ProductResponse'], 'min_stock_qty'>,

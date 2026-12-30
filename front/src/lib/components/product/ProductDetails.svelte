@@ -5,20 +5,21 @@
 	import TextAlignStart from '@lucide/svelte/icons/text-align-start';
 	import type { Component } from 'svelte';
 	import { t } from '#lib/i18n/page.js';
-	import { specHighlights } from '#lib/spec-icon.js';
+	import { specIcon } from '#lib/spec-icon.js';
 
 	// Specifications first, for they are what shoppers compare; the story follows.
-	// Without specifications the card is narrow enough to sit beside the photos.
-	let { specs = [], description }: { specs?: Spec[]; description: string } = $props();
+	let { specs, description }: { specs: Spec[]; description: string } = $props();
 
 	const m = $derived(t().product);
 
 	// A long list would push the description far down, so its tail starts folded.
 	const FOLD_ABOVE = 12;
 	const SHOWN = 10;
-	const highlights = $derived(specHighlights(specs));
+	const highlights = $derived(
+		specs.filter((s) => s.is_highlight).map((spec) => ({ spec, icon: specIcon(spec.name) }))
+	);
 	// What the tiles already say is not said again in the list.
-	const rest = $derived(specs.filter((s) => !highlights.some((h) => h.spec === s)));
+	const rest = $derived(specs.filter((s) => !s.is_highlight));
 	const folds = $derived(rest.length > FOLD_ABOVE);
 	let open = $state(false);
 </script>
@@ -35,7 +36,7 @@
 	</h2>
 {/snippet}
 
-<div class="{specs.length ? 'mt-10' : 'mt-6'} divide-y rounded-3xl border bg-card shadow-xs">
+<div class="mt-10 divide-y rounded-3xl border bg-card shadow-xs">
 	{#if specs.length}
 		<section
 			class="grid gap-x-10 gap-y-4 p-5 sm:p-8 lg:grid-cols-[1fr_4fr]"
@@ -44,9 +45,20 @@
 			{@render heading('specs-title', ListChecks, m.specs)}
 			<div class="min-w-0">
 				{#if highlights.length}
-					<dl class="grid grid-cols-2 gap-3 xl:grid-cols-4 {rest.length ? 'mb-5' : ''}">
+					<dl
+						class="grid grid-cols-2 gap-3 {rest.length ? 'mb-5' : ''} {[
+							'',
+							'xl:grid-cols-3',
+							'xl:grid-cols-4'
+						][highlights.length - 2] ?? ''}"
+					>
 						{#each highlights as { spec, icon: Icon } (spec.name)}
-							<div class="min-w-0 rounded-2xl bg-muted/60 p-4">
+							<!-- An odd last one takes the whole row while there are two columns. -->
+							<div
+								class="min-w-0 odd:last:col-span-2 {highlights.length > 1
+									? 'xl:odd:last:col-span-1'
+									: ''} rounded-2xl bg-muted/60 p-4"
+							>
 								<Icon class="size-6 text-primary" aria-hidden="true" />
 								<dt class="mt-3 text-xs text-muted-foreground">{spec.name}</dt>
 								<dd class="mt-0.5 text-sm leading-snug font-semibold wrap-anywhere">
@@ -93,15 +105,11 @@
 
 	{#if description}
 		<section
-			class="grid gap-x-10 gap-y-4 p-5 {specs.length ? 'sm:p-8 lg:grid-cols-[1fr_4fr]' : ''}"
+			class="grid gap-x-10 gap-y-4 p-5 sm:p-8 lg:grid-cols-[1fr_4fr]"
 			aria-labelledby="description-title"
 		>
 			{@render heading('description-title', TextAlignStart, m.description)}
-			<p
-				class="max-w-prose min-w-0 leading-relaxed wrap-break-word whitespace-pre-line {specs.length
-					? 'lg:pt-2'
-					: ''}"
-			>
+			<p class="max-w-prose min-w-0 leading-relaxed wrap-break-word whitespace-pre-line lg:pt-2">
 				{description}
 			</p>
 		</section>

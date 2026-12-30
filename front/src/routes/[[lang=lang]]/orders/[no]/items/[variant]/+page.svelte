@@ -100,14 +100,12 @@
 				{@render fact(m.itemSubtotal, formatRupiah(item.line_total))}
 			</dl>
 
-			{#if !item.specs.length && item.description}
-				<ProductDetails description={item.description} />
-			{:else if !item.description && !item.is_complete}
+			{#if !item.description && !item.is_complete}
 				<p class="mt-6 text-sm text-muted-foreground">{s.incomplete}</p>
 			{/if}
 		</div>
 	</div>
-	{#if item.specs.length}
+	{#if item.specs.length || item.description}
 		<ProductDetails specs={item.specs} description={item.description} />
 	{/if}
 </div>

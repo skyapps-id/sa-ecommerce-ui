@@ -10635,6 +10635,8 @@ export interface components {
 			updated_at?: string;
 		};
 		CategorySpecRequest: {
+			/** @description IsHighlight is what the row starts with in the product form; at most 4. */
+			is_highlight?: boolean;
 			/** @example Baterai */
 			name?: string;
 			translations?: {
@@ -10642,6 +10644,7 @@ export interface components {
 			};
 		};
 		CategorySpecResponse: {
+			is_highlight?: boolean;
 			name?: string;
 			translations?: {
 				[key: string]: components['schemas']['SpecNameResponse'];
@@ -11591,6 +11594,8 @@ export interface components {
 			variants?: components['schemas']['ProductVariantResponse'][];
 		};
 		ProductSpecRequest: {
+			/** @description IsHighlight shows the row as a tile above the others; at most 4. */
+			is_highlight?: boolean;
 			/** @example Baterai */
 			name?: string;
 			/** @description Translations by language other than id; an empty text shows the id one. */
@@ -11601,6 +11606,7 @@ export interface components {
 			value?: string;
 		};
 		ProductSpecResponse: {
+			is_highlight?: boolean;
 			name?: string;
 			translations?: {
 				[key: string]: components['schemas']['SpecTextResponse'];
@@ -12442,6 +12448,8 @@ export interface components {
 			name?: string;
 		};
 		SpecResponse: {
+			/** @description IsHighlight rows show as tiles above the others. */
+			is_highlight?: boolean;
 			/** @example Baterai */
 			name?: string;
 			/** @example 5000 mAh */

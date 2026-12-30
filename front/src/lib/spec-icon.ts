@@ -1,4 +1,3 @@
-import type { Spec } from '@sa-ecommerce/api';
 import type { Component } from 'svelte';
 import BatteryCharging from '@lucide/svelte/icons/battery-charging';
 import Camera from '@lucide/svelte/icons/camera';
@@ -12,11 +11,11 @@ import Ruler from '@lucide/svelte/icons/ruler';
 import ShieldCheck from '@lucide/svelte/icons/shield-check';
 import Signal from '@lucide/svelte/icons/signal';
 import Smartphone from '@lucide/svelte/icons/smartphone';
+import Tag from '@lucide/svelte/icons/tag';
 import Weight from '@lucide/svelte/icons/weight';
 import Zap from '@lucide/svelte/icons/zap';
 
-// Names are free text in either language; the first match wins, and the order is
-// also what shoppers look for first.
+// Names are free text in either language; the first match wins.
 const KINDS: [RegExp, Component][] = [
 	[/\b(layar|display|screen)\b/i, Smartphone],
 	[/\bram\b/i, MemoryStick],
@@ -34,17 +33,6 @@ const KINDS: [RegExp, Component][] = [
 	[/\b(jaringan|network)\b/i, Signal]
 ];
 
-/** Up to four specifications that lead the list as tiles, one of each known kind.
- * Fewer than two would look stray, so then there are none. */
-export function specHighlights(specs: Spec[], max = 4): { spec: Spec; icon: Component }[] {
-	const found: { spec: Spec; icon: Component }[] = [];
-	const used = new Set<Spec>();
-	for (const [pattern, icon] of KINDS) {
-		const spec = specs.find((s) => !used.has(s) && pattern.test(s.name));
-		if (!spec) continue;
-		used.add(spec);
-		found.push({ spec, icon });
-		if (found.length === max) break;
-	}
-	return found.length < 2 ? [] : found;
-}
+/** The icon of a highlighted specification, by its name. */
+export const specIcon = (name: string): Component =>
+	KINDS.find(([pattern]) => pattern.test(name))?.[1] ?? Tag;
