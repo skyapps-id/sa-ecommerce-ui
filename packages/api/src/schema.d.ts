@@ -15040,7 +15040,7 @@ export interface components {
 			 * @description Provider is "sandbox" while emails are only kept to read, not sent.
 			 * @enum {string}
 			 */
-			provider?: 'sandbox' | 'mailjet';
+			provider?: 'sandbox' | 'mailjet' | 'smtp';
 			/** @description ReplyTo is the store's own address; empty when it has none. */
 			reply_to?: string;
 		};

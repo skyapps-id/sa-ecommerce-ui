@@ -121,7 +121,9 @@
 		<div
 			class="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg bg-muted/50 px-3 py-2.5 text-sm"
 		>
-			<Badge variant={live ? 'success' : 'warning'}>{live ? mm.active : mm.sandbox}</Badge>
+			<Badge variant={live ? 'success' : 'warning'}>
+				{live ? mm.active(mail.provider === 'smtp' ? 'SMTP' : 'Mailjet') : mm.sandbox}
+			</Badge>
 			<p class="text-muted-foreground">{live ? mm.activeHelp : mm.sandboxHelp}</p>
 			{#if mail.mailbox_url}
 				<a

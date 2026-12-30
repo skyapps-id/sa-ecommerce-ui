@@ -406,11 +406,11 @@ export const en: Messages = {
 		description: 'Automatic emails to customers about their orders and account.',
 		senderTitle: 'Email Sender',
 		senderHelp: 'The name and reply address come from the store profile in the General tab.',
-		active: 'Active through Mailjet',
+		active: (via: string) => `Active through ${via}`,
 		activeHelp: 'Emails are sent to customers.',
 		sandbox: 'Sandbox mode',
 		sandboxHelp:
-			'Emails are kept to look at and never sent. Set the Mailjet keys on the server to start sending.',
+			'Emails are kept to look at and never sent. Set up Mailjet or SMTP on the server to start sending.',
 		openMailbox: 'Open the sandbox mailbox',
 		fromName: 'Sender name',
 		fromEmail: 'Sender address',

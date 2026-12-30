@@ -410,11 +410,11 @@ export const id = {
 		description: 'Email otomatis ke pelanggan tentang pesanan dan akun mereka.',
 		senderTitle: 'Pengirim Email',
 		senderHelp: 'Nama dan alamat balasan mengikuti profil toko di tab Umum.',
-		active: 'Aktif lewat Mailjet',
+		active: (via: string) => `Aktif lewat ${via}`,
 		activeHelp: 'Email dikirim ke pelanggan.',
 		sandbox: 'Mode sandbox',
 		sandboxHelp:
-			'Email tidak dikirim ke siapa pun, hanya disimpan untuk dilihat. Isi key Mailjet di server untuk mulai mengirim.',
+			'Email tidak dikirim ke siapa pun, hanya disimpan untuk dilihat. Atur Mailjet atau SMTP di server untuk mulai mengirim.',
 		openMailbox: 'Buka kotak email sandbox',
 		fromName: 'Nama pengirim',
 		fromEmail: 'Alamat pengirim',
