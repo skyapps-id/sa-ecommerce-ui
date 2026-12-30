@@ -464,8 +464,10 @@ export type PublicProductVariant = Omit<
 
 export type PublicProduct = Omit<
 	Strict<Schemas['PublicProductResponse']>,
-	'category' | 'variants' | 'images' | 'specs' | 'slugs'
+	'category' | 'variants' | 'images' | 'specs' | 'slugs' | 'rating'
 > & {
+	/** Null while the store has reviews switched off. */
+	rating: ProductRating | null;
 	category: CategoryRef;
 	variants: PublicProductVariant[];
 	images: ProductImage[];
@@ -478,8 +480,13 @@ export type PublicProductSummary = Omit<
 		Schemas['PublicProductSummaryResponse'],
 		'compare_at_price' | 'image_url' | 'flash_ends_at'
 	>,
-	'category' | 'slugs'
-> & { category: CategoryRef; slugs: Slugs };
+	'category' | 'slugs' | 'rating'
+> & {
+	category: CategoryRef;
+	slugs: Slugs;
+	/** Null without reviews, or while they are switched off. */
+	rating: Rating | null;
+};
 
 export interface PublicProductListQuery {
 	locale?: Locale;
@@ -623,7 +630,10 @@ export type OrderStatus =
 	| 'CANCELLED';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired';
 export type OrderAddress = Strict<Schemas['OrderAddressResponse'], 'latitude' | 'longitude'>;
-export type OrderItem = Strict<Schemas['OrderItemResponse'], 'image_url'>;
+export type OrderItem = Omit<Strict<Schemas['OrderItemResponse'], 'image_url'>, 'review'> & {
+	/** What the shopper wrote about it; null while reviews are off. */
+	review: OrderReview | null;
+};
 /** An ordered item as it was bought, whatever the product became since. */
 export type OrderedItem = Omit<
 	Strict<Schemas['OrderedItemResponse'], 'compare_at_price'>,
@@ -701,6 +711,29 @@ export type OrderTab = 'to_pay' | 'to_ship' | 'to_receive' | 'completed' | 'canc
 /** A page of the shopper's orders, with how many orders sit under every tab. */
 export interface OrderList extends ListResult<Order> {
 	counts: Record<OrderTab, number>;
+}
+
+// Reviews (server RFC 0016)
+
+export type Rating = Strict<Schemas['RatingResponse']>;
+/** stars counts reviews from one star to five. */
+export type ProductRating = Strict<Schemas['ProductRatingResponse']>;
+export type PublicReview = Strict<Schemas['PublicReviewResponse'], 'replied_at'>;
+export type OrderReview = Strict<Schemas['OrderReviewResponse']>;
+export type ReviewInput = Strict<Schemas['WriteReviewRequest']>;
+export type AdminReview = Strict<Schemas['AdminReviewResponse'], 'image_url' | 'replied_at'>;
+export type ReviewSettings = Strict<Schemas['ReviewSettingsBody']>;
+export type ReviewSort = 'newest' | 'highest' | 'lowest';
+export type ReviewStatus = 'visible' | 'hidden';
+export interface ReviewListQuery {
+	rating?: string[];
+	sort?: ReviewSort;
+	page?: number;
+	limit?: number;
+}
+export interface AdminReviewListQuery extends ReviewListQuery {
+	q?: string;
+	status?: ReviewStatus[];
 }
 
 // Customers and loyalty (server RFC 0015)

@@ -11,7 +11,9 @@
 	import Info from '@lucide/svelte/icons/info';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import PackageCheck from '@lucide/svelte/icons/package-check';
+	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
+	import StarIcon from '@lucide/svelte/icons/star';
 	import Store from '@lucide/svelte/icons/store';
 	import Truck from '@lucide/svelte/icons/truck';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
@@ -21,10 +23,12 @@
 	import OrderSteps from './OrderSteps.svelte';
 	import PaymentCode from './PaymentCode.svelte';
 	import PaymentMethods from './PaymentMethods.svelte';
+	import ReviewDialog from '#lib/components/review/ReviewDialog.svelte';
+	import Stars from '#lib/components/review/Stars.svelte';
 	import Countdown from '#lib/components/flash/Countdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatDateTime, formatRupiah, formatShortDateTime } from '#lib/format.js';
-	import { currentLocale, href, t } from '#lib/i18n/page.js';
+	import { currentLocale, href, store, t } from '#lib/i18n/page.js';
 	import { watchOrder } from '#lib/order-events.js';
 	import { isClosed, orderJourney } from '#lib/order.js';
 	import { cn } from '#lib/utils.js';
@@ -39,7 +43,14 @@
 		guest: boolean;
 		/** The page's form result (pay, cancel or complete). */
 		form:
-			| { code?: string; cancelled?: boolean; requested?: boolean; completed?: boolean }
+			| {
+					action?: string;
+					code?: string;
+					cancelled?: boolean;
+					requested?: boolean;
+					completed?: boolean;
+					reviewed?: boolean;
+			  }
 			| null
 			| undefined;
 		/** Where "back" goes; none on the guest page. */
@@ -61,7 +72,9 @@
 		(order.is_pickup && m.pickupHeadline[order.status as keyof typeof m.pickupHeadline]) ||
 			m.headline[order.status]
 	);
-	const failed = $derived(form?.code ? codeMessage(form.code, locale) : '');
+	const failed = $derived(
+		form?.code && form.action !== 'review' ? codeMessage(form.code, locale) : ''
+	);
 	const method = $derived(
 		order.payment?.status === 'paid' && order.payment.method
 			? (m.methods[order.payment.method] ?? order.payment.method)
@@ -112,6 +125,9 @@
 						: courier;
 		}
 	});
+
+	/** The item whose review is being written. */
+	let reviewing = $state<OrderItem | null>(null);
 
 	let confirmReceive = $state(false);
 	let receiving = $state(false);
@@ -181,6 +197,9 @@
 {/if}
 {#if form?.requested}
 	<p role="status" class="sr-only">{m.requested}</p>
+{/if}
+{#if form?.reviewed}
+	<p role="status" class="sr-only">{t().reviews.saved}</p>
 {/if}
 {#if form?.completed}
 	<p role="status" class="sr-only">{m.receivedDone}</p>
@@ -421,7 +440,11 @@
 			</section>
 
 			<!-- What was bought -->
-			<section class="rounded-2xl border bg-card p-5 sm:p-6" aria-labelledby="sec-items">
+			<section
+				id="items"
+				class="scroll-mt-24 rounded-2xl border bg-card p-5 sm:p-6"
+				aria-labelledby="sec-items"
+			>
 				<h2 id="sec-items" class="text-lg font-semibold">
 					{m.items}
 					<span class="font-normal text-muted-foreground">({order.items.length})</span>
@@ -561,41 +584,90 @@
 {/snippet}
 
 {#snippet line(item: OrderItem)}
-	<li class="flex items-center gap-4">
-		<a
-			href={href(`/orders/${order.order_no}/items/${item.variant_id}`)}
-			class="block size-16 shrink-0 overflow-hidden rounded-lg bg-muted"
-			tabindex="-1"
-			aria-hidden="true"
-		>
-			{#if item.image_url}
-				<img src={item.image_url} alt="" loading="lazy" class="size-full object-cover" />
-			{:else}
-				<span class="grid size-full place-items-center">
-					<ImageIcon class="size-5 text-muted-foreground/50" />
-				</span>
-			{/if}
-		</a>
-		<div class="min-w-0 flex-1 text-sm">
+	<li>
+		<div class="flex items-center gap-4">
 			<a
 				href={href(`/orders/${order.order_no}/items/${item.variant_id}`)}
-				class="line-clamp-2 font-semibold hover:text-primary hover:underline"
+				class="block size-16 shrink-0 overflow-hidden rounded-lg bg-muted"
+				tabindex="-1"
+				aria-hidden="true"
 			>
-				{item.product_name}
+				{#if item.image_url}
+					<img src={item.image_url} alt="" loading="lazy" class="size-full object-cover" />
+				{:else}
+					<span class="grid size-full place-items-center">
+						<ImageIcon class="size-5 text-muted-foreground/50" />
+					</span>
+				{/if}
 			</a>
-			{#if item.variant_label}
-				<p class="text-muted-foreground">{item.variant_label}</p>
-			{/if}
-			<div class="flex flex-wrap items-baseline justify-between gap-x-4 tabular-nums">
-				<p class="text-muted-foreground">
-					{m.qtyTimes(item.quantity, formatRupiah(item.price))}
-				</p>
-				<p class="font-semibold">{formatRupiah(item.line_total)}</p>
+			<div class="min-w-0 flex-1 text-sm">
+				<a
+					href={href(`/orders/${order.order_no}/items/${item.variant_id}`)}
+					class="line-clamp-2 font-semibold hover:text-primary hover:underline"
+				>
+					{item.product_name}
+				</a>
+				{#if item.variant_label}
+					<p class="text-muted-foreground">{item.variant_label}</p>
+				{/if}
+				<div class="flex flex-wrap items-baseline justify-between gap-x-4 tabular-nums">
+					<p class="text-muted-foreground">
+						{m.qtyTimes(item.quantity, formatRupiah(item.price))}
+					</p>
+					<p class="font-semibold">{formatRupiah(item.line_total)}</p>
+				</div>
 			</div>
 		</div>
+		{#if item.review}
+			<div class="mt-3 rounded-xl bg-muted/60 p-4 text-sm">
+				<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+					<p class="flex items-center gap-2">
+						<span class="font-semibold">{t().reviews.yours}</span>
+						<Stars value={item.review.rating} />
+					</p>
+					{#if order.can_review}
+						<button
+							type="button"
+							class="-my-2 inline-flex h-11 cursor-pointer items-center gap-1.5 font-medium text-primary hover:underline sm:h-9"
+							aria-label="{t().reviews.edit}: {item.product_name}"
+							onclick={() => (reviewing = item)}
+						>
+							<PencilIcon class="size-3.5" aria-hidden="true" />{t().reviews.edit}
+						</button>
+					{/if}
+				</div>
+				{#if item.review.comment}
+					<p class="mt-1 leading-relaxed wrap-anywhere whitespace-pre-line">
+						{item.review.comment}
+					</p>
+				{/if}
+				{#if item.review.reply}
+					<div class="mt-3 border-l-2 border-primary/30 pl-3">
+						<p class="font-semibold">{t().reviews.replyFrom(store().name)}</p>
+						<p class="mt-0.5 wrap-anywhere whitespace-pre-line">{item.review.reply}</p>
+					</div>
+				{/if}
+				{#if item.review.is_hidden}
+					<p class="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
+						<Info class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{t().reviews.hidden}
+					</p>
+				{/if}
+			</div>
+		{:else if order.can_review}
+			<Button
+				type="button"
+				variant="outline"
+				class="mt-3 w-full sm:ml-20 sm:w-auto"
+				aria-label="{t().reviews.write}: {item.product_name}"
+				onclick={() => (reviewing = item)}
+			>
+				<StarIcon class="fill-amber-500 text-amber-500" aria-hidden="true" />{t().reviews.write}
+			</Button>
+		{/if}
 	</li>
 {/snippet}
 
+<ReviewDialog bind:item={reviewing} />
 <CancelDialog bind:open={confirmCancel} {order} />
 
 <AlertDialog.Root

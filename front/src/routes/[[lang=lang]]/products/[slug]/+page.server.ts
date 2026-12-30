@@ -1,5 +1,11 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { ApiError, type PublicProduct } from '@sa-ecommerce/api';
+import {
+	ApiError,
+	type ListResult,
+	type PublicProduct,
+	type PublicReview
+} from '@sa-ecommerce/api';
+import { REVIEWS_PER_PAGE } from '#lib/review.js';
 import { serverApi } from '#lib/server/api.js';
 import { cartApi } from '#lib/server/cart.js';
 import { text } from '#lib/forms.js';
@@ -22,8 +28,23 @@ export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
 
 	// Short cache: stock changes, but a minute of staleness is fine for crawlers.
 	setHeaders({ 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
-	return { product, alternates };
+	return { product, alternates, reviews: await firstReviews(fetch, product) };
 };
+
+/** The newest reviews; the page still opens when they cannot be read. */
+async function firstReviews(
+	fetch: typeof globalThis.fetch,
+	product: PublicProduct
+): Promise<ListResult<PublicReview>> {
+	if (product.rating?.count) {
+		try {
+			return await serverApi(fetch).reviews.list(product.id, { limit: REVIEWS_PER_PAGE });
+		} catch (e) {
+			if (!(e instanceof ApiError)) throw e;
+		}
+	}
+	return { list: [], pagination: { page: 1, limit: REVIEWS_PER_PAGE, has_more: false } };
+}
 
 export const actions: Actions = {
 	/** Add to cart; "Beli Sekarang" (buy) goes on to the cart. */

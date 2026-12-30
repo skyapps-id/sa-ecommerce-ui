@@ -1,9 +1,11 @@
 <script lang="ts">
+	import StarIcon from '@lucide/svelte/icons/star';
 	import ZapIcon from '@lucide/svelte/icons/zap';
 	import type { PublicProductSummary } from '@sa-ecommerce/api';
 	import { categoryIcon } from '#lib/category-icon.js';
 	import { discountPercent, formatRupiah } from '#lib/format.js';
-	import { href, t } from '#lib/i18n/page.js';
+	import { currentLocale, href, t } from '#lib/i18n/page.js';
+	import { ratingText } from '#lib/review.js';
 
 	interface Props {
 		product: PublicProductSummary;
@@ -74,6 +76,17 @@
 				{product.name}
 			</a>
 		</h3>
+		{#if product.rating}
+			<p class="flex items-center gap-1 text-xs tabular-nums">
+				<StarIcon class="size-3.5 fill-current text-amber-500" aria-hidden="true" />
+				<span class="sr-only">{t().reviews.stars(product.rating.average)}</span>
+				<span class="font-semibold" aria-hidden="true">
+					{ratingText(product.rating.average, currentLocale())}
+				</span>
+				<span class="text-muted-foreground" aria-hidden="true">({product.rating.count})</span>
+				<span class="sr-only">, {t().reviews.count(product.rating.count)}</span>
+			</p>
+		{/if}
 		<p class="mt-auto flex flex-wrap items-baseline gap-x-1.5 pt-1">
 			<span class="font-semibold">
 				{product.price_min === product.price_max ? '' : `${m.from} `}{formatRupiah(

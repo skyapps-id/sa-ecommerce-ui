@@ -9,6 +9,7 @@ import { adminOrdersApi, adminSettingsApi, checkoutApi, ordersApi } from './orde
 import { adminProductsApi, adminUploadsApi, productsApi } from './products';
 import { regionsApi } from './regions';
 import { adminReportsApi } from './reports';
+import { adminReviewsApi, reviewsApi } from './reviews';
 import { storeApi } from './store';
 import { adminInventoryApi, adminStockDocsApi } from './inventory';
 import { adminFinanceApi } from './finance';
@@ -35,6 +36,7 @@ export function createApi(opts: ClientOptions) {
 		flashSales: flashSalesApi(request),
 		checkout: checkoutApi(request),
 		orders: ordersApi(request),
+		reviews: reviewsApi(request),
 		admin: {
 			auth: adminAuthApi(request),
 			categories: adminCategoriesApi(request),
@@ -44,6 +46,7 @@ export function createApi(opts: ClientOptions) {
 			settings: adminSettingsApi(request),
 			orders: adminOrdersApi(request),
 			customers: adminCustomersApi(request),
+			reviews: adminReviewsApi(request),
 			flashSales: adminFlashSalesApi(request),
 			reports: adminReportsApi(request),
 			inventory: adminInventoryApi(request),

@@ -86,6 +86,8 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		REGION_NOT_FOUND: 'Wilayah tidak ditemukan.',
 		OUT_OF_STOCK: 'Stok tidak cukup.',
 		CART_FULL: 'Keranjang penuh (maksimal 50 produk). Hapus beberapa dulu.',
+		REVIEW_NOT_FOUND: 'Ulasan tidak ditemukan.',
+		REVIEW_NOT_ALLOWED: 'Ulasan belum bisa dikirim untuk pesanan ini.',
 		BANNER_NOT_FOUND: 'Banner tidak ditemukan.',
 		BANNER_LIMIT_REACHED: 'Maksimal 30 banner. Hapus banner lama dulu.',
 
@@ -192,6 +194,8 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		REGION_NOT_FOUND: 'Region not found.',
 		OUT_OF_STOCK: 'Not enough stock.',
 		CART_FULL: 'Your cart is full (up to 50 products). Remove some first.',
+		REVIEW_NOT_FOUND: 'Review not found.',
+		REVIEW_NOT_ALLOWED: 'This order cannot be reviewed right now.',
 		BANNER_NOT_FOUND: 'Banner not found.',
 		BANNER_LIMIT_REACHED: 'Up to 30 banners. Delete an old one first.',
 

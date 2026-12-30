@@ -5350,6 +5350,191 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/reviews': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List reviews (admin)
+		 * @description Newest first unless sorted, hidden ones too.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Product, author, comment or order number */
+					q?: string;
+					/** @description Any of these stars, comma separated; empty for all */
+					rating?: number[];
+					/** @description visible and/or hidden, comma separated; empty for all */
+					status?: string[];
+					/** @description newest (default), highest or lowest */
+					sort?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminReviewListResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/reviews/{id}/reply': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Reply to a review */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Review id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description The reply; empty takes it away */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ReviewReplyRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminReviewResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description REVIEW_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/reviews/{id}/visibility': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Show or hide a review
+		 * @description A hidden review leaves the product page and its rating; its shopper still sees it on the order.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Review id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Hidden or not */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ReviewVisibilityRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AdminReviewResponse'];
+						};
+					};
+				};
+				/** @description REVIEW_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/settings/loyalty': {
 		parameters: {
 			query?: never;
@@ -5610,6 +5795,74 @@ export interface paths {
 					};
 					content: {
 						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/settings/reviews': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Review settings */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ReviewSettingsBody'];
+						};
+					};
+				};
+			};
+		};
+		/**
+		 * Save review settings
+		 * @description Off hides every review and rating in the storefront and takes no new ones; nothing is deleted.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Settings */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ReviewSettingsBody'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ReviewSettingsBody'];
+						};
 					};
 				};
 			};
@@ -9578,6 +9831,87 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/orders/{order_no}/items/{variant_id}/review': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Review an ordered item
+		 * @description Adds the shopper's review of an item, or changes it. Only once the order is completed and while the store has reviews on.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: {
+					/** @description The order's access token (guest) */
+					'X-Order-Token'?: string;
+				};
+				path: {
+					/** @description Order number */
+					order_no: string;
+					/** @description Variant of the item */
+					variant_id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Stars and comment */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['WriteReviewRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['OrderReviewResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ORDER_NOT_FOUND, also when the order has no such item */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description REVIEW_NOT_ALLOWED */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/orders/{order_no}/pay': {
 		parameters: {
 			query?: never;
@@ -9773,6 +10107,68 @@ export interface paths {
 				};
 				/** @description Not Found */
 				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/products/{id}/reviews': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * A product's reviews
+		 * @description Visible reviews; always empty while the store has reviews switched off.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Any of these stars, comma separated; empty for all */
+					rating?: number[];
+					/** @description newest (default), highest or lowest */
+					sort?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path: {
+					/** @description Product id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PublicReviewListResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
 					headers: {
 						[name: string]: unknown;
 					};
@@ -10234,6 +10630,11 @@ export interface components {
 		AdminOrderResponse: {
 			address?: components['schemas']['OrderAddressResponse'];
 			admin_history?: components['schemas']['AdminOrderHistoryResponse'][];
+			/**
+			 * @description CanReview: the shopper may write or change reviews of the items. Only on
+			 *     the order page and in the shopper's list.
+			 */
+			can_review?: boolean;
 			cancel_reason?: string;
 			/** @description CancelRequest: the shopper asked to cancel while the order was being packed. */
 			cancel_request?: components['schemas']['CancelRequestResponse'];
@@ -10305,6 +10706,25 @@ export interface components {
 			id?: string;
 			last_login_at?: string;
 			name?: string;
+		};
+		AdminReviewListResponse: {
+			list?: components['schemas']['AdminReviewResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		AdminReviewResponse: {
+			author?: string;
+			comment?: string;
+			created_at?: string;
+			id?: string;
+			image_url?: string;
+			is_hidden?: boolean;
+			order_no?: string;
+			product_id?: string;
+			product_name?: string;
+			rating?: number;
+			replied_at?: string;
+			reply?: string;
+			variant_label?: string;
 		};
 		ApproveCancelRequest: {
 			/** @description Restock puts the items back on hand. */
@@ -11231,6 +11651,8 @@ export interface components {
 			product_name?: string;
 			product_slug?: string;
 			quantity?: number;
+			/** @description Review is what the shopper wrote about the item, while reviews are on. */
+			review?: components['schemas']['OrderReviewResponse'];
 			sku?: string;
 			variant_id?: string;
 			variant_label?: string;
@@ -11272,6 +11694,11 @@ export interface components {
 		};
 		OrderResponse: {
 			address?: components['schemas']['OrderAddressResponse'];
+			/**
+			 * @description CanReview: the shopper may write or change reviews of the items. Only on
+			 *     the order page and in the shopper's list.
+			 */
+			can_review?: boolean;
 			cancel_reason?: string;
 			/** @description CancelRequest: the shopper asked to cancel while the order was being packed. */
 			cancel_request?: components['schemas']['CancelRequestResponse'];
@@ -11322,6 +11749,14 @@ export interface components {
 			subtotal?: string;
 			total?: string;
 			total_weight_gram?: number;
+		};
+		OrderReviewResponse: {
+			comment?: string;
+			created_at?: string;
+			/** @description IsHidden: the store does not show it on the product page. */
+			is_hidden?: boolean;
+			rating?: number;
+			reply?: string;
 		};
 		OrderedItemOption: {
 			/** @example Ukuran */
@@ -11530,6 +11965,26 @@ export interface components {
 		ProductListResponse: {
 			list?: components['schemas']['ProductSummaryResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		ProductRatingResponse: {
+			/**
+			 * @description Average has one decimal; 0 without reviews.
+			 * @example 4.8
+			 */
+			average?: number;
+			/** @example 25 */
+			count?: number;
+			/**
+			 * @description Stars counts reviews from one star to five.
+			 * @example [
+			 *       0,
+			 *       0,
+			 *       1,
+			 *       3,
+			 *       21
+			 *     ]
+			 */
+			stars?: number[];
 		};
 		ProductRequest: {
 			category_id: string;
@@ -11858,6 +12313,8 @@ export interface components {
 			images?: components['schemas']['ProductImageResponse'][];
 			name?: string;
 			option_names?: string[];
+			/** @description Rating is null while the store has reviews switched off. */
+			rating?: components['schemas']['ProductRatingResponse'];
 			slug?: string;
 			/** @description Slugs maps every language to the slug, for language links and hreflang. */
 			slugs?: {
@@ -11881,6 +12338,8 @@ export interface components {
 			price_max?: string;
 			/** @example 75000 */
 			price_min?: string;
+			/** @description Rating is null without reviews, or while they are switched off. */
+			rating?: components['schemas']['RatingResponse'];
 			slug?: string;
 			slugs?: {
 				[key: string]: string;
@@ -11906,6 +12365,24 @@ export interface components {
 			price?: string;
 			sku?: string;
 			weight_gram?: number;
+		};
+		PublicReviewListResponse: {
+			list?: components['schemas']['PublicReviewResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		PublicReviewResponse: {
+			/**
+			 * @description Author is a first name and an initial.
+			 * @example Siti R.
+			 */
+			author?: string;
+			comment?: string;
+			created_at?: string;
+			id?: string;
+			rating?: number;
+			replied_at?: string;
+			reply?: string;
+			variant_label?: string;
 		};
 		PublicStoreResponse: {
 			address?: string;
@@ -12229,6 +12706,15 @@ export interface components {
 			/** @description WarehouseID defaults to the online warehouse. */
 			warehouse_id?: string;
 		};
+		RatingResponse: {
+			/**
+			 * @description Average has one decimal; 0 without reviews.
+			 * @example 4.8
+			 */
+			average?: number;
+			/** @example 25 */
+			count?: number;
+		};
 		ReconciliationAdjustRequest: {
 			amount: string;
 			client_id: string;
@@ -12314,6 +12800,17 @@ export interface components {
 				| 'provider'
 				| 'payout'
 				| 'cash_kind';
+		};
+		ReviewReplyRequest: {
+			/** @description Reply is shown under the review; empty takes it away. */
+			reply?: string;
+		};
+		ReviewSettingsBody: {
+			/** @description Enabled shows reviews and ratings in the storefront and takes new ones. */
+			enabled?: boolean;
+		};
+		ReviewVisibilityRequest: {
+			hidden?: boolean;
 		};
 		SalesDayResponse: {
 			/**
@@ -12932,6 +13429,11 @@ export interface components {
 			is_online?: boolean;
 			is_system?: boolean;
 			name?: string;
+		};
+		WriteReviewRequest: {
+			comment?: string;
+			/** @example 5 */
+			rating: number;
 		};
 	};
 	responses: never;

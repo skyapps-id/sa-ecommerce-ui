@@ -41,7 +41,7 @@ export async function loadOrder(event: OrderEvent & { depends: (dep: `app:${stri
 	}
 }
 
-function failure(e: unknown, action: 'pay' | 'cancel' | 'complete') {
+function failure(e: unknown, action: 'pay' | 'cancel' | 'complete' | 'review') {
 	if (!(e instanceof ApiError)) throw e;
 	return fail(e.status >= 400 && e.status < 500 ? e.status : 503, { action, code: e.code });
 }
@@ -82,6 +82,22 @@ export const orderActions = {
 		} catch (e) {
 			return failure(e, 'cancel');
 		}
+	},
+	/** Writes or changes the review of one item. */
+	review: async (event: OrderEvent) => {
+		const { params, cookies } = event;
+		const form = await event.request.formData();
+		try {
+			await customerApi(event).orders.review(
+				params.no,
+				text(form, 'variant_id'),
+				{ rating: Number(text(form, 'rating')) || 0, comment: text(form, 'comment') },
+				orderToken(cookies, params.no)
+			);
+		} catch (e) {
+			return failure(e, 'review');
+		}
+		return { action: 'review' as const, reviewed: true };
 	},
 	/** The shopper confirms the order arrived. */
 	complete: async (event: OrderEvent) => {

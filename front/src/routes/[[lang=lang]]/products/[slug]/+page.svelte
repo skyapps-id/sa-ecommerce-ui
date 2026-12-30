@@ -14,6 +14,8 @@
 	import BuyingInfo from '#lib/components/product/BuyingInfo.svelte';
 	import ProductGallery from '#lib/components/product/ProductGallery.svelte';
 	import ProductDetails from '#lib/components/product/ProductDetails.svelte';
+	import ProductReviews from '#lib/components/review/ProductReviews.svelte';
+	import Stars from '#lib/components/review/Stars.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { discountPercent, formatRupiah } from '#lib/format.js';
@@ -27,6 +29,7 @@
 		priceRange
 	} from '#lib/product.js';
 	import { currentLocale, href, store, t } from '#lib/i18n/page.js';
+	import { ratingText } from '#lib/review.js';
 	import { cn } from '#lib/utils.js';
 	import type { PageProps } from './$types';
 
@@ -116,6 +119,15 @@
 						}))
 					}
 				: {}),
+			...(p.rating?.count
+				? {
+						aggregateRating: {
+							'@type': 'AggregateRating',
+							ratingValue: p.rating.average,
+							reviewCount: p.rating.count
+						}
+					}
+				: {}),
 			...(p.variants.length === 1 ? { sku: p.variants[0].sku } : {}),
 			offers:
 				range.min === range.max
@@ -197,6 +209,18 @@
 				{p.category.name}
 			</a>
 			<h1 class="mt-3 text-2xl font-bold text-balance sm:text-3xl">{p.name}</h1>
+			{#if p.rating?.count}
+				<a
+					href="#reviews"
+					class="mt-2 inline-flex min-h-8 items-center gap-2 self-start text-sm hover:underline"
+				>
+					<Stars value={p.rating.average} />
+					<span class="font-semibold tabular-nums">
+						{ratingText(p.rating.average, currentLocale())}
+					</span>
+					<span class="text-muted-foreground">{m.reviews.count(p.rating.count)}</span>
+				</a>
+			{/if}
 
 			{#if flash}
 				<div
@@ -411,6 +435,11 @@
 	/>
 	{#if p.specs.length || p.description}
 		{#key p.id}<ProductDetails specs={p.specs} description={p.description} />{/key}
+	{/if}
+	{#if p.rating}
+		{#key p.id}
+			<ProductReviews productId={p.id} rating={p.rating} first={data.reviews} />
+		{/key}
 	{/if}
 </div>
 

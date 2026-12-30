@@ -3,6 +3,7 @@
 	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import ReceiptTextIcon from '@lucide/svelte/icons/receipt-text';
+	import StarIcon from '@lucide/svelte/icons/star';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
 	import OrderStatusIcon from '#lib/components/order/OrderStatusIcon.svelte';
@@ -244,6 +245,16 @@
 						aria-label="{m.pay} {o.order_no}"
 					>
 						{m.pay}
+					</Button>
+				{:else if o.can_review && o.items.some((i) => !i.review)}
+					<Button
+						href="{href(`/account/orders/${o.order_no}`)}#items"
+						variant="outline"
+						size="sm"
+						class="relative z-10 max-sm:w-full"
+						aria-label="{t().reviews.write} {o.order_no}"
+					>
+						<StarIcon class="fill-amber-500 text-amber-500" aria-hidden="true" />{t().reviews.write}
 					</Button>
 				{/if}
 			</div>

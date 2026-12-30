@@ -65,6 +65,7 @@ export const id = {
 		storefront: 'Tampilan Toko',
 		banners: 'Banner',
 		flashSales: 'Flash Sale',
+		reviews: 'Ulasan',
 		settings: 'Pengaturan',
 		purchasing: 'Pembelian',
 		purchases: 'Daftar Pembelian',
@@ -378,6 +379,7 @@ export const id = {
 		shipping: 'Pengiriman',
 		payment: 'Pembayaran',
 		loyalty: 'Loyalty',
+		reviews: 'Ulasan',
 		numbering: 'Penomoran',
 		generalHelp: 'Identitas toko, kontak, dan pajak.',
 		leave: 'Ada perubahan yang belum disimpan. Tinggalkan tanpa menyimpan?'
@@ -1160,6 +1162,41 @@ export const id = {
 			pin: 'Tandai lokasi toko di peta, di wilayah Indonesia.',
 			tooLong: 'Terlalu panjang.'
 		}
+	},
+	reviews: {
+		title: 'Ulasan Produk',
+		description: 'Ulasan dari pembeli yang pesanannya sudah selesai.',
+		searchPlaceholder: 'Cari produk, pembeli, isi, atau no. pesanan',
+		rating: 'Bintang',
+		allRatings: 'Semua bintang',
+		star: (n: number) => `${n} bintang`,
+		status: { visible: 'Ditampilkan', hidden: 'Disembunyikan' },
+		none: 'Belum ada ulasan.',
+		noMatch: 'Tidak ada ulasan yang cocok.',
+		noComment: 'Tanpa komentar',
+		order: (no: string) => `Pesanan ${no}`,
+		hide: 'Sembunyikan',
+		show: 'Tampilkan',
+		hidden: 'Ulasan disembunyikan dari toko.',
+		shown: 'Ulasan ditampilkan di toko.',
+		reply: 'Balas',
+		editReply: 'Ubah balasan',
+		yourReply: 'Balasan toko',
+		replyTitle: 'Balas Ulasan',
+		replyHelp: 'Balasan tampil di bawah ulasan, di halaman produk. Kosongkan untuk menghapusnya.',
+		replySaved: 'Balasan disimpan.',
+		replyRemoved: 'Balasan dihapus.',
+		offTitle: 'Ulasan sedang disembunyikan di toko.',
+		offLink: 'Ubah di Pengaturan',
+		settingsHelp: 'Tampilkan atau sembunyikan ulasan di toko.',
+		settingsTitle: 'Tampilan Ulasan',
+		settingsNote:
+			'Berlaku untuk seluruh toko. Satu ulasan bisa disembunyikan sendiri di menu Ulasan.',
+		enabled: 'Tampilkan ulasan produk',
+		enabledHelp:
+			'Bintang dan ulasan tampil di toko, dan pembeli bisa memberi ulasan. Saat dimatikan semuanya disembunyikan, tapi tidak ada yang dihapus.',
+		turnedOn: 'Ulasan sekarang tampil di toko.',
+		turnedOff: 'Ulasan sekarang disembunyikan dari toko.'
 	},
 	customers: {
 		title: 'Pelanggan',

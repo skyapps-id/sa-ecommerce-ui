@@ -13,6 +13,9 @@ import type {
 	Order,
 	OrderedItem,
 	OrderList,
+	OrderReview,
+	ReviewInput,
+	ReviewSettings,
 	OrderNumberFormat,
 	OrderTab,
 	PaymentOptions,
@@ -104,6 +107,13 @@ export function ordersApi(request: Request) {
 				method: 'POST',
 				headers: headers(orderToken)
 			}),
+		/** Writes or changes the review of an item of a completed order. */
+		review: (orderNo: string, variantId: string, input: ReviewInput, orderToken?: string | null) =>
+			request<OrderReview>(`/v1/orders/${enc(orderNo)}/items/${enc(variantId)}/review`, {
+				method: 'PUT',
+				body: input,
+				headers: headers(orderToken)
+			}),
 		/** The signed-in customer's orders, newest first; q matches order number or product name. */
 		mine: (opts: { page?: number; limit?: number; tab?: OrderTab; q?: string } = {}) =>
 			request<OrderList>('/v1/account/orders', {
@@ -169,6 +179,9 @@ export function adminSettingsApi(request: Request) {
 		/** Tiers without an id are new. */
 		saveLoyalty: (input: LoyaltySettings) =>
 			request<LoyaltySettings>('/v1/admin/settings/loyalty', { method: 'PUT', body: input }),
+		reviews: () => request<ReviewSettings>('/v1/admin/settings/reviews'),
+		saveReviews: (input: ReviewSettings) =>
+			request<ReviewSettings>('/v1/admin/settings/reviews', { method: 'PUT', body: input }),
 		orderNumber: () => request<OrderNumberFormat>('/v1/admin/settings/order-number'),
 		saveOrderNumber: (input: OrderNumberFormat) =>
 			request<OrderNumberFormat>('/v1/admin/settings/order-number', { method: 'PUT', body: input }),

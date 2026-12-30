@@ -24,6 +24,7 @@ import ArrowDownUpIcon from '@lucide/svelte/icons/arrow-down-up';
 import BanknoteIcon from '@lucide/svelte/icons/banknote';
 import LandmarkIcon from '@lucide/svelte/icons/landmark';
 import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
+import MessageSquareTextIcon from '@lucide/svelte/icons/message-square-text';
 import ZapIcon from '@lucide/svelte/icons/zap';
 import type { Messages } from './i18n/index';
 
@@ -68,7 +69,8 @@ export const navGroups: NavGroup[] = [
 		label: 'storefront',
 		items: [
 			{ href: '/banners', label: 'banners', icon: GalleryHorizontalIcon },
-			{ href: '/flash-sales', label: 'flashSales', icon: ZapIcon }
+			{ href: '/flash-sales', label: 'flashSales', icon: ZapIcon },
+			{ href: '/reviews', label: 'reviews', icon: MessageSquareTextIcon }
 		]
 	},
 	{
