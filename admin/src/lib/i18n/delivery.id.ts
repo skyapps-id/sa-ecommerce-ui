@@ -154,6 +154,7 @@ export const deliveryId = {
 		phoneHelp: 'Terlihat oleh pembeli selama pesanannya diantar.',
 		vehicle: 'Kendaraan',
 		plate: 'Plat nomor',
+		vehicleHelp: 'Gambar ini yang tampil di peta, juga untuk pembeli.',
 		vehicles: { motorcycle: 'Motor', car: 'Mobil', van: 'Mobil box' },
 		openTrips: 'Perjalanan berjalan',
 		active: 'Aktif',

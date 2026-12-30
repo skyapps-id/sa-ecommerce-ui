@@ -251,30 +251,25 @@ select:not([multiple]):not([size]) {
 	display: grid;
 	z-index: 1;
 	place-items: center;
-	width: 40px;
-	height: 40px;
-	border: 3px solid #ffffff;
+	width: 60px;
+	height: 60px;
+	border: 3px solid #2563eb;
 	border-radius: 50%;
-	background: #2563eb;
+	background: #ffffff;
 	box-shadow: 0 2px 8px rgb(15 23 42 / 0.35);
 }
 .driver-mark::before {
 	position: absolute;
-	inset: 0;
+	inset: -3px;
 	z-index: -1;
 	border-radius: 50%;
 	background: #2563eb;
 	content: '';
 	animation: driver-pulse 2s ease-out infinite;
 }
-.driver-mark svg {
-	width: 20px;
-	height: 20px;
-	fill: none;
-	stroke: #ffffff;
-	stroke-width: 2;
-	stroke-linecap: round;
-	stroke-linejoin: round;
+.driver-mark img {
+	width: 48px;
+	height: 48px;
 }
 @keyframes driver-pulse {
 	from {

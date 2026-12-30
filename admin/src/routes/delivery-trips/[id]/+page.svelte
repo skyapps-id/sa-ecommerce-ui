@@ -1,10 +1,8 @@
 <script lang="ts">
 	import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
-	import BikeIcon from '@lucide/svelte/icons/bike';
 	import MessageCircleIcon from '@lucide/svelte/icons/message-circle';
 	import PhoneIcon from '@lucide/svelte/icons/phone';
-	import TruckIcon from '@lucide/svelte/icons/truck';
 	import BanIcon from '@lucide/svelte/icons/ban';
 	import FlagIcon from '@lucide/svelte/icons/flag';
 	import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
@@ -19,6 +17,7 @@
 	import DepositDialog from '#lib/components/delivery/DepositDialog.svelte';
 	import StopCard from '#lib/components/delivery/StopCard.svelte';
 	import TripProgress from '#lib/components/delivery/TripProgress.svelte';
+	import VehicleIcon from '#lib/components/delivery/VehicleIcon.svelte';
 	import TripMap from '#lib/components/delivery/TripMap.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
@@ -225,12 +224,10 @@
 				</div>
 				<div class="flex items-center gap-3 border-t p-4">
 					<span
-						class="grid size-11 shrink-0 place-items-center rounded-full bg-secondary text-primary"
+						class="grid size-14 shrink-0 place-items-center rounded-full bg-secondary"
 						aria-hidden="true"
 					>
-						{#if trip.driver.vehicle === 'motorcycle'}<BikeIcon class="size-5" />{:else}<TruckIcon
-								class="size-5"
-							/>{/if}
+						<VehicleIcon vehicle={trip.driver.vehicle} class="size-11" />
 					</span>
 					<div class="min-w-0 flex-1">
 						<p class="truncate text-base font-semibold">{trip.driver.name}</p>

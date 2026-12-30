@@ -160,6 +160,7 @@ export const deliveryEn: typeof deliveryId = {
 		phoneHelp: 'Shoppers see it while their order is on its way.',
 		vehicle: 'Vehicle',
 		plate: 'Plate number',
+		vehicleHelp: 'This picture shows on the map, for shoppers too.',
 		vehicles: { motorcycle: 'Motorcycle', car: 'Car', van: 'Van' },
 		openTrips: 'Open trips',
 		active: 'Active',

@@ -1,12 +1,11 @@
 <script lang="ts">
 	import type { OrderDriver } from '@sa-ecommerce/api';
-	import Bike from '@lucide/svelte/icons/bike';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import Phone from '@lucide/svelte/icons/phone';
-	import Truck from '@lucide/svelte/icons/truck';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { t } from '#lib/i18n/page.js';
 	import { whatsappUrl } from '#lib/store.js';
+	import VehicleIcon from './VehicleIcon.svelte';
 
 	/** Who brings the order, and how to reach them. */
 	let { driver, orderNo }: { driver: OrderDriver; orderNo: string } = $props();
@@ -35,12 +34,10 @@
 <div class="flex min-w-0 flex-col gap-4 rounded-xl bg-card p-4">
 	<div class="flex items-center gap-4">
 		<span
-			class="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary text-primary"
+			class="grid size-14 shrink-0 place-items-center rounded-xl bg-secondary"
 			aria-hidden="true"
 		>
-			{#if driver.vehicle === 'motorcycle'}<Bike class="size-6" />{:else}<Truck
-					class="size-6"
-				/>{/if}
+			<VehicleIcon vehicle={driver.vehicle} class="size-12" />
 		</span>
 		<div class="min-w-0 flex-1">
 			<p class="text-base font-semibold wrap-break-word">{driver.name}</p>

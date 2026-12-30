@@ -3,8 +3,9 @@
 	import { PUBLIC_MAP_STYLE_URL } from '$app/env/public';
 	import { DRIVER_EVERY_MS } from '#lib/driver.js';
 	import { t } from '#lib/i18n/page.js';
-	import { glide, halt } from '#lib/map-glide.js';
+	import { glide, halt, TURNS } from '#lib/map-glide.js';
 	import type * as MapLibre from 'maplibre-gl';
+	import VehicleIcon from './VehicleIcon.svelte';
 
 	interface Props {
 		position: DriverPosition;
@@ -27,11 +28,9 @@
 	let driver: MapLibre.Marker | null = null;
 	/** The shopper moved the map: leave it where they look. */
 	let looking = false;
-
-	const BIKE =
-		'<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>';
-	const TRUCK =
-		'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>';
+	let dot = $state<HTMLSpanElement | null>(null);
+	/** The vehicle looks the way it drives: the picture faces right. */
+	let west = $state(false);
 
 	function mark(className: string, inner: string): HTMLElement {
 		const e = document.createElement('span');
@@ -111,13 +110,12 @@
 	// The driver drives on to each new place, and the view closes in with them.
 	$effect(() => {
 		const at: [number, number] = [position.longitude, position.latitude];
-		if (!map || !lib) return;
+		if (!map || !lib || !dot) return;
 		const first = !driver;
+		const toward = driver ? at[0] - driver.getLngLat().lng : home ? home[0] - at[0] : 0;
+		if (Math.abs(toward) > TURNS) west = toward < 0;
 		if (driver) glide(driver, at, DRIVER_EVERY_MS / 2);
-		else {
-			const icon = `<svg viewBox="0 0 24 24" aria-hidden="true">${vehicle === 'motorcycle' ? BIKE : TRUCK}</svg>`;
-			driver = new lib.Marker({ element: mark('driver-mark', icon) }).setLngLat(at).addTo(map);
-		}
+		else driver = new lib.Marker({ element: dot }).setLngLat(at).addTo(map);
 		if (looking) return;
 		const bounds = new lib.LngLatBounds(at, at);
 		if (home) bounds.extend(home);
@@ -153,6 +151,13 @@
 		}
 	});
 </script>
+
+<!-- The map takes the inner element as its marker; out here it stays up to date. -->
+<div hidden>
+	<span bind:this={dot} class="driver-mark">
+		<VehicleIcon {vehicle} class={west ? '-scale-x-100' : ''} />
+	</span>
+</div>
 
 {#if failed}
 	<p class="text-note text-destructive" role="alert">{t().addresses.pinLoadFailed}</p>

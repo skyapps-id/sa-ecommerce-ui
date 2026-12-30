@@ -13,6 +13,7 @@
 	import { may } from '#lib/session.svelte.js';
 	import { nativeSelect } from '#lib/stock.js';
 	import { MIN_PASSWORD } from '#lib/users.js';
+	import VehicleIcon from './VehicleIcon.svelte';
 
 	/** editing null adds a driver. */
 	let { open = $bindable(), editing }: { open: boolean; editing: Driver | null } = $props();
@@ -94,6 +95,7 @@
 			}
 			toast.success(md.saved);
 			void queryClient.invalidateQueries({ queryKey: ['drivers'] });
+			void queryClient.invalidateQueries({ queryKey: ['trips'] });
 			open = false;
 		} catch (err) {
 			if (err instanceof ApiError && err.code === 'EMAIL_TAKEN') {
@@ -188,7 +190,7 @@
 						{@render problem('user_id')}
 					</div>
 				{/if}
-				<div class="space-y-1.5 sm:col-span-2">
+				<div class="space-y-1.5">
 					<Label for="driver-phone">{md.phone}</Label>
 					<Input
 						id="driver-phone"
@@ -203,14 +205,6 @@
 					{@render problem('phone')}
 				</div>
 				<div class="space-y-1.5">
-					<Label for="driver-vehicle">{md.vehicle}</Label>
-					<select id="driver-vehicle" bind:value={vehicle} class="{nativeSelect} w-full">
-						{#each ['motorcycle', 'car', 'van'] as const as v (v)}
-							<option value={v}>{md.vehicles[v]}</option>
-						{/each}
-					</select>
-				</div>
-				<div class="space-y-1.5">
 					<Label for="driver-plate">{md.plate}</Label>
 					<Input
 						id="driver-plate"
@@ -220,6 +214,27 @@
 						class="uppercase placeholder:normal-case"
 					/>
 				</div>
+				<fieldset class="sm:col-span-2">
+					<legend class="text-sm font-medium">{md.vehicle}</legend>
+					<div class="mt-1.5 grid grid-cols-3 gap-2">
+						{#each ['motorcycle', 'car', 'van'] as const as v (v)}
+							<label
+								class="flex cursor-pointer flex-col items-center gap-1 rounded-lg border p-3 text-center text-sm font-medium hover:bg-accent has-checked:border-blue-600 has-checked:bg-blue-600/10 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 dark:has-checked:border-blue-400"
+							>
+								<input
+									type="radio"
+									name="driver-vehicle"
+									value={v}
+									bind:group={vehicle}
+									class="sr-only"
+								/>
+								<VehicleIcon vehicle={v} class="size-16" />
+								{md.vehicles[v]}
+							</label>
+						{/each}
+					</div>
+					<p class="mt-1.5 text-xs text-muted-foreground">{md.vehicleHelp}</p>
+				</fieldset>
 			</div>
 			{#if editing}
 				<label class="flex items-center justify-between gap-4 rounded-lg border p-3">

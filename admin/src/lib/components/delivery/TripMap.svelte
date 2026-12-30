@@ -6,10 +6,11 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { distanceText, minutesOf, stopsLeft } from '#lib/delivery.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { glide, halt } from '#lib/map-glide.js';
+	import { glide, halt, TURNS } from '#lib/map-glide.js';
 	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import PinDialog from './PinDialog.svelte';
+	import VehicleIcon from './VehicleIcon.svelte';
 
 	interface Props {
 		trip: Trip;
@@ -41,13 +42,12 @@
 	let failed = $state(false);
 	/** The style is there, so a line can be drawn on it. */
 	let styled = $state(false);
-	const BIKE =
-		'<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>';
-	const TRUCK =
-		'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>';
 	let markers: MapLibre.Marker[] = [];
 	let driver: MapLibre.Marker | null = null;
 	let store: MapLibre.Marker | null = null;
+	let driverDot = $state<HTMLSpanElement | null>(null);
+	/** The vehicle looks the way it drives: the picture faces right. */
+	let west = $state(false);
 	/** What the view was last fitted to. */
 	let fitted = '';
 
@@ -176,16 +176,17 @@
 		}
 		const p = trip.status === 'on_road' ? trip.position : null;
 		const at: [number, number] | null = own ?? (p ? [p.longitude, p.latitude] : null);
-		if (trip.status === 'on_road' && at) {
+		if (trip.status === 'on_road' && at && driverDot) {
 			// A driver in another city would zoom the stops away.
 			const b = bounds.isEmpty() ? null : bounds.getCenter();
 			if (!b || (Math.abs(b.lat - at[1]) < 0.5 && Math.abs(b.lng - at[0]) < 0.5)) bounds.extend(at);
 			if (!driver) {
-				const dot = document.createElement('span');
-				dot.className = 'driver-mark';
-				dot.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${trip.driver.vehicle === 'motorcycle' ? BIKE : TRUCK}</svg>`;
-				driver = new lib.Marker({ element: dot }).setLngLat(at).addTo(map);
-			} else glide(driver, at, own ? 1000 : 10_000);
+				driver = new lib.Marker({ element: driverDot }).setLngLat(at).addTo(map);
+			} else {
+				const toward = at[0] - driver.getLngLat().lng;
+				if (Math.abs(toward) > TURNS) west = toward < 0;
+				glide(driver, at, own ? 1000 : 10_000);
+			}
 		} else {
 			halt(driver);
 			driver?.remove();
@@ -201,6 +202,13 @@
 		}
 	});
 </script>
+
+<!-- The map takes the inner element as its marker; out here it stays up to date. -->
+<div hidden>
+	<span bind:this={driverDot} class="driver-mark">
+		<VehicleIcon vehicle={trip.driver.vehicle} class={west ? '-scale-x-100' : ''} />
+	</span>
+</div>
 
 {#if failed}
 	<p class="p-4 text-sm text-destructive" role="alert">{pin.pinLoadFailed}</p>

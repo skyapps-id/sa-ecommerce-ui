@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
 	import BikeIcon from '@lucide/svelte/icons/bike';
-	import CarIcon from '@lucide/svelte/icons/car';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import PlusIcon from '@lucide/svelte/icons/plus';
-	import TruckIcon from '@lucide/svelte/icons/truck';
 	import type { Driver } from '@sa-ecommerce/api';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import VehicleIcon from '#lib/components/delivery/VehicleIcon.svelte';
 	import DriverDialog from '#lib/components/delivery/DriverDialog.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '#lib/api.js';
@@ -53,12 +52,10 @@
 			<li class="flex flex-col rounded-xl border bg-card p-4 shadow-xs">
 				<div class="flex items-start gap-3">
 					<span
-						class="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+						class="grid size-16 shrink-0 place-items-center rounded-lg bg-secondary"
 						aria-hidden="true"
 					>
-						{#if d.vehicle === 'motorcycle'}<BikeIcon class="size-5" />
-						{:else if d.vehicle === 'car'}<CarIcon class="size-5" />
-						{:else}<TruckIcon class="size-5" />{/if}
+						<VehicleIcon vehicle={d.vehicle} class="size-14" />
 					</span>
 					<div class="min-w-0 flex-1">
 						<div class="flex items-center justify-between gap-2">

@@ -5,6 +5,9 @@ const running = new WeakMap<Marker, number>();
 /** Further than this between two reports is a lost signal, not a drive. */
 const JUMP = 0.01;
 
+/** Degrees east or west, some 5 m: less is the GPS trembling, not a turn. */
+export const TURNS = 0.00005;
+
 /**
  * Moves a marker to its next place over ms instead of jumping there, so the
  * driver seems to drive on between two reports. Stops when it is moved again.
