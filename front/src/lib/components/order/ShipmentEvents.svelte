@@ -9,15 +9,32 @@
 		events: ShipmentEvent[];
 		/** The parcel is still on its way: the newest step is where it is now. */
 		live: boolean;
+		/** When the parcel arrived. */
+		arrivedAt?: string | null;
 	}
 
-	let { events, live }: Props = $props();
+	let { events, live, arrivedAt }: Props = $props();
 
 	const m = $derived(t().orders);
 	const locale = $derived(currentLocale());
 </script>
 
-<ol class="mt-3 rounded-xl bg-muted/60 p-4" aria-label={m.shipmentTitle}>
+<ol aria-label={m.shipmentTitle}>
+	{#if arrivedAt}
+		<li class="relative flex gap-3 pb-4">
+			<span class="absolute top-4 -bottom-1.5 left-1 w-px bg-border" aria-hidden="true"></span>
+			<span
+				class="relative mt-1.5 size-2.25 shrink-0 rounded-full bg-primary ring-4 ring-primary/15"
+				aria-hidden="true"
+			></span>
+			<div class="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4">
+				<p class="font-semibold">{m.shipmentArrived}</p>
+				<time datetime={arrivedAt} class="text-muted-foreground tabular-nums">
+					{formatShortDateTime(arrivedAt, locale)}
+				</time>
+			</div>
+		</li>
+	{/if}
 	{#each events as e, i (e.status + e.at + e.location)}
 		<li class="relative flex gap-3 pb-4 last:pb-0">
 			{#if i < events.length - 1}

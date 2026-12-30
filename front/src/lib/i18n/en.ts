@@ -728,7 +728,9 @@ export const en: Messages = {
 		notYet: 'Not yet',
 		receivedDone: 'Thank you! The order is completed.',
 		preparingPickup: 'Your order is being prepared. Come to the store during opening hours.',
-		shipmentTitle: 'Parcel steps',
+		shipmentTitle: 'Parcel Journey',
+		trackParcel: 'Track parcel',
+		shipmentArrived: 'Parcel arrived',
 		shipmentSteps: {
 			picked_up: 'Picked up by the courier',
 			in_transit: 'Your parcel is in transit',

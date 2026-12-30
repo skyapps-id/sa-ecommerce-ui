@@ -721,7 +721,9 @@ export const id = {
 		notYet: 'Belum',
 		receivedDone: 'Terima kasih! Pesanan selesai.',
 		preparingPickup: 'Pesanan sedang disiapkan. Datang ke toko sesuai jam buka.',
-		shipmentTitle: 'Perjalanan paket',
+		shipmentTitle: 'Perjalanan Paket',
+		trackParcel: 'Lacak paket',
+		shipmentArrived: 'Paket sudah sampai',
 		shipmentSteps: {
 			picked_up: 'Paket sudah diambil kurir',
 			in_transit: 'Paket dalam perjalanan',

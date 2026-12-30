@@ -33,7 +33,7 @@
 	import PaymentCode from './PaymentCode.svelte';
 	import PaymentMethods from './PaymentMethods.svelte';
 	import RefundCard from './RefundCard.svelte';
-	import ShipmentEvents from './ShipmentEvents.svelte';
+	import ParcelTracking from './ParcelTracking.svelte';
 	import ReviewDialog from '#lib/components/review/ReviewDialog.svelte';
 	import Stars from '#lib/components/review/Stars.svelte';
 	import Countdown from '#lib/components/flash/Countdown.svelte';
@@ -465,7 +465,7 @@
 								</div>
 								<p class="text-muted-foreground">{eventText(step.status).text}</p>
 								{#if step.status === 'SHIPPED' && shipmentEvents.length > 0}
-									<ShipmentEvents events={shipmentEvents} live={order.status === 'SHIPPED'} />
+									<ParcelTracking {order} {courier} />
 								{/if}
 							</div>
 						</li>
