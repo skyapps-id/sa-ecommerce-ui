@@ -9,6 +9,7 @@
 	import { toast } from 'svelte-sonner';
 	import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
 	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
+	import CheckIcon from '@lucide/svelte/icons/check';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import XIcon from '@lucide/svelte/icons/x';
 	import type { Trip, TripOrder } from '@sa-ecommerce/api';
@@ -23,7 +24,7 @@
 	import { move, sumOf } from '#lib/delivery.js';
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { nativeSelect } from '#lib/stock.js';
+	import { may } from '#lib/session.svelte.js';
 
 	interface Props {
 		/** The trip to change; without one a new trip is made. */
@@ -95,6 +96,17 @@
 	const area = (o: TripOrder) =>
 		[o.address?.district, o.address?.city].filter(Boolean).join(', ') || '-';
 	const collect = $derived(sumOf(chosen, 'cod_due'));
+	const driver = $derived(drivers.find((d) => d.id === driverId));
+	/** What still has to be done before the button works. */
+	const missing = $derived(
+		!driverId && !chosen.length
+			? mf.missingBoth
+			: !driverId
+				? mf.missingDriver
+				: !chosen.length
+					? mf.missingOrders
+					: ''
+	);
 
 	const save = createMutation(() => ({
 		mutationFn: () => {
@@ -125,6 +137,23 @@
 	back={{ href: trip ? `/delivery-trips/${trip.id}` : '/delivery-trips', label: md.back }}
 />
 
+{#snippet step(n: number, id: string, title: string, help: string, done: boolean)}
+	<div class="flex items-start gap-3">
+		<span
+			class="grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums {done
+				? 'bg-success text-white'
+				: 'bg-primary text-primary-foreground'}"
+			aria-hidden="true"
+		>
+			{#if done}<CheckIcon class="size-4" />{:else}{n}{/if}
+		</span>
+		<div class="min-w-0">
+			<h2 {id} class="leading-7 font-semibold">{title}</h2>
+			<p class="text-sm text-muted-foreground">{help}</p>
+		</div>
+	</div>
+{/snippet}
+
 <form
 	class="space-y-4"
 	onsubmit={(e) => {
@@ -132,45 +161,53 @@
 		if (driverId && chosen.length) save.mutate();
 	}}
 >
-	<section class="grid gap-x-4 gap-y-4 rounded-xl border bg-card p-4 shadow-xs sm:grid-cols-2">
-		<div class="space-y-1.5">
-			<Label for="trip-driver">{mf.driver}</Label>
-			<select
-				id="trip-driver"
-				bind:value={driverId}
-				required
-				class="{nativeSelect} w-full"
-				disabled={driversQ.isPending}
+	<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-labelledby="driver-title">
+		{@render step(1, 'driver-title', mf.stepDriver, mf.stepDriverHelp, !!driverId)}
+		{#if driversQ.isPending}
+			<Skeleton class="h-16 w-full" />
+		{:else if driversQ.isError}
+			<p class="text-sm text-destructive">{errorMessage(driversQ.error)}</p>
+		{:else if drivers.length === 0}
+			<p class="text-sm text-destructive">
+				{mf.noDrivers}
+				<a href="/drivers" class="font-medium underline">{mf.addDriver}</a>
+			</p>
+		{:else}
+			<div
+				class="grid max-h-60 gap-2 overflow-y-auto p-0.5 sm:grid-cols-2 xl:grid-cols-3"
+				role="radiogroup"
+				aria-labelledby="driver-title"
 			>
-				<option value="" disabled>{mf.pickDriver}</option>
 				{#each drivers as d (d.id)}
-					<option value={d.id}>
-						{d.name}{d.plate_no ? ` · ${d.plate_no}` : ''}{d.open_trips
-							? ` (${mf.openTrips(d.open_trips)})`
-							: ''}
-					</option>
+					<label
+						class="flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-primary/5"
+					>
+						<input
+							type="radio"
+							name="trip-driver"
+							value={d.id}
+							bind:group={driverId}
+							class="size-4 shrink-0 accent-primary"
+						/>
+						<span class="min-w-0 flex-1">
+							<span class="block truncate text-sm font-medium">{d.name}</span>
+							<span class="block truncate text-xs text-muted-foreground">
+								{[md.drivers.vehicles[d.vehicle], d.plate_no].filter(Boolean).join(' · ')}
+							</span>
+						</span>
+						<Badge variant={d.open_trips ? 'warning' : 'success'}>
+							{d.open_trips ? mf.openTrips(d.open_trips) : mf.free}
+						</Badge>
+					</label>
 				{/each}
-			</select>
-			{#if driversQ.data && drivers.length === 0}
-				<p class="text-xs text-destructive">
-					{mf.noDrivers}
-					<a href="/drivers" class="font-medium underline">{mf.addDriver}</a>
-				</p>
-			{/if}
-		</div>
-		<div class="space-y-1.5">
-			<Label for="trip-notes">{mf.notes}</Label>
-			<Input id="trip-notes" bind:value={notes} maxlength={300} placeholder={mf.notesPlaceholder} />
-		</div>
+			</div>
+		{/if}
 	</section>
 
 	<div class="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 		<section class="rounded-xl border bg-card shadow-xs" aria-labelledby="ready-title">
 			<header class="space-y-3 border-b p-4">
-				<div>
-					<h2 id="ready-title" class="font-semibold">{mf.ready}</h2>
-					<p class="text-sm text-muted-foreground">{mf.readyHelp}</p>
-				</div>
+				{@render step(2, 'ready-title', mf.stepOrders, mf.stepOrdersHelp, chosen.length > 0)}
 				<div class="relative">
 					<label for="ready-search" class="sr-only">{mf.search}</label>
 					<SearchIcon
@@ -257,6 +294,17 @@
 					<p class="border-t px-4 py-3 text-xs text-muted-foreground">{mf.more}</p>
 				{/if}
 			{/if}
+			{#if may('order.view')}
+				<p class="border-t px-4 py-3 text-sm text-muted-foreground">
+					{mf.notListed}
+					<a
+						href="/orders?status=PAID,CONFIRMED"
+						class="font-medium whitespace-nowrap text-primary hover:underline"
+					>
+						{mf.toOrders}
+					</a>
+				</p>
+			{/if}
 		</section>
 
 		<section
@@ -264,8 +312,7 @@
 			aria-labelledby="chosen-title"
 		>
 			<header class="border-b p-4">
-				<h2 id="chosen-title" class="font-semibold">{mf.chosen}</h2>
-				<p class="text-sm text-muted-foreground">{mf.chosenHelp}</p>
+				{@render step(3, 'chosen-title', mf.stepRoute, mf.stepRouteHelp, false)}
 			</header>
 			{#if chosen.length === 0}
 				<p class="p-8 text-center text-sm text-muted-foreground">{mf.chosenEmpty}</p>
@@ -329,13 +376,31 @@
 						{/if}
 					</p>
 				{/if}
+				<div class="space-y-1.5">
+					<Label for="trip-notes">{mf.notes}</Label>
+					<Input
+						id="trip-notes"
+						bind:value={notes}
+						maxlength={300}
+						placeholder={mf.notesPlaceholder}
+					/>
+				</div>
 				<Button
 					type="submit"
 					class="w-full"
 					disabled={save.isPending || !driverId || chosen.length === 0}
 				>
-					{save.isPending ? m.common.saving : trip ? mf.saveChanges : mf.save}
+					{save.isPending
+						? m.common.saving
+						: trip
+							? mf.saveChanges
+							: driver
+								? mf.saveFor(driver.name)
+								: mf.save}
 				</Button>
+				<p class="text-center text-xs text-muted-foreground" aria-live="polite">
+					{missing || mf.next(driver?.name ?? '')}
+				</p>
 			</footer>
 		</section>
 	</div>
