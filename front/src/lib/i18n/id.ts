@@ -178,8 +178,6 @@ export const id = {
 		previousSlide: 'Banner sebelumnya',
 		nextSlide: 'Banner berikutnya',
 		goToSlide: (n: number) => `Tampilkan banner ${n}`,
-		pauseSlides: 'Jeda putar otomatis',
-		playSlides: 'Putar otomatis',
 		promo: 'Promo akhir tahun',
 		shopNow: 'Mulai belanja',
 		seePromo: 'Lihat promo',

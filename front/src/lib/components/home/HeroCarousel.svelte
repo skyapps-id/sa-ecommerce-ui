@@ -2,8 +2,6 @@
 	import { onMount } from 'svelte';
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-	import PauseIcon from '@lucide/svelte/icons/pause';
-	import PlayIcon from '@lucide/svelte/icons/play';
 	import type { PublicBanner } from '@sa-ecommerce/api';
 	import { bannerHref, isExternal } from '#lib/banner.js';
 	import { cn } from '#lib/utils.js';
@@ -30,9 +28,8 @@
 
 	let track: HTMLDivElement | undefined = $state();
 	let current = $state(0);
-	// Autoplay stops for the user's pause, pointer or keyboard focus on the
-	// carousel, a recent touch, a hidden tab, and for reduced motion.
-	let paused = $state(false);
+	// Autoplay stops for pointer or keyboard focus on the carousel, a recent
+	// touch, a hidden tab, and for reduced motion.
 	let hovered = $state(false);
 	let focused = $state(false);
 	let touchedAt = $state(0);
@@ -76,7 +73,7 @@
 		};
 	});
 
-	const autoplay = $derived(many && !reducedMotion && !paused);
+	const autoplay = $derived(many && !reducedMotion);
 
 	$effect(() => {
 		if (!autoplay || hovered || focused || hidden) return;
@@ -167,21 +164,8 @@
 		</button>
 
 		<div
-			class="mt-1 flex items-center justify-center gap-1 lg:absolute lg:right-4 lg:bottom-4 lg:mt-0 lg:h-9 lg:rounded-full lg:bg-background/90 lg:pr-2 lg:shadow-md"
+			class="mt-1 flex items-center justify-center gap-1 lg:absolute lg:right-4 lg:bottom-4 lg:mt-0 lg:h-9 lg:rounded-full lg:bg-background/90 lg:px-2 lg:shadow-md"
 		>
-			<!-- Hidden by CSS, not script: it must not pop in after the page shows. -->
-			<button
-				type="button"
-				class="grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none motion-reduce:hidden"
-				onclick={() => (paused = !paused)}
-				aria-label={paused ? m.playSlides : m.pauseSlides}
-			>
-				{#if paused}
-					<PlayIcon class="size-4" aria-hidden="true" />
-				{:else}
-					<PauseIcon class="size-4" aria-hidden="true" />
-				{/if}
-			</button>
 			{#each slides as b, i (b.id)}
 				<!-- 44px tap target around a small dot. -->
 				<button

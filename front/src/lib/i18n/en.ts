@@ -181,8 +181,6 @@ export const en: Messages = {
 		previousSlide: 'Previous banner',
 		nextSlide: 'Next banner',
 		goToSlide: (n: number) => `Show banner ${n}`,
-		pauseSlides: 'Pause autoplay',
-		playSlides: 'Play autoplay',
 		promo: 'Year-end sale',
 		shopNow: 'Start shopping',
 		seePromo: 'See offers',
