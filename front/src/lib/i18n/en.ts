@@ -405,8 +405,6 @@ export const en: Messages = {
 		contactTitle: 'Contact',
 		contactHelp: 'Order and payment updates are sent here.',
 		contactSentTo: 'Order and payment updates are sent to',
-		change: 'Change',
-		changeContact: 'Change contact details',
 		contactName: 'Full name',
 		email: 'Email',
 		phone: 'Phone number',

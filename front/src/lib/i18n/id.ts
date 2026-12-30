@@ -400,8 +400,6 @@ export const id = {
 		contactTitle: 'Kontak pemesan',
 		contactHelp: 'Info pesanan dan pembayaran dikirim ke sini.',
 		contactSentTo: 'Info pesanan dan pembayaran dikirim ke',
-		change: 'Ubah',
-		changeContact: 'Ubah kontak pemesan',
 		contactName: 'Nama lengkap',
 		email: 'Email',
 		phone: 'Nomor HP',

@@ -51,10 +51,8 @@
 	const start = untrack(() => form?.values ?? {});
 	const initial = untrack(() => data);
 
-	let contactName = $state(start.contact_name || initial.contact.name);
+	let contactName = $state(initial.contact.name || start.contact_name || '');
 	let contactPhone = $state(start.phone || initial.contact.phone);
-	let email = $state(start.email || initial.contact.email);
-	let editContact = $state(false);
 	let receive = $state<'deliver' | 'pickup'>(start.mode === 'pickup' ? 'pickup' : 'deliver');
 	let addressChoice = $state(
 		start.mode === 'new' ? 'new' : start.address_id || initial.firstAddressId || 'new'
@@ -204,16 +202,11 @@
 		return reason ? fieldText(field, reason, em) : undefined;
 	};
 
-	/** The account already says who is ordering; the fields open on request or to fix an error. */
-	const knownContact = $derived(
-		data.signedIn &&
-			!editContact &&
-			!!data.contact.name &&
-			!!data.contact.email &&
-			!!(data.contact.phone || addressPhone) &&
-			!['contact_name', 'email', 'phone'].some((f) => failure?.errors?.[f])
+	/** Only an account with no number anywhere is asked for one. */
+	const askPhone = $derived(
+		data.signedIn && ((!data.contact.phone && !addressPhone) || !!failure?.errors?.phone)
 	);
-	const step = $derived(knownContact ? 0 : 1);
+	const step = $derived(data.signedIn ? 0 : 1);
 
 	let placing = $state(false);
 	const waiting = $derived(placing || quoteState === 'loading');
@@ -275,52 +268,42 @@
 			{/if}
 			<FormAlert code={alertCode} />
 
-			<!-- Contact: known from the account, or asked for as step 1 -->
-			{#if knownContact}
+			<!-- Contact: an account's order goes to the account, a guest is asked as step 1 -->
+			{#if data.signedIn}
 				<section
-					class="flex items-center gap-3 rounded-xl border bg-card p-4 sm:px-6"
+					class="flex gap-3 rounded-xl border bg-card p-4 sm:px-6"
 					aria-label={m.contactTitle}
 				>
-					<input type="hidden" name="contact_name" value={contactName} />
-					<input type="hidden" name="email" value={email} />
-					<input type="hidden" name="phone" value={phone} />
-					<Mail class="size-5 shrink-0 text-primary" aria-hidden="true" />
+					<input type="hidden" name="contact_name" value={data.contact.name} />
+					<input type="hidden" name="email" value={data.contact.email} />
+					<Mail class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
 					<div class="min-w-0 flex-1 text-sm">
 						<p class="text-muted-foreground">{m.contactSentTo}</p>
-						<p class="font-medium wrap-break-word">{email}</p>
+						<p class="font-medium wrap-break-word">{data.contact.email}</p>
 						<!-- A saved address already shows a name and number. -->
-						{#if mode !== 'saved'}
-							<p class="wrap-break-word">{contactName} · {phone}</p>
+						{#if mode !== 'saved' && !askPhone}
+							<p class="wrap-break-word">{data.contact.name} · {phone}</p>
+						{/if}
+						{#if askPhone}
+							<div class="mt-3 max-w-sm">{@render phoneField()}</div>
+						{:else}
+							<input type="hidden" name="phone" value={phone} />
 						{/if}
 					</div>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						aria-label={m.changeContact}
-						onclick={() => {
-							contactPhone = phone;
-							editContact = true;
-						}}
-					>
-						{m.change}
-					</Button>
 				</section>
 			{:else}
 				<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-contact">
 					{@render heading('sec-contact', 1, m.contactTitle, m.contactHelp)}
-					{#if !data.signedIn}
-						<p class="mt-3 text-sm text-muted-foreground">
-							{m.haveAccount}
-							<a
-								href={loginHref(new URL(page.url.href), currentLocale())}
-								class="font-medium text-primary underline-offset-4 hover:underline"
-							>
-								{m.signIn}
-							</a>
-							{m.guestNote}
-						</p>
-					{/if}
+					<p class="mt-3 text-sm text-muted-foreground">
+						{m.haveAccount}
+						<a
+							href={loginHref(new URL(page.url.href), currentLocale())}
+							class="font-medium text-primary underline-offset-4 hover:underline"
+						>
+							{m.signIn}
+						</a>
+						{m.guestNote}
+					</p>
 					<div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
 						<div class="sm:col-span-2">
 							<FormField
@@ -339,24 +322,13 @@
 							name="email"
 							type="email"
 							label={m.email}
-							bind:value={email}
+							value={start.email}
 							autocomplete="email"
 							maxlength={254}
 							required
 							error={err('email')}
 						/>
-						<FormField
-							id="co-phone"
-							name="phone"
-							type="tel"
-							label={m.phone}
-							bind:value={contactPhone}
-							autocomplete="tel"
-							inputmode="tel"
-							maxlength={20}
-							required
-							error={err('phone')}
-						/>
+						{@render phoneField()}
 					</div>
 				</section>
 			{/if}
@@ -652,6 +624,21 @@
 		</div>
 	</form>
 </div>
+
+{#snippet phoneField()}
+	<FormField
+		id="co-phone"
+		name="phone"
+		type="tel"
+		label={m.phone}
+		bind:value={contactPhone}
+		autocomplete="tel"
+		inputmode="tel"
+		maxlength={20}
+		required
+		error={err('phone')}
+	/>
+{/snippet}
 
 {#snippet heading(id: string, step: number, title: string, help?: string)}
 	<div class="flex items-start gap-3">
