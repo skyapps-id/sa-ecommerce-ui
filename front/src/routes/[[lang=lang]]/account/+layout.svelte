@@ -8,6 +8,7 @@
 	import UserRoundIcon from '@lucide/svelte/icons/user-round';
 	import { delocalizePath } from '#lib/i18n/index.js';
 	import { href, t } from '#lib/i18n/page.js';
+	import { cn } from '#lib/utils.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -29,25 +30,58 @@
 			: path !== '/account' && here.startsWith(`${path}/`)
 				? 'true'
 				: undefined;
+
+	/** Which sides of the phone tabs have more to scroll to. */
+	let more = $state({ left: false, right: false });
+
+	/** Keeps the open page's tab in view and the faded edges right. */
+	function tabs(list: HTMLElement) {
+		const measure = () => {
+			more = {
+				left: list.scrollLeft > 4,
+				right: list.scrollLeft + list.clientWidth < list.scrollWidth - 4
+			};
+		};
+		$effect(() => {
+			const tab = here && list.querySelector<HTMLElement>('[aria-current]');
+			if (tab) list.scrollLeft = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+			measure();
+		});
+		const resized = new ResizeObserver(measure);
+		resized.observe(list);
+		list.addEventListener('scroll', measure, { passive: true });
+		return () => {
+			resized.disconnect();
+			list.removeEventListener('scroll', measure);
+		};
+	}
 </script>
 
 <div class="bg-muted/40">
 	<div
 		class="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4 sm:px-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-6 md:py-8"
 	>
-		<!-- Phones: equal tabs, nothing to scroll sideways. -->
-		<nav aria-label={m.menu} class="md:sticky md:top-24 md:self-start">
+		<!-- Phones: one row of tabs to swipe, edge to edge. From md: a side menu. -->
+		<nav
+			aria-label={m.menu}
+			class="-mx-4 -mt-4 border-b bg-card sm:-mx-6 md:sticky md:top-24 md:mx-0 md:mt-0 md:self-start md:rounded-xl md:border md:shadow-xs"
+		>
 			<ul
-				class="grid grid-cols-3 gap-1 rounded-xl border bg-card p-1.5 shadow-xs sm:grid-cols-6 md:grid-cols-1 md:p-2"
+				{@attach tabs}
+				class={cn(
+					'relative flex scrollbar-none overflow-x-auto px-1 sm:px-3 md:grid md:gap-1 md:overflow-visible md:p-2',
+					more.left && 'max-md:mask-l-from-[calc(100%-2.5rem)]',
+					more.right && 'max-md:mask-r-from-[calc(100%-2.5rem)]'
+				)}
 			>
 				{#each links as link (link.path)}
-					<li>
+					<li class="shrink-0">
 						<a
 							href={href(link.path)}
 							aria-current={current(link.path)}
-							class="flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current]:bg-accent aria-[current]:text-primary md:min-h-11 md:flex-row md:justify-start md:gap-3 md:px-3 md:text-sm"
+							class="flex min-h-12 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current]:border-primary aria-[current]:text-primary max-md:aria-[current]:font-semibold md:min-h-11 md:gap-3 md:rounded-lg md:border-b-0 md:hover:bg-muted md:aria-[current]:bg-accent"
 						>
-							<link.icon class="size-5 shrink-0" aria-hidden="true" />{link.label}
+							<link.icon class="size-4.5 shrink-0 md:size-5" aria-hidden="true" />{link.label}
 						</a>
 					</li>
 				{/each}
