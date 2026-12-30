@@ -1,4 +1,5 @@
 import { DOKU_METHODS } from '@sa-ecommerce/api';
+import { integrationsId } from './integrations.id';
 import { usersId } from './users.id';
 
 /** Indonesian admin text: the source every other language must match. */
@@ -1500,6 +1501,7 @@ export const id = {
 			tooLong: 'Terlalu panjang.'
 		}
 	},
+	integrations: integrationsId,
 	shipping: {
 		description: 'Atur dari mana pesanan dikirim dan pilihan kurir di checkout.',
 		saved: 'Pengaturan pengiriman disimpan.',
@@ -1523,8 +1525,9 @@ export const id = {
 		pinLoading: 'Memuat peta…',
 		pinLoadFailed: 'Peta gagal dimuat. Periksa koneksi lalu coba lagi.',
 		couriersTitle: 'Kurir Ekspedisi',
-		couriersHelp: (provider: string) =>
-			`Kurir dari penyedia ${provider} yang ditawarkan di checkout. Tanpa centang, tidak ada kurir ekspedisi.`,
+		couriersHelp:
+			'Kurir yang ditawarkan di checkout. Tanpa centang, semua kurir penyedia itu ditawarkan.',
+		noCouriers: 'Belum ada layanan ekspedisi yang aktif.',
 		sandbox: 'Sandbox',
 		sandboxHelp: 'Mode uji: tarif simulasi, tidak ada pengiriman sungguhan.',
 		storeTitle: 'Kurir Toko',

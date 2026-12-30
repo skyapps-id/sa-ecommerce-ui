@@ -16,6 +16,7 @@ import { storeApi } from './store';
 import { adminAuditApi, adminRolesApi, adminUsersApi } from './users';
 import { adminInventoryApi, adminStockDocsApi } from './inventory';
 import { adminFinanceApi } from './finance';
+import { adminIntegrationsApi } from './integrations';
 import { adminLedgerApi } from './ledger';
 import { adminCashApi, adminPurchasingApi } from './purchasing';
 
@@ -52,6 +53,7 @@ export function createApi(opts: ClientOptions) {
 			uploads: adminUploadsApi(request),
 			banners: adminBannersApi(request),
 			settings: adminSettingsApi(request),
+			integrations: adminIntegrationsApi(request),
 			mail: adminMailApi(request),
 			orders: adminOrdersApi(request),
 			customers: adminCustomersApi(request),

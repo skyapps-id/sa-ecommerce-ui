@@ -165,7 +165,7 @@
 								<span class="min-w-0 flex-1">
 									<span class="block wrap-anywhere">
 										{auditAction(l, ma)}
-										{#if l.label && l.entity !== 'settings'}
+										{#if l.label && (l.entity !== 'settings' || l.entity_id)}
 											<span class="font-semibold">{l.label}</span>
 										{/if}
 									</span>

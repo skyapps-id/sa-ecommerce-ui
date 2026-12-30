@@ -9180,6 +9180,321 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/settings/payment-routes': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Who takes each kind of payment */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PaymentRoutesResponse'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/**
+		 * Choose who takes each kind of payment, and the methods on offer
+		 * @description Applies at once. Payments already started stay with their provider.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Routes */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['PaymentRoutesRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PaymentRoutesResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/settings/providers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Payment and shipping providers
+		 * @description What each needs, whether it is connected and what goes to it. Secrets are never returned, only a hint of them.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProviderListResponse'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/settings/providers/{provider}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Connect a provider or change its keys
+		 * @description Applies at once. A secret left out is kept, unless a field that rebinds changes. Errors are keyed like secrets.api_key.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Provider */
+					provider: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['ProviderRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProviderListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description SETTINGS_SECRET_MISSING */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/**
+		 * Disconnect a provider
+		 * @description Forgets its keys. Refused while a payment kind or service group goes to it.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Provider */
+					provider: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProviderListResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description PROVIDER_IN_USE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/settings/providers/{provider}/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Test a provider's keys
+		 * @description Asks the provider with the fields sent, on top of the saved ones. Saves nothing.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Provider */
+					provider: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['ProviderRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProviderTestResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/settings/reviews': {
 		parameters: {
 			query?: never;
@@ -9349,7 +9664,7 @@ export interface paths {
 		};
 		/**
 		 * Shipping settings
-		 * @description Origin, provider couriers offered, the store's own courier and pick-up; also the couriers the provider can quote.
+		 * @description Origin, provider couriers offered, the store's own courier and pick-up; also the couriers of every provider in use.
 		 */
 		get: {
 			parameters: {
@@ -9422,6 +9737,92 @@ export interface paths {
 				};
 				/** @description Unauthorized */
 				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/settings/shipping-routes': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Who carries each group of services */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ShippingRoutes'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/**
+		 * Choose who carries each group of services
+		 * @description Applies at once. Orders already placed stay with the provider that quoted them.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Routes */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ShippingRoutes'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ShippingRoutes'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
 					headers: {
 						[name: string]: unknown;
 					};
@@ -15562,6 +15963,11 @@ export interface components {
 		CourierResponse: {
 			code?: string;
 			name?: string;
+			/**
+			 * @description Provider and Code together, "provider:code", are what enabled_couriers holds.
+			 * @example biteship
+			 */
+			provider?: string;
 		};
 		CreateUserRequest: {
 			email: string;
@@ -16539,6 +16945,15 @@ export interface components {
 			provider?: string;
 			requires_clearing?: boolean;
 		};
+		PaymentMethodChoiceResponse: {
+			/** @example VIRTUAL_ACCOUNT_BCA */
+			code?: string;
+			/** @enum {string} */
+			kind?: 'qris' | 'va' | 'ewallet' | 'card' | 'store';
+			name?: string;
+			/** @example doku */
+			provider?: string;
+		};
 		PaymentMethodResponse: {
 			/** @example SANDBOX_VA_BCA */
 			code?: string;
@@ -16575,6 +16990,25 @@ export interface components {
 			redirect_url?: string;
 			/** @enum {string} */
 			status?: 'pending' | 'paid' | 'failed' | 'expired';
+		};
+		PaymentRoutesRequest: {
+			/** @description Hosted names the provider whose own page asks how to pay; routes and methods are then unused. */
+			hosted?: string;
+			/** @description Methods on offer, "provider:code". */
+			methods?: string[];
+			/** @description Routes maps a payment kind to a provider; one left out is off. */
+			routes?: {
+				[key: string]: string;
+			};
+		};
+		PaymentRoutesResponse: {
+			/** @description Available are all methods of every provider. */
+			available?: components['schemas']['PaymentMethodChoiceResponse'][];
+			hosted?: string;
+			methods?: string[];
+			routes?: {
+				[key: string]: string;
+			};
 		};
 		PeriodResponse: {
 			/** @example 2026-12-01 */
@@ -17065,6 +17499,69 @@ export interface components {
 		PromotionTranslationRequest: {
 			description?: string;
 			name?: string;
+		};
+		ProviderFieldResponse: {
+			/** @example api_key */
+			key?: string;
+			/** @description Options are the values allowed; empty for free text. */
+			options?: string[];
+			/** @description Rebinds: another value belongs to another account, so the secrets must be sent again. */
+			rebinds?: boolean;
+			required?: boolean;
+			secret?: boolean;
+		};
+		ProviderListResponse: {
+			/** @description CanStoreKeys is false while SETTINGS_SECRET is missing on the server. */
+			can_store_keys?: boolean;
+			list?: components['schemas']['ProviderResponse'][];
+		};
+		ProviderRequest: {
+			/** @description Secrets: one left out keeps what is saved, an empty one removes it. */
+			secrets?: {
+				[key: string]: string;
+			};
+			values?: {
+				[key: string]: string;
+			};
+		};
+		ProviderResponse: {
+			/** @description Configured: everything needed is filled in. */
+			configured?: boolean;
+			fields?: components['schemas']['ProviderFieldResponse'][];
+			/** @description Groups are the payment kinds or service groups it can be chosen for; UsedFor those that go to it. */
+			groups?: string[];
+			/** @description Hosted: its own page can ask how to pay. */
+			hosted?: boolean;
+			/** @example doku */
+			id?: string;
+			keys_updated_at?: string;
+			/** @enum {string} */
+			kind?: 'payment' | 'shipping';
+			/** @example DOKU */
+			name?: string;
+			/** @description Sandbox is built in, for development. */
+			sandbox?: boolean;
+			/** @description Secrets are hints of the ones that are set, never the secrets. */
+			secrets?: {
+				[key: string]: string;
+			};
+			/**
+			 * @description Source of the keys: the server's environment, the dashboard, or empty.
+			 * @enum {string}
+			 */
+			source?: 'env' | 'dashboard' | '';
+			/** @description Unreadable: the saved keys were encrypted with another SETTINGS_SECRET and must be filled in again. */
+			unreadable?: boolean;
+			used_for?: string[];
+			values?: {
+				[key: string]: string;
+			};
+			webhook_url?: string;
+		};
+		ProviderTestResponse: {
+			ok?: boolean;
+			/** @description Reason is the provider's own text when it refused the keys; empty when it could not be reached. */
+			reason?: string;
 		};
 		PublicBannerListResponse: {
 			list?: components['schemas']['PublicBannerResponse'][];
@@ -17942,23 +18439,25 @@ export interface components {
 			region_code?: string;
 			village?: string;
 		};
+		ShippingRoutes: {
+			/** @description Routes maps a service group (instant, same_day, next_day, regular, cargo) to a provider; one left out is off. */
+			routes?: {
+				[key: string]: string;
+			};
+		};
 		ShippingSettingsRequest: {
-			/** @description EnabledCouriers are provider courier codes to offer; empty offers all. */
+			/** @description EnabledCouriers are "provider:code" to offer; a provider with none offers all of its couriers. */
 			enabled_couriers?: string[];
 			origin?: components['schemas']['ShippingOriginRequest'];
 			pickup?: components['schemas']['StorePickupRequest'];
 			store_courier?: components['schemas']['StoreCourierRequest'];
 		};
 		ShippingSettingsResponse: {
+			/** @description Couriers are those of the providers in use. */
 			couriers?: components['schemas']['CourierResponse'][];
 			enabled_couriers?: string[];
 			origin?: components['schemas']['ShippingOriginResponse'];
 			pickup?: components['schemas']['StorePickupResponse'];
-			/**
-			 * @description Provider is the courier rate adapter in use; Couriers what it can quote.
-			 * @example sandbox
-			 */
-			provider?: string;
 			store_courier?: components['schemas']['StoreCourierResponse'];
 		};
 		SpecNameRequest: {
@@ -18753,6 +19252,12 @@ export interface components {
 		VoidRequest2: {
 			content: {
 				'application/json': components['schemas']['VoidRequest'];
+			};
+		};
+		/** @description Fields */
+		ProviderRequest: {
+			content: {
+				'application/json': components['schemas']['ProviderRequest'];
 			};
 		};
 		/** @description Adjustment */

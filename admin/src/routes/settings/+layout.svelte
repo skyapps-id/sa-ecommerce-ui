@@ -18,7 +18,7 @@
 			{
 				href: '/settings/payments',
 				label: ms.payment,
-				description: m.finance.channels.description
+				description: m.integrations.paymentDescription
 			},
 			{ href: '/settings/email', label: ms.email, description: m.mail.description },
 			{ href: '/settings/loyalty', label: ms.loyalty, description: m.loyalty.description },

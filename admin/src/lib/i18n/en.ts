@@ -1,5 +1,6 @@
 import { DOKU_METHODS } from '@sa-ecommerce/api';
 import type { Messages } from './id';
+import { integrationsEn } from './integrations.en';
 import { usersEn } from './users.en';
 
 /** English admin text; typed by the Indonesian source so no key is missed. */
@@ -1495,6 +1496,7 @@ export const en: Messages = {
 			tooLong: 'Too long.'
 		}
 	},
+	integrations: integrationsEn,
 	shipping: {
 		description: 'Set where orders ship from and which delivery options checkout offers.',
 		saved: 'Shipping settings saved.',
@@ -1518,8 +1520,9 @@ export const en: Messages = {
 		pinLoading: 'Loading map…',
 		pinLoadFailed: 'The map did not load. Check the connection and try again.',
 		couriersTitle: 'Carrier Couriers',
-		couriersHelp: (provider: string) =>
-			`Couriers from ${provider} offered at checkout. With none ticked, no carrier courier is offered.`,
+		couriersHelp:
+			"Couriers offered at checkout. With none ticked, all of that provider's couriers are offered.",
+		noCouriers: 'No carrier service is switched on yet.',
 		sandbox: 'Sandbox',
 		sandboxHelp: 'Test mode: simulated rates, nothing is really shipped.',
 		storeTitle: 'Store Courier',

@@ -147,6 +147,10 @@ export const usersEn: typeof usersId = {
 			'report.stock': ['Stock reports', 'Stock value, low stock, expiry'],
 			'report.purchase': ['Purchase reports', 'Purchases and debt aging'],
 			'settings.manage': ['Change shop settings', 'Profile, shipping, payment, email, loyalty'],
+			'integration.manage': [
+				'Set up payment & shipping providers',
+				'API keys, and where money and parcels go'
+			],
 			'user.manage': ['Manage users', 'Add people and set passwords'],
 			'role.manage': ['Manage roles', 'Change what each role may do'],
 			'audit.view': ['View the audit log', 'Who changed what, and when']
@@ -262,6 +266,11 @@ export const usersEn: typeof usersId = {
 			update_order_number: 'Changed the order number in',
 			update_numbering: 'Changed a document number in',
 			test_email: 'Sent a test email from',
+			update_provider: 'Changed a provider in',
+			disconnect_provider: 'Disconnected a provider in',
+			test_provider: 'Tested a provider in',
+			update_payment_routes: 'Changed payment methods in',
+			update_shipping_routes: 'Changed shipping routes in',
 			retry: 'Resent'
 		},
 		// The server's field names are English already; only the unclear ones need a label.

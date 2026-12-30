@@ -145,6 +145,10 @@ export const usersId = {
 			'report.stock': ['Laporan stok', 'Nilai stok, stok menipis, kedaluwarsa'],
 			'report.purchase': ['Laporan pembelian', 'Pembelian dan umur hutang'],
 			'settings.manage': ['Ubah pengaturan toko', 'Profil, kirim, bayar, email, loyalty'],
+			'integration.manage': [
+				'Atur penyedia bayar & kirim',
+				'Kunci API dan ke mana uang serta paket diarahkan'
+			],
 			'user.manage': ['Kelola pengguna', 'Menambah orang dan mengganti password'],
 			'role.manage': ['Kelola role', 'Mengubah izin setiap role'],
 			'audit.view': ['Lihat audit log', 'Siapa mengubah apa, dan kapan']
@@ -261,6 +265,11 @@ export const usersId = {
 			update_order_number: 'Mengubah nomor pesanan di',
 			update_numbering: 'Mengubah nomor dokumen di',
 			test_email: 'Mengirim email percobaan dari',
+			update_provider: 'Mengubah penyedia di',
+			disconnect_provider: 'Memutus penyedia di',
+			test_provider: 'Mengetes penyedia di',
+			update_payment_routes: 'Mengubah metode pembayaran di',
+			update_shipping_routes: 'Mengubah pembagian pengiriman di',
 			retry: 'Mengirim ulang'
 		} as Record<string, string>,
 		/** Names of the fields in a change; one that is missing shows its own name, spaced. */

@@ -4,9 +4,8 @@ import { id } from './i18n/id';
 import { errorText, formOf, inputOf } from './shipping';
 
 const settings: ShippingSettings = {
-	provider: 'sandbox',
-	couriers: [{ code: 'kilat', name: 'Kilat' }],
-	enabled_couriers: ['kilat'],
+	couriers: [{ provider: 'sandbox', code: 'kilat', name: 'Kilat' }],
+	enabled_couriers: ['sandbox:kilat'],
 	origin: {
 		contact_name: 'Toko',
 		phone: '0812',
@@ -39,7 +38,7 @@ describe('shipping form', () => {
 			zones: [{ region_code: '32.73', price: '5000', etd: '2-4 jam' }]
 		});
 		expect(input.origin.region_code).toBe('32.73.01.1002');
-		expect(input.enabled_couriers).toEqual(['kilat']);
+		expect(input.enabled_couriers).toEqual(['sandbox:kilat']);
 	});
 
 	it('reads typed rupiah and weights', () => {

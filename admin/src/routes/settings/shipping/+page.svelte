@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import { beforeNavigate } from '$app/navigation';
@@ -11,7 +12,6 @@
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import TruckIcon from '@lucide/svelte/icons/truck';
 	import type { ShippingSettings } from '@sa-ecommerce/api';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -20,9 +20,13 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import MapPicker from '#lib/components/settings/MapPicker.svelte';
 	import SaveBar from '#lib/components/settings/SaveBar.svelte';
+	import ShippingRoutes from '#lib/components/settings/ShippingRoutes.svelte';
+	import ProviderCards from '#lib/components/settings/ProviderCards.svelte';
 	import RegionSelect from '#lib/components/settings/RegionSelect.svelte';
 	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
+	import { qualified } from '#lib/integrations.js';
 	import { cn } from '#lib/utils.js';
 	import {
 		errorText,
@@ -47,11 +51,17 @@
 	let loadedFrom: ShippingSettings | undefined;
 	$effect(() => {
 		const s = settingsQ.data;
-		if (s && s !== loadedFrom) {
-			loadedFrom = s;
-			form = formOf(s);
-		}
+		if (!s || s === loadedFrom) return;
+		// Other couriers after a change of provider: keep what is being typed.
+		const before = loadedFrom;
+		loadedFrom = s;
+		untrack(() => {
+			const typing = form && before && JSON.stringify(inputOf(form)) !== text(before);
+			if (!typing) form = formOf(s);
+		});
 	});
+
+	const text = (s: ShippingSettings) => JSON.stringify(inputOf(formOf(s)));
 
 	let originCenter = $state<[number, number] | null>(null);
 
@@ -62,6 +72,7 @@
 		mutationFn: (f: ShippingForm) => api.admin.settings.saveShipping(inputOf(f)),
 		onSuccess: (data) => {
 			errors = {};
+			form = formOf(data);
 			queryClient.setQueryData(['settings', 'shipping'], data);
 			toast.success(ms.saved);
 		},
@@ -95,9 +106,7 @@
 	const zoneCols = 'xl:grid-cols-[1.75rem_minmax(0,2fr)_minmax(0,1fr)_2.25rem]';
 
 	// Compared as the server would receive it, so row keys don't count.
-	const savedInput = $derived(
-		settingsQ.data ? JSON.stringify(inputOf(formOf(settingsQ.data))) : ''
-	);
+	const savedInput = $derived(settingsQ.data ? text(settingsQ.data) : '');
 	const dirty = $derived(!!form && JSON.stringify(inputOf(form)) !== savedInput);
 
 	// Switching tabs is one click, so ask before dropping edits.
@@ -111,12 +120,24 @@
 		errors = {};
 	}
 
-	const providerName = $derived(settingsQ.data?.provider ?? '');
-	const isSandbox = $derived(providerName === 'sandbox');
+	/** Couriers of each provider in use, in the server's order. */
+	const byProvider = $derived(
+		Object.entries(Object.groupBy(settingsQ.data?.couriers ?? [], (c) => c.provider))
+	);
+	const names: Record<string, string> = { biteship: 'Biteship', kiriminaja: 'KiriminAja' };
+	const chosen = (provider: string) =>
+		form?.enabled_couriers.filter((c) => c.startsWith(`${provider}:`)).length ?? 0;
 
 	const card = 'overflow-hidden rounded-xl border bg-card';
 	const body = 'p-5 sm:p-6';
 </script>
+
+{#if may('integration.manage')}
+	<div class="mb-6 space-y-6">
+		<ProviderCards kind="shipping" />
+		<ShippingRoutes />
+	</div>
+{/if}
 
 {#if settingsQ.isPending || (settingsQ.data && !form)}
 	<div class="space-y-4">
@@ -222,32 +243,47 @@
 
 		<!-- Carrier couriers -->
 		<section class={card} aria-labelledby="sec-couriers">
-			{@render heading('sec-couriers', TruckIcon, ms.couriersTitle, ms.couriersHelp(providerName))}
+			{@render heading('sec-couriers', TruckIcon, ms.couriersTitle, ms.couriersHelp)}
 			<div class="{body} space-y-4">
-				{#if isSandbox}
-					<p
-						class="flex items-start gap-2 rounded-md bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300"
-					>
-						<FlaskConicalIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-						<span><strong>{ms.sandbox}.</strong> {ms.sandboxHelp}</span>
-					</p>
-				{/if}
-				<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-					{#each settingsQ.data?.couriers ?? [] as c (c.code)}
-						<label
-							class="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-primary/5"
-						>
-							<input
-								type="checkbox"
-								class="size-4 shrink-0 accent-primary"
-								checked={form.enabled_couriers.includes(c.code)}
-								onchange={(e) => toggleCourier(c.code, e.currentTarget.checked)}
-							/>
-							<span class="min-w-0 truncate font-medium">{c.name}</span>
-							<span class="ml-auto font-mono text-xs text-muted-foreground">{c.code}</span>
-						</label>
-					{/each}
-				</div>
+				{#each byProvider as [provider, couriers] (provider)}
+					<fieldset>
+						<legend class="mb-2 flex w-full flex-wrap items-baseline gap-x-2 text-sm">
+							<span class="font-medium">{names[provider] ?? ms.sandbox}</span>
+							<span class="text-xs text-muted-foreground">
+								{chosen(provider)
+									? m.integrations.someCouriers(chosen(provider))
+									: m.integrations.allCouriers}
+							</span>
+						</legend>
+						{#if provider === 'sandbox'}
+							<p
+								class="mb-3 flex items-start gap-2 rounded-md bg-warning/10 px-3 py-2 text-sm text-warning-text"
+							>
+								<FlaskConicalIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+								{ms.sandboxHelp}
+							</p>
+						{/if}
+						<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+							{#each couriers ?? [] as c (c.code)}
+								<label
+									class="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-primary/5"
+								>
+									<input
+										type="checkbox"
+										class="size-4 shrink-0 accent-primary"
+										checked={form.enabled_couriers.includes(qualified(provider, c.code))}
+										onchange={(e) =>
+											toggleCourier(qualified(provider, c.code), e.currentTarget.checked)}
+									/>
+									<span class="min-w-0 truncate font-medium">{c.name}</span>
+									<span class="ml-auto font-mono text-xs text-muted-foreground">{c.code}</span>
+								</label>
+							{/each}
+						</div>
+					</fieldset>
+				{:else}
+					<p class="text-sm text-muted-foreground">{ms.noCouriers}</p>
+				{/each}
 			</div>
 		</section>
 
@@ -497,9 +533,6 @@
 		</span>
 		<h2 {id} class="flex min-w-0 items-center gap-2 font-semibold">
 			<span class="truncate">{title}</span>
-			{#if id === 'sec-couriers' && providerName}
-				<Badge variant="outline" class="font-mono text-xs">{providerName}</Badge>
-			{/if}
 		</h2>
 		{#if toggle && form}
 			<div class="flex items-center gap-2">

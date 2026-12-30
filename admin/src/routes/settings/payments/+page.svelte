@@ -9,6 +9,8 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import AccountSelect from '#lib/components/finance/AccountSelect.svelte';
+	import PaymentRoutes from '#lib/components/settings/PaymentRoutes.svelte';
+	import ProviderCards from '#lib/components/settings/ProviderCards.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import { api, errorMessage, fieldErrors } from '#lib/api.js';
 	import { providerName } from '#lib/finance.js';
@@ -84,6 +86,15 @@
 		}
 	}
 </script>
+
+{#if may('integration.manage')}
+	<div class="mb-6 space-y-6">
+		<ProviderCards kind="payment" />
+		<PaymentRoutes />
+	</div>
+	<h2 class="mb-1 font-semibold">{m.integrations.channelsTitle}</h2>
+	<p class="mb-3 text-sm text-muted-foreground">{mc.description}</p>
+{/if}
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 	<Table.Root>

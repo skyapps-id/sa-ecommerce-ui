@@ -985,6 +985,38 @@ export interface ShippingSettingsInput {
 	pickup: { enabled: boolean; name: string; address: string; hours: string; instructions: string };
 }
 
+// Payment gateways and carriers (server RFC 0022)
+
+export type ProviderField = Strict<Schemas['ProviderFieldResponse']>;
+export type Provider = Omit<Strict<Schemas['ProviderResponse'], 'keys_updated_at'>, 'fields'> & {
+	fields: ProviderField[];
+};
+export interface ProviderList {
+	/** False until the server has a SETTINGS_SECRET. */
+	can_store_keys: boolean;
+	list: Provider[];
+}
+export interface ProviderInput {
+	values: Record<string, string>;
+	secrets: Record<string, string>;
+}
+export type ProviderTest = Strict<Schemas['ProviderTestResponse']>;
+export interface PaymentRoutesInput {
+	/** The provider whose own page asks how to pay, or empty. */
+	hosted: string;
+	/** Payment kind to provider; one left out is off. */
+	routes: Record<string, string>;
+	/** "provider:code". */
+	methods: string[];
+}
+export interface PaymentRoutes extends PaymentRoutesInput {
+	available: Strict<Schemas['PaymentMethodChoiceResponse']>[];
+}
+/** Service group to provider; one left out is off. */
+export interface ShippingRoutes {
+	routes: Record<string, string>;
+}
+
 // Flash sales (server RFC 0009)
 
 export type FlashSaleStatus = 'scheduled' | 'live' | 'ended' | 'inactive';
