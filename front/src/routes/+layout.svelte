@@ -1,13 +1,16 @@
 <script lang="ts">
 	import './layout.css';
 	import { FONT_FACES, PRELOAD_FONTS } from '#lib/fonts.js';
-	import favicon from '#lib/assets/favicon.svg';
+	import { deriveTheme } from '@sa-ecommerce/api';
 	import SiteHeader from '#lib/components/layout/SiteHeader.svelte';
 	import SiteFooter from '#lib/components/layout/SiteFooter.svelte';
+	import { letterIcon, themeCss } from '#lib/theme.js';
 	import { currentLocale, store, t } from '#lib/i18n/page.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	const theme = $derived(deriveTheme(store().theme_color));
 
 	// SSR sets <html lang>; keep it right after client-side language switches.
 	$effect(() => {
@@ -22,7 +25,11 @@
 	<!-- Our own constant (lib/fonts.ts), no outside text. -->
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html `<style>${FONT_FACES}</style>`}
-	<link rel="icon" href={store().icon_url || favicon} />
+	<!-- Only #rrggbb values computed by deriveTheme. -->
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+	{@html `<style>${themeCss(theme)}</style>`}
+	<meta name="theme-color" content={theme.primary} />
+	<link rel="icon" href={store().icon_url || letterIcon(store().name, theme)} />
 	{#if store().icon_url}<link rel="apple-touch-icon" href={store().icon_url} />{/if}
 	{#if store().seo.google_verification}
 		<meta name="google-site-verification" content={store().seo.google_verification} />

@@ -26,6 +26,13 @@ Sumber: skill **ui-ux-pro-max** (`--design-system "e-commerce marketplace retail
 | `input` | `#8492A6` | Garis kolom isian | 3.16:1 (batas non-teks 3:1) |
 | `destructive` | `#B91C1C` | Error, hapus | putih 6.47:1 |
 
+Penjual bisa mengganti warna utama di Pengaturan → Umum (server RFC 0013). Hex di atas adalah bawaannya; warna lain dihitung `deriveTheme` (`packages/api/src/theme.ts`) dengan kontras yang sama. Aturan saat menulis komponen:
+
+- Jangan menulis warna Tailwind langsung (`indigo-*`) untuk warna merek; pakai token.
+- `bg-primary` selalu berpasangan dengan `text-primary-foreground`, yang bisa gelap.
+- `text-primary`, `border-primary`, dan `accent-primary` otomatis memakai `primary-strong`, versi yang terbaca di atas putih.
+- Gradasi bertulisan putih memakai `primary-deep`, `secondary-foreground`, dan `primary-strong`, bukan `primary`.
+
 ## Tipografi
 
 - **Judul:** Rubik (variable). **Isi:** Nunito Sans (variable). Di-host sendiri lewat Fontsource, tidak lewat Google Fonts CDN.

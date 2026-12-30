@@ -29,7 +29,7 @@
 			'group flex items-center justify-between gap-4 overflow-hidden rounded-2xl p-4 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none sm:p-5 lg:flex-col lg:items-stretch',
 			light
 				? 'bg-secondary text-secondary-foreground'
-				: 'bg-linear-to-br from-secondary-foreground to-primary text-primary-foreground'
+				: 'bg-linear-to-br from-secondary-foreground to-primary-strong text-white'
 		)}
 	>
 		<div class="min-w-0">

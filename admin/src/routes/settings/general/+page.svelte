@@ -2,12 +2,14 @@
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import ContactIcon from '@lucide/svelte/icons/contact';
+	import PaletteIcon from '@lucide/svelte/icons/palette';
 	import PercentIcon from '@lucide/svelte/icons/percent';
 	import Share2Icon from '@lucide/svelte/icons/share-2';
 	import StoreIcon from '@lucide/svelte/icons/store';
 	import type { StoreProfile, TaxSettings } from '@sa-ecommerce/api';
 	import { beforeNavigate } from '$app/navigation';
 	import BannerImageField from '#lib/components/banners/BannerImageField.svelte';
+	import ColorField from '#lib/components/settings/ColorField.svelte';
 	import SaveBar from '#lib/components/settings/SaveBar.svelte';
 	import SettingField from '#lib/components/settings/SettingField.svelte';
 	import SettingsCard from '#lib/components/settings/SettingsCard.svelte';
@@ -222,6 +224,15 @@
 					/>
 				</div>
 			</div>
+		</SettingsCard>
+
+		<SettingsCard id="sec-color" icon={PaletteIcon} title={ms.colorTitle} help={ms.colorHelp}>
+			<ColorField
+				bind:value={form.theme_color}
+				name={form.name}
+				logo={form.logo_url}
+				showName={form.show_name}
+			/>
 		</SettingsCard>
 
 		<SettingsCard id="sec-contact" icon={ContactIcon} title={ms.contactTitle} help={ms.contactHelp}>

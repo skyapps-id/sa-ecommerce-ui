@@ -43,7 +43,7 @@
 			class={cn(
 				'grid size-7 shrink-0 place-items-center rounded-full',
 				loyalty.points >= min
-					? `bg-linear-to-br text-indigo-950 ${medal(i)}`
+					? `bg-linear-to-br text-primary-deep ${medal(i)}`
 					: 'bg-muted text-muted-foreground'
 			)}
 			aria-hidden="true"

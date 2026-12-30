@@ -19,6 +19,7 @@ export { ApiError, codeMessage, ERROR_MESSAGES, errorMessage, fieldErrors } from
 export { qs, type ClientOptions } from './client';
 export * from './money';
 export * from './locale';
+export * from './theme';
 export type * from './types';
 
 /** One typed client per environment: server load, browser, tests. */

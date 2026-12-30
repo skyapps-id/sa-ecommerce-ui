@@ -1,3 +1,4 @@
+import { DEFAULT_THEME_COLOR } from '@sa-ecommerce/api';
 import type { StoreProfile, StoreSeo } from '@sa-ecommerce/api';
 import type { Messages } from './i18n/index';
 
@@ -63,3 +64,17 @@ export function searchPreview(
 		description: cut(seo.description.trim() || profile.description.trim() || tagline, 160)
 	};
 }
+
+/** Ready-made store colours; the first is the built-in one. */
+export const THEME_PRESETS = [
+	{ key: 'indigo', hex: DEFAULT_THEME_COLOR },
+	{ key: 'blue', hex: '#1d4ed8' },
+	{ key: 'teal', hex: '#0f766e' },
+	{ key: 'green', hex: '#15803d' },
+	{ key: 'yellow', hex: '#facc15' },
+	{ key: 'orange', hex: '#f97316' },
+	{ key: 'red', hex: '#c81e1e' },
+	{ key: 'pink', hex: '#be185d' },
+	{ key: 'purple', hex: '#7e22ce' },
+	{ key: 'black', hex: '#18181b' }
+] as const;

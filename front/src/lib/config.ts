@@ -23,6 +23,7 @@ export function fallbackStore(locale: Locale): PublicStore {
 		logo_url: '',
 		show_name: true,
 		icon_url: '',
+		theme_color: '',
 		...TEXT[locale],
 		email: '',
 		phone: '',

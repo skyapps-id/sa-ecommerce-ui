@@ -12398,6 +12398,8 @@ export interface components {
 			seo?: components['schemas']['PublicStoreSEO'];
 			show_name?: boolean;
 			tagline?: string;
+			/** @description ThemeColor is #rrggbb; empty means the built-in colour. */
+			theme_color?: string;
 			tiktok?: string;
 			whatsapp?: string;
 			youtube?: string;
@@ -13153,6 +13155,8 @@ export interface components {
 			/** @description ShowName keeps the name beside the logo. */
 			show_name?: boolean;
 			tagline?: string;
+			/** @description ThemeColor is #rrggbb; empty uses the built-in colour. */
+			theme_color?: string;
 			tiktok?: string;
 			/** @description Translations by language other than id; empty fields fall back to id. */
 			translations?: {

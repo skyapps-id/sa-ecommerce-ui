@@ -1,0 +1,26 @@
+import type { Theme } from '@sa-ecommerce/api';
+
+/** The picked colours as CSS variables; `:root:root` outranks layout.css. */
+export function themeCss(t: Theme): string {
+	const vars = {
+		primary: t.primary,
+		'primary-hover': t.primaryHover,
+		'primary-foreground': t.primaryForeground,
+		'primary-strong': t.primaryStrong,
+		'primary-deep': t.primaryDeep,
+		secondary: t.tint,
+		'secondary-foreground': t.tintForeground,
+		accent: t.tint,
+		'accent-foreground': t.tintForeground,
+		ring: t.primaryStrong
+	};
+	const body = Object.entries(vars).map(([k, v]) => `--${k}:${v}`);
+	return `:root:root{${body.join(';')}}`;
+}
+
+/** Browser tab icon of a store without its own: its first letter on its colour. */
+export function letterIcon(name: string, t: Theme): string {
+	const letter = /[\p{L}\p{N}]/u.exec(name)?.[0].toUpperCase() ?? '';
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${t.primary}"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="${t.primaryForeground}">${letter}</text></svg>`;
+	return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}

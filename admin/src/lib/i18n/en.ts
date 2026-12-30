@@ -1053,6 +1053,38 @@ export const en: Messages = {
 		showName: 'Show the name beside the logo',
 		icon: 'Browser tab icon',
 		iconHelp: 'Square, at least 192 × 192 px.',
+		colorTitle: 'Store Color',
+		colorHelp:
+			'Main color of buttons, links and backgrounds in the store. The dashboard stays the same.',
+		colorPresets: 'Color choices',
+		colorCustom: 'Custom color',
+		colorPick: 'Pick a color',
+		colorCustomHelp: 'Color code, e.g. #4338ca. You can copy it from your logo design.',
+		colorDefault: 'default',
+		colorBright:
+			'This color is bright, so its buttons get dark text and links use a darker version.',
+		colorAdjusted: 'Darkened slightly so text stays readable.',
+		colorNames: {
+			indigo: 'Indigo',
+			blue: 'Blue',
+			teal: 'Teal',
+			green: 'Green',
+			yellow: 'Yellow',
+			orange: 'Orange',
+			red: 'Red',
+			pink: 'Pink',
+			purple: 'Purple',
+			black: 'Black'
+		},
+		colorSample: {
+			search: 'Search products',
+			category: 'Featured category',
+			seeAll: 'See all',
+			product: 'Sample product',
+			buy: 'Buy now',
+			cart: 'Cart',
+			shipped: 'Shipped'
+		},
 		contactTitle: 'Contact',
 		contactHelp: 'Shown in the store footer. Empty fields are hidden.',
 		email: 'Email',
@@ -1086,6 +1118,7 @@ export const en: Messages = {
 			phone: '8–15 digits, may start with +.',
 			social: 'Use a username or a link to this network.',
 			verification: 'Paste the code or HTML tag from Search Console.',
+			color: 'Enter a 6-digit color code, e.g. #4338ca.',
 			taxRate: 'A number from 0 to 100.',
 			tooLong: 'Too long.'
 		}

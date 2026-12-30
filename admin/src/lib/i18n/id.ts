@@ -1060,6 +1060,37 @@ export const id = {
 		showName: 'Tampilkan nama di samping logo',
 		icon: 'Ikon tab browser',
 		iconHelp: 'Persegi, minimal 192 × 192 px.',
+		colorTitle: 'Warna Toko',
+		colorHelp: 'Warna utama tombol, tautan, dan latar di toko. Dashboard tidak ikut berubah.',
+		colorPresets: 'Pilihan warna',
+		colorCustom: 'Warna sendiri',
+		colorPick: 'Ambil warna',
+		colorCustomHelp: 'Kode warna, mis. #4338ca. Bisa disalin dari desain logo.',
+		colorDefault: 'bawaan',
+		colorBright:
+			'Warna ini terang, jadi teks tombolnya gelap dan tautannya memakai versi lebih gelap.',
+		colorAdjusted: 'Warnanya sedikit digelapkan supaya tetap terbaca.',
+		colorNames: {
+			indigo: 'Indigo',
+			blue: 'Biru',
+			teal: 'Toska',
+			green: 'Hijau',
+			yellow: 'Kuning',
+			orange: 'Oranye',
+			red: 'Merah',
+			pink: 'Merah muda',
+			purple: 'Ungu',
+			black: 'Hitam'
+		},
+		colorSample: {
+			search: 'Cari produk',
+			category: 'Kategori pilihan',
+			seeAll: 'Lihat semua',
+			product: 'Contoh produk',
+			buy: 'Beli sekarang',
+			cart: 'Keranjang',
+			shipped: 'Dikirim'
+		},
 		contactTitle: 'Kontak',
 		contactHelp: 'Tampil di bagian bawah toko. Isian kosong tidak ditampilkan.',
 		email: 'Email',
@@ -1093,6 +1124,7 @@ export const id = {
 			phone: '8–15 angka, boleh diawali +.',
 			social: 'Isi nama pengguna atau link dari media sosial ini.',
 			verification: 'Tempel kode atau tag HTML dari Search Console.',
+			color: 'Isi 6 digit kode warna, mis. #4338ca.',
 			taxRate: 'Angka dari 0 sampai 100.',
 			tooLong: 'Terlalu panjang.'
 		}

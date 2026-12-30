@@ -13,6 +13,7 @@
  * Front design tokens — see ../design-system/front.md.
  * Every text pair is checked for WCAG AA (4.5:1); --input and --ring for 3:1.
  * Light only for the MVP: product photos are shot on white.
+ * The seller can pick another main colour (lib/theme.ts); these are the defaults.
  */
 :root {
 	--background: #ffffff;
@@ -25,6 +26,9 @@
 	--primary: #4338ca;
 	--primary-hover: #3730a3;
 	--primary-foreground: #ffffff;
+	/* Primary as text, border and gradient end; darker when the fill is bright. */
+	--primary-strong: #4338ca;
+	--primary-deep: #1e1b4b;
 	--secondary: #eef2ff;
 	--secondary-foreground: #312e81;
 	--muted: #f1f5f9;
@@ -54,6 +58,12 @@
 	--color-primary: var(--primary);
 	--color-primary-hover: var(--primary-hover);
 	--color-primary-foreground: var(--primary-foreground);
+	--color-primary-strong: var(--primary-strong);
+	--color-primary-deep: var(--primary-deep);
+	/* text-primary, border-primary and accent-primary must be readable on white. */
+	--text-color-primary: var(--primary-strong);
+	--border-color-primary: var(--primary-strong);
+	--accent-color-primary: var(--primary-strong);
 	--color-secondary: var(--secondary);
 	--color-secondary-foreground: var(--secondary-foreground);
 	--color-muted: var(--muted);

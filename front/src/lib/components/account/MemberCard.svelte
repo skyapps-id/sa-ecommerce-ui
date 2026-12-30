@@ -19,7 +19,7 @@
 
 <!-- Drawn like the card a shopper would carry. -->
 <section
-	class="relative isolate flex min-h-64 flex-col justify-between gap-6 overflow-hidden rounded-2xl bg-linear-to-br from-indigo-950 via-indigo-900 to-primary p-5 text-white shadow-lg shadow-indigo-950/20 sm:p-6"
+	class="relative isolate flex min-h-64 flex-col justify-between gap-6 overflow-hidden rounded-2xl bg-linear-to-br from-primary-deep via-secondary-foreground to-primary-strong p-5 text-white shadow-lg shadow-primary-deep/20 sm:p-6"
 	aria-labelledby="member-title"
 >
 	<svg
@@ -42,7 +42,7 @@
 			</h2>
 		</div>
 		<span
-			class="grid size-14 shrink-0 place-items-center rounded-full bg-linear-to-br text-indigo-950 shadow-md ring-4 ring-white/15 {medal(
+			class="grid size-14 shrink-0 place-items-center rounded-full bg-linear-to-br text-primary-deep shadow-md ring-4 ring-white/15 {medal(
 				rank
 			)}"
 			aria-hidden="true"
