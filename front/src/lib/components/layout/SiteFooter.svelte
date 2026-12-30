@@ -7,6 +7,9 @@
 	import { href, store, t } from '#lib/i18n/page.js';
 	import { socialLinks, whatsappUrl } from '#lib/store.js';
 
+	/** Its own colours (lib/theme.ts); none is the light footer. */
+	let { surface }: { surface?: string } = $props();
+
 	const year = new Date().getFullYear();
 	const m = $derived(t());
 	const s = $derived(store());
@@ -32,7 +35,10 @@
 	]);
 </script>
 
-<footer class="mt-16 border-t bg-muted">
+<footer
+	class="mt-16 border-t text-foreground {surface ? 'bg-background' : 'bg-muted'}"
+	style={surface}
+>
 	<div
 		class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 {contacts.length
 			? 'lg:grid-cols-[1.5fr_1fr_1fr_1.5fr]'

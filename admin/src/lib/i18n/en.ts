@@ -1055,7 +1055,7 @@ export const en: Messages = {
 		iconHelp: 'Square, at least 192 × 192 px.',
 		colorTitle: 'Store Color',
 		colorHelp:
-			'Main color of buttons, links and backgrounds in the store. The dashboard stays the same.',
+			'Main color of buttons, links and backgrounds in the store, plus its header and footer. The dashboard stays the same.',
 		colorPresets: 'Color choices',
 		colorCustom: 'Custom color',
 		colorPick: 'Pick a color',
@@ -1064,6 +1064,14 @@ export const en: Messages = {
 		colorBright:
 			'This color is bright, so its buttons get dark text and links use a darker version.',
 		colorAdjusted: 'Darkened slightly so text stays readable.',
+		surfaceHeader: 'Header',
+		surfaceFooter: 'Footer',
+		surfaceModes: {
+			light: 'Light',
+			brand: 'Store color',
+			deep: 'Dark',
+			custom: 'Other color'
+		},
 		colorNames: {
 			indigo: 'Indigo',
 			blue: 'Blue',
@@ -1083,7 +1091,9 @@ export const en: Messages = {
 			product: 'Sample product',
 			buy: 'Buy now',
 			cart: 'Cart',
-			shipped: 'Shipped'
+			shipped: 'Shipped',
+			help: 'Help',
+			about: 'About'
 		},
 		contactTitle: 'Contact',
 		contactHelp: 'Shown in the store footer. Empty fields are hidden.',

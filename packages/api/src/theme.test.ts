@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, DEFAULT_THEME_COLOR, deriveTheme, parseColor } from './theme';
+import { contrast, DEFAULT_THEME_COLOR, deriveSurface, deriveTheme, parseColor } from './theme';
 
 describe('parseColor', () => {
 	it('takes six hex digits and nothing else', () => {
@@ -47,10 +47,34 @@ describe('deriveTheme', () => {
 						[t.tintForeground, t.tint, 7],
 						[t.primary, '#ffffff', 1.5]
 					];
+					for (const v of ['brand', 'deep', `#${r}${g}${b}`]) {
+						const s = deriveSurface(v, t)!;
+						for (const [x, y] of [
+							[s.foreground, s.background],
+							[s.muted, s.background],
+							[s.foreground, s.hover]
+						])
+							pairs.push([x, y, 4.5]);
+					}
 					pairs.forEach(([x, y, min], i) => {
 						if (contrast(x, y) < min) bad.push(`#${r}${g}${b} pair ${i}: ${contrast(x, y)}`);
 					});
 				}
 		expect(bad).toEqual([]);
+	});
+});
+
+describe('deriveSurface', () => {
+	const theme = deriveTheme('#facc15');
+	it('is light without a choice', () => {
+		for (const v of ['', undefined, 'nonsense']) expect(deriveSurface(v, theme)).toBeNull();
+	});
+	it('follows the shop colour or takes its own', () => {
+		expect(deriveSurface('brand', theme)).toMatchObject({
+			background: '#facc15',
+			foreground: '#0f172a'
+		});
+		expect(deriveSurface('deep', theme)?.foreground).toBe('#ffffff');
+		expect(deriveSurface('#0f172a', theme)?.background).toBe('#0f172a');
 	});
 });

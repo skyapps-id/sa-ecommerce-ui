@@ -1,4 +1,4 @@
-import type { Theme } from '@sa-ecommerce/api';
+import type { Surface, Theme } from '@sa-ecommerce/api';
 
 /** The picked colours as CSS variables; `:root:root` outranks layout.css. */
 export function themeCss(t: Theme): string {
@@ -16,6 +16,31 @@ export function themeCss(t: Theme): string {
 	};
 	const body = Object.entries(vars).map(([k, v]) => `--${k}:${v}`);
 	return `:root:root{${body.join(';')}}`;
+}
+
+/**
+ * A coloured header or footer: the same tokens with other values on that
+ * element, so everything inside follows. Undefined keeps the light one.
+ */
+export function surfaceStyle(s: Surface | null): string | undefined {
+	if (!s) return undefined;
+	const vars = {
+		background: s.background,
+		foreground: s.foreground,
+		'muted-foreground': s.muted,
+		border: s.border,
+		muted: s.hover,
+		accent: s.hover,
+		'accent-foreground': s.foreground,
+		'primary-strong': s.foreground,
+		ring: s.foreground,
+		// The cart badge: orange would drown on some colours.
+		promo: s.foreground,
+		'promo-foreground': s.background
+	};
+	return Object.entries(vars)
+		.map(([k, v]) => `--${k}:${v}`)
+		.join(';');
 }
 
 /** Browser tab icon of a store without its own: its first letter on its colour. */

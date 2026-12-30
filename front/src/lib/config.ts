@@ -24,6 +24,8 @@ export function fallbackStore(locale: Locale): PublicStore {
 		show_name: true,
 		icon_url: '',
 		theme_color: '',
+		header_color: '',
+		footer_color: '',
 		...TEXT[locale],
 		email: '',
 		phone: '',

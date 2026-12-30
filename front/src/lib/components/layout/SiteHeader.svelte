@@ -9,6 +9,9 @@
 	import LanguageMenu from './LanguageMenu.svelte';
 	import { href, store, t } from '#lib/i18n/page.js';
 
+	/** Its own colours (lib/theme.ts); none is the light header. */
+	let { surface }: { surface?: string } = $props();
+
 	const m = $derived(t().nav);
 	const s = $derived(store());
 	const data = $derived(page.data as { customer?: { name: string } | null; cartCount?: number });
@@ -16,7 +19,12 @@
 	const cartCount = $derived(data.cartCount ?? 0);
 </script>
 
-<header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
+<header
+	class="sticky top-0 z-40 border-b text-foreground {surface
+		? 'bg-background'
+		: 'bg-background/95 backdrop-blur'}"
+	style={surface}
+>
 	<div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
 		<a
 			href={href('/')}
@@ -42,7 +50,9 @@
 		>
 			<label for="site-search" class="sr-only">{m.searchLabel}</label>
 			<SearchIcon
-				class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"
+				class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 {surface
+					? 'text-slate-600'
+					: 'text-muted-foreground'}"
 				aria-hidden="true"
 			/>
 			<Input
@@ -50,7 +60,9 @@
 				name="q"
 				type="search"
 				placeholder={m.searchPlaceholder}
-				class="h-11 pl-10 md:h-10"
+				class="h-11 pl-10 md:h-10 {surface
+					? 'border-transparent bg-white text-slate-900 placeholder:text-slate-600'
+					: ''}"
 			/>
 		</form>
 

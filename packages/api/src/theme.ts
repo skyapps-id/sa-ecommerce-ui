@@ -111,10 +111,14 @@ function darkenUntil(hex: string, passes: (hex: string) => boolean): string {
 	return out;
 }
 
-/** Ten percent of the colour on white, like the `bg-primary/10` badges. */
-function wash(hex: string): string {
+const takesWhiteText = (hex: string) => contrast(hex, WHITE) >= 3;
+
+/** `share` (0–1) of colour `a` over colour `b`. */
+function mix(a: string, b: string, share: number): string {
 	const part = (i: number) =>
-		Math.round(255 * 0.9 + parseInt(hex.slice(i, i + 2), 16) * 0.1)
+		Math.round(
+			parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)
+		)
 			.toString(16)
 			.padStart(2, '0');
 	return `#${part(1)}${part(3)}${part(5)}`;
@@ -127,13 +131,12 @@ export function deriveTheme(color: string | null | undefined): Theme {
 
 	// White text when a small nudge makes it readable; bright colours such as
 	// yellow keep their look and carry dark text instead.
-	const white = contrast(picked, WHITE) >= 3;
-	const primary = white
-		? darkenUntil(picked, (c) => contrast(c, WHITE) >= AA)
-		: darkenUntil(picked, (c) => contrast(c, WHITE) >= 1.5);
+	const white = takesWhiteText(picked);
+	const primary = darkenUntil(picked, (c) => contrast(c, WHITE) >= (white ? AA : 1.5));
 	const [L, C, h] = toLch(primary);
 	const tint = toHex([0.965, Math.min(C * 0.12, 0.022), h]);
-	const badge = wash(primary);
+	// The `bg-primary/10` badges.
+	const badge = mix(primary, WHITE, 0.1);
 
 	return {
 		primary,
@@ -145,5 +148,45 @@ export function deriveTheme(color: string | null | undefined): Theme {
 		primaryDeep: toHex([Math.min(L, 0.26), Math.min(C * 0.5, 0.09), h]),
 		tint,
 		tintForeground: toHex([Math.min(L, 0.36), Math.min(C * 0.65, 0.14), h])
+	};
+}
+
+/** Colours of a coloured header or footer. */
+export interface Surface {
+	background: string;
+	foreground: string;
+	/** Secondary text, still readable. */
+	muted: string;
+	border: string;
+	/** Behind a hovered button. */
+	hover: string;
+}
+
+/**
+ * The header's or footer's colours: "brand" is the shop's main colour, "deep"
+ * its dark shade, or any #rrggbb. Null keeps the light one.
+ */
+export function deriveSurface(value: string | null | undefined, theme: Theme): Surface | null {
+	let background: string;
+	let foreground = WHITE;
+	if (value === 'brand') [background, foreground] = [theme.primary, theme.primaryForeground];
+	else if (value === 'deep') background = theme.primaryDeep;
+	else {
+		const picked = parseColor(value);
+		if (!picked) return null;
+		if (takesWhiteText(picked)) {
+			background = darkenUntil(picked, (c) => contrast(c, WHITE) >= AA);
+		} else [background, foreground] = [picked, INK];
+	}
+	// As soft as the background allows.
+	let share = 0.75;
+	while (share < 1 && contrast(mix(foreground, background, share), background) < AA) share += 0.05;
+	return {
+		background,
+		foreground,
+		muted: mix(foreground, background, Math.min(share, 1)),
+		border: mix(foreground, background, 0.2),
+		// Away from the text colour, like primaryHover.
+		hover: foreground === WHITE ? mix('#000000', background, 0.18) : mix(WHITE, background, 0.35)
 	};
 }

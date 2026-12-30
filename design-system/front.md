@@ -30,6 +30,7 @@ Penjual bisa mengganti warna utama di Pengaturan → Umum (server RFC 0013). Hex
 
 - Jangan menulis warna Tailwind langsung (`indigo-*`) untuk warna merek; pakai token.
 - `bg-primary` selalu berpasangan dengan `text-primary-foreground`, yang bisa gelap.
+- Header dan footer bisa berwarna (`surfaceStyle` di `front/src/lib/theme.ts`): di dalamnya pakai token saja, supaya teks dan ikonnya ikut.
 - `text-primary`, `border-primary`, dan `accent-primary` otomatis memakai `primary-strong`, versi yang terbaca di atas putih.
 - Gradasi bertulisan putih memakai `primary-deep`, `secondary-foreground`, dan `primary-strong`, bukan `primary`.
 

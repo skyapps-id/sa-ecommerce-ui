@@ -2,8 +2,15 @@
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
-	import { DEFAULT_THEME_COLOR, deriveTheme, formatRupiah, parseColor } from '@sa-ecommerce/api';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import {
+		DEFAULT_THEME_COLOR,
+		deriveSurface,
+		deriveTheme,
+		formatRupiah,
+		parseColor
+	} from '@sa-ecommerce/api';
+	import ColorInput from './ColorInput.svelte';
+	import SurfaceField from './SurfaceField.svelte';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { THEME_PRESETS } from '#lib/store.js';
@@ -11,17 +18,29 @@
 	interface Props {
 		/** #rrggbb, or empty for the built-in colour. */
 		value: string;
+		/** Empty, "brand", "deep" or #rrggbb. */
+		header: string;
+		footer: string;
 		name: string;
 		logo: string;
 		showName: boolean;
 	}
-	let { value = $bindable(), name, logo, showName }: Props = $props();
+	let {
+		value = $bindable(),
+		header = $bindable(),
+		footer = $bindable(),
+		name,
+		logo,
+		showName
+	}: Props = $props();
 
 	const m = $derived(t().storeSettings);
 	// The same rule as the server's, so a refused value is always marked here.
 	const valid = $derived(!value.trim() || !!parseColor(value));
 	const color = $derived(parseColor(value) ?? DEFAULT_THEME_COLOR);
 	const theme = $derived(deriveTheme(value));
+	const top = $derived(deriveSurface(header, theme));
+	const bottom = $derived(deriveSurface(footer, theme));
 	const note = $derived(
 		!valid
 			? m.errors.color
@@ -69,26 +88,15 @@
 
 		<div class="space-y-1.5">
 			<Label for="st-color">{m.colorCustom}</Label>
-			<div class="flex gap-2">
-				<input
-					type="color"
-					value={color}
-					oninput={(e) => pick(e.currentTarget.value)}
-					aria-label={m.colorPick}
-					class="h-9 w-14 shrink-0 cursor-pointer rounded-md border border-input bg-background p-1"
-				/>
-				<Input
-					id="st-color"
-					bind:value
-					maxlength={7}
-					placeholder={DEFAULT_THEME_COLOR}
-					spellcheck={false}
-					autocomplete="off"
-					class="font-mono"
-					aria-invalid={!valid}
-					aria-describedby="st-color-note"
-				/>
-			</div>
+			<ColorInput
+				id="st-color"
+				{value}
+				{color}
+				invalid={!valid}
+				describedby="st-color-note"
+				onpick={pick}
+				ontype={(text) => (value = text)}
+			/>
 			<p
 				id="st-color-note"
 				class="text-xs {!valid ? 'text-destructive' : 'text-muted-foreground'}"
@@ -104,17 +112,25 @@
 	<div aria-hidden="true">
 		<p class="text-sm font-medium">{m.preview}</p>
 		<div class="mt-2 overflow-hidden rounded-xl border bg-white text-slate-900">
-			<div class="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
+			<div
+				class="flex items-center gap-3 border-b border-slate-200 px-4 py-3"
+				style:background={top?.background}
+				style:color={top?.foreground}
+				style:border-color={top?.border}
+			>
 				<span class="flex min-w-0 items-center gap-2">
 					{#if logo}<img src={logo} alt="" class="h-6 max-w-24 object-contain" />{/if}
 					{#if !logo || showName}
-						<span class="max-w-28 truncate text-sm font-bold" style:color={theme.primaryStrong}>
+						<span
+							class="max-w-28 truncate text-sm font-bold"
+							style:color={top?.foreground ?? theme.primaryStrong}
+						>
 							{name}
 						</span>
 					{/if}
 				</span>
 				<span
-					class="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-slate-300 px-2 text-xs text-slate-500"
+					class="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2 text-xs text-slate-500"
 				>
 					<SearchIcon class="size-3.5 shrink-0" />
 					<span class="truncate">{m.colorSample.search}</span>
@@ -157,6 +173,27 @@
 					</span>
 				</div>
 			</div>
+			<div
+				class="flex items-center justify-between gap-3 border-t border-slate-200 bg-slate-100 px-4 py-3 text-xs"
+				style:background={bottom?.background}
+				style:border-color={bottom?.border}
+			>
+				<span
+					class="truncate text-sm font-bold"
+					style:color={bottom?.foreground ?? theme.primaryStrong}
+				>
+					{name}
+				</span>
+				<span class="flex shrink-0 gap-3 text-slate-600" style:color={bottom?.muted}>
+					<span>{m.colorSample.help}</span>
+					<span>{m.colorSample.about}</span>
+				</span>
+			</div>
 		</div>
 	</div>
+</div>
+
+<div class="mt-6 grid gap-x-6 gap-y-5 border-t pt-5 md:grid-cols-2">
+	<SurfaceField id="st-header" label={m.surfaceHeader} bind:value={header} {theme} />
+	<SurfaceField id="st-footer" label={m.surfaceFooter} bind:value={footer} {theme} />
 </div>

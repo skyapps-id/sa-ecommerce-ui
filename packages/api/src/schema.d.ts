@@ -12389,6 +12389,9 @@ export interface components {
 			description?: string;
 			email?: string;
 			facebook?: string;
+			footer_color?: string;
+			/** @description HeaderColor and FooterColor are empty (light), "brand", "deep" or #rrggbb. */
+			header_color?: string;
 			hours?: string;
 			icon_url?: string;
 			instagram?: string;
@@ -13145,6 +13148,9 @@ export interface components {
 			description?: string;
 			email?: string;
 			facebook?: string;
+			footer_color?: string;
+			/** @description HeaderColor and FooterColor are empty (light), "brand", "deep" or #rrggbb. */
+			header_color?: string;
 			hours?: string;
 			icon_url?: string;
 			/** @description Social fields take a username or a link and return the full link. */

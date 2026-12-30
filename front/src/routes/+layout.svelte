@@ -1,16 +1,18 @@
 <script lang="ts">
 	import './layout.css';
 	import { FONT_FACES, PRELOAD_FONTS } from '#lib/fonts.js';
-	import { deriveTheme } from '@sa-ecommerce/api';
+	import { deriveSurface, deriveTheme } from '@sa-ecommerce/api';
 	import SiteHeader from '#lib/components/layout/SiteHeader.svelte';
 	import SiteFooter from '#lib/components/layout/SiteFooter.svelte';
-	import { letterIcon, themeCss } from '#lib/theme.js';
+	import { letterIcon, surfaceStyle, themeCss } from '#lib/theme.js';
 	import { currentLocale, store, t } from '#lib/i18n/page.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
 	const theme = $derived(deriveTheme(store().theme_color));
+	const header = $derived(deriveSurface(store().header_color, theme));
+	const footer = $derived(deriveSurface(store().footer_color, theme));
 
 	// SSR sets <html lang>; keep it right after client-side language switches.
 	$effect(() => {
@@ -28,7 +30,7 @@
 	<!-- Only #rrggbb values computed by deriveTheme. -->
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html `<style>${themeCss(theme)}</style>`}
-	<meta name="theme-color" content={theme.primary} />
+	<meta name="theme-color" content={header?.background ?? theme.primary} />
 	<link rel="icon" href={store().icon_url || letterIcon(store().name, theme)} />
 	{#if store().icon_url}<link rel="apple-touch-icon" href={store().icon_url} />{/if}
 	{#if store().seo.google_verification}
@@ -44,9 +46,9 @@
 </a>
 
 <div class="flex min-h-dvh flex-col">
-	<div class="contents print:hidden"><SiteHeader /></div>
+	<div class="contents print:hidden"><SiteHeader surface={surfaceStyle(header)} /></div>
 	<main id="content" class="flex-1">
 		{@render children()}
 	</main>
-	<div class="contents print:hidden"><SiteFooter /></div>
+	<div class="contents print:hidden"><SiteFooter surface={surfaceStyle(footer)} /></div>
 </div>

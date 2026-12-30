@@ -1061,7 +1061,8 @@ export const id = {
 		icon: 'Ikon tab browser',
 		iconHelp: 'Persegi, minimal 192 × 192 px.',
 		colorTitle: 'Warna Toko',
-		colorHelp: 'Warna utama tombol, tautan, dan latar di toko. Dashboard tidak ikut berubah.',
+		colorHelp:
+			'Warna utama tombol, tautan, dan latar di toko, serta header dan footer. Dashboard tidak ikut berubah.',
 		colorPresets: 'Pilihan warna',
 		colorCustom: 'Warna sendiri',
 		colorPick: 'Ambil warna',
@@ -1070,6 +1071,14 @@ export const id = {
 		colorBright:
 			'Warna ini terang, jadi teks tombolnya gelap dan tautannya memakai versi lebih gelap.',
 		colorAdjusted: 'Warnanya sedikit digelapkan supaya tetap terbaca.',
+		surfaceHeader: 'Header',
+		surfaceFooter: 'Footer',
+		surfaceModes: {
+			light: 'Terang',
+			brand: 'Warna toko',
+			deep: 'Gelap',
+			custom: 'Warna lain'
+		},
 		colorNames: {
 			indigo: 'Indigo',
 			blue: 'Biru',
@@ -1089,7 +1098,9 @@ export const id = {
 			product: 'Contoh produk',
 			buy: 'Beli sekarang',
 			cart: 'Keranjang',
-			shipped: 'Dikirim'
+			shipped: 'Dikirim',
+			help: 'Bantuan',
+			about: 'Tentang'
 		},
 		contactTitle: 'Kontak',
 		contactHelp: 'Tampil di bagian bawah toko. Isian kosong tidak ditampilkan.',

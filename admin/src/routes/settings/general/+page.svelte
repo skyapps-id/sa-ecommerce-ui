@@ -229,6 +229,8 @@
 		<SettingsCard id="sec-color" icon={PaletteIcon} title={ms.colorTitle} help={ms.colorHelp}>
 			<ColorField
 				bind:value={form.theme_color}
+				bind:header={form.header_color}
+				bind:footer={form.footer_color}
 				name={form.name}
 				logo={form.logo_url}
 				showName={form.show_name}
