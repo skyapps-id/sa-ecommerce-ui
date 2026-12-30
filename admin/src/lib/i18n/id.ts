@@ -116,6 +116,19 @@ export const id = {
 		groupings: { day: 'Per hari', week: 'Per minggu', month: 'Per bulan' },
 		weekOf: (date: string) => `Minggu ${date}`,
 		snapshot: 'Keadaan saat ini.',
+		noPoints: 'Belum ada pelanggan yang punya poin tahun ini.',
+		duration: {
+			minutes: (n: number) => `${n} mnt`,
+			hours: (n: number) => `${n} jam`,
+			days: (n: number) => `${n} hari`
+		},
+		export: {
+			download: 'Unduh',
+			excel: 'Excel (.xlsx)',
+			csv: 'CSV',
+			hours: (label: string) => `${label} (jam)`,
+			tooMany: 'Barisnya terlalu banyak untuk satu berkas. Persempit periodenya, lalu coba lagi.'
+		},
 		payoutStates: { waiting: 'Belum cair', paid_out: 'Sudah cair', direct: 'Langsung' } as Record<
 			string,
 			string
@@ -215,6 +228,38 @@ export const id = {
 			'purchases-by-product': {
 				title: 'Pembelian per Produk',
 				description: 'Barang yang dibeli, yang diretur, dan rata-rata HPP-nya.'
+			},
+			'sales-unpaid': {
+				title: 'Pesanan Tidak Jadi Dibayar',
+				description: 'Pesanan yang kedaluwarsa atau batal sebelum dibayar, menurut tanggal pesan.'
+			},
+			'delivery-speed': {
+				title: 'Kecepatan Pengiriman',
+				description: 'Rata-rata waktu dari dibayar sampai tiba, dan paket yang gagal diantar.'
+			},
+			'flash-sessions': {
+				title: 'Hasil per Sesi Flash Sale',
+				description: 'Kuota, barang terjual, dan laba kotor tiap sesi flash sale.'
+			},
+			'customers-retention': {
+				title: 'Pelanggan Baru & Belanja Lagi',
+				description: 'Pembeli yang baru pertama belanja dan yang kembali belanja.'
+			},
+			'reviews-by-product': {
+				title: 'Ulasan per Produk',
+				description: 'Rata-rata bintang tiap produk, mulai dari yang terendah.'
+			},
+			'loyalty-tiers': {
+				title: 'Pelanggan per Golongan',
+				description: 'Pelanggan yang punya poin tahun ini, menurut golongannya.'
+			},
+			'loyalty-points': {
+				title: 'Poin Diberikan',
+				description: 'Poin loyalty dari pesanan yang selesai.'
+			},
+			'stock-as-of': {
+				title: 'Nilai Stok per Tanggal',
+				description: 'Jumlah dan nilai stok tiap barang di akhir hari yang dipilih, menurut HPP.'
 			}
 		},
 		columns: {
@@ -293,7 +338,37 @@ export const id = {
 			difference: 'Selisih',
 			bought: 'Dibeli',
 			returned: 'Diretur',
-			average_cost: 'Rata-rata HPP'
+			average_cost: 'Rata-rata HPP',
+			created_at: 'Dipesan pada',
+			phone: 'No. HP',
+			arrived: 'Tiba',
+			to_pack: 'Bayar → dikemas',
+			to_ship: 'Dikemas → dikirim',
+			in_transit: 'Dikirim → tiba',
+			to_door: 'Bayar → tiba',
+			failed: 'Gagal diantar',
+			starts_at: 'Mulai',
+			ends_at: 'Selesai',
+			products: 'Barang',
+			quota: 'Kuota',
+			sold_share: '% terjual',
+			buyers: 'Pembeli',
+			new_buyers: 'Baru',
+			returning_buyers: 'Lama',
+			returning_share: '% lama',
+			new_sales: 'Omzet baru',
+			returning_sales: 'Omzet lama',
+			tier: 'Golongan',
+			min_points: 'Mulai dari poin',
+			customers: 'Pelanggan',
+			share: '% pelanggan',
+			points: 'Poin',
+			average_points: 'Rata-rata poin',
+			reviews: 'Ulasan',
+			rating: 'Rata-rata bintang',
+			low: 'Bintang 1–2',
+			unanswered: 'Belum dibalas',
+			hidden: 'Disembunyikan'
 		} as Record<string, string>,
 		profit: {
 			title: 'Laba Rugi',
@@ -1100,11 +1175,11 @@ export const id = {
 		quota: (n: string) => `Kuota ${n} pesanan`,
 		alone: 'Tidak digabung promo lain',
 
-		saveDraft: 'Simpan sebagai draf',
 		saveActivate: 'Simpan & aktifkan',
 		save: 'Simpan perubahan',
-		saveResume: 'Simpan & lanjutkan',
 		saved: 'Promosi disimpan.',
+		savedDraft: 'Promosi disimpan sebagai draf. Tekan Aktifkan untuk menjalankannya.',
+		savedPaused: 'Perubahan disimpan. Promosi masih dijeda, tekan Lanjutkan untuk menjalankannya.',
 		fixErrors: 'Periksa lagi isian yang ditandai.',
 		endedNote: 'Promosi sudah diakhiri dan tidak bisa diubah lagi.',
 		pastNote: 'Jadwalnya sudah lewat. Ubah waktu selesai untuk menjalankannya lagi.',
@@ -2408,6 +2483,8 @@ export const id = {
 		},
 		income: {
 			title: 'Laba Rugi',
+			/** Names the file, next to the one of the Profit report. */
+			fileTitle: 'Laba Rugi Akuntansi',
 			description: 'Pendapatan dikurangi beban. Penjualan dihitung saat pesanan selesai.',
 			note: 'Bisa berbeda dari laporan Laba, yang menghitung penjualan pada tanggal bayar.',
 			netSales: 'Penjualan Bersih',

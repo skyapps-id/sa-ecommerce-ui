@@ -72,9 +72,8 @@
 	});
 
 	// A marked field is cleared once it is right again.
-	let activating = false;
 	$effect(() => {
-		const still = checkPromotion(f, activating) as string[];
+		const still = checkPromotion(f) as string[];
 		void JSON.stringify(f);
 		untrack(() => {
 			if (Object.keys(errors).length) {
@@ -86,7 +85,6 @@
 	const ended = $derived(promotion?.status === 'ended');
 	/** Shoppers are using it: pause it before changing its rules. */
 	const locked = $derived(ended || promotion?.state === 'live');
-	const paused = $derived(promotion?.status === 'paused');
 	const past = $derived(!ended && promotion?.state === 'ended');
 
 	const loyaltyQ = createQuery(() => ({
@@ -117,26 +115,31 @@
 	}
 
 	const save = createMutation(() => ({
-		mutationFn: async (activate: boolean) => {
+		mutationFn: async () => {
 			const input = promotionInput(f, promotion);
 			if (!promotion) {
 				return api.admin.promotions.create({
 					...input,
 					code: f.kind === 'voucher' ? f.code.trim() : '',
-					activate
+					activate: false
 				});
 			}
-			const saved = await api.admin.promotions.update(promotion.id, input);
-			return activate ? api.admin.promotions.setStatus(promotion.id, 'activate') : saved;
+			return api.admin.promotions.update(promotion.id, input);
 		},
 		onSuccess: (saved) => {
 			queryClient.setQueryData(['promotions', 'detail', saved.id], saved);
 			void queryClient.invalidateQueries({ queryKey: ['promotions', 'list'] });
-			toast.success(mp.saved);
+			toast.success(
+				saved.status === 'draft'
+					? mp.savedDraft
+					: saved.status === 'paused'
+						? mp.savedPaused
+						: mp.saved
+			);
 			onSaved?.(saved);
 		},
 		onError: (e) => {
-			// It may have gone live, or been saved without resuming.
+			// It may have gone live.
 			if (promotion) {
 				void queryClient.invalidateQueries({ queryKey: ['promotions', 'detail', promotion.id] });
 			}
@@ -160,17 +163,14 @@
 
 	function submit(e: SubmitEvent) {
 		e.preventDefault();
-		const activate = (e.submitter as HTMLButtonElement | null)?.value === 'activate';
-		// A saved voucher has its codes on their own tab.
-		activating = activate && !promotion;
-		const problems = checkPromotion(f, activating);
+		const problems = checkPromotion(f);
 		errors = Object.fromEntries(problems.map((p) => [p, mp.problems[p]]));
 		if (problems.length) {
 			toast.error(mp.fixErrors);
 			focusProblem();
 			return;
 		}
-		save.mutate(activate);
+		save.mutate();
 	}
 
 	const err = (k: PromotionProblem) => errors[k];
@@ -577,48 +577,13 @@
 			</div>
 			{#if !locked}
 				<div class="flex flex-wrap justify-end gap-2 border-t p-4">
-					{#if promotion}
-						<Button
-							type="submit"
-							variant={paused ? 'outline' : 'default'}
-							disabled={save.isPending}
-							class="max-sm:w-full"
-						>
-							{#if save.isPending && !paused}
-								<LoaderCircleIcon class="animate-spin" aria-hidden="true" />
-							{/if}
-							{save.isPending && !paused ? m.common.saving : mp.save}
-						</Button>
-						{#if paused}
-							<Button
-								type="submit"
-								value="activate"
-								disabled={save.isPending}
-								class="max-sm:w-full"
-							>
-								{#if save.isPending}
-									<LoaderCircleIcon class="animate-spin" aria-hidden="true" />
-								{/if}
-								{save.isPending ? m.common.saving : mp.saveResume}
-							</Button>
+					<!-- Saving never starts it: that is the button at the top of its page. -->
+					<Button type="submit" disabled={save.isPending} class="max-sm:w-full">
+						{#if save.isPending}
+							<LoaderCircleIcon class="animate-spin" aria-hidden="true" />
 						{/if}
-					{:else}
-						<Button
-							type="submit"
-							variant="outline"
-							value="draft"
-							disabled={save.isPending}
-							class="max-sm:w-full"
-						>
-							{mp.saveDraft}
-						</Button>
-						<Button type="submit" value="activate" disabled={save.isPending} class="max-sm:w-full">
-							{#if save.isPending}
-								<LoaderCircleIcon class="animate-spin" aria-hidden="true" />
-							{/if}
-							{save.isPending ? m.common.saving : mp.saveActivate}
-						</Button>
-					{/if}
+						{save.isPending ? m.common.saving : promotion ? mp.save : m.common.save}
+					</Button>
 				</div>
 			{/if}
 		</section>

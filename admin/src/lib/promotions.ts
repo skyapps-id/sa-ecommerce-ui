@@ -216,7 +216,7 @@ export type PromotionProblem =
 const pieces = (s: string) => Number(s) >= 1 && Number(s) <= MAX_PIECES;
 
 /** Checks the form as the server would. */
-export function checkPromotion(f: PromotionForm, needsCode = false): PromotionProblem[] {
+export function checkPromotion(f: PromotionForm): PromotionProblem[] {
 	const out: PromotionProblem[] = [];
 	if (!f.name.trim()) out.push('name');
 	const start = fromLocalInput(f.starts);
@@ -239,7 +239,7 @@ export function checkPromotion(f: PromotionForm, needsCode = false): PromotionPr
 	if (Number(f.priority || 0) > 1000) out.push('priority');
 	if (f.kind === 'voucher') {
 		const code = f.code.trim();
-		if (code ? !validCode(code) : needsCode) out.push('code');
+		if (code && !validCode(code)) out.push('code');
 	}
 	return out;
 }

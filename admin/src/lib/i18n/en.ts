@@ -118,6 +118,19 @@ export const en: Messages = {
 		groupings: { day: 'Day', week: 'Week', month: 'Month' },
 		weekOf: (date: string) => `Week of ${date}`,
 		snapshot: 'As of now.',
+		noPoints: 'No customer has points this year yet.',
+		duration: {
+			minutes: (n: number) => `${n} min`,
+			hours: (n: number) => `${n} hr`,
+			days: (n: number) => (n === 1 ? '1 day' : `${n} days`)
+		},
+		export: {
+			download: 'Download',
+			excel: 'Excel (.xlsx)',
+			csv: 'CSV',
+			hours: (label: string) => `${label} (hours)`,
+			tooMany: 'Too many rows for one file. Choose a shorter period and try again.'
+		},
 		payoutStates: { waiting: 'Waiting', paid_out: 'Paid out', direct: 'Direct' } as Record<
 			string,
 			string
@@ -212,6 +225,38 @@ export const en: Messages = {
 			'purchases-by-product': {
 				title: 'Purchases by Product',
 				description: 'What was bought and returned, and the average cost.'
+			},
+			'sales-unpaid': {
+				title: 'Unpaid Orders',
+				description: 'Orders that expired or were cancelled before payment, by order date.'
+			},
+			'delivery-speed': {
+				title: 'Delivery Speed',
+				description: 'Average time from payment to arrival, and parcels that failed to arrive.'
+			},
+			'flash-sessions': {
+				title: 'Flash Sale Sessions',
+				description: 'Quota, items sold and gross profit of every flash sale session.'
+			},
+			'customers-retention': {
+				title: 'New & Returning Customers',
+				description: 'Buyers who ordered for the first time and those who came back.'
+			},
+			'reviews-by-product': {
+				title: 'Reviews by Product',
+				description: 'The average stars of every product, lowest first.'
+			},
+			'loyalty-tiers': {
+				title: 'Customers by Tier',
+				description: 'Customers with points this year, by their tier.'
+			},
+			'loyalty-points': {
+				title: 'Points Given',
+				description: 'Loyalty points from completed orders.'
+			},
+			'stock-as-of': {
+				title: 'Stock Value by Date',
+				description: 'Quantity and value of every item at the end of the chosen day, at cost.'
 			}
 		},
 		columns: {
@@ -290,7 +335,37 @@ export const en: Messages = {
 			difference: 'Difference',
 			bought: 'Bought',
 			returned: 'Returned',
-			average_cost: 'Average cost'
+			average_cost: 'Average cost',
+			created_at: 'Ordered at',
+			phone: 'Phone',
+			arrived: 'Arrived',
+			to_pack: 'Paid → packed',
+			to_ship: 'Packed → shipped',
+			in_transit: 'Shipped → arrived',
+			to_door: 'Paid → arrived',
+			failed: 'Failed delivery',
+			starts_at: 'Starts',
+			ends_at: 'Ends',
+			products: 'Items',
+			quota: 'Quota',
+			sold_share: '% sold',
+			buyers: 'Buyers',
+			new_buyers: 'New',
+			returning_buyers: 'Returning',
+			returning_share: '% returning',
+			new_sales: 'New sales',
+			returning_sales: 'Returning sales',
+			tier: 'Tier',
+			min_points: 'From points',
+			customers: 'Customers',
+			share: '% of customers',
+			points: 'Points',
+			average_points: 'Average points',
+			reviews: 'Reviews',
+			rating: 'Average stars',
+			low: '1–2 stars',
+			unanswered: 'Unanswered',
+			hidden: 'Hidden'
 		} as Record<string, string>,
 		profit: {
 			title: 'Profit & Loss',
@@ -1099,11 +1174,11 @@ export const en: Messages = {
 		quota: (n: string) => `Quota of ${n} orders`,
 		alone: 'Not combined with other promos',
 
-		saveDraft: 'Save as draft',
 		saveActivate: 'Save & activate',
 		save: 'Save changes',
-		saveResume: 'Save & resume',
 		saved: 'Promotion saved.',
+		savedDraft: 'Saved as a draft. Press Activate to start it.',
+		savedPaused: 'Changes saved. The promotion is still paused; press Resume to start it.',
 		fixErrors: 'Check the marked fields again.',
 		endedNote: 'This promotion has ended and can no longer change.',
 		pastNote: 'Its schedule has passed. Change the end time to run it again.',
@@ -2396,6 +2471,7 @@ export const en: Messages = {
 		},
 		income: {
 			title: 'Income Statement',
+			fileTitle: 'Income Statement',
 			description: 'Income less expenses. Sales count when the order is completed.',
 			note: 'This can differ from the Profit report, which counts sales on the payment date.',
 			netSales: 'Net Sales',

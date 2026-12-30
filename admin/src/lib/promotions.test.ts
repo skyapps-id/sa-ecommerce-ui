@@ -96,9 +96,8 @@ describe('promotion form', () => {
 	it('needs a code only to activate a voucher', () => {
 		const f = { ...emptyPromotion(), name: 'Promo', percent: '10', kind: 'voucher' as const };
 		expect(checkPromotion(f)).toEqual([]);
-		expect(checkPromotion(f, true)).toEqual(['code']);
 		expect(checkPromotion({ ...f, code: 'a b' })).toEqual(['code']);
-		expect(checkPromotion({ ...f, code: 'hemat-50' }, true)).toEqual([]);
+		expect(checkPromotion({ ...f, code: 'hemat-50' })).toEqual([]);
 	});
 
 	it('offers what the server allows', () => {
