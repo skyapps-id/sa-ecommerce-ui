@@ -41,20 +41,20 @@
 <div class="ticket @container min-w-0">
 	<div class="grid h-full grid-rows-[auto_1fr] @xl:grid-cols-[2fr_3fr] @xl:grid-rows-1">
 		<div
-			class="value relative isolate flex min-h-29 flex-col justify-center overflow-hidden px-5 py-4 text-ticket-foreground @xl:px-7 @xl:py-7"
+			class="value relative isolate flex min-h-24 flex-col justify-center overflow-hidden px-4 py-3 text-ticket-foreground @xl:px-6 @xl:py-4"
 		>
 			<PromoIcon
 				reward={p.reward}
-				class="absolute -right-4 -bottom-6 -z-10 size-28 -rotate-12 opacity-15 @xl:-right-3 @xl:-bottom-8 @xl:size-40"
+				class="absolute -right-4 -bottom-6 -z-10 size-24 -rotate-12 opacity-15 @xl:size-28"
 			/>
 			{#if headline.lead}<p class="text-sm font-semibold">{headline.lead}</p>{/if}
-			<p class="font-heading text-3xl leading-tight font-bold tracking-tight @xl:text-4xl">
+			<p class="font-heading text-2xl leading-tight font-bold tracking-tight @xl:text-3xl">
 				{headline.value}
 			</p>
-			<p class="mt-1 text-sm font-medium wrap-break-word">{p.name}</p>
+			<p class="mt-0.5 text-sm font-medium wrap-break-word">{p.name}</p>
 		</div>
 
-		<div class="stub relative isolate flex min-w-0 flex-col gap-3 px-5 py-4 @xl:px-7 @xl:py-5">
+		<div class="stub relative isolate flex min-w-0 flex-col gap-2 px-4 py-3 @xl:px-6">
 			{#if terms.length || p.description}
 				<div class="flex flex-1 flex-col gap-2 @xl:justify-center">
 					{#if terms.length}
@@ -102,7 +102,7 @@
 						<CopyButton value={p.code} label={m.copy(p.code)} />
 					</span>
 				{:else if shop}
-					<Button href={href('/search')} class="ml-auto">{t().cart.startShopping}</Button>
+					<Button href={href('/search')} size="sm" class="ml-auto">{t().cart.startShopping}</Button>
 				{/if}
 			</div>
 		</div>

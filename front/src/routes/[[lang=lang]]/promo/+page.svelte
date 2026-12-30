@@ -33,13 +33,7 @@
 	{#if data.promotions.length}
 		<section class="mt-6" aria-labelledby="store-promos">
 			<h2 id="store-promos" class="text-xl font-semibold">{m.vouchers.storeTitle}</h2>
-			<ul
-				class={[
-					'mt-3 grid gap-4',
-					data.promotions.length > 1 && 'md:grid-cols-2',
-					data.promotions.length > 2 && 'lg:grid-cols-3'
-				]}
-			>
+			<ul class="mt-3 grid gap-4 md:grid-cols-2">
 				{#each data.promotions as p (p.id + p.code)}
 					<li class="grid"><PromoTicket promotion={p} /></li>
 				{/each}

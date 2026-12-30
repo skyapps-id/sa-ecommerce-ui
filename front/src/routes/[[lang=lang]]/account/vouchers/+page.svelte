@@ -70,7 +70,7 @@
 </section>
 
 {#if data.vouchers.length}
-	<ul class={['mt-4 grid gap-4', data.vouchers.length > 1 && 'lg:grid-cols-2']}>
+	<ul class="mt-4 grid gap-4 lg:grid-cols-2">
 		{#each data.vouchers as v (v.id + v.code)}
 			<li class="grid"><PromoTicket promotion={v} shop /></li>
 		{/each}
