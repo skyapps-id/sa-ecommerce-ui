@@ -33,6 +33,7 @@ import BookOpenIcon from '@lucide/svelte/icons/book-open';
 import ScaleIcon from '@lucide/svelte/icons/scale';
 import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
 import FileSpreadsheetIcon from '@lucide/svelte/icons/file-spreadsheet';
+import GaugeIcon from '@lucide/svelte/icons/gauge';
 import WavesIcon from '@lucide/svelte/icons/waves';
 import type { Messages } from './i18n/index';
 
@@ -123,6 +124,7 @@ export const navGroups: NavGroup[] = [
 	{
 		label: 'accounting',
 		items: [
+			{ href: '/accounting', label: 'accountingOverview', icon: GaugeIcon },
 			{ href: '/accounts', label: 'chartOfAccounts', icon: ListTreeIcon },
 			{ href: '/journals', label: 'journals', icon: NotebookPenIcon },
 			{ href: '/general-ledger', label: 'generalLedger', icon: BookOpenIcon },

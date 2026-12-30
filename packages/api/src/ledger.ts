@@ -12,6 +12,7 @@ import type {
 	LedgerCashFlow,
 	LedgerCloseCheck,
 	LedgerLink,
+	LedgerMonth,
 	LedgerState,
 	LedgerYear,
 	ReportPeriod,
@@ -31,6 +32,9 @@ export function adminLedgerApi(request: Request) {
 		state: () => request<LedgerState>(`${BASE}/state`),
 		/** null turns bookkeeping off again, until it has started. */
 		setStart: (start_date: string | null) => put<LedgerState>(`${BASE}/start`, { start_date }),
+		/** 1 to 12; refused while a year is closed. */
+		setFiscalMonth: (start_month: number) =>
+			put<LedgerState>(`${BASE}/fiscal-year`, { start_month }),
 		closeCheck: () => request<LedgerCloseCheck>(`${BASE}/close-check`),
 		/** month is yyyy-mm. */
 		close: (month: string) => post<LedgerState>(`${BASE}/close`, { month }),
@@ -61,6 +65,8 @@ export function adminLedgerApi(request: Request) {
 			request<TrialBalance>(`${BASE}/trial-balance`, { query }),
 		incomeStatement: (query: ReportPeriod) =>
 			request<IncomeStatement>(`${BASE}/income-statement`, { query }),
+		/** The last twelve, or those since the books began; oldest first. */
+		months: () => request<LedgerMonth[]>(`${BASE}/months`),
 		cashFlow: (query: ReportPeriod) => request<LedgerCashFlow>(`${BASE}/cash-flow`, { query }),
 		balanceSheet: (date: string) =>
 			request<BalanceSheet>(`${BASE}/balance-sheet`, { query: { date } })

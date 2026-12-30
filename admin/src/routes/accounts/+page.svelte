@@ -91,12 +91,13 @@
 			{/if}
 			{#each groups as g (g.key)}
 				<Table.Row class="bg-muted/40 hover:bg-muted/40">
-					<Table.Head
-						colspan={5}
-						scope="colgroup"
-						class="h-9 pl-5 text-xs font-medium text-muted-foreground"
-					>
-						{ma.classes[g.key]}
+					<Table.Head colspan={5} scope="colgroup" class="h-auto py-2.5 pl-5 whitespace-normal">
+						<span class="font-semibold text-foreground">{ma.classes[g.key]}</span>
+						<span
+							class="block text-xs font-normal tracking-normal text-muted-foreground normal-case"
+						>
+							{ma.explain[g.key]}
+						</span>
 					</Table.Head>
 				</Table.Row>
 				{#each g.accounts as a (a.id)}

@@ -3,6 +3,8 @@
 	import { goto } from '$app/navigation';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
+	import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
+	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
 	import Undo2Icon from '@lucide/svelte/icons/undo-2';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -13,7 +15,7 @@
 	import ViewField from '#lib/components/stock/ViewField.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime } from '#lib/format.js';
-	import { formatLedger, accountName } from '#lib/ledger.js';
+	import { accountName, debitAdds, formatLedger } from '#lib/ledger.js';
 	import { formatDate } from '#lib/stock.js';
 	import { docHref } from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -31,6 +33,15 @@
 		queryFn: () => api.admin.ledger.journals.get(id)
 	}));
 	const j = $derived(docQ.data);
+	const accountsQ = createQuery(() => ({
+		queryKey: ['ledger', 'accounts'],
+		queryFn: () => api.admin.ledger.accounts.list()
+	}));
+	/** Whether a line adds to its account; undefined until the accounts are here. */
+	function adds(l: { account_id: string; debit: string }): boolean | undefined {
+		const a = accountsQ.data?.find((x) => x.id === l.account_id);
+		return a && debitAdds(a.type) === (l.debit !== '0');
+	}
 	const reversible = $derived(!!j && j.source === 'manual' && !j.reverses_id && !j.reversed_by_id);
 
 	/** There is a document or another journal to name. */
@@ -98,6 +109,7 @@
 			<Table.Header>
 				<Table.Row>
 					<Table.Head class="pl-5">{ma.account}</Table.Head>
+					<Table.Head class="hidden sm:table-cell">{mj.effect}</Table.Head>
 					<Table.Head class="pr-5 text-right sm:hidden">{m.finance.amount}</Table.Head>
 					<Table.Head class="hidden text-right sm:table-cell">{ma.debit}</Table.Head>
 					<Table.Head class="hidden pr-5 text-right sm:table-cell">{ma.credit}</Table.Head>
@@ -120,6 +132,10 @@
 								)}
 							</a>
 							{#if l.memo}<p class="text-xs text-muted-foreground">{l.memo}</p>{/if}
+							<div class="mt-1 text-xs sm:hidden">{@render effect(adds(l))}</div>
+						</Table.Cell>
+						<Table.Cell class="hidden align-top sm:table-cell">
+							{@render effect(adds(l))}
 						</Table.Cell>
 						<Table.Cell class="pr-5 text-right align-top tabular-nums sm:hidden">
 							{formatLedger(l.debit === '0' ? l.credit : l.debit)}
@@ -137,6 +153,7 @@
 				{/each}
 				<Table.Row class="bg-muted/60 font-semibold hover:bg-muted/60">
 					<Table.Cell class="pl-5">{ma.total}</Table.Cell>
+					<Table.Cell class="hidden sm:table-cell"></Table.Cell>
 					<Table.Cell class="hidden text-right tabular-nums sm:table-cell">
 						{formatLedger(j.total)}
 					</Table.Cell>
@@ -155,3 +172,16 @@
 		maxlength={300}
 	/>
 {/if}
+
+<!-- What the line does to its account's balance, without the debit and credit rules. -->
+{#snippet effect(more: boolean | undefined)}
+	{#if more !== undefined}
+		<span class="inline-flex items-center gap-1.5 text-muted-foreground">
+			{#if more}
+				<ArrowUpIcon class="size-4 text-primary" aria-hidden="true" />{ma.up}
+			{:else}
+				<ArrowDownIcon class="size-4 text-primary" aria-hidden="true" />{ma.down}
+			{/if}
+		</span>
+	{/if}
+{/snippet}

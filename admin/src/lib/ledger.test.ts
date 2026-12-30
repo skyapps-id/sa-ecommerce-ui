@@ -6,6 +6,9 @@ import {
 	byClass,
 	cents,
 	closingMonths,
+	debitAdds,
+	fiscalName,
+	fiscalYearOf,
 	formatLedger,
 	formatMonth,
 	fromCents,
@@ -41,7 +44,9 @@ it('shows cents only when there are any', () => {
 describe('closing months', () => {
 	const books = { start: '2027-02-10', closedThrough: '', today: '2027-05-03' };
 	const of = (more: object) =>
-		closingMonths(2027, { ...books, next: '2027-02', ready: false, ...more }).map((m) => m.status);
+		closingMonths('2027-01', { ...books, next: '2027-02', ready: false, ...more }).map(
+			(m) => m.status
+		);
 
 	it('names where every month stands', () => {
 		expect(of({}).slice(0, 6)).toEqual([
@@ -60,7 +65,7 @@ describe('closing months', () => {
 	});
 
 	it('has nothing to close before the books start', () => {
-		const months = closingMonths(2027, {
+		const months = closingMonths('2027-01', {
 			start: '2027-01-01',
 			closedThrough: '',
 			today: '2026-12-30',
@@ -70,6 +75,27 @@ describe('closing months', () => {
 		expect(new Set(months.map((m) => m.status))).toEqual(new Set(['future']));
 		expect(months[0].month).toBe('2027-01');
 	});
+
+	it('follows a fiscal year into the next calendar year', () => {
+		const months = closingMonths('2026-04', { ...books, next: '', ready: false });
+		expect([months[0].month, months[11].month]).toEqual(['2026-04', '2027-03']);
+	});
+});
+
+it('names a fiscal year after the year it starts in', () => {
+	expect([fiscalYearOf('2027-03-31', 4), fiscalYearOf('2027-04-01', 4)]).toEqual([2026, 2027]);
+	expect(fiscalYearOf('2027-01-01', 1)).toBe(2027);
+	expect(fiscalName(2026, 1, 'id')).toBe('2026');
+	expect(fiscalName(2026, 4, 'id')).toBe('Apr 2026 – Mar 2027');
+});
+
+it('knows which side adds to an account', () => {
+	expect(
+		['cash_bank', 'cogs', 'expense', 'other_expense'].every((k) => debitAdds(k as never))
+	).toBe(true);
+	expect(['payable', 'equity', 'income', 'other_income'].some((k) => debitAdds(k as never))).toBe(
+		false
+	);
 });
 
 describe('manual journal', () => {

@@ -3,14 +3,16 @@
 	import type { IncomeStatement, StatementRow } from '@sa-ecommerce/api';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
+	import SplitBar from '#lib/components/ledger/SplitBar.svelte';
+	import StatementSummary from '#lib/components/ledger/StatementSummary.svelte';
 	import StatementRows from '#lib/components/ledger/StatementRows.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import { api } from '#lib/api.js';
-	import { periodBefore } from '#lib/ledger.js';
+	import { cents, formatLedger, fromCents, periodBefore } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
-	import { percentOf, validPeriod } from '#lib/reports.js';
+	import { isZero, percentOf, validPeriod } from '#lib/reports.js';
 	import { formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
@@ -57,16 +59,24 @@
 			}));
 	}
 	const SECTIONS = $derived([
-		{ i: 0, title: ma.classes.income, total: mi.netSales, of: (s: IncomeStatement) => s.net_sales },
+		{
+			i: 0,
+			title: ma.classes.income,
+			help: ma.explain.income,
+			total: mi.netSales,
+			of: (s: IncomeStatement) => s.net_sales
+		},
 		{
 			i: 1,
 			title: ma.classes.cogs,
+			help: ma.explain.cogs,
 			total: mi.grossProfit,
 			of: (s: IncomeStatement) => s.gross_profit
 		},
 		{
 			i: 2,
 			title: ma.classes.expense,
+			help: ma.explain.expense,
 			total: mi.operatingProfit,
 			of: (s: IncomeStatement) => s.operating_profit
 		}
@@ -76,12 +86,49 @@
 		{ title: ma.types.other_expense, rows: rows(4) }
 	]);
 	const used = $derived([now, previous].some((s) => s?.groups.some((g) => g.rows.length)));
+	const lost = $derived(!!now?.net_profit.startsWith('-'));
+	const parts = $derived.by(() => {
+		if (!now) return [];
+		// Everything earned; the parts below add up to it.
+		const earned = fromCents(cents(now.net_sales) + cents(now.groups[3].total));
+		const part = (label: string, amount: string, color: string) => ({
+			label,
+			amount,
+			color,
+			note: lost ? '' : `${percentOf(amount, earned, locale.current) ?? '0'}%`
+		});
+		const list = [
+			part(ma.overview.cogs, now.groups[1].total, 'bg-chart-3'),
+			part(ma.overview.expenses, now.groups[2].total, 'bg-chart-2')
+		];
+		if (!isZero(now.groups[4].total)) {
+			list.push(part(ma.types.other_expense, now.groups[4].total, 'bg-chart-5'));
+		}
+		if (!lost) list.push(part(mi.left, now.net_profit, 'bg-chart-1'));
+		return list;
+	});
 	const EXTRA = 'hidden sm:table-cell';
 </script>
 
 <PageHeader title={mi.title} description={mi.description} />
 <LedgerNotice />
 <PeriodFilter />
+
+{#if now && used}
+	<StatementSummary
+		label={lost ? ma.overview.loss : ma.overview.profit}
+		value={formatLedger(lost ? now.net_profit.slice(1) : now.net_profit)}
+		tone={lost ? 'text-destructive' : ''}
+		note={cents(now.net_sales) > 0n && lost ? mi.per100Loss : undefined}
+	>
+		{#if cents(now.net_sales) > 0n}
+			<p class="mb-2 text-sm font-medium">{lost ? mi.spent : mi.per100}</p>
+			<SplitBar {parts} />
+		{:else}
+			<p class="text-sm text-muted-foreground">{mi.nothingSold}</p>
+		{/if}
+	</StatementSummary>
+{/if}
 
 <div
 	class={cn(
@@ -116,6 +163,7 @@
 				{#each SECTIONS as s (s.i)}
 					<StatementRows
 						title={s.title}
+						help={s.help}
 						rows={rows(s.i)}
 						empty={ma.sheet.none}
 						total={{ label: s.total, cells: sum(s.of) }}

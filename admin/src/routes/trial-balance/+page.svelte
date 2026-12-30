@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
+	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import { api } from '#lib/api.js';
-	import { formatLedger, accountName, sides } from '#lib/ledger.js';
+	import { accountName, cents, formatLedger, fromCents, sides } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { isZero, validPeriod } from '#lib/reports.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -24,8 +26,8 @@
 
 	/** Opening, movement and closing, each as debit and credit. */
 	const WHERE = [
-		'hidden xl:table-cell',
-		'hidden border-r xl:table-cell',
+		'hidden 2xl:table-cell',
+		'hidden border-r 2xl:table-cell',
 		'hidden md:table-cell',
 		'hidden border-r md:table-cell',
 		'hidden sm:table-cell',
@@ -63,11 +65,35 @@
 			data.closing_credit
 		]
 	);
+	const gap = $derived(cents(data?.closing_debit ?? '0') - cents(data?.closing_credit ?? '0'));
 </script>
 
 <PageHeader title={ma.trial.title} description={ma.trial.description} />
 <LedgerNotice />
 <PeriodFilter />
+
+{#if data && rows.length}
+	<section
+		class={cn(
+			'flex items-center gap-4 rounded-xl border p-4',
+			gap ? 'border-destructive/30 bg-destructive/5' : 'border-success/30 bg-success/5'
+		)}
+	>
+		{#if gap}
+			<TriangleAlertIcon class="size-8 shrink-0 text-destructive" aria-hidden="true" />
+		{:else}
+			<CircleCheckIcon class="size-8 shrink-0 text-success-text" aria-hidden="true" />
+		{/if}
+		<div class="min-w-0">
+			<p class="font-semibold">{gap ? ma.trial.unbalanced : ma.trial.balanced}</p>
+			<p class="text-sm text-muted-foreground">
+				{gap
+					? ma.trial.unbalancedHelp(formatLedger(fromCents(gap < 0n ? -gap : gap)))
+					: ma.trial.balancedHelp(formatLedger(data.closing_debit))}
+			</p>
+		</div>
+	</section>
+{/if}
 
 <div
 	class={cn(
@@ -80,7 +106,7 @@
 		<Table.Header>
 			<Table.Row class="border-b-0 max-sm:hidden">
 				<Table.Cell></Table.Cell>
-				<Table.Head colspan={2} scope="colgroup" class="hidden border-r text-center xl:table-cell">
+				<Table.Head colspan={2} scope="colgroup" class="hidden border-r text-center 2xl:table-cell">
 					{ma.opening}
 				</Table.Head>
 				<Table.Head colspan={2} scope="colgroup" class="hidden border-r text-center md:table-cell">
@@ -105,7 +131,9 @@
 						<Table.Cell class="pl-5 whitespace-normal">
 							{#if r.id}
 								<a href="/general-ledger?account={r.id}" class="hover:underline">
-									<span class="mr-2 font-mono text-xs text-muted-foreground max-sm:block">
+									<span
+										class="mr-2 font-mono text-xs whitespace-nowrap text-muted-foreground max-sm:block"
+									>
 										{r.code}
 									</span>{r.name}
 								</a>

@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
-	import CheckIcon from '@lucide/svelte/icons/check';
+	import type { Component } from 'svelte';
 	import CircleIcon from '@lucide/svelte/icons/circle';
-	import InfoIcon from '@lucide/svelte/icons/info';
+	import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
+	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
+	import CircleDotIcon from '@lucide/svelte/icons/circle-dot';
 	import ListChecksIcon from '@lucide/svelte/icons/list-checks';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
@@ -11,12 +13,21 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import ClosingChecks from '#lib/components/ledger/ClosingChecks.svelte';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import SettingsCard from '#lib/components/settings/SettingsCard.svelte';
 	import { api, errorMessage } from '#lib/api.js';
-	import { formatRupiah } from '#lib/format.js';
-	import { closingMonths, formatLedger, formatMonth, type MonthStatus } from '#lib/ledger.js';
+	import {
+		closingMonths,
+		fiscalName,
+		fiscalStart,
+		fiscalYearOf,
+		formatLedger,
+		formatMonth,
+		type MonthStatus
+	} from '#lib/ledger.js';
+	import { cn } from '#lib/utils.js';
 	import { nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
@@ -48,47 +59,42 @@
 	const next = $derived(nextMonth && formatMonth(nextMonth, locale.current));
 	const closedMonth = $derived(books?.closed_through?.slice(0, 7) ?? '');
 	const monthShut = $derived(
-		(yearsQ.data ?? []).some((y) => y.closed_at && closedMonth === `${y.year}-12`)
+		(yearsQ.data ?? []).some((y) => y.closed_at && closedMonth === y.end.slice(0, 7))
 	);
 	const closed = $derived(closedMonth && formatMonth(closedMonth, locale.current));
 
-	const firstYear = $derived(Number((books?.start_date ?? today).slice(0, 4)));
+	const startMonth = $derived(books?.fiscal_start_month ?? 1);
+	const yearOf = (day: string) => fiscalYearOf(day, startMonth);
+	const name = (y: number) => fiscalName(y, startMonth, locale.current);
+	const firstYear = $derived(yearOf(books?.start_date ?? today));
 	const lastYear = $derived(
-		Math.max(firstYear, Number(today.slice(0, 4)), Number(nextMonth.slice(0, 4)))
+		Math.max(firstYear, yearOf(today), nextMonth ? yearOf(nextMonth) : firstYear)
 	);
-	const years = $derived(
-		Array.from({ length: lastYear - firstYear + 1 }, (_, i) => String(lastYear - i))
-	);
-	let chosen = $state('');
-	const year = $derived(chosen || nextMonth.slice(0, 4) || String(lastYear));
+	const years = $derived(Array.from({ length: lastYear - firstYear + 1 }, (_, i) => lastYear - i));
+	let chosen = $state<number | null>(null);
+	const year = $derived(chosen ?? (nextMonth ? yearOf(nextMonth) : lastYear));
 	const months = $derived(
-		closingMonths(Number(year), {
+		closingMonths(fiscalStart(year, startMonth), {
 			start: books?.start_date ?? '',
 			closedThrough: books?.closed_through ?? '',
 			today,
 			next: check?.month ?? '',
 			ready: check?.ready ?? false
-		}).filter((row) => row.status !== 'before')
+		}).map((row) => ({ ...row, look: LOOK[row.status] }))
 	);
-	const TONE: Record<MonthStatus, 'success' | 'warning' | 'default' | 'secondary'> = {
-		before: 'secondary',
-		closed: 'success',
-		ready: 'default',
-		blocked: 'warning',
-		running: 'secondary',
-		queued: 'secondary',
-		future: 'secondary'
+	const LOOK: Record<MonthStatus, { icon: Component; tone: string; tile: string }> = {
+		before: { icon: CircleIcon, tone: 'text-muted-foreground', tile: 'opacity-70' },
+		closed: { icon: CircleCheckIcon, tone: 'text-success-text', tile: 'bg-success/5' },
+		ready: { icon: CircleDotIcon, tone: 'text-primary', tile: 'border-primary/50 bg-primary/5' },
+		blocked: {
+			icon: CircleAlertIcon,
+			tone: 'text-warning-text',
+			tile: 'border-warning/40 bg-warning/5'
+		},
+		running: { icon: CircleDotIcon, tone: 'text-primary', tile: 'border-primary/50' },
+		queued: { icon: CircleIcon, tone: 'text-muted-foreground', tile: '' },
+		future: { icon: CircleIcon, tone: 'text-muted-foreground', tile: 'opacity-70' }
 	};
-
-	const checks = $derived([
-		{ ok: !!check?.ended, text: next ? mc.checks.ended(next) : mc.checks.anyEnded },
-		{ ok: !!check && !check.waiting, text: mc.checks.waiting },
-		{
-			ok: !!check && !check.banks.length,
-			text: check?.banks.length ? mc.checks.banksLeft(check.banks.join(', ')) : mc.checks.banks,
-			href: check?.banks.length ? '/bank-reconciliations' : undefined
-		}
-	]);
 
 	let busy = $state(false);
 	let asking = $state<'close' | 'reopen' | 'closeYear' | 'reopenYear' | null>(null);
@@ -117,14 +123,14 @@
 				}
 			: asking === 'closeYear'
 				? {
-						title: mc.yearConfirm(askedYear),
+						title: mc.yearConfirm(name(askedYear)),
 						body: mc.yearBody,
-						action: mc.close(String(askedYear)),
+						action: mc.close(name(askedYear)),
 						run: () => run(() => api.admin.ledger.closeYear(askedYear), mc.yearDone)
 					}
 				: asking === 'reopenYear'
 					? {
-							title: `${mc.reopen(String(askedYear))}?`,
+							title: `${mc.reopen(name(askedYear))}?`,
 							body: mc.yearReopenBody,
 							action: mc.reopenAction,
 							run: () => run(() => api.admin.ledger.reopenYear(askedYear), mc.yearReopened)
@@ -149,36 +155,7 @@
 	<SettingsCard id="closing-due" icon={ListChecksIcon} title={mc.due} help={mc.help}>
 		<div class="flex flex-wrap items-end justify-between gap-4">
 			<div class="min-w-0 flex-1 basis-72">
-				<ul class="space-y-2 text-sm">
-					{#each checks as c (c.text)}
-						<li class="flex items-start gap-2">
-							{#if c.ok}
-								<CheckIcon class="mt-0.5 size-4 shrink-0 text-success-text" aria-hidden="true" />
-							{:else}
-								<CircleIcon
-									class="mt-0.5 size-4 shrink-0 text-muted-foreground"
-									aria-hidden="true"
-								/>
-							{/if}
-							<span class="min-w-0">
-								<span class="sr-only">{c.ok ? mc.done : mc.todo}:</span>
-								{#if c.href}
-									<a href={c.href} class="underline underline-offset-4">{c.text}</a>
-								{:else}
-									{c.text}
-								{/if}
-							</span>
-						</li>
-					{/each}
-					{#if check?.clearing_count}
-						<li class="flex items-start gap-2 text-muted-foreground">
-							<InfoIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-							<a href="/payouts" class="min-w-0 hover:underline">
-								{mc.checks.clearing(check.clearing_count, formatRupiah(check.clearing_amount))}
-							</a>
-						</li>
-					{/if}
-				</ul>
+				<ClosingChecks {check} {next} />
 			</div>
 			<Button disabled={busy || !check?.ready} onclick={() => (asking = 'close')}>
 				{next ? mc.close(next) : mc.title}
@@ -189,52 +166,46 @@
 	<section class="space-y-3" aria-labelledby="closing-months">
 		<div class="flex flex-wrap items-end justify-between gap-3">
 			<h2 id="closing-months" class="text-lg font-semibold">{mc.monthsTitle}</h2>
-			<div class="w-32">
+			<div class={startMonth === 1 ? 'w-32' : 'w-56'}>
 				<Label for="closing-year" class="sr-only">{mc.year}</Label>
 				<select
 					id="closing-year"
 					class="{nativeSelect} w-full"
 					bind:value={() => year, (v) => (chosen = v)}
 				>
-					{#each years as y (y)}<option value={y}>{y}</option>{/each}
+					{#each years as y (y)}<option value={y}>{name(y)}</option>{/each}
 				</select>
 			</div>
 		</div>
-		<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
-			<Table.Root aria-label={mc.title}>
-				<Table.Header>
-					<Table.Row>
-						<Table.Head class="pl-5">{mc.month}</Table.Head>
-						<Table.Head class="pr-5 text-right">{mc.status}</Table.Head>
-					</Table.Row>
-				</Table.Header>
-				<Table.Body>
-					{#each months as row (row.month)}
-						<Table.Row>
-							<Table.Cell class="h-12 pl-5 font-medium">
-								{formatMonth(row.month, locale.current)}
-							</Table.Cell>
-							<Table.Cell class="pr-5">
-								<div class="flex flex-wrap items-center justify-end gap-2">
-									{#if row.month === closedMonth && !monthShut}
-										<Button
-											variant="outline"
-											size="sm"
-											disabled={busy}
-											aria-label={mc.reopen(closed)}
-											onclick={() => (asking = 'reopen')}
-										>
-											{mc.reopenAction}
-										</Button>
-									{/if}
-									<Badge variant={TONE[row.status]}>{mc.statuses[row.status]}</Badge>
-								</div>
-							</Table.Cell>
-						</Table.Row>
-					{/each}
-				</Table.Body>
-			</Table.Root>
-		</div>
+		<ul class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+			{#each months as { look, ...row } (row.month)}
+				<li
+					class={cn(
+						'flex min-h-20 flex-col gap-1 rounded-xl border bg-card p-3.5 shadow-xs',
+						look.tile
+					)}
+				>
+					<div class="flex items-start justify-between gap-2">
+						<span class="font-medium">{formatMonth(row.month, locale.current)}</span>
+						<look.icon class={cn('size-5 shrink-0', look.tone)} aria-hidden="true" />
+					</div>
+					<div class="mt-auto flex flex-wrap items-center justify-between gap-2">
+						<span class="text-sm text-muted-foreground">{mc.statuses[row.status]}</span>
+						{#if row.month === closedMonth && !monthShut}
+							<Button
+								variant="outline"
+								size="sm"
+								disabled={busy}
+								aria-label={mc.reopen(closed)}
+								onclick={() => (asking = 'reopen')}
+							>
+								{mc.reopenAction}
+							</Button>
+						{/if}
+					</div>
+				</li>
+			{/each}
+		</ul>
 	</section>
 
 	<section class="space-y-3" aria-labelledby="closing-years">
@@ -255,7 +226,7 @@
 					{#each yearsQ.data ?? [] as y (y.year)}
 						<Table.Row>
 							<Table.Cell class="h-12 pl-5">
-								<span class="font-medium">{y.year}</span>
+								<span class="font-medium">{name(y.year)}</span>
 								<p class="text-xs text-muted-foreground tabular-nums sm:hidden">
 									{formatLedger(y.profit)}
 								</p>
@@ -279,14 +250,14 @@
 											disabled={busy}
 											onclick={() => ((askedYear = y.year), (asking = 'closeYear'))}
 										>
-											{mc.close(String(y.year))}
+											{mc.close(name(y.year))}
 										</Button>
 									{:else if y.year === lastClosed}
 										<Button
 											variant="outline"
 											size="sm"
 											disabled={busy}
-											aria-label={mc.reopen(String(y.year))}
+											aria-label={mc.reopen(name(y.year))}
 											onclick={() => ((askedYear = y.year), (asking = 'reopenYear'))}
 										>
 											{mc.reopenAction}

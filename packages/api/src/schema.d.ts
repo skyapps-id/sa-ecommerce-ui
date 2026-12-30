@@ -3516,6 +3516,67 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/ledger/fiscal-year': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Choose the month the books' year starts in */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Body */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['LedgerFiscalYearRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerStateResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/ledger/income-statement': {
 		parameters: {
 			query?: never;
@@ -3881,6 +3942,47 @@ export interface paths {
 				};
 			};
 		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/months': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Income and cost by month
+		 * @description The last twelve months, or those since the books began; oldest first.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerMonthResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
 		post?: never;
 		delete?: never;
 		options?: never;
@@ -12862,6 +12964,9 @@ export interface components {
 			source?: string;
 			source_id?: string;
 		};
+		LedgerFiscalYearRequest: {
+			start_month: number;
+		};
 		LedgerLinkRequest: {
 			account_id: string;
 			/** @enum {string} */
@@ -12876,6 +12981,14 @@ export interface components {
 			ref_name?: string;
 			/** @description SystemKey is set on built-in expense categories. */
 			system_key?: string;
+		};
+		LedgerMonthResponse: {
+			/** @description Cost is everything subtracted from income. */
+			cost?: string;
+			income?: string;
+			/** @description Month is yyyy-mm. */
+			month?: string;
+			profit?: string;
 		};
 		LedgerResponse: {
 			list?: components['schemas']['LedgerRowResponse'][];
@@ -12943,12 +13056,15 @@ export interface components {
 			closed_through?: string;
 			/** @description Failures are documents whose journal could not be written yet; the server keeps trying. */
 			failures?: components['schemas']['LedgerFailureResponse'][];
+			/** @description FiscalStartMonth (1-12) is the month the books' year starts in. */
+			fiscal_start_month?: number;
 			start_date?: string;
 			started_at?: string;
 		};
 		LedgerYearResponse: {
 			closed_at?: string;
 			closed_by_name?: string;
+			end?: string;
 			/** @description JournalID is null when a closed year had nothing to move. */
 			journal_id?: string;
 			journal_number?: string;
@@ -12956,6 +13072,8 @@ export interface components {
 			profit?: string;
 			/** @description Ready to close: its months and the years before are closed. */
 			ready?: boolean;
+			start?: string;
+			/** @description Year is the one it starts in. */
 			year?: number;
 		};
 		LiveProductResponse: {

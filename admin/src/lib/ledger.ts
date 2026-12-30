@@ -76,6 +76,10 @@ export function byClass(
 	})).filter((g) => g.accounts.length > 0);
 }
 
+/** Whether a debit adds to the balance of this type of account; a credit does the opposite. */
+export const debitAdds = (type: LedgerAccountType): boolean =>
+	['asset', 'cogs', 'expense'].includes(TYPE_CLASS[type]) || type === 'other_expense';
+
 /** An account a manual journal may use. */
 export const postable = (a: LedgerAccount) => a.is_active && !a.is_controlled;
 
@@ -138,14 +142,38 @@ export interface ClosingBooks {
 	ready: boolean;
 }
 
-/** Where each month of a year stands. Months are "2027-01". */
+/** A fiscal year is named after the calendar year it starts in. */
+export function fiscalYearOf(day: string, startMonth: number): number {
+	const [year, month] = day.split('-').map(Number);
+	return month < startMonth ? year - 1 : year;
+}
+
+/** The first month of a fiscal year: "2026-04". */
+export const fiscalStart = (year: number, startMonth: number): string =>
+	`${year}-${String(startMonth).padStart(2, '0')}`;
+
+/** Twelve months from the first one, "2026-04". */
+export function twelveMonths(first: string): string[] {
+	const [year, month] = first.split('-').map(Number);
+	return Array.from({ length: 12 }, (_, i) =>
+		new Date(Date.UTC(year, month - 1 + i, 1)).toISOString().slice(0, 7)
+	);
+}
+
+/** "2026", or "Apr 2026 – Mar 2027" when the year does not start in January. */
+export function fiscalName(year: number, startMonth: number, locale: Locale): string {
+	if (startMonth === 1) return String(year);
+	const months = twelveMonths(fiscalStart(year, startMonth));
+	return `${formatMonth(months[0], locale, 'short')} – ${formatMonth(months[11], locale, 'short')}`;
+}
+
+/** Where each of the twelve months from first ("2027-01") stands. */
 export function closingMonths(
-	year: number,
+	first: string,
 	b: ClosingBooks
 ): { month: string; status: MonthStatus }[] {
 	const [start, closed, now] = [b.start, b.closedThrough, b.today].map((d) => d.slice(0, 7));
-	return Array.from({ length: 12 }, (_, i) => {
-		const month = `${year}-${String(i + 1).padStart(2, '0')}`;
+	return twelveMonths(first).map((month) => {
 		let status: MonthStatus = 'queued';
 		if (start && month < start) status = 'before';
 		else if (month <= closed) status = 'closed';
@@ -237,9 +265,13 @@ export function periodBefore({ from, to }: { from: string; to: string }): {
 }
 
 /** "2027-01" as "Januari 2027". */
-export function formatMonth(month: string, locale: Locale): string {
+export function formatMonth(
+	month: string,
+	locale: Locale,
+	style: 'long' | 'short' = 'long'
+): string {
 	return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
-		month: 'long',
+		month: style,
 		year: 'numeric',
 		timeZone: 'UTC'
 	}).format(new Date(`${month}-01T00:00:00Z`));

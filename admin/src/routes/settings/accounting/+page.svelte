@@ -6,7 +6,6 @@
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import type { JournalSource, LedgerLink } from '@sa-ecommerce/api';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -15,9 +14,18 @@
 	import SettingsCard from '#lib/components/settings/SettingsCard.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime } from '#lib/format.js';
-	import { postable } from '#lib/ledger.js';
-	import { formatDate, todayJakarta } from '#lib/stock.js';
+	import {
+		fiscalName,
+		fiscalStart,
+		fiscalYearOf,
+		formatMonth,
+		postable,
+		twelveMonths
+	} from '#lib/ledger.js';
+	import { formatDate, nativeSelect, todayJakarta } from '#lib/stock.js';
+	import { INTL_LOCALE } from '#lib/i18n/index.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { cn } from '#lib/utils.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -36,7 +44,24 @@
 		queryKey: ['ledger', 'accounts'],
 		queryFn: () => api.admin.ledger.accounts.list()
 	}));
+	const yearsQ = createQuery(() => ({
+		queryKey: ['ledger', 'years'],
+		queryFn: () => api.admin.ledger.years()
+	}));
 	const state_ = $derived(stateQ.data);
+	const fiscalMonth = $derived(state_?.fiscal_start_month ?? 1);
+	const fiscalYear = $derived(fiscalYearOf(todayJakarta(), fiscalMonth));
+	const lastMonth = $derived(twelveMonths(fiscalStart(fiscalYear, fiscalMonth))[11]);
+	/** The closing journals of closed years were written for these months. */
+	const fiscalLocked = $derived(!yearsQ.data || yearsQ.data.some((y) => y.closed_at));
+	const monthNames = $derived(
+		Array.from({ length: 12 }, (_, i) =>
+			new Intl.DateTimeFormat(INTL_LOCALE[locale.current], {
+				month: 'long',
+				timeZone: 'UTC'
+			}).format(new Date(Date.UTC(2026, i, 1)))
+		)
+	);
 	const categories = $derived((linksQ.data ?? []).filter((l) => l.kind === 'expense_category'));
 	const accounts = $derived((accountsQ.data ?? []).filter(postable));
 
@@ -69,6 +94,8 @@
 			await api.admin.ledger.setStart(day);
 			date = day ?? '';
 		}, ms.saved);
+	const saveFiscalMonth = (month: number) =>
+		run(() => api.admin.ledger.setFiscalMonth(month), ms.fiscalSaved);
 	/** A day that has come starts the books at once. */
 	const startNote = $derived(
 		!date || date > todayJakarta() ? '' : date === todayJakarta() ? ms.startToday : ms.startPast
@@ -117,16 +144,10 @@
 		</section>
 	{/if}
 
-	{#if state_.started_at}
-		<SettingsCard id="acc-start" icon={CalendarClockIcon} title={ms.startTitle} help={ms.startHelp}>
-			<Badge variant="success">
-				{ms.startedOn(formatDate(state_.start_date ?? '', locale.current))}
-			</Badge>
-		</SettingsCard>
-	{:else}
-		<SettingsCard id="acc-start" icon={CalendarClockIcon} title={ms.startTitle} help={ms.startHelp}>
+	<SettingsCard id="acc-start" icon={CalendarClockIcon} title={ms.startTitle} help={ms.startHelp}>
+		<div class="grid items-start gap-x-6 gap-y-5 lg:grid-cols-2">
 			<form
-				class="space-y-1.5 sm:max-w-xl"
+				class="min-w-0 space-y-1.5"
 				onsubmit={(e) => {
 					e.preventDefault();
 					if (date <= todayJakarta()) asking = true;
@@ -140,24 +161,53 @@
 						type="date"
 						bind:value={date}
 						required
+						disabled={!!state_.started_at}
 						class="min-w-40 flex-1"
-						aria-describedby={startNote ? 'acc-start-note' : undefined}
+						aria-describedby="acc-start-note"
 					/>
-					<Button type="submit" disabled={busy || !date || date === state_.start_date}>
-						{ms.save}
-					</Button>
-					{#if state_.start_date}
-						<Button type="button" variant="ghost" disabled={busy} onclick={() => saveStart(null)}>
-							{ms.turnOff}
+					{#if !state_.started_at}
+						<Button type="submit" disabled={busy || !date || date === state_.start_date}>
+							{ms.save}
 						</Button>
+						{#if state_.start_date}
+							<Button type="button" variant="ghost" disabled={busy} onclick={() => saveStart(null)}>
+								{ms.turnOff}
+							</Button>
+						{/if}
 					{/if}
 				</div>
-				{#if startNote}
-					<p id="acc-start-note" class="text-xs text-warning-text">{startNote}</p>
-				{/if}
+				<p
+					id="acc-start-note"
+					class={cn(
+						'text-xs',
+						startNote && !state_.started_at ? 'text-warning-text' : 'text-muted-foreground'
+					)}
+				>
+					{(!state_.started_at && startNote) || ms.startFieldHelp}
+				</p>
 			</form>
-		</SettingsCard>
-	{/if}
+			<div class="min-w-0 space-y-1.5">
+				<Label for="acc-fiscal">{ms.fiscalMonth}</Label>
+				<select
+					id="acc-fiscal"
+					class="{nativeSelect} w-full"
+					disabled={busy || fiscalLocked}
+					aria-describedby="acc-fiscal-note"
+					bind:value={() => fiscalMonth, (v) => saveFiscalMonth(v)}
+				>
+					{#each monthNames as name, i (i)}<option value={i + 1}>{name}</option>{/each}
+				</select>
+				<p id="acc-fiscal-note" class="text-xs text-muted-foreground">
+					{fiscalLocked && yearsQ.data
+						? ms.fiscalLocked
+						: ms.fiscalHelp(
+								fiscalName(fiscalYear, fiscalMonth, locale.current),
+								formatMonth(lastMonth, locale.current)
+							)}
+				</p>
+			</div>
+		</div>
+	</SettingsCard>
 
 	<SettingsCard id="acc-links" icon={ReceiptTextIcon} title={ms.linksTitle} help={ms.linksHelp}>
 		{#if !linksQ.data || !accountsQ.data}

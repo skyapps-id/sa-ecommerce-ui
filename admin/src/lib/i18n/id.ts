@@ -80,6 +80,7 @@ export const id = {
 		reconciliations: 'Rekonsiliasi Bank',
 		expenseCategories: 'Kategori Biaya',
 		accounting: 'Akuntansi',
+		accountingOverview: 'Ringkasan',
 		chartOfAccounts: 'Bagan Akun',
 		journals: 'Jurnal',
 		generalLedger: 'Buku Besar',
@@ -101,6 +102,7 @@ export const id = {
 			customers: 'Pelanggan'
 		},
 		period: 'Periode',
+		fiscalYear: 'Tahun buku ini',
 		badPeriod: 'Isi tanggal awal dan akhir, paling lama 366 hari.',
 		now: 'Sekarang',
 		previous: 'Sebelumnya',
@@ -1826,6 +1828,78 @@ export const id = {
 		noMatch: 'Tidak ada supplier yang cocok.'
 	},
 	accounting: {
+		overview: {
+			title: 'Ringkasan Akuntansi',
+			description: 'Kondisi keuangan toko sekilas. Rinciannya ada di tiap kartu.',
+			profitTitle: 'Untung atau Rugi',
+			profit: 'Untung',
+			loss: 'Rugi',
+			lastMonth: (amount: string) => `Bulan lalu ${amount}`,
+			cogs: 'Modal barang terjual',
+			expenses: 'Biaya toko',
+			other: 'Pendapatan & biaya lain',
+			openIncome: 'Lihat Laba Rugi',
+			sheetTitle: 'Harta Toko dan Asalnya',
+			today: 'Hari ini',
+			owns: 'Harta toko',
+			comesFrom: 'Dibiayai dari',
+			otherAssets: 'Aset lain',
+			debts: 'Kewajiban (hutang)',
+			own: 'Ekuitas (milik pemilik)',
+			openSheet: 'Lihat Neraca',
+			cashTitle: 'Uang Masuk dan Keluar',
+			openCash: 'Lihat Arus Kas',
+			closingTitle: 'Tutup Buku',
+			closingNext: (month: string) => `Berikutnya: ${month}`,
+			closedCount: (n: number, year: string) =>
+				`${n} dari 12 bulan tahun buku ${year} sudah ditutup.`,
+			openClosing: 'Buka Tutup Buku',
+			trendTitle: 'Pendapatan dan Biaya per Bulan',
+			trendHelp: 'Untung kalau batang pendapatan lebih tinggi dari biaya.',
+			trendLabel: (n: number) =>
+				`Grafik pendapatan dan biaya ${n} bulan terakhir. Tombol panah untuk pindah bulan.`,
+			income: 'Pendapatan',
+			cost: 'Biaya',
+			result: 'Laba',
+			chart: 'Grafik',
+			table: 'Tabel',
+			exploreTitle: 'Telusuri Lebih Dalam',
+			explore: {
+				ledger: {
+					title: 'Kenapa saldonya segini?',
+					text: 'Buku Besar: semua perubahan satu akun, urut tanggal.'
+				},
+				journals: {
+					title: 'Transaksi ini dicatat ke mana?',
+					text: 'Jurnal: catatan tiap transaksi, lengkap dengan dokumennya.'
+				},
+				trial: {
+					title: 'Catatannya sudah seimbang?',
+					text: 'Neraca Saldo: saldo semua akun dan pengecekan debit kredit.'
+				},
+				accounts: {
+					title: 'Akun apa saja yang dipakai?',
+					text: 'Bagan Akun: daftar tempat uang dan barang dicatat.'
+				}
+			}
+		},
+		explain: {
+			asset: 'Yang dimiliki toko: uang, stok, tagihan, peralatan.',
+			liability: 'Yang masih harus dibayar atau dikirim toko.',
+			equity: 'Hak pemilik: modal ditambah laba yang belum diambil.',
+			income: 'Hasil jualan setelah diskon dan retur.',
+			cogs: 'Modal dari barang yang sudah terjual.',
+			expense: 'Biaya menjalankan toko, seperti iklan, gaji, dan listrik.',
+			other: 'Di luar kegiatan jualan, seperti bunga bank.',
+			funding: 'Dari mana harta itu dibiayai: hutang dan uang pemilik.',
+			operating: 'Jualan, belanja stok, dan biaya sehari-hari.',
+			investing: 'Beli atau jual aset tetap.',
+			financing: 'Modal pemilik, prive, dan pinjaman jangka panjang.'
+		},
+		up: 'Bertambah',
+		down: 'Berkurang',
+		addsTo: 'Menambah saldo',
+		takesFrom: 'Mengurangi saldo',
 		notStarted: 'Pembukuan belum dimulai',
 		notStartedHelp: 'Pilih tanggal mulainya. Saldo kas, stok, dan hutang hari itu jadi saldo awal.',
 		startsOn: (date: string) => `Pembukuan mulai ${date}`,
@@ -1891,7 +1965,7 @@ export const id = {
 		void: 'Pembatalan',
 		chart: {
 			title: 'Bagan Akun',
-			description: 'Semua akun pembukuan dan saldonya. Klik akun untuk membuka buku besarnya.',
+			description: 'Tempat uang, stok, hutang, dan biaya dicatat. Klik akun untuk melihat isinya.',
 			add: 'Tambah akun',
 			newTitle: 'Akun Baru',
 			editTitle: 'Ubah Akun',
@@ -1915,7 +1989,8 @@ export const id = {
 		},
 		journals: {
 			title: 'Jurnal',
-			description: 'Dibuat otomatis dari pesanan, pembelian, kas, dan stok.',
+			description:
+				'Catatan tiap transaksi. Dibuat otomatis dari pesanan, pembelian, kas, dan stok.',
 			add: 'Jurnal manual',
 			newTitle: 'Jurnal Manual Baru',
 			back: 'Kembali ke jurnal',
@@ -1933,6 +2008,7 @@ export const id = {
 			addLine: 'Tambah baris',
 			removeLine: (n: number) => `Hapus baris ${n}`,
 			lines: 'Baris jurnal',
+			effect: 'Artinya',
 			difference: 'Selisih',
 			balanced: 'Seimbang',
 			post: 'Posting',
@@ -1956,11 +2032,15 @@ export const id = {
 		},
 		ledger: {
 			title: 'Buku Besar',
-			description: 'Semua mutasi satu akun beserta saldo berjalannya.'
+			description: 'Pilih akun untuk melihat semua perubahannya dan saldo setelahnya.'
 		},
 		trial: {
 			title: 'Neraca Saldo',
-			description: 'Saldo semua akun. Total debit dan kreditnya harus sama.',
+			description: 'Pengecekan: total debit semua akun harus sama dengan total kreditnya.',
+			balanced: 'Catatannya seimbang',
+			balancedHelp: (amount: string) => `Total debit dan kredit sama-sama ${amount}.`,
+			unbalanced: 'Catatannya tidak seimbang',
+			unbalancedHelp: (amount: string) => `Debit dan kredit berselisih ${amount}.`,
 			retained: 'Laba Tahun Lalu (Belum Ditutup)'
 		},
 		income: {
@@ -1971,7 +2051,12 @@ export const id = {
 			grossProfit: 'Laba Kotor',
 			operatingProfit: 'Laba Usaha',
 			netProfit: 'Laba Bersih',
-			ofSales: '% penjualan'
+			ofSales: '% penjualan',
+			per100: 'Dari setiap Rp 100 pendapatan',
+			spent: 'Ke mana uangnya habis',
+			per100Loss: 'Biaya lebih besar dari pendapatan.',
+			left: 'Laba untuk toko',
+			nothingSold: 'Belum ada penjualan selesai di periode ini.'
 		},
 		sheet: {
 			title: 'Neraca',
@@ -1990,6 +2075,7 @@ export const id = {
 			totalFunded: 'Total Kewajiban & Ekuitas',
 			balanced: 'Seimbang',
 			unbalanced: 'Tidak seimbang',
+			equal: 'Kedua sisi selalu sama besar, karena setiap harta pasti ada asal uangnya.',
 			none: 'Tidak ada'
 		},
 		cashFlow: {
@@ -2001,7 +2087,12 @@ export const id = {
 			financing: 'Aktivitas Pendanaan',
 			net: 'Perubahan Kas',
 			closing: 'Kas Akhir Periode',
-			none: 'Tidak ada arus kas'
+			none: 'Tidak ada arus kas',
+			grew: 'Kas bertambah',
+			shrank: 'Kas berkurang',
+			same: 'Kas tidak berubah',
+			moneyIn: 'Uang masuk',
+			moneyOut: 'Uang keluar'
 		},
 		periods: {
 			title: 'Tutup Buku',
@@ -2012,16 +2103,16 @@ export const id = {
 			due: 'Syarat Tutup Buku',
 			yearsTitle: 'Tutup Tahun',
 			yearsHelp:
-				'Laba atau rugi setahun dipindah ke Laba Ditahan lewat jurnal penutup. Bisa dilakukan setelah Desember ditutup.',
+				'Laba atau rugi setahun dipindah ke Laba Ditahan lewat jurnal penutup. Bisa dilakukan setelah bulan terakhirnya ditutup.',
 			monthsTitle: 'Tutup Bulan',
 			profit: 'Laba Bersih',
 			yearClosed: 'Sudah ditutup',
 			yearWaiting: 'Menunggu tutup bulan',
-			yearConfirm: (year: number) => `Tutup tahun ${year}?`,
+			yearConfirm: (year: string) => `Tutup tahun ${year}?`,
 			yearBody:
-				'Jurnal penutup dibuat per 31 Desember: pendapatan dan beban jadi nol, selisihnya masuk Laba Ditahan. Laporan Laba Rugi tahun itu tetap utuh.',
+				'Jurnal penutup dibuat di hari terakhir tahun itu: pendapatan dan beban jadi nol, selisihnya masuk Laba Ditahan. Laporan Laba Rugi tahun itu tetap utuh.',
 			yearDone: 'Tahun ditutup.',
-			yearReopenBody: 'Jurnal penutupnya dibalik, lalu bulan Desember bisa dibuka lagi.',
+			yearReopenBody: 'Jurnal penutupnya dibalik, lalu bulan terakhirnya bisa dibuka lagi.',
 			yearReopened: 'Tahun dibuka lagi.',
 			yearsLater: 'Muncul setelah pembukuan berjalan.',
 			statuses: {
@@ -2057,10 +2148,16 @@ export const id = {
 			todo: 'Belum'
 		},
 		settings: {
-			help: 'Tanggal mulai pembukuan dan akun kategori biaya.',
-			startTitle: 'Mulai Pembukuan',
-			startHelp:
-				'Saldo kas, dana gateway, stok, dan hutang pada tanggal ini jadi saldo awal. Sesudah berjalan, tanggalnya tidak bisa diubah.',
+			help: 'Tanggal mulai, tahun buku, dan akun kategori biaya.',
+			startTitle: 'Periode Pembukuan',
+			startHelp: 'Sejak kapan toko dibukukan, dan bulan apa tahun bukunya dimulai.',
+			startFieldHelp:
+				'Saldo kas, dana gateway, stok, dan hutang hari itu jadi saldo awal. Tidak bisa diubah setelah berjalan.',
+			fiscalMonth: 'Awal tahun buku',
+			fiscalHelp: (name: string, last: string) =>
+				`Tahun buku sekarang ${name}. Tutup tahun setelah ${last} ditutup.`,
+			fiscalLocked: 'Terkunci karena sudah ada tahun yang ditutup. Buka lagi tahunnya dulu.',
+			fiscalSaved: 'Awal tahun buku disimpan.',
 			startDate: 'Tanggal mulai',
 			startToday: 'Pembukuan langsung berjalan dan tanggalnya tidak bisa diubah lagi.',
 			startPast:
@@ -2068,7 +2165,6 @@ export const id = {
 			save: 'Simpan tanggal',
 			turnOff: 'Batalkan rencana',
 			saved: 'Tanggal mulai disimpan.',
-			startedOn: (date: string) => `Berjalan sejak ${date}`,
 			startNowTitle: 'Mulai pembukuan?',
 			startNowBody: (date: string) =>
 				`Saldo per ${date} jadi saldo awal. Tanggal mulai tidak bisa diubah lagi.`,

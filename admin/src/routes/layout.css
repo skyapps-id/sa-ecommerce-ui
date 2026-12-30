@@ -41,7 +41,7 @@
 	--input: #8492a6;
 	--ring: #4338ca;
 	--chart-1: #4338ca;
-	--chart-2: #0e7490;
+	--chart-2: #0891b2;
 	--chart-3: #c2410c;
 	--chart-4: #15803d;
 	--chart-5: #a21caf;
@@ -82,11 +82,12 @@
 	--border: #27272a;
 	--input: #71717a;
 	--ring: #818cf8;
-	--chart-1: #818cf8;
-	--chart-2: #22d3ee;
-	--chart-3: #fb923c;
-	--chart-4: #4ade80;
-	--chart-5: #e879f9;
+	/* One step darker than the accents, so the fills stay apart for colour-blind eyes. */
+	--chart-1: #6366f1;
+	--chart-2: #0e9fb8;
+	--chart-3: #ea580c;
+	--chart-4: #16a34a;
+	--chart-5: #c026d3;
 	--sidebar: #0f0f11;
 	--sidebar-foreground: #fafafa;
 	--sidebar-accent: #27272a;

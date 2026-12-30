@@ -9,6 +9,8 @@
 	type Cells = string[];
 	interface Props {
 		title?: string;
+		/** What the group is, in plain words. */
+		help?: string;
 		rows: { row: Pick<StatementRow, 'account_id' | 'code' | 'name' | 'name_en'>; cells: Cells }[];
 		/** Shown when there are no rows. */
 		empty?: string;
@@ -16,7 +18,7 @@
 		/** Classes of the columns after the first amount, e.g. hidden on phones. */
 		extra?: string;
 	}
-	let { title, rows, empty, total, extra = '' }: Props = $props();
+	let { title, help, rows, empty, total, extra = '' }: Props = $props();
 
 	const show = (v: string) => (/^-?\d/.test(v) && !v.endsWith('%') ? formatLedger(v) : v);
 	const cell = (i: number) =>
@@ -32,6 +34,13 @@
 	<Table.Row class="border-b-0 hover:bg-transparent">
 		<Table.Head scope="rowgroup" colspan={cols} class="h-auto pt-4 pb-1.5 pl-5 text-foreground">
 			{title}
+			{#if help}
+				<span
+					class="block text-xs font-normal tracking-normal whitespace-normal text-muted-foreground normal-case"
+				>
+					{help}
+				</span>
+			{/if}
 		</Table.Head>
 	</Table.Row>
 {/if}
@@ -40,10 +49,9 @@
 		<Table.Cell class={cn('py-1.5 pl-5 whitespace-normal', r === rows.length - 1 && 'pb-3')}>
 			{#if row.account_id}
 				<a href="/general-ledger?account={row.account_id}" class="hover:underline">
-					<span class="mr-2 font-mono text-xs text-muted-foreground">{row.code}</span>{accountName(
-						row,
-						locale.current
-					)}
+					<span class="mr-2 font-mono text-xs text-muted-foreground max-sm:hidden">
+						{row.code}
+					</span>{accountName(row, locale.current)}
 				</a>
 			{:else}
 				{row.name}

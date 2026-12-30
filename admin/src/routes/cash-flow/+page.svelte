@@ -2,11 +2,13 @@
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
+	import StatementSummary from '#lib/components/ledger/StatementSummary.svelte';
 	import StatementRows from '#lib/components/ledger/StatementRows.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import { api } from '#lib/api.js';
+	import { cents, formatLedger, fromCents } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { validPeriod } from '#lib/reports.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
@@ -25,16 +27,55 @@
 	const data = $derived(q.data);
 	const sections = $derived(
 		data && [
-			{ title: mc.operating, group: data.operating },
-			{ title: mc.investing, group: data.investing },
-			{ title: mc.financing, group: data.financing }
+			{ title: mc.operating, help: ma.explain.operating, group: data.operating },
+			{ title: mc.investing, help: ma.explain.investing, group: data.investing },
+			{ title: mc.financing, help: ma.explain.financing, group: data.financing }
 		]
 	);
+	/** All that came in and all that went out, whatever it was for. */
+	const flows = $derived.by(() => {
+		let [moneyIn, moneyOut] = [0n, 0n];
+		for (const s of sections ?? []) {
+			for (const row of s.group.rows) {
+				const n = cents(row.amount);
+				if (n > 0n) moneyIn += n;
+				else moneyOut -= n;
+			}
+		}
+		const most = Number(moneyIn > moneyOut ? moneyIn : moneyOut) || 1;
+		return [
+			{ label: mc.moneyIn, amount: moneyIn, color: 'bg-chart-4' },
+			{ label: mc.moneyOut, amount: moneyOut, color: 'bg-chart-3' }
+		].map((f) => ({ ...f, width: (Number(f.amount) / most) * 100 }));
+	});
+	const net = $derived(cents(data?.net ?? '0'));
 </script>
 
 <PageHeader title={mc.title} description={mc.description} />
 <LedgerNotice />
 <PeriodFilter />
+
+{#if data}
+	<StatementSummary
+		label={net > 0n ? mc.grew : net < 0n ? mc.shrank : mc.same}
+		value={formatLedger(fromCents(net < 0n ? -net : net))}
+		tone={net < 0n ? 'text-destructive' : ''}
+	>
+		<ul class="space-y-3.5 text-sm">
+			{#each flows as f (f.label)}
+				<li>
+					<div class="flex items-baseline justify-between gap-3">
+						<span>{f.label}</span>
+						<span class="font-medium tabular-nums">{formatLedger(fromCents(f.amount))}</span>
+					</div>
+					<div class="mt-1.5 h-2.5 rounded-full bg-muted" aria-hidden="true">
+						<div class={cn('h-full rounded-full', f.color)} style:width="{f.width}%"></div>
+					</div>
+				</li>
+			{/each}
+		</ul>
+	</StatementSummary>
+{/if}
 
 <div
 	class={cn(
@@ -58,6 +99,7 @@
 				{#each sections as s (s.title)}
 					<StatementRows
 						title={s.title}
+						help={s.help}
 						rows={s.group.rows.map((row) => ({ row, cells: [row.amount] }))}
 						empty={mc.none}
 						total={s.group.rows.length > 1

@@ -82,6 +82,7 @@ export const en: Messages = {
 		reconciliations: 'Bank Reconciliation',
 		expenseCategories: 'Expense Categories',
 		accounting: 'Accounting',
+		accountingOverview: 'Overview',
 		chartOfAccounts: 'Chart of Accounts',
 		journals: 'Journal Entries',
 		generalLedger: 'General Ledger',
@@ -103,6 +104,7 @@ export const en: Messages = {
 			customers: 'Customers'
 		},
 		period: 'Period',
+		fiscalYear: 'This fiscal year',
 		badPeriod: 'Enter a start and end date, at most 366 days apart.',
 		now: 'Current',
 		previous: 'Previous',
@@ -1812,6 +1814,78 @@ export const en: Messages = {
 		noMatch: 'No suppliers match.'
 	},
 	accounting: {
+		overview: {
+			title: 'Accounting Overview',
+			description: 'The store’s finances at a glance. Each card opens its details.',
+			profitTitle: 'Profit or Loss',
+			profit: 'Profit',
+			loss: 'Loss',
+			lastMonth: (amount: string) => `Last month ${amount}`,
+			cogs: 'Cost of goods sold',
+			expenses: 'Store expenses',
+			other: 'Other income & expenses',
+			openIncome: 'Open Income Statement',
+			sheetTitle: 'What the Store Owns',
+			today: 'Today',
+			owns: 'Assets',
+			comesFrom: 'Paid for by',
+			otherAssets: 'Other assets',
+			debts: 'Liabilities (debts)',
+			own: 'Equity (the owner’s share)',
+			openSheet: 'Open Balance Sheet',
+			cashTitle: 'Money In and Out',
+			openCash: 'Open Cash Flow',
+			closingTitle: 'Period Closing',
+			closingNext: (month: string) => `Next: ${month}`,
+			closedCount: (n: number, year: string) =>
+				`${n} of the 12 months of fiscal year ${year} closed.`,
+			openClosing: 'Open Period Closing',
+			trendTitle: 'Income and Costs by Month',
+			trendHelp: 'A month makes a profit when income stands taller than costs.',
+			trendLabel: (n: number) =>
+				`Chart of income and costs over the last ${n} months. Arrow keys step through them.`,
+			income: 'Income',
+			cost: 'Costs',
+			result: 'Profit',
+			chart: 'Chart',
+			table: 'Table',
+			exploreTitle: 'Look Deeper',
+			explore: {
+				ledger: {
+					title: 'Why is this balance what it is?',
+					text: 'General Ledger: every change to one account, by date.'
+				},
+				journals: {
+					title: 'Where was this transaction recorded?',
+					text: 'Journal Entries: a record of each transaction and its document.'
+				},
+				trial: {
+					title: 'Do the books balance?',
+					text: 'Trial Balance: every balance, with debits checked against credits.'
+				},
+				accounts: {
+					title: 'Which accounts are in use?',
+					text: 'Chart of Accounts: the places money and goods are recorded.'
+				}
+			}
+		},
+		explain: {
+			asset: 'What the store owns: money, stock, receivables, equipment.',
+			liability: 'What the store still has to pay or deliver.',
+			equity: 'The owner’s share: capital plus profit not taken out.',
+			income: 'Sales after discounts and returns.',
+			cogs: 'What the goods sold had cost the store.',
+			expense: 'The cost of running the store, such as ads, wages and power.',
+			other: 'Outside of selling, such as bank interest.',
+			funding: 'How those assets were paid for: debts and the owner’s money.',
+			operating: 'Sales, buying stock and daily expenses.',
+			investing: 'Buying or selling fixed assets.',
+			financing: 'Owner capital, owner draws and long-term loans.'
+		},
+		up: 'Increases',
+		down: 'Decreases',
+		addsTo: 'Adds to the balance',
+		takesFrom: 'Takes from the balance',
 		notStarted: 'Bookkeeping has not started',
 		notStartedHelp:
 			'Choose its start date. Cash, stock and debts of that day become the opening balance.',
@@ -1878,7 +1952,7 @@ export const en: Messages = {
 		void: 'Reversal',
 		chart: {
 			title: 'Chart of Accounts',
-			description: 'Every account and its balance. Click one to open its ledger.',
+			description: 'Where money, stock, debts and expenses are recorded. Click one to see inside.',
 			add: 'Add account',
 			newTitle: 'New Account',
 			editTitle: 'Edit Account',
@@ -1902,7 +1976,8 @@ export const en: Messages = {
 		},
 		journals: {
 			title: 'Journal Entries',
-			description: 'Written automatically from orders, purchases, cash and stock.',
+			description:
+				'A record of each transaction, written automatically from orders, purchases, cash and stock.',
 			add: 'Manual journal',
 			newTitle: 'New Manual Journal',
 			back: 'Back to journal entries',
@@ -1920,6 +1995,7 @@ export const en: Messages = {
 			addLine: 'Add line',
 			removeLine: (n: number) => `Remove line ${n}`,
 			lines: 'Journal lines',
+			effect: 'Meaning',
 			difference: 'Difference',
 			balanced: 'Balanced',
 			post: 'Post',
@@ -1942,11 +2018,15 @@ export const en: Messages = {
 		},
 		ledger: {
 			title: 'General Ledger',
-			description: 'Everything posted to one account, with its running balance.'
+			description: 'Choose an account to see every change and the balance after it.'
 		},
 		trial: {
 			title: 'Trial Balance',
-			description: 'The balance of every account. Total debits and credits must be equal.',
+			description: 'A check: the debits of all accounts together must equal their credits.',
+			balanced: 'The books balance',
+			balancedHelp: (amount: string) => `Debits and credits both total ${amount}.`,
+			unbalanced: 'The books do not balance',
+			unbalancedHelp: (amount: string) => `Debits and credits differ by ${amount}.`,
 			retained: 'Earlier Profit (Not Closed)'
 		},
 		income: {
@@ -1957,7 +2037,12 @@ export const en: Messages = {
 			grossProfit: 'Gross Profit',
 			operatingProfit: 'Operating Profit',
 			netProfit: 'Net Profit',
-			ofSales: '% of sales'
+			ofSales: '% of sales',
+			per100: 'Out of every Rp 100 earned',
+			spent: 'Where the money went',
+			per100Loss: 'Costs are higher than income.',
+			left: 'Profit for the store',
+			nothingSold: 'No completed sales in this period yet.'
 		},
 		sheet: {
 			title: 'Balance Sheet',
@@ -1976,6 +2061,7 @@ export const en: Messages = {
 			totalFunded: 'Total Liabilities & Equity',
 			balanced: 'Balanced',
 			unbalanced: 'Out of balance',
+			equal: 'Both sides are always equal, because everything owned was paid for somehow.',
 			none: 'None'
 		},
 		cashFlow: {
@@ -1987,7 +2073,12 @@ export const en: Messages = {
 			financing: 'Financing Activities',
 			net: 'Change in Cash',
 			closing: 'Cash at End of Period',
-			none: 'No cash moved'
+			none: 'No cash moved',
+			grew: 'Cash went up',
+			shrank: 'Cash went down',
+			same: 'Cash did not change',
+			moneyIn: 'Money in',
+			moneyOut: 'Money out'
 		},
 		periods: {
 			title: 'Period Closing',
@@ -1998,16 +2089,16 @@ export const en: Messages = {
 			due: 'Closing Requirements',
 			yearsTitle: 'Year Closing',
 			yearsHelp:
-				'A closing journal moves the year’s profit or loss to Retained Earnings. Available once December is closed.',
+				'A closing journal moves the year’s profit or loss to Retained Earnings. Available once its last month is closed.',
 			monthsTitle: 'Month Closing',
 			profit: 'Net Profit',
 			yearClosed: 'Closed',
 			yearWaiting: 'Waiting for its months',
-			yearConfirm: (year: number) => `Close the year ${year}?`,
+			yearConfirm: (year: string) => `Close the year ${year}?`,
 			yearBody:
-				'A closing journal is written on 31 December: income and expenses go to zero, the difference to Retained Earnings. The year’s Income Statement stays as it is.',
+				'A closing journal is written on the year’s last day: income and expenses go to zero, the difference to Retained Earnings. The year’s Income Statement stays as it is.',
 			yearDone: 'Year closed.',
-			yearReopenBody: 'Its closing journal is reversed, and December can be reopened.',
+			yearReopenBody: 'Its closing journal is reversed, and its last month can be reopened.',
 			yearReopened: 'Year reopened.',
 			yearsLater: 'Shown once bookkeeping is running.',
 			statuses: {
@@ -2042,10 +2133,16 @@ export const en: Messages = {
 			todo: 'To do'
 		},
 		settings: {
-			help: 'Bookkeeping start date and expense accounts.',
-			startTitle: 'Start of Bookkeeping',
-			startHelp:
-				'Cash, gateway money, stock and debts on this day become the opening balance. Once running, the date cannot change.',
+			help: 'Start date, fiscal year and expense accounts.',
+			startTitle: 'Bookkeeping Period',
+			startHelp: 'Since when the store keeps books, and the month its fiscal year starts.',
+			startFieldHelp:
+				'Cash, gateway money, stock and debts on this day become the opening balance. It cannot change once running.',
+			fiscalMonth: 'Fiscal year starts in',
+			fiscalHelp: (name: string, last: string) =>
+				`The current fiscal year is ${name}. Close it after ${last} is closed.`,
+			fiscalLocked: 'Locked because a year has been closed. Reopen that year first.',
+			fiscalSaved: 'Fiscal year saved.',
 			startDate: 'Start date',
 			startToday: 'Bookkeeping starts at once and its date can no longer change.',
 			startPast:
@@ -2053,7 +2150,6 @@ export const en: Messages = {
 			save: 'Save date',
 			turnOff: 'Cancel plan',
 			saved: 'Start date saved.',
-			startedOn: (date: string) => `Running since ${date}`,
 			startNowTitle: 'Start bookkeeping?',
 			startNowBody: (date: string) =>
 				`Balances as of ${date} become the opening balance. The start date can no longer change.`,

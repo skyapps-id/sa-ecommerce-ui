@@ -7,6 +7,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
+	import SheetBars from '#lib/components/ledger/SheetBars.svelte';
 	import StatementRows from '#lib/components/ledger/StatementRows.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
@@ -61,14 +62,19 @@
 	{#if date !== todayJakarta()}
 		<Button variant="outline" onclick={() => (date = todayJakarta())}>{mb.today}</Button>
 	{/if}
-	{#if data && !(isZero(data.total_assets) && isZero(data.total_equity))}
-		<div class="flex h-9 items-center">
+</div>
+
+{#if data && !(isZero(data.total_assets) && isZero(data.total_equity))}
+	<section class="rounded-xl border bg-card p-5 shadow-xs">
+		<SheetBars sheet={data} wide />
+		<p class="mt-5 flex flex-wrap items-center gap-2 border-t pt-4 text-sm text-muted-foreground">
 			<Badge variant={data.balanced ? 'success' : 'destructive'}>
 				{data.balanced ? mb.balanced : mb.unbalanced}
 			</Badge>
-		</div>
-	{/if}
-</div>
+			{mb.equal}
+		</p>
+	</section>
+{/if}
 
 <div
 	class={cn(
@@ -78,7 +84,10 @@
 	aria-busy={q.isFetching}
 >
 	<section class="flex flex-col overflow-hidden rounded-xl border bg-card shadow-xs">
-		<h2 class="border-b px-5 py-4 font-semibold">{mb.assets}</h2>
+		<header class="border-b px-5 py-4">
+			<h2 class="font-semibold">{mb.assets}</h2>
+			<p class="text-sm text-muted-foreground">{ma.explain.asset}</p>
+		</header>
 		<Table.Root>
 			<Table.Body>
 				{#if !data}
@@ -96,7 +105,10 @@
 	</section>
 
 	<section class="flex flex-col overflow-hidden rounded-xl border bg-card shadow-xs">
-		<h2 class="border-b px-5 py-4 font-semibold">{mb.fundedBy}</h2>
+		<header class="border-b px-5 py-4">
+			<h2 class="font-semibold">{mb.fundedBy}</h2>
+			<p class="text-sm text-muted-foreground">{ma.explain.funding}</p>
+		</header>
 		<Table.Root>
 			<Table.Body>
 				{#if !data}
@@ -113,6 +125,7 @@
 					/>
 					<StatementRows
 						title={mb.equity}
+						help={ma.explain.equity}
 						rows={equity ?? []}
 						empty={mb.none}
 						total={{ label: mb.totalEquity, cells: [data.total_equity] }}

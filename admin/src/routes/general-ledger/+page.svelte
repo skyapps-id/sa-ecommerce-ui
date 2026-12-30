@@ -13,7 +13,7 @@
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
 	import { api } from '#lib/api.js';
-	import { formatLedger } from '#lib/ledger.js';
+	import { debitAdds, formatLedger } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { validPeriod } from '#lib/reports.js';
 	import { formatDate } from '#lib/stock.js';
@@ -49,6 +49,8 @@
 	const data = $derived(ledgerQ.data);
 	// Two cards side by side on a phone.
 	const SMALL = 'max-sm:text-base';
+	const side = (debit: boolean) =>
+		data ? (debitAdds(data.account.type) === debit ? ma.addsTo : ma.takesFrom) : '';
 	const stat = (v: string | undefined) => (ledgerQ.isError ? '-' : v && formatLedger(v));
 </script>
 
@@ -73,14 +75,18 @@
 	aria-busy={ledgerQ.isFetching}
 >
 	<div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-		<ReportStat label={ma.opening} value={stat(data?.opening)} tone={SMALL} />
-		<ReportStat label={ma.debit} value={stat(data?.debit)} tone={SMALL} />
-		<ReportStat label={ma.credit} value={stat(data?.credit)} tone={SMALL} />
+		<ReportStat label={ma.opening} value={stat(data?.opening)} tone={SMALL}>
+			{formatDate(range.from, locale.current)}
+		</ReportStat>
+		<ReportStat label={ma.debit} value={stat(data?.debit)} tone={SMALL}>{side(true)}</ReportStat>
+		<ReportStat label={ma.credit} value={stat(data?.credit)} tone={SMALL}>{side(false)}</ReportStat>
 		<ReportStat
 			label={ma.closing}
 			value={stat(data?.closing)}
 			tone={cn(SMALL, data?.closing.startsWith('-') && 'text-destructive')}
-		/>
+		>
+			{formatDate(range.to, locale.current)}
+		</ReportStat>
 	</div>
 
 	<div class="overflow-hidden rounded-xl border bg-card shadow-xs">
