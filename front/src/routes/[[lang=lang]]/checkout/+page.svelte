@@ -15,6 +15,7 @@
 	import Clock from '@lucide/svelte/icons/clock';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import Mail from '@lucide/svelte/icons/mail';
 	import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
 	import MapPin from '@lucide/svelte/icons/map-pin';
 	import Package from '@lucide/svelte/icons/package';
@@ -52,6 +53,8 @@
 
 	let contactName = $state(start.contact_name || initial.contact.name);
 	let contactPhone = $state(start.phone || initial.contact.phone);
+	let email = $state(start.email || initial.contact.email);
+	let editContact = $state(false);
 	let receive = $state<'deliver' | 'pickup'>(start.mode === 'pickup' ? 'pickup' : 'deliver');
 	let addressChoice = $state(
 		start.mode === 'new' ? 'new' : start.address_id || initial.firstAddressId || 'new'
@@ -67,6 +70,11 @@
 	let voucherCodes = $state(codesOf(start.voucher_codes));
 	let method = $state(start.payment_method || initial.methods[0]?.code || '');
 
+	// An account without a phone number borrows the one of the chosen address.
+	const addressPhone = $derived(
+		(data.addresses.find((a) => a.id === addressChoice) ?? data.addresses[0])?.phone ?? ''
+	);
+	const phone = $derived(contactPhone || addressPhone);
 	const mode = $derived(
 		receive === 'pickup' ? 'pickup' : addressChoice === 'new' ? 'new' : 'saved'
 	);
@@ -103,7 +111,7 @@
 				: {
 						address: {
 							recipient_name: contactName,
-							phone: contactPhone,
+							phone,
 							address_line: '-',
 							region_code: regionCode,
 							postal_code: /^\d{5}$/.test(postalCode) ? postalCode : undefined,
@@ -196,6 +204,17 @@
 		return reason ? fieldText(field, reason, em) : undefined;
 	};
 
+	/** The account already says who is ordering; the fields open on request or to fix an error. */
+	const knownContact = $derived(
+		data.signedIn &&
+			!editContact &&
+			!!data.contact.name &&
+			!!data.contact.email &&
+			!!(data.contact.phone || addressPhone) &&
+			!['contact_name', 'email', 'phone'].some((f) => failure?.errors?.[f])
+	);
+	const step = $derived(knownContact ? 0 : 1);
+
 	let placing = $state(false);
 	const waiting = $derived(placing || quoteState === 'loading');
 	let chooseError = $state(false);
@@ -256,63 +275,95 @@
 			{/if}
 			<FormAlert code={alertCode} />
 
-			<!-- 1. Contact -->
-			<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-contact">
-				{@render heading('sec-contact', 1, m.contactTitle, m.contactHelp)}
-				{#if !data.signedIn}
-					<p class="mt-3 text-sm text-muted-foreground">
-						{m.haveAccount}
-						<a
-							href={loginHref(new URL(page.url.href), currentLocale())}
-							class="font-medium text-primary underline-offset-4 hover:underline"
-						>
-							{m.signIn}
-						</a>
-						{m.guestNote}
-					</p>
-				{/if}
-				<div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
-					<div class="sm:col-span-2">
+			<!-- Contact: known from the account, or asked for as step 1 -->
+			{#if knownContact}
+				<section
+					class="flex items-center gap-3 rounded-xl border bg-card p-4 sm:px-6"
+					aria-label={m.contactTitle}
+				>
+					<input type="hidden" name="contact_name" value={contactName} />
+					<input type="hidden" name="email" value={email} />
+					<input type="hidden" name="phone" value={phone} />
+					<Mail class="size-5 shrink-0 text-primary" aria-hidden="true" />
+					<div class="min-w-0 flex-1 text-sm">
+						<p class="text-muted-foreground">{m.contactSentTo}</p>
+						<p class="font-medium wrap-break-word">{email}</p>
+						<!-- A saved address already shows a name and number. -->
+						{#if mode !== 'saved'}
+							<p class="wrap-break-word">{contactName} · {phone}</p>
+						{/if}
+					</div>
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						aria-label={m.changeContact}
+						onclick={() => {
+							contactPhone = phone;
+							editContact = true;
+						}}
+					>
+						{m.change}
+					</Button>
+				</section>
+			{:else}
+				<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-contact">
+					{@render heading('sec-contact', 1, m.contactTitle, m.contactHelp)}
+					{#if !data.signedIn}
+						<p class="mt-3 text-sm text-muted-foreground">
+							{m.haveAccount}
+							<a
+								href={loginHref(new URL(page.url.href), currentLocale())}
+								class="font-medium text-primary underline-offset-4 hover:underline"
+							>
+								{m.signIn}
+							</a>
+							{m.guestNote}
+						</p>
+					{/if}
+					<div class="mt-4 grid gap-4 *:min-w-0 sm:grid-cols-2">
+						<div class="sm:col-span-2">
+							<FormField
+								id="co-name"
+								name="contact_name"
+								label={m.contactName}
+								bind:value={contactName}
+								autocomplete="name"
+								maxlength={100}
+								required
+								error={err('contact_name')}
+							/>
+						</div>
 						<FormField
-							id="co-name"
-							name="contact_name"
-							label={m.contactName}
-							bind:value={contactName}
-							autocomplete="name"
-							maxlength={100}
+							id="co-email"
+							name="email"
+							type="email"
+							label={m.email}
+							bind:value={email}
+							autocomplete="email"
+							maxlength={254}
 							required
-							error={err('contact_name')}
+							error={err('email')}
+						/>
+						<FormField
+							id="co-phone"
+							name="phone"
+							type="tel"
+							label={m.phone}
+							bind:value={contactPhone}
+							autocomplete="tel"
+							inputmode="tel"
+							maxlength={20}
+							required
+							error={err('phone')}
 						/>
 					</div>
-					<FormField
-						id="co-email"
-						name="email"
-						type="email"
-						label={m.email}
-						value={start.email || data.contact.email}
-						autocomplete="email"
-						maxlength={254}
-						required
-						error={err('email')}
-					/>
-					<FormField
-						id="co-phone"
-						name="phone"
-						type="tel"
-						label={m.phone}
-						bind:value={contactPhone}
-						autocomplete="tel"
-						inputmode="tel"
-						maxlength={20}
-						required
-						error={err('phone')}
-					/>
-				</div>
-			</section>
+				</section>
+			{/if}
 
-			<!-- 2. How to receive, and where -->
+			<!-- How to receive, and where -->
 			<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-delivery">
-				{@render heading('sec-delivery', 2, m.deliveryTitle)}
+				{@render heading('sec-delivery', step + 1, m.deliveryTitle)}
 
 				{#if pickupOption}
 					<div class="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-labelledby="sec-delivery">
@@ -434,10 +485,10 @@
 				{/if}
 			</section>
 
-			<!-- 3. Delivery options (pick-up has only one) -->
+			<!-- Delivery options (pick-up has only one) -->
 			{#if receive === 'deliver'}
 				<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-shipping">
-					{@render heading('sec-shipping', 3, m.shippingTitle)}
+					{@render heading('sec-shipping', step + 2, m.shippingTitle)}
 					<div class="mt-4" aria-live="polite" aria-busy={quoteState === 'loading'}>
 						{#if destination === ''}
 							<p class="rounded-lg bg-muted/60 p-4 text-sm text-muted-foreground">
@@ -479,10 +530,10 @@
 				</section>
 			{/if}
 
-			<!-- 4. How to pay; without methods the gateway's own page asks -->
+			<!-- How to pay; without methods the gateway's own page asks -->
 			{#if data.methods.length > 0 && !free}
 				<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-payment">
-					{@render heading('sec-payment', receive === 'deliver' ? 4 : 3, m.paymentTitle)}
+					{@render heading('sec-payment', step + (receive === 'deliver' ? 3 : 2), m.paymentTitle)}
 					<div class="mt-4">
 						<PaymentMethods methods={data.methods} bind:value={method} labelledby="sec-payment" />
 						{#if err('payment_method')}
@@ -492,7 +543,7 @@
 				</section>
 			{/if}
 
-			<!-- 5. Note -->
+			<!-- Note -->
 			<section class="rounded-xl border bg-card p-4 sm:p-6">
 				<label for="co-note" class="block text-sm font-semibold">
 					{m.noteTitle}
