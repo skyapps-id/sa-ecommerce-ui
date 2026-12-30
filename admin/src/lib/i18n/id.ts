@@ -1,3 +1,5 @@
+import { usersId } from './users.id';
+
 /** Indonesian admin text: the source every other language must match. */
 export const id = {
 	common: {
@@ -90,7 +92,11 @@ export const id = {
 		incomeStatement: 'Laba Rugi',
 		balanceSheet: 'Neraca',
 		cashFlow: 'Arus Kas',
-		periodClosing: 'Tutup Buku'
+		periodClosing: 'Tutup Buku',
+		userManagement: 'Manajemen Pengguna',
+		users: 'Pengguna',
+		roles: 'Role',
+		auditLog: 'Audit Log'
 	},
 	reports: {
 		title: 'Laporan',
@@ -2889,6 +2895,7 @@ export const id = {
 		rateHint: 'Dipakai sebagai tarif bawaan di setiap baris pembelian.',
 		saved: 'Pengaturan pajak disimpan.'
 	},
+	...usersId,
 	fields: {
 		productTaken: 'Sudah dipakai produk lain.',
 		skuTaken: 'SKU sudah dipakai varian lain.',

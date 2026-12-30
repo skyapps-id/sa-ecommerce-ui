@@ -17,6 +17,7 @@
 	import { formatLedger, accountName, byClass, TYPE_CLASS } from '#lib/ledger.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const TYPES = Object.keys(TYPE_CLASS) as LedgerAccountType[];
 	const m = $derived(t());
@@ -50,7 +51,9 @@
 
 <PageHeader title={mc.title} description={mc.description}>
 	{#snippet actions()}
-		<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mc.add}</Button>
+		{#if may('ledger.manage')}
+			<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mc.add}</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 
@@ -128,15 +131,17 @@
 							{formatLedger(a.balance)}
 						</Table.Cell>
 						<Table.Cell>
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								aria-label="{mc.editTitle}: {accountName(a, locale.current)}"
-								title={mc.editTitle}
-								onclick={() => edit(a)}
-							>
-								<PencilIcon aria-hidden="true" />
-							</Button>
+							{#if may('ledger.manage')}
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label="{mc.editTitle}: {accountName(a, locale.current)}"
+									title={mc.editTitle}
+									onclick={() => edit(a)}
+								>
+									<PencilIcon aria-hidden="true" />
+								</Button>
+							{/if}
 						</Table.Cell>
 					</Table.Row>
 				{/each}

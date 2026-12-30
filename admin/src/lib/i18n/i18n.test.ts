@@ -9,7 +9,9 @@ describe('admin messages', () => {
 			Object.entries(o).flatMap(([k, v]) =>
 				typeof v === 'object' ? keys(v).map((s) => `${k}.${s}`) : [k]
 			);
-		expect(keys(en)).toEqual(keys(id));
+		// Field names in the audit log fall back to the server's own, which are English.
+		const needed = (o: object) => keys(o).filter((k) => !k.startsWith('audit.fields.'));
+		expect(needed(en)).toEqual(needed(id));
 	});
 });
 

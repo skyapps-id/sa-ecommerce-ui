@@ -502,7 +502,26 @@ export interface PublicProductListQuery {
 
 // Auth & account (server RFC 0006)
 
-export type Admin = Strict<Schemas['AdminResponse'], 'last_login_at'>;
+/** What a built-in role is called in code; '' for a role the shop made. */
+export type RoleCode = NonNullable<Schemas['RoleResponse']['code']>;
+export type UserRole = Strict<Schemas['UserRoleResponse']>;
+/** The signed-in user of the dashboard; without a role they may do nothing. */
+export type Admin = Omit<Strict<Schemas['AdminResponse'], 'last_login_at'>, 'role'> & {
+	role: UserRole | null;
+};
+export type User = Omit<Strict<Schemas['UserResponse'], 'last_login_at'>, 'role'> & {
+	role: UserRole | null;
+};
+export type UserInput = Required<Schemas['UserRequest']>;
+export type CreateUserInput = Required<Schemas['CreateUserRequest']>;
+export type Role = Strict<Schemas['RoleResponse']>;
+export type RoleInput = Required<Schemas['RoleRequest']>;
+export type Permission = Strict<Schemas['PermissionResponse']>;
+/** One field before and after: any JSON value, null when there was none. */
+export type AuditChange = { field: string; old: unknown; new: unknown };
+export type AuditLog = Omit<Strict<Schemas['AuditLogResponse']>, 'changes'> & {
+	changes: AuditChange[];
+};
 export type Customer = Strict<Schemas['CustomerResponse'], 'phone' | 'avatar_url'>;
 /** The token is for the front server's httpOnly cookie, never for the browser. */
 export type CustomerSession = Omit<Strict<Schemas['CustomerSessionResponse']>, 'customer'> & {

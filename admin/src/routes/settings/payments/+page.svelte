@@ -16,6 +16,7 @@
 	import { moneyInput } from '#lib/purchasing.js';
 	import { decimalInput, formatQty, nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -125,15 +126,17 @@
 						{/if}
 					</Table.Cell>
 					<Table.Cell class="align-top">
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							aria-label="{mc.editTitle}: {c.label}"
-							title={mc.editTitle}
-							onclick={() => edit(c)}
-						>
-							<PencilIcon aria-hidden="true" />
-						</Button>
+						{#if may('cash.account', 'settings.manage')}
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label="{mc.editTitle}: {c.label}"
+								title={mc.editTitle}
+								onclick={() => edit(c)}
+							>
+								<PencilIcon aria-hidden="true" />
+							</Button>
+						{/if}
 					</Table.Cell>
 				</Table.Row>
 			{/each}

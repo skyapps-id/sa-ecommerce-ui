@@ -15,6 +15,7 @@
 	import { formatRupiah } from '#lib/format.js';
 	import { formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -105,7 +106,7 @@
 		</div>
 	</section>
 
-	<DocSummary actions={doc.status === 'posted' ? cancelButton : undefined}>
+	<DocSummary actions={doc.status === 'posted' && may('cash.void') ? cancelButton : undefined}>
 		<dl class="space-y-2 text-sm">
 			<div class="flex justify-between gap-4">
 				<dt class="text-muted-foreground">{mp.gross} · {mp.items(doc.item_count)}</dt>

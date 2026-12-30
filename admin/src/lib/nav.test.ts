@@ -18,6 +18,7 @@ describe('activeGroup', () => {
 		['/purchases/new', 'purchasing'],
 		['/orders', 'sales'],
 		['/stock-movements', 'inventory'],
+		['/roles/abc', 'userManagement'],
 		['/', undefined],
 		['/settings/seo', undefined]
 	])('%s is in %s', (path, want) => {

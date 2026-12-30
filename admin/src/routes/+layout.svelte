@@ -13,12 +13,13 @@
 	import AccountMenu from '#lib/components/layout/AccountMenu.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { api, ApiError, errorMessage } from '#lib/api.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { LOGIN_PATH, safeRedirect } from '#lib/redirect.js';
 	import { adminName, brand, setBrand } from '#lib/brand.svelte.js';
-	import { session } from '#lib/session.svelte.js';
+	import NoAccess from '#lib/components/layout/NoAccess.svelte';
+	import { canOpen, may, session } from '#lib/session.svelte.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -62,6 +63,19 @@
 		if (session.admin || checking || checkError || checkedFor === path) return;
 		checkedFor = path;
 		void checkSession();
+	});
+
+	// The server applies a new role at once; the menus follow within a minute.
+	let refreshedAt = Date.now();
+	afterNavigate(async () => {
+		if (!session.admin || Date.now() - refreshedAt < 60_000) return;
+		refreshedAt = Date.now();
+		try {
+			const admin = await api.admin.auth.me();
+			if (session.admin) session.admin = admin;
+		} catch {
+			// A session that ended is handled by lib/api.ts.
+		}
 	});
 
 	function retry() {
@@ -109,7 +123,7 @@
 			{/if}
 		</main>
 	{:else}
-		<LiveOrders />
+		{#if may('order.view')}<LiveOrders />{/if}
 		<div class="flex min-h-svh print:block print:min-h-0">
 			<AppSidebar />
 			<div class="flex min-w-0 flex-1 flex-col">
@@ -125,7 +139,11 @@
 				<main
 					class="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 lg:p-8 print:max-w-none print:p-0"
 				>
-					{@render children()}
+					{#if canOpen(page.url.pathname) || page.status === 404}
+						{@render children()}
+					{:else}
+						<NoAccess />
+					{/if}
 				</main>
 			</div>
 		</div>

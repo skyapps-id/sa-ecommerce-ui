@@ -34,6 +34,7 @@
 		type ProductForm,
 		type StockTarget
 	} from '#lib/products.js';
+	import { may } from '#lib/session.svelte.js';
 
 	interface Props {
 		/** Absent on the create page. */
@@ -197,505 +198,516 @@
 	const statuses: ProductStatus[] = ['draft', 'active', 'archived'];
 </script>
 
-<form onsubmit={submit} novalidate class="space-y-4">
-	<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mf.info}>
-		<div class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-			<div class="space-y-1.5 sm:col-span-2">
-				<Label for="p-name">{m.common.name}</Label>
-				<Input
-					id="p-name"
-					bind:value={form.name}
-					maxlength={150}
-					required
-					aria-invalid={!!err('name')}
-					aria-describedby={err('name') ? 'p-name-error' : undefined}
-				/>
-				{@render fieldError('p-name-error', 'name')}
-			</div>
-			<div class="space-y-1.5">
-				<Label for="p-category">{m.products.category}</Label>
-				<select
-					id="p-category"
-					bind:value={form.categoryId}
-					aria-invalid={!!err('category_id')}
-					aria-describedby={err('category_id') ? 'p-category-error' : undefined}
-					class="{nativeSelect} w-full"
-				>
-					<option value="" disabled>{mf.chooseCategory}</option>
-					{#each categories as c (c.id)}
-						<option value={c.id}>{c.label}{c.isActive ? '' : mf.inactiveSuffix}</option>
-					{/each}
-				</select>
-				{@render fieldError('p-category-error', 'category_id')}
-			</div>
-			<div class="space-y-1.5">
-				<Label for="p-status">{mf.statusLegend}</Label>
-				<select
-					id="p-status"
-					bind:value={form.status}
-					aria-invalid={!!err('status')}
-					aria-describedby="p-status-help"
-					class="{nativeSelect} w-full"
-				>
-					{#each statuses as s (s)}<option value={s}>{m.products.status[s]}</option>{/each}
-				</select>
-				<p id="p-status-help" class="text-xs text-muted-foreground">
-					{m.products.statusHelp[form.status]}
-				</p>
-				{@render fieldError('p-status-error', 'status')}
-			</div>
+<form onsubmit={submit} novalidate>
+	<fieldset disabled={!may('product.manage')} class="min-w-0 space-y-4">
+		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mf.info}>
+			<div class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+				<div class="space-y-1.5 sm:col-span-2">
+					<Label for="p-name">{m.common.name}</Label>
+					<Input
+						id="p-name"
+						bind:value={form.name}
+						maxlength={150}
+						required
+						aria-invalid={!!err('name')}
+						aria-describedby={err('name') ? 'p-name-error' : undefined}
+					/>
+					{@render fieldError('p-name-error', 'name')}
+				</div>
+				<div class="space-y-1.5">
+					<Label for="p-category">{m.products.category}</Label>
+					<select
+						id="p-category"
+						bind:value={form.categoryId}
+						aria-invalid={!!err('category_id')}
+						aria-describedby={err('category_id') ? 'p-category-error' : undefined}
+						class="{nativeSelect} w-full"
+					>
+						<option value="" disabled>{mf.chooseCategory}</option>
+						{#each categories as c (c.id)}
+							<option value={c.id}>{c.label}{c.isActive ? '' : mf.inactiveSuffix}</option>
+						{/each}
+					</select>
+					{@render fieldError('p-category-error', 'category_id')}
+				</div>
+				<div class="space-y-1.5">
+					<Label for="p-status">{mf.statusLegend}</Label>
+					<select
+						id="p-status"
+						bind:value={form.status}
+						aria-invalid={!!err('status')}
+						aria-describedby="p-status-help"
+						class="{nativeSelect} w-full"
+					>
+						{#each statuses as s (s)}<option value={s}>{m.products.status[s]}</option>{/each}
+					</select>
+					<p id="p-status-help" class="text-xs text-muted-foreground">
+						{m.products.statusHelp[form.status]}
+					</p>
+					{@render fieldError('p-status-error', 'status')}
+				</div>
 
-			<div class="space-y-1.5">
-				<Label for="p-slug">{m.common.slug}</Label>
-				<Input
-					id="p-slug"
-					bind:value={form.slug}
-					maxlength={160}
-					class="font-mono"
-					placeholder={m.common.slugAuto}
-					aria-invalid={!!err('slug')}
-					aria-describedby="p-slug-help{err('slug') ? ' p-slug-error' : ''}"
-				/>
-				<p id="p-slug-help" class="text-xs text-muted-foreground">{mf.slugHelp}</p>
-				{@render fieldError('p-slug-error', 'slug')}
-			</div>
-			<div class="space-y-1.5">
-				<Label for="p-cost-method">{mf.costMethod}</Label>
-				<select
-					id="p-cost-method"
-					bind:value={form.costMethod}
-					disabled={form.hasMovements}
-					aria-invalid={!!err('cost_method')}
-					aria-describedby="p-cost-help"
-					class="{nativeSelect} w-full"
-				>
-					{#each COST_METHODS as c (c)}<option value={c}>{mf.costMethods[c]}</option>{/each}
-				</select>
-				<p id="p-cost-help" class="text-xs text-muted-foreground">
-					{form.hasMovements ? mf.lockedNote : mf.costMethodHelp[form.costMethod]}
-				</p>
-				{@render fieldError('p-cost-error', 'cost_method')}
-			</div>
-			<div class="space-y-1.5">
-				<Label for="min-stock">{mf.minStock}</Label>
-				<Input
-					id="min-stock"
-					bind:value={form.minStock}
-					inputmode="decimal"
-					placeholder="5"
-					class="text-right font-mono"
-					aria-invalid={!!err('min_stock_qty')}
-					aria-describedby="min-stock-help"
-				/>
-				<p
-					id="min-stock-help"
-					class="text-xs {err('min_stock_qty') ? 'text-destructive' : 'text-muted-foreground'}"
-				>
-					{err('min_stock_qty') ?? mf.minStockHelp}
-				</p>
-			</div>
-			<div class="space-y-1.5">
-				<Label for="p-lot">{mf.lotTracked}</Label>
-				<div class="flex h-9 items-center">
-					<Switch
-						id="p-lot"
-						bind:checked={form.lotTracked}
+				<div class="space-y-1.5">
+					<Label for="p-slug">{m.common.slug}</Label>
+					<Input
+						id="p-slug"
+						bind:value={form.slug}
+						maxlength={160}
+						class="font-mono"
+						placeholder={m.common.slugAuto}
+						aria-invalid={!!err('slug')}
+						aria-describedby="p-slug-help{err('slug') ? ' p-slug-error' : ''}"
+					/>
+					<p id="p-slug-help" class="text-xs text-muted-foreground">{mf.slugHelp}</p>
+					{@render fieldError('p-slug-error', 'slug')}
+				</div>
+				<div class="space-y-1.5">
+					<Label for="p-cost-method">{mf.costMethod}</Label>
+					<select
+						id="p-cost-method"
+						bind:value={form.costMethod}
 						disabled={form.hasMovements}
-						aria-describedby="p-lot-help"
-					/>
+						aria-invalid={!!err('cost_method')}
+						aria-describedby="p-cost-help"
+						class="{nativeSelect} w-full"
+					>
+						{#each COST_METHODS as c (c)}<option value={c}>{mf.costMethods[c]}</option>{/each}
+					</select>
+					<p id="p-cost-help" class="text-xs text-muted-foreground">
+						{form.hasMovements ? mf.lockedNote : mf.costMethodHelp[form.costMethod]}
+					</p>
+					{@render fieldError('p-cost-error', 'cost_method')}
 				</div>
-				<p id="p-lot-help" class="text-xs text-muted-foreground">{mf.lotTrackedHelp}</p>
-				{@render fieldError('p-lot-error', 'is_lot_tracked')}
-			</div>
-
-			<div class="space-y-1.5 sm:col-span-2 lg:col-span-4">
-				<Label for="p-description">{mf.description}</Label>
-				<Textarea
-					id="p-description"
-					bind:value={form.description}
-					maxlength={5000}
-					rows={4}
-					aria-invalid={!!err('description')}
-					aria-describedby="p-description-help"
-				/>
-				<p id="p-description-help" class="text-xs text-muted-foreground">
-					{mf.descriptionHelp(form.description.length)}
-				</p>
-				{@render fieldError('p-description-error', 'description')}
-			</div>
-		</div>
-	</section>
-
-	<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={mf.images}>
-		<div><h2 class="font-semibold">{mf.images}</h2></div>
-		<ImageManager bind:images={form.images} />
-	</section>
-
-	<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={mf.optionsTitle}>
-		<div>
-			<h2 class="font-semibold">{mf.optionsTitle}</h2>
-			<p class="text-sm text-muted-foreground">{mf.optionsText}</p>
-		</div>
-		{#each form.options as opt, i (i)}
-			<div class="grid gap-2 sm:grid-cols-[10rem_1fr_auto] sm:items-start">
-				<div class="space-y-1">
-					<Label for="opt-name-{i}" class="sr-only">{mf.optionName(i + 1)}</Label>
+				<div class="space-y-1.5">
+					<Label for="min-stock">{mf.minStock}</Label>
 					<Input
-						id="opt-name-{i}"
-						bind:value={opt.name}
-						onchange={resync}
-						maxlength={30}
-						placeholder={mf.optionNamePlaceholder}
-						aria-invalid={!!err(`option_names[${i}]`)}
+						id="min-stock"
+						bind:value={form.minStock}
+						inputmode="decimal"
+						placeholder="5"
+						class="text-right font-mono"
+						aria-invalid={!!err('min_stock_qty')}
+						aria-describedby="min-stock-help"
 					/>
+					<p
+						id="min-stock-help"
+						class="text-xs {err('min_stock_qty') ? 'text-destructive' : 'text-muted-foreground'}"
+					>
+						{err('min_stock_qty') ?? mf.minStockHelp}
+					</p>
 				</div>
-				<div class="space-y-1">
-					<Label for="opt-values-{i}" class="sr-only">{mf.optionValues(i + 1)}</Label>
-					<Input
-						id="opt-values-{i}"
-						bind:value={opt.values}
-						onchange={resync}
-						placeholder={mf.optionValuesPlaceholder}
-						aria-describedby="opt-help"
+				<div class="space-y-1.5">
+					<Label for="p-lot">{mf.lotTracked}</Label>
+					<div class="flex h-9 items-center">
+						<Switch
+							id="p-lot"
+							bind:checked={form.lotTracked}
+							disabled={form.hasMovements}
+							aria-describedby="p-lot-help"
+						/>
+					</div>
+					<p id="p-lot-help" class="text-xs text-muted-foreground">{mf.lotTrackedHelp}</p>
+					{@render fieldError('p-lot-error', 'is_lot_tracked')}
+				</div>
+
+				<div class="space-y-1.5 sm:col-span-2 lg:col-span-4">
+					<Label for="p-description">{mf.description}</Label>
+					<Textarea
+						id="p-description"
+						bind:value={form.description}
+						maxlength={5000}
+						rows={4}
+						aria-invalid={!!err('description')}
+						aria-describedby="p-description-help"
 					/>
+					<p id="p-description-help" class="text-xs text-muted-foreground">
+						{mf.descriptionHelp(form.description.length)}
+					</p>
+					{@render fieldError('p-description-error', 'description')}
 				</div>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon-sm"
-					class="text-destructive hover:text-destructive"
-					onclick={() => removeOption(i)}
-					aria-label={mf.removeOption(opt.name || String(i + 1))}
-				>
-					<Trash2Icon aria-hidden="true" />
-				</Button>
-				{#if err(`option_names[${i}]`)}
-					<p class="text-xs text-destructive sm:col-span-3">{err(`option_names[${i}]`)}</p>
+			</div>
+		</section>
+
+		<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={mf.images}>
+			<div><h2 class="font-semibold">{mf.images}</h2></div>
+			<ImageManager bind:images={form.images} />
+		</section>
+
+		<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={mf.optionsTitle}>
+			<div>
+				<h2 class="font-semibold">{mf.optionsTitle}</h2>
+				<p class="text-sm text-muted-foreground">{mf.optionsText}</p>
+			</div>
+			{#each form.options as opt, i (i)}
+				<div class="grid gap-2 sm:grid-cols-[10rem_1fr_auto] sm:items-start">
+					<div class="space-y-1">
+						<Label for="opt-name-{i}" class="sr-only">{mf.optionName(i + 1)}</Label>
+						<Input
+							id="opt-name-{i}"
+							bind:value={opt.name}
+							onchange={resync}
+							maxlength={30}
+							placeholder={mf.optionNamePlaceholder}
+							aria-invalid={!!err(`option_names[${i}]`)}
+						/>
+					</div>
+					<div class="space-y-1">
+						<Label for="opt-values-{i}" class="sr-only">{mf.optionValues(i + 1)}</Label>
+						<Input
+							id="opt-values-{i}"
+							bind:value={opt.values}
+							onchange={resync}
+							placeholder={mf.optionValuesPlaceholder}
+							aria-describedby="opt-help"
+						/>
+					</div>
+					<Button
+						type="button"
+						variant="ghost"
+						size="icon-sm"
+						class="text-destructive hover:text-destructive"
+						onclick={() => removeOption(i)}
+						aria-label={mf.removeOption(opt.name || String(i + 1))}
+					>
+						<Trash2Icon aria-hidden="true" />
+					</Button>
+					{#if err(`option_names[${i}]`)}
+						<p class="text-xs text-destructive sm:col-span-3">{err(`option_names[${i}]`)}</p>
+					{/if}
+				</div>
+			{/each}
+			<div class="flex flex-wrap items-center gap-3">
+				{#if form.options.length < MAX_OPTIONS}
+					<Button type="button" variant="outline" size="sm" onclick={addOption}>
+						<PlusIcon aria-hidden="true" />
+						{mf.addOption}
+					</Button>
 				{/if}
+				<p id="opt-help" class="text-xs text-muted-foreground">
+					{mf.optionsHelp}
+				</p>
 			</div>
-		{/each}
-		<div class="flex flex-wrap items-center gap-3">
-			{#if form.options.length < MAX_OPTIONS}
-				<Button type="button" variant="outline" size="sm" onclick={addOption}>
-					<PlusIcon aria-hidden="true" />
-					{mf.addOption}
-				</Button>
-			{/if}
-			<p id="opt-help" class="text-xs text-muted-foreground">
-				{mf.optionsHelp}
-			</p>
-		</div>
-		{#if err('option_names')}<p class="text-xs text-destructive">
-				{err('option_names')}
-			</p>{/if}
-		{#if err('variants')}<p class="text-xs text-destructive">{err('variants')}</p>{/if}
+			{#if err('option_names')}<p class="text-xs text-destructive">
+					{err('option_names')}
+				</p>{/if}
+			{#if err('variants')}<p class="text-xs text-destructive">{err('variants')}</p>{/if}
 
-		<div class="relative overflow-x-auto rounded-lg border">
-			<table class="w-full min-w-232 text-sm">
-				<thead class="text-left text-sm text-muted-foreground">
-					<tr>
-						{#if hasOptions}<th class="px-1.5 py-2 font-medium">{mf.variant}</th>{/if}
-						<th class="px-1.5 py-2 font-medium">{mf.sku}</th>
-						<th class="px-1.5 py-2 font-medium">{mf.barcode}</th>
-						<th class="px-1.5 py-2 font-medium">{mf.priceRp}</th>
-						<th class="px-1.5 py-2 font-medium">{mf.compareAt}</th>
-						<th class="px-1.5 py-2 font-medium">{mf.weightG}</th>
-						<th class="px-1.5 py-2 font-medium">{mf.unit}</th>
-						<th class="px-1.5 py-2 font-medium">{mf.stock}</th>
-						<th class="px-1.5 py-2 font-medium">{m.common.active}</th>
-						{#if hasOptions}<th class="w-10 px-1.5 py-2">
-								<span class="sr-only">{m.common.delete}</span>
-							</th>{/if}
-					</tr>
-				</thead>
-				<tbody>
-					{#each form.variants as v, i (v.id ?? JSON.stringify(v.options))}
-						<tr class="border-t align-top">
-							{#if hasOptions}
-								<td class="px-1.5 py-2 font-medium whitespace-nowrap">
-									{rowLabel(v.options)}
-									{#if variantErr(i, 'options')}
-										<p class="text-xs font-normal text-destructive">
-											{variantErr(i, 'options')}
+			<div class="relative overflow-x-auto rounded-lg border">
+				<table class="w-full min-w-232 text-sm">
+					<thead class="text-left text-sm text-muted-foreground">
+						<tr>
+							{#if hasOptions}<th class="px-1.5 py-2 font-medium">{mf.variant}</th>{/if}
+							<th class="px-1.5 py-2 font-medium">{mf.sku}</th>
+							<th class="px-1.5 py-2 font-medium">{mf.barcode}</th>
+							<th class="px-1.5 py-2 font-medium">{mf.priceRp}</th>
+							<th class="px-1.5 py-2 font-medium">{mf.compareAt}</th>
+							<th class="px-1.5 py-2 font-medium">{mf.weightG}</th>
+							<th class="px-1.5 py-2 font-medium">{mf.unit}</th>
+							<th class="px-1.5 py-2 font-medium">{mf.stock}</th>
+							<th class="px-1.5 py-2 font-medium">{m.common.active}</th>
+							{#if hasOptions}<th class="w-10 px-1.5 py-2">
+									<span class="sr-only">{m.common.delete}</span>
+								</th>{/if}
+						</tr>
+					</thead>
+					<tbody>
+						{#each form.variants as v, i (v.id ?? JSON.stringify(v.options))}
+							<tr class="border-t align-top">
+								{#if hasOptions}
+									<td class="px-1.5 py-2 font-medium whitespace-nowrap">
+										{rowLabel(v.options)}
+										{#if variantErr(i, 'options')}
+											<p class="text-xs font-normal text-destructive">
+												{variantErr(i, 'options')}
+											</p>
+										{/if}
+									</td>
+								{/if}
+								<td class="px-1.5 py-2">
+									<Input
+										bind:value={v.sku}
+										maxlength={64}
+										class="min-w-28 font-mono text-xs"
+										aria-label={mf.skuOf(rowLabel(v.options))}
+										aria-invalid={!!variantErr(i, 'sku')}
+									/>
+									{#if variantErr(i, 'sku')}
+										<p class="mt-1 text-xs text-destructive">{variantErr(i, 'sku')}</p>
+									{/if}
+								</td>
+								<td class="px-1.5 py-2">
+									<Input
+										bind:value={v.barcode}
+										inputmode="numeric"
+										maxlength={14}
+										placeholder="-"
+										class="min-w-32 font-mono text-xs"
+										data-barcode={i}
+										aria-label={mf.barcodeOf(rowLabel(v.options))}
+										aria-invalid={!!variantErr(i, 'barcode')}
+										onkeydown={(e) => barcodeKey(e, i)}
+									/>
+									{#if variantErr(i, 'barcode')}
+										<p class="mt-1 text-xs text-destructive">{variantErr(i, 'barcode')}</p>
+									{/if}
+								</td>
+								<td class="px-1.5 py-2">
+									<Input
+										bind:value={v.price}
+										inputmode="numeric"
+										class="min-w-22 font-mono"
+										aria-label={mf.priceOf(rowLabel(v.options))}
+										aria-invalid={!!variantErr(i, 'price')}
+									/>
+									{#if variantErr(i, 'price')}
+										<p class="mt-1 text-xs text-destructive">{variantErr(i, 'price')}</p>
+									{/if}
+									{#if v.lastCost}
+										<p
+											class={cn(
+												'mt-1 text-xs whitespace-nowrap',
+												(marginPct(v.price, v.lastCost) ?? 0) < 0
+													? 'text-destructive'
+													: 'text-muted-foreground'
+											)}
+										>
+											{mf.lastCost(formatCost(v.lastCost, locale.current))}{marginPct(
+												v.price,
+												v.lastCost
+											) !== null
+												? ` · ${mf.margin(String(marginPct(v.price, v.lastCost)))}`
+												: ''}
 										</p>
 									{/if}
 								</td>
-							{/if}
-							<td class="px-1.5 py-2">
-								<Input
-									bind:value={v.sku}
-									maxlength={64}
-									class="min-w-28 font-mono text-xs"
-									aria-label={mf.skuOf(rowLabel(v.options))}
-									aria-invalid={!!variantErr(i, 'sku')}
-								/>
-								{#if variantErr(i, 'sku')}
-									<p class="mt-1 text-xs text-destructive">{variantErr(i, 'sku')}</p>
-								{/if}
-							</td>
-							<td class="px-1.5 py-2">
-								<Input
-									bind:value={v.barcode}
-									inputmode="numeric"
-									maxlength={14}
-									placeholder="-"
-									class="min-w-32 font-mono text-xs"
-									data-barcode={i}
-									aria-label={mf.barcodeOf(rowLabel(v.options))}
-									aria-invalid={!!variantErr(i, 'barcode')}
-									onkeydown={(e) => barcodeKey(e, i)}
-								/>
-								{#if variantErr(i, 'barcode')}
-									<p class="mt-1 text-xs text-destructive">{variantErr(i, 'barcode')}</p>
-								{/if}
-							</td>
-							<td class="px-1.5 py-2">
-								<Input
-									bind:value={v.price}
-									inputmode="numeric"
-									class="min-w-22 font-mono"
-									aria-label={mf.priceOf(rowLabel(v.options))}
-									aria-invalid={!!variantErr(i, 'price')}
-								/>
-								{#if variantErr(i, 'price')}
-									<p class="mt-1 text-xs text-destructive">{variantErr(i, 'price')}</p>
-								{/if}
-								{#if v.lastCost}
-									<p
-										class={cn(
-											'mt-1 text-xs whitespace-nowrap',
-											(marginPct(v.price, v.lastCost) ?? 0) < 0
-												? 'text-destructive'
-												: 'text-muted-foreground'
-										)}
-									>
-										{mf.lastCost(formatCost(v.lastCost, locale.current))}{marginPct(
-											v.price,
-											v.lastCost
-										) !== null
-											? ` · ${mf.margin(String(marginPct(v.price, v.lastCost)))}`
-											: ''}
-									</p>
-								{/if}
-							</td>
-							<td class="px-1.5 py-2">
-								<Input
-									bind:value={v.compareAtPrice}
-									inputmode="numeric"
-									placeholder="-"
-									class="min-w-22 font-mono"
-									aria-label={mf.compareAtOf(rowLabel(v.options))}
-									aria-invalid={!!variantErr(i, 'compare_at_price')}
-								/>
-								{#if variantErr(i, 'compare_at_price')}
-									<p class="mt-1 text-xs text-destructive">
-										{variantErr(i, 'compare_at_price')}
-									</p>
-								{/if}
-							</td>
-							<td class="px-1.5 py-2">
-								<Input
-									bind:value={v.weightGram}
-									inputmode="numeric"
-									class="w-16 font-mono"
-									aria-label={mf.weightOf(rowLabel(v.options))}
-									aria-invalid={!!variantErr(i, 'weight_gram')}
-								/>
-								{#if variantErr(i, 'weight_gram')}
-									<p class="mt-1 text-xs text-destructive">{variantErr(i, 'weight_gram')}</p>
-								{/if}
-							</td>
-							<td class="px-1.5 py-2">
-								<Button
-									type="button"
-									variant="outline"
-									class="font-mono {unitInvalid(i) ? 'border-destructive' : ''}"
-									aria-label={mf.unitsOf(rowLabel(v.options))}
-									onclick={() => openUnits(i)}
-								>
-									{unitCode(v.unitId)}
-									{#if v.units.length}
-										<span class="text-xs text-muted-foreground">
-											{mf.moreUnits(v.units.length)}
-										</span>
-									{/if}
-								</Button>
-							</td>
-							<td class="px-1.5 py-2 whitespace-nowrap">
-								{#if v.id}
-									<div class="flex items-center gap-2">
-										<span class="font-mono">{v.stockOnHand ?? 0}</span>
-										{#if v.stockReserved}
-											<span class="text-xs text-muted-foreground">
-												{mf.reserved(v.stockReserved)}
-											</span>
-										{/if}
-										<Button
-											type="button"
-											variant="outline"
-											size="sm"
-											class="h-9"
-											onclick={() => openStock(i)}
-										>
-											{mf.adjust}
-										</Button>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon"
-											class="size-9 text-muted-foreground"
-											aria-label={m.stockHistory.open(rowLabel(v.options))}
-											title={m.stockHistory.title}
-											onclick={() => openHistory(i)}
-										>
-											<HistoryIcon aria-hidden="true" />
-										</Button>
-									</div>
-								{:else}
-									<div class="flex gap-2">
-										<Input
-											bind:value={v.initialStock}
-											inputmode="numeric"
-											class="w-20 font-mono"
-											disabled={form.lotTracked}
-											title={form.lotTracked ? mf.lotNoInitial : undefined}
-											aria-label={mf.initialStockOf(rowLabel(v.options))}
-											aria-invalid={!!variantErr(i, 'initial_stock')}
-										/>
-										<Input
-											bind:value={v.initialCost}
-											inputmode="numeric"
-											placeholder={mf.initialCost}
-											class="w-28 font-mono"
-											disabled={form.lotTracked}
-											aria-label={mf.initialCostOf(rowLabel(v.options))}
-											aria-invalid={!!variantErr(i, 'initial_cost')}
-										/>
-									</div>
-									{#if variantErr(i, 'initial_cost')}
-										<p class="mt-1 text-xs text-destructive">{variantErr(i, 'initial_cost')}</p>
-									{/if}
-									{#if variantErr(i, 'initial_stock')}
+								<td class="px-1.5 py-2">
+									<Input
+										bind:value={v.compareAtPrice}
+										inputmode="numeric"
+										placeholder="-"
+										class="min-w-22 font-mono"
+										aria-label={mf.compareAtOf(rowLabel(v.options))}
+										aria-invalid={!!variantErr(i, 'compare_at_price')}
+									/>
+									{#if variantErr(i, 'compare_at_price')}
 										<p class="mt-1 text-xs text-destructive">
-											{variantErr(i, 'initial_stock')}
+											{variantErr(i, 'compare_at_price')}
 										</p>
 									{/if}
-								{/if}
-							</td>
-							<td class="px-1.5 py-2">
-								<Switch bind:checked={v.isActive} aria-label={mf.activeOf(rowLabel(v.options))} />
-							</td>
-							{#if hasOptions}
+								</td>
+								<td class="px-1.5 py-2">
+									<Input
+										bind:value={v.weightGram}
+										inputmode="numeric"
+										class="w-16 font-mono"
+										aria-label={mf.weightOf(rowLabel(v.options))}
+										aria-invalid={!!variantErr(i, 'weight_gram')}
+									/>
+									{#if variantErr(i, 'weight_gram')}
+										<p class="mt-1 text-xs text-destructive">{variantErr(i, 'weight_gram')}</p>
+									{/if}
+								</td>
 								<td class="px-1.5 py-2">
 									<Button
 										type="button"
-										variant="ghost"
-										size="icon-sm"
-										class="text-destructive hover:text-destructive"
-										disabled={form.variants.length === 1}
-										onclick={() => removeVariant(i)}
-										aria-label={mf.removeVariant(rowLabel(v.options))}
+										variant="outline"
+										class="font-mono {unitInvalid(i) ? 'border-destructive' : ''}"
+										aria-label={mf.unitsOf(rowLabel(v.options))}
+										onclick={() => openUnits(i)}
 									>
-										<Trash2Icon aria-hidden="true" />
+										{unitCode(v.unitId)}
+										{#if v.units.length}
+											<span class="text-xs text-muted-foreground">
+												{mf.moreUnits(v.units.length)}
+											</span>
+										{/if}
 									</Button>
 								</td>
-							{/if}
-						</tr>
+								<td class="px-1.5 py-2 whitespace-nowrap">
+									{#if v.id}
+										<div class="flex items-center gap-2">
+											<span class="font-mono">{v.stockOnHand ?? 0}</span>
+											{#if v.stockReserved}
+												<span class="text-xs text-muted-foreground">
+													{mf.reserved(v.stockReserved)}
+												</span>
+											{/if}
+											{#if may('product.manage') && may('stock.adjust')}
+												<Button
+													type="button"
+													variant="outline"
+													size="sm"
+													class="h-9"
+													onclick={() => openStock(i)}
+												>
+													{mf.adjust}
+												</Button>
+											{/if}
+											{#if may('product.manage') && may('stock.view')}
+												<Button
+													type="button"
+													variant="ghost"
+													size="icon"
+													class="size-9 text-muted-foreground"
+													aria-label={m.stockHistory.open(rowLabel(v.options))}
+													title={m.stockHistory.title}
+													onclick={() => openHistory(i)}
+												>
+													<HistoryIcon aria-hidden="true" />
+												</Button>
+											{/if}
+										</div>
+									{:else}
+										<div class="flex gap-2">
+											<Input
+												bind:value={v.initialStock}
+												inputmode="numeric"
+												class="w-20 font-mono"
+												disabled={form.lotTracked}
+												title={form.lotTracked ? mf.lotNoInitial : undefined}
+												aria-label={mf.initialStockOf(rowLabel(v.options))}
+												aria-invalid={!!variantErr(i, 'initial_stock')}
+											/>
+											<Input
+												bind:value={v.initialCost}
+												inputmode="numeric"
+												placeholder={mf.initialCost}
+												class="w-28 font-mono"
+												disabled={form.lotTracked}
+												aria-label={mf.initialCostOf(rowLabel(v.options))}
+												aria-invalid={!!variantErr(i, 'initial_cost')}
+											/>
+										</div>
+										{#if variantErr(i, 'initial_cost')}
+											<p class="mt-1 text-xs text-destructive">{variantErr(i, 'initial_cost')}</p>
+										{/if}
+										{#if variantErr(i, 'initial_stock')}
+											<p class="mt-1 text-xs text-destructive">
+												{variantErr(i, 'initial_stock')}
+											</p>
+										{/if}
+									{/if}
+								</td>
+								<td class="px-1.5 py-2">
+									<Switch bind:checked={v.isActive} aria-label={mf.activeOf(rowLabel(v.options))} />
+								</td>
+								{#if hasOptions}
+									<td class="px-1.5 py-2">
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon-sm"
+											class="text-destructive hover:text-destructive"
+											disabled={form.variants.length === 1}
+											onclick={() => removeVariant(i)}
+											aria-label={mf.removeVariant(rowLabel(v.options))}
+										>
+											<Trash2Icon aria-hidden="true" />
+										</Button>
+									</td>
+								{/if}
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+			{#if product}
+				<p class="text-xs text-muted-foreground">
+					{mf.savedStockNote}
+				</p>
+			{/if}
+		</section>
+		<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={m.specs.title}>
+			<div>
+				<h2 class="font-semibold">{m.specs.title}</h2>
+				<p class="text-sm text-muted-foreground">{m.specs.text}</p>
+			</div>
+			<SpecEditor bind:rows={form.specs} {errors} />
+		</section>
+		<section
+			class="space-y-4 rounded-xl border bg-card p-4 shadow-xs"
+			aria-label={m.common.english}
+		>
+			<div>
+				<h2 class="font-semibold">{m.common.english}</h2>
+				<p class="text-sm text-muted-foreground">{m.common.englishHelp}</p>
+			</div>
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="space-y-1.5">
+					<Label for="p-name-en">{m.common.name}</Label>
+					<Input
+						id="p-name-en"
+						lang="en"
+						bind:value={form.en.name}
+						maxlength={150}
+						aria-invalid={!!err('translations.en.name')}
+					/>
+					{#if err('translations.en.name')}<p class="text-xs text-destructive">
+							{err('translations.en.name')}
+						</p>{/if}
+				</div>
+				<div class="space-y-1.5">
+					<Label for="p-slug-en">{m.common.slug}</Label>
+					<Input
+						id="p-slug-en"
+						lang="en"
+						bind:value={form.en.slug}
+						maxlength={160}
+						class="font-mono"
+						placeholder={m.common.slugAuto}
+						aria-invalid={!!err('translations.en.slug')}
+						aria-describedby="p-slug-en-help"
+					/>
+					<p id="p-slug-en-help" class="text-xs text-muted-foreground">{mf.slugHelpEn}</p>
+					{#if err('translations.en.slug')}<p class="text-xs text-destructive">
+							{err('translations.en.slug')}
+						</p>{/if}
+				</div>
+			</div>
+			<div class="space-y-1.5">
+				<Label for="p-description-en">{mf.description}</Label>
+				<Textarea
+					id="p-description-en"
+					lang="en"
+					bind:value={form.en.description}
+					maxlength={5000}
+					rows={4}
+					aria-invalid={!!err('translations.en.description')}
+				/>
+			</div>
+			{#if form.options.some((o) => o.name.trim())}
+				<fieldset class="space-y-2">
+					<legend class="text-sm font-medium">{mf.optionNamesEn}</legend>
+					{#each form.options as opt, i (i)}
+						{#if opt.name.trim()}
+							<div class="grid grid-cols-[8rem_1fr] items-center gap-2 sm:max-w-md">
+								<span class="truncate text-sm text-muted-foreground">{opt.name}</span>
+								<Input
+									lang="en"
+									bind:value={opt.nameEn}
+									maxlength={30}
+									placeholder={opt.name}
+									aria-label={mf.optionNameEnOf(opt.name)}
+									aria-invalid={!!err(`translations.en.option_names[${i}]`)}
+								/>
+							</div>
+						{/if}
 					{/each}
-				</tbody>
-			</table>
-		</div>
-		{#if product}
-			<p class="text-xs text-muted-foreground">
-				{mf.savedStockNote}
-			</p>
-		{/if}
-	</section>
-	<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={m.specs.title}>
-		<div>
-			<h2 class="font-semibold">{m.specs.title}</h2>
-			<p class="text-sm text-muted-foreground">{m.specs.text}</p>
-		</div>
-		<SpecEditor bind:rows={form.specs} {errors} />
-	</section>
-	<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={m.common.english}>
-		<div>
-			<h2 class="font-semibold">{m.common.english}</h2>
-			<p class="text-sm text-muted-foreground">{m.common.englishHelp}</p>
-		</div>
-		<div class="grid gap-4 sm:grid-cols-2">
-			<div class="space-y-1.5">
-				<Label for="p-name-en">{m.common.name}</Label>
-				<Input
-					id="p-name-en"
-					lang="en"
-					bind:value={form.en.name}
-					maxlength={150}
-					aria-invalid={!!err('translations.en.name')}
-				/>
-				{#if err('translations.en.name')}<p class="text-xs text-destructive">
-						{err('translations.en.name')}
-					</p>{/if}
-			</div>
-			<div class="space-y-1.5">
-				<Label for="p-slug-en">{m.common.slug}</Label>
-				<Input
-					id="p-slug-en"
-					lang="en"
-					bind:value={form.en.slug}
-					maxlength={160}
-					class="font-mono"
-					placeholder={m.common.slugAuto}
-					aria-invalid={!!err('translations.en.slug')}
-					aria-describedby="p-slug-en-help"
-				/>
-				<p id="p-slug-en-help" class="text-xs text-muted-foreground">{mf.slugHelpEn}</p>
-				{#if err('translations.en.slug')}<p class="text-xs text-destructive">
-						{err('translations.en.slug')}
-					</p>{/if}
-			</div>
-		</div>
-		<div class="space-y-1.5">
-			<Label for="p-description-en">{mf.description}</Label>
-			<Textarea
-				id="p-description-en"
-				lang="en"
-				bind:value={form.en.description}
-				maxlength={5000}
-				rows={4}
-				aria-invalid={!!err('translations.en.description')}
-			/>
-		</div>
-		{#if form.options.some((o) => o.name.trim())}
-			<fieldset class="space-y-2">
-				<legend class="text-sm font-medium">{mf.optionNamesEn}</legend>
-				{#each form.options as opt, i (i)}
-					{#if opt.name.trim()}
-						<div class="grid grid-cols-[8rem_1fr] items-center gap-2 sm:max-w-md">
-							<span class="truncate text-sm text-muted-foreground">{opt.name}</span>
-							<Input
-								lang="en"
-								bind:value={opt.nameEn}
-								maxlength={30}
-								placeholder={opt.name}
-								aria-label={mf.optionNameEnOf(opt.name)}
-								aria-invalid={!!err(`translations.en.option_names[${i}]`)}
-							/>
-						</div>
-					{/if}
-				{/each}
-				{#if err('translations.en.option_names')}<p class="text-xs text-destructive">
-						{err('translations.en.option_names')}
-					</p>{/if}
-			</fieldset>
-		{/if}
-	</section>
+					{#if err('translations.en.option_names')}<p class="text-xs text-destructive">
+							{err('translations.en.option_names')}
+						</p>{/if}
+				</fieldset>
+			{/if}
+		</section>
 
-	<div class="flex justify-end">
-		<Button type="submit" class="max-sm:w-full" disabled={save.isPending}>
-			{save.isPending ? m.common.saving : product ? mf.saveChanges : mf.saveProduct}
-		</Button>
-	</div>
+		{#if may('product.manage')}
+			<div class="flex justify-end">
+				<Button type="submit" class="max-sm:w-full" disabled={save.isPending}>
+					{save.isPending ? m.common.saving : product ? mf.saveChanges : mf.saveProduct}
+				</Button>
+			</div>
+		{/if}
+	</fieldset>
 </form>
 
 {#snippet fieldError(id: string, key: string)}

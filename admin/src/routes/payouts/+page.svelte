@@ -15,6 +15,7 @@
 	import { formatRupiah } from '#lib/format.js';
 	import { formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mf = $derived(m.finance);
@@ -108,12 +109,14 @@
 							{mp.aged(g.agedCount, formatRupiah(String(g.agedAmount)))}
 						</p>
 					{/if}
-					<Button
-						class="mt-auto self-end"
-						href="/payouts/new?provider={encodeURIComponent(g.provider)}"
-					>
-						{mp.record}
-					</Button>
+					{#if may('cash.manage')}
+						<Button
+							class="mt-auto self-end"
+							href="/payouts/new?provider={encodeURIComponent(g.provider)}"
+						>
+							{mp.record}
+						</Button>
+					{/if}
 				</div>
 			{/each}
 		</div>

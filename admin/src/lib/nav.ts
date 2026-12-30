@@ -37,6 +37,9 @@ import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
 import FileSpreadsheetIcon from '@lucide/svelte/icons/file-spreadsheet';
 import GaugeIcon from '@lucide/svelte/icons/gauge';
 import WavesIcon from '@lucide/svelte/icons/waves';
+import ScrollTextIcon from '@lucide/svelte/icons/scroll-text';
+import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
+import UserCogIcon from '@lucide/svelte/icons/user-cog';
 import type { Messages } from './i18n/index';
 
 type NavKey = keyof Messages['nav'];
@@ -61,10 +64,10 @@ export interface NavGroup {
 /** Always visible, above the groups. */
 export const homeLink: NavLink = { href: '/', label: 'dashboard', icon: LayoutDashboardIcon };
 
-/** Always visible, below the groups. One page; it links to each report. */
+/** Below the groups. One page; it links to each report. */
 export const reportsLink: NavLink = { href: '/reports', label: 'reports', icon: ChartIcon };
 
-/** Always visible, at the foot of the sidebar. One page; its sections are tabs. */
+/** At the foot of the sidebar. One page; its sections are tabs. */
 export const settingsLink: NavLink = { href: '/settings', label: 'settings', icon: SettingsIcon };
 
 /** Groups open and close; the daily work comes first. */
@@ -137,6 +140,14 @@ export const navGroups: NavGroup[] = [
 			{ href: '/balance-sheet', label: 'balanceSheet', icon: FileSpreadsheetIcon },
 			{ href: '/cash-flow', label: 'cashFlow', icon: WavesIcon },
 			{ href: '/period-closing', label: 'periodClosing', icon: LockIcon }
+		]
+	},
+	{
+		label: 'userManagement',
+		items: [
+			{ href: '/users', label: 'users', icon: UserCogIcon },
+			{ href: '/roles', label: 'roles', icon: ShieldCheckIcon },
+			{ href: '/audit-logs', label: 'auditLog', icon: ScrollTextIcon }
 		]
 	}
 ];

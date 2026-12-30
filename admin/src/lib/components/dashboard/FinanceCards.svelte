@@ -6,81 +6,101 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { api } from '#lib/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
+	import { cn } from '#lib/utils.js';
 
 	const m = $derived(t());
 	const md = $derived(m.finance.dash);
 
+	const cash = $derived(may('cash.view'));
+	const purchases = $derived(may('purchase.view'));
+
 	const accountsQ = createQuery(() => ({
+		enabled: cash,
 		queryKey: ['cash', 'accounts'],
 		queryFn: () => api.admin.cash.list()
 	}));
 	const outstandingQ = createQuery(() => ({
+		enabled: cash,
 		queryKey: ['finance', 'outstanding'],
 		queryFn: () => api.admin.finance.payouts.outstanding()
 	}));
 	const payablesQ = createQuery(() => ({
+		enabled: purchases,
 		queryKey: ['purchasing', 'payables'],
 		queryFn: () => api.admin.purchasing.payables()
 	}));
 
 	const sum = (values: string[]) => String(values.reduce((s, v) => s + Number(v), 0));
 	const aged = $derived((outstandingQ.data ?? []).reduce((n, c) => n + c.aged_count, 0));
-	const cards = $derived([
-		{
-			label: md.balance,
-			loading: accountsQ.isPending,
-			value: accountsQ.data ? sum(accountsQ.data.map((a) => a.balance)) : null,
-			warning: '',
-			href: '/cash-accounts',
-			link: m.nav.cashAccounts
-		},
-		{
-			label: md.uncleared,
-			loading: outstandingQ.isPending,
-			value: outstandingQ.data ? sum(outstandingQ.data.map((c) => c.amount)) : null,
-			warning: aged > 0 ? md.aged(aged) : '',
-			href: '/payouts',
-			link: m.nav.payouts
-		},
-		{
-			label: md.payables,
-			loading: payablesQ.isPending,
-			value: payablesQ.data?.debt ?? null,
-			warning:
-				Number(payablesQ.data?.overdue ?? 0) > 0
-					? md.overdue(formatRupiah(payablesQ.data?.overdue ?? '0'))
-					: '',
-			href: '/payables',
-			link: m.nav.payables
-		}
-	]);
+	const cards = $derived(
+		[
+			{
+				label: md.balance,
+				shown: cash,
+				loading: accountsQ.isPending,
+				value: accountsQ.data ? sum(accountsQ.data.map((a) => a.balance)) : null,
+				warning: '',
+				href: '/cash-accounts',
+				link: m.nav.cashAccounts
+			},
+			{
+				label: md.uncleared,
+				shown: cash,
+				loading: outstandingQ.isPending,
+				value: outstandingQ.data ? sum(outstandingQ.data.map((c) => c.amount)) : null,
+				warning: aged > 0 ? md.aged(aged) : '',
+				href: '/payouts',
+				link: m.nav.payouts
+			},
+			{
+				label: md.payables,
+				shown: purchases,
+				loading: payablesQ.isPending,
+				value: payablesQ.data?.debt ?? null,
+				warning:
+					Number(payablesQ.data?.overdue ?? 0) > 0
+						? md.overdue(formatRupiah(payablesQ.data?.overdue ?? '0'))
+						: '',
+				href: '/payables',
+				link: m.nav.payables
+			}
+		].filter((c) => c.shown)
+	);
 </script>
 
-<Card.Root class="gap-3">
-	<Card.Header><Card.Title>{md.title}</Card.Title></Card.Header>
-	<Card.Content>
-		<dl class="grid max-sm:divide-y sm:grid-cols-3 sm:gap-4 sm:divide-x">
-			{#each cards as c (c.href)}
-				<div class="max-sm:not-first:pt-3 max-sm:not-last:pb-3 sm:not-first:pl-4">
-					<dt class="text-sm text-muted-foreground">{c.label}</dt>
-					<dd class="mt-1">
-						{#if c.loading}
-							<Skeleton class="h-7 w-32" />
-						{:else}
-							<span class="text-xl font-bold tracking-tight tabular-nums">
-								{c.value === null ? '-' : formatRupiah(c.value)}
-							</span>
-						{/if}
-						{#if c.warning}<p class="mt-1 text-xs text-warning-text">{c.warning}</p>{/if}
-						<a
-							href={c.href}
-							class="mt-1 flex w-fit items-center gap-1 text-xs font-medium text-primary hover:underline"
-						>
-							{c.link}<ArrowRightIcon class="size-3" aria-hidden="true" />
-						</a>
-					</dd>
-				</div>
-			{/each}
-		</dl>
-	</Card.Content>
-</Card.Root>
+{#if cards.length}
+	<Card.Root class="gap-3">
+		<Card.Header><Card.Title>{md.title}</Card.Title></Card.Header>
+		<Card.Content>
+			<dl
+				class={cn(
+					'grid max-sm:divide-y sm:gap-4 sm:divide-x',
+					{ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3' }[cards.length]
+				)}
+			>
+				{#each cards as c (c.href)}
+					<div class="max-sm:not-first:pt-3 max-sm:not-last:pb-3 sm:not-first:pl-4">
+						<dt class="text-sm text-muted-foreground">{c.label}</dt>
+						<dd class="mt-1">
+							{#if c.loading}
+								<Skeleton class="h-7 w-32" />
+							{:else}
+								<span class="text-xl font-bold tracking-tight tabular-nums">
+									{c.value === null ? '-' : formatRupiah(c.value)}
+								</span>
+							{/if}
+							{#if c.warning}<p class="mt-1 text-xs text-warning-text">{c.warning}</p>{/if}
+							<a
+								href={c.href}
+								class="mt-1 flex w-fit items-center gap-1 text-xs font-medium text-primary hover:underline"
+							>
+								{c.link}<ArrowRightIcon class="size-3" aria-hidden="true" />
+							</a>
+						</dd>
+					</div>
+				{/each}
+			</dl>
+		</Card.Content>
+	</Card.Root>
+{/if}

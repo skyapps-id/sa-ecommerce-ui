@@ -19,6 +19,7 @@
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { isRefundStatus, REFUND_STATUSES, refundVariant } from '#lib/orders.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mr = $derived(m.refunds);
@@ -137,7 +138,7 @@
 {/snippet}
 
 {#snippet action(r: RefundRow)}
-	{#if r.status === 'ready'}
+	{#if r.status === 'ready' && may('order.refund')}
 		<Button size="sm" disabled={loading === r.order_no} onclick={() => pay(r.order_no)}>
 			{mr.send}
 		</Button>

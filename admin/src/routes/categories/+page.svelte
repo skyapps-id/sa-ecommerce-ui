@@ -24,6 +24,7 @@
 	import { api, errorMessage } from '#lib/api.js';
 	import { formatDateTime } from '#lib/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mc = $derived(m.categories);
@@ -85,10 +86,12 @@
 
 <PageHeader title={mc.title} description={mc.description}>
 	{#snippet actions()}
-		<Button onclick={openCreate}>
-			<PlusIcon aria-hidden="true" />
-			{mc.add}
-		</Button>
+		{#if may('product.manage')}
+			<Button onclick={openCreate}>
+				<PlusIcon aria-hidden="true" />
+				{mc.add}
+			</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 
@@ -173,23 +176,27 @@
 						</Table.Cell>
 						<Table.Cell>
 							<div class="flex justify-end gap-1">
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									onclick={() => openEdit(c)}
-									aria-label={mc.edit(c.name)}
-								>
-									<PencilIcon aria-hidden="true" />
-								</Button>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									class="text-destructive hover:text-destructive"
-									onclick={() => (deleting = c)}
-									aria-label={mc.remove(c.name)}
-								>
-									<Trash2Icon aria-hidden="true" />
-								</Button>
+								{#if may('product.manage')}
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										onclick={() => openEdit(c)}
+										aria-label={mc.edit(c.name)}
+									>
+										<PencilIcon aria-hidden="true" />
+									</Button>
+								{/if}
+								{#if may('product.manage')}
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										class="text-destructive hover:text-destructive"
+										onclick={() => (deleting = c)}
+										aria-label={mc.remove(c.name)}
+									>
+										<Trash2Icon aria-hidden="true" />
+									</Button>
+								{/if}
 							</div>
 						</Table.Cell>
 					</Table.Row>

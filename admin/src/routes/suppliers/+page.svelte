@@ -20,6 +20,7 @@
 	import { formatRupiah } from '#lib/format.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -95,7 +96,9 @@
 
 <PageHeader title={ms.title} description={ms.description}>
 	{#snippet actions()}
-		<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{ms.add}</Button>
+		{#if may('supplier.manage')}
+			<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{ms.add}</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 
@@ -168,28 +171,34 @@
 						</Table.Cell>
 						<Table.Cell>
 							<div class="flex items-center justify-end gap-1">
-								<Button variant="ghost" size="sm" disabled={busy} onclick={() => toggle(s)}>
-									{s.is_active ? ms.deactivate : ms.activate}
-								</Button>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									aria-label={ms.edit(s.name)}
-									title={ms.edit(s.name)}
-									onclick={() => edit(s)}
-								>
-									<PencilIcon aria-hidden="true" />
-								</Button>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									class="text-destructive hover:text-destructive"
-									aria-label={ms.deleteTitle(s.name)}
-									title={ms.deleteTitle(s.name)}
-									onclick={() => (deleting = s)}
-								>
-									<Trash2Icon aria-hidden="true" />
-								</Button>
+								{#if may('supplier.manage')}
+									<Button variant="ghost" size="sm" disabled={busy} onclick={() => toggle(s)}>
+										{s.is_active ? ms.deactivate : ms.activate}
+									</Button>
+								{/if}
+								{#if may('supplier.manage')}
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label={ms.edit(s.name)}
+										title={ms.edit(s.name)}
+										onclick={() => edit(s)}
+									>
+										<PencilIcon aria-hidden="true" />
+									</Button>
+								{/if}
+								{#if may('supplier.manage')}
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										class="text-destructive hover:text-destructive"
+										aria-label={ms.deleteTitle(s.name)}
+										title={ms.deleteTitle(s.name)}
+										onclick={() => (deleting = s)}
+									>
+										<Trash2Icon aria-hidden="true" />
+									</Button>
+								{/if}
 							</div>
 						</Table.Cell>
 					</Table.Row>

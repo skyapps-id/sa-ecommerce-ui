@@ -38,6 +38,7 @@
 	} from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	type Doc = StockAdjustment | StockTransfer;
 
@@ -70,7 +71,10 @@
 		enabled: !!id
 	}));
 	const doc = $derived(docQ.data);
-	const editable = $derived(!id || doc?.status === 'draft');
+	const editable = $derived(
+		(!id || doc?.status === 'draft') &&
+			may(kind === 'adjustment' ? 'stock.adjust' : 'stock.transfer')
+	);
 
 	// The form. Filled once from the saved document.
 	let warehouseId = $state('');

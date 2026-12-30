@@ -18,6 +18,7 @@
 	import { formatLedger, JOURNAL_SOURCES } from '#lib/ledger.js';
 	import { formatDate, nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const ma = $derived(m.accounting);
@@ -55,7 +56,7 @@
 
 <PageHeader title={mj.title} description={mj.description}>
 	{#snippet actions()}
-		{#if stateQ.data?.started_at}
+		{#if stateQ.data?.started_at && may('ledger.manage')}
 			<Button href="/journals/new"><PlusIcon aria-hidden="true" />{mj.add}</Button>
 		{/if}
 	{/snippet}

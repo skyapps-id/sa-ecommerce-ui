@@ -13,6 +13,7 @@ import { regionsApi } from './regions';
 import { adminReportsApi } from './reports';
 import { adminReviewsApi, reviewsApi } from './reviews';
 import { storeApi } from './store';
+import { adminAuditApi, adminRolesApi, adminUsersApi } from './users';
 import { adminInventoryApi, adminStockDocsApi } from './inventory';
 import { adminFinanceApi } from './finance';
 import { adminLedgerApi } from './ledger';
@@ -62,7 +63,10 @@ export function createApi(opts: ClientOptions) {
 			cash: adminCashApi(request),
 			finance: adminFinanceApi(request),
 			ledger: adminLedgerApi(request),
-			purchasing: adminPurchasingApi(request)
+			purchasing: adminPurchasingApi(request),
+			users: adminUsersApi(request),
+			roles: adminRolesApi(request),
+			audit: adminAuditApi(request)
 		}
 	};
 }

@@ -37,6 +37,7 @@
 	import ZapIcon from '@lucide/svelte/icons/zap';
 	import { REPORTS, type ReportKey, type TableReportCode } from '#lib/reports.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
+	import { canOpen } from '#lib/session.svelte.js';
 
 	type Key = ReportKey | TableReportCode;
 	const mr = $derived(t().reports);
@@ -104,12 +105,18 @@
 		}
 	];
 
+	const visible = $derived(
+		groups
+			.map((g) => ({ ...g, reports: g.reports.filter((r) => canOpen(`/reports/${r.key}`)) }))
+			.filter((g) => g.reports.length > 0)
+	);
+
 	const own = (k: Key): k is ReportKey => (REPORTS as readonly string[]).includes(k);
 	const title = (k: Key) => (own(k) ? mr[k].title : mr.tables[k].title);
 	const about = (k: Key) => (own(k) ? mr[k].card : mr.tables[k].description);
 </script>
 
-{#each groups as g (g.key)}
+{#each visible as g (g.key)}
 	<section aria-labelledby="group-{g.key}">
 		<h2
 			id="group-{g.key}"

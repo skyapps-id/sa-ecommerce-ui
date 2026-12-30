@@ -42,6 +42,7 @@
 	import { formatQty, nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	interface Props {
 		/** Absent on the create page. */
@@ -84,7 +85,7 @@
 
 	const ended = $derived(promotion?.status === 'ended');
 	/** Shoppers are using it: pause it before changing its rules. */
-	const locked = $derived(ended || promotion?.state === 'live');
+	const locked = $derived(ended || promotion?.state === 'live' || !may('promotion.manage'));
 	const past = $derived(!ended && promotion?.state === 'ended');
 
 	const loyaltyQ = createQuery(() => ({

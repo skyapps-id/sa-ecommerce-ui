@@ -10,6 +10,7 @@
 	import { formatDate, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mh = $derived(m.payables);
@@ -106,13 +107,15 @@
 							{/if}
 						</Table.Cell>
 						<Table.Cell>
-							<Button
-								size="sm"
-								onclick={() => pay(r.supplier_id)}
-								aria-label={mh.payOf(r.supplier)}
-							>
-								{mh.pay}
-							</Button>
+							{#if may('purchase.pay')}
+								<Button
+									size="sm"
+									onclick={() => pay(r.supplier_id)}
+									aria-label={mh.payOf(r.supplier)}
+								>
+									{mh.pay}
+								</Button>
+							{/if}
 						</Table.Cell>
 					</Table.Row>
 				{/each}

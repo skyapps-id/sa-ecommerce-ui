@@ -15,6 +15,7 @@
 	import { formatDateTime } from '#lib/format.js';
 	import { storeProductPath } from '#lib/store-url.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mp = $derived(m.products);
@@ -73,14 +74,16 @@
 					{mp.viewInStore}
 				</Button>
 			{/if}
-			<Button
-				variant="outline"
-				class="text-destructive hover:text-destructive"
-				onclick={() => (deleteOpen = true)}
-			>
-				<Trash2Icon aria-hidden="true" />
-				{m.common.delete}
-			</Button>
+			{#if may('product.manage')}
+				<Button
+					variant="outline"
+					class="text-destructive hover:text-destructive"
+					onclick={() => (deleteOpen = true)}
+				>
+					<Trash2Icon aria-hidden="true" />
+					{m.common.delete}
+				</Button>
+			{/if}
 		{/snippet}
 	</PageHeader>
 

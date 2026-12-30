@@ -16,6 +16,7 @@
 	import { formatRupiah } from '#lib/format.js';
 	import { formatDate, nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const STATUSES: BankReconciliation['status'][] = ['draft', 'completed'];
 	const queryClient = useQueryClient();
@@ -48,7 +49,9 @@
 
 <PageHeader title={mr.title} description={mr.description}>
 	{#snippet actions()}
-		<Button onclick={() => (startOpen = true)}><PlusIcon aria-hidden="true" />{mr.start}</Button>
+		{#if may('cash.manage')}
+			<Button onclick={() => (startOpen = true)}><PlusIcon aria-hidden="true" />{mr.start}</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 

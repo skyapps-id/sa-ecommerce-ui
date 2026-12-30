@@ -11,6 +11,8 @@
 		settingsLink,
 		type NavLink
 	} from '#lib/nav.js';
+	import { visibleGroups } from '#lib/access.js';
+	import { canOpen, session } from '#lib/session.svelte.js';
 	import { sidebar } from '#lib/sidebar.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
@@ -19,6 +21,7 @@
 	const uid = $props.id();
 	const path = $derived(page.url.pathname);
 	const current = $derived(activeGroup(path));
+	const groups = $derived(visibleGroups(session.admin, navGroups));
 
 	// Arriving on a page opens its group; closing it afterwards is respected.
 	$effect(() => {
@@ -49,7 +52,7 @@
 <nav aria-label={m.layout.mainMenu} class="flex min-h-0 flex-1 flex-col">
 	<div class="min-h-0 flex-1 scrollbar-thin space-y-1 overflow-y-auto overscroll-contain p-3">
 		{@render navLink(homeLink)}
-		{#each navGroups as group (group.label)}
+		{#each groups as group (group.label)}
 			<div>
 				<button
 					type="button"
@@ -105,9 +108,13 @@
 				</div>
 			</div>
 		{/each}
-		<div class="pt-3">{@render navLink(reportsLink)}</div>
+		{#if canOpen(reportsLink.href)}
+			<div class="pt-3">{@render navLink(reportsLink)}</div>
+		{/if}
 	</div>
-	<div class="shrink-0 space-y-1 border-t border-sidebar-border p-3">
-		{@render navLink(settingsLink)}
-	</div>
+	{#if canOpen(settingsLink.href)}
+		<div class="shrink-0 space-y-1 border-t border-sidebar-border p-3">
+			{@render navLink(settingsLink)}
+		</div>
+	{/if}
 </nav>

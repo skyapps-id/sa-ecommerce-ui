@@ -146,7 +146,16 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		VOUCHER_NOT_FOUND: 'Kode voucher tidak ditemukan.',
 		VOUCHER_CODE_TAKEN: 'Kode voucher ini sudah dipakai.',
 		VOUCHER_IN_USE: 'Kode ini sudah dipakai pesanan. Nonaktifkan saja.',
-		VOUCHER_NOT_USABLE: 'Voucher ini tidak bisa kamu pakai.'
+		VOUCHER_NOT_USABLE: 'Voucher ini tidak bisa kamu pakai.',
+
+		USER_NOT_FOUND: 'Pengguna tidak ditemukan.',
+		ROLE_NOT_FOUND: 'Role tidak ditemukan.',
+		ROLE_NAME_TAKEN: 'Nama role ini sudah dipakai.',
+		ROLE_IN_USE: 'Role ini masih dipakai pengguna. Pindahkan mereka ke role lain dulu.',
+		ROLE_LOCKED:
+			'Role bawaan tidak bisa dihapus atau diganti namanya, dan Owner tidak bisa diubah.',
+		OWN_ACCOUNT: 'Anda tidak bisa mengubah role atau menonaktifkan akun Anda sendiri.',
+		PRIVILEGE_TOO_HIGH: 'Anda tidak bisa memberi atau mengubah hak yang tidak Anda punya.'
 	},
 	en: {
 		INVALID_REQUEST: 'Invalid request.',
@@ -286,7 +295,15 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		VOUCHER_NOT_FOUND: 'Voucher code not found.',
 		VOUCHER_CODE_TAKEN: 'This voucher code already exists.',
 		VOUCHER_IN_USE: 'Orders used this code. Switch it off instead.',
-		VOUCHER_NOT_USABLE: 'You cannot use this voucher.'
+		VOUCHER_NOT_USABLE: 'You cannot use this voucher.',
+
+		USER_NOT_FOUND: 'User not found.',
+		ROLE_NOT_FOUND: 'Role not found.',
+		ROLE_NAME_TAKEN: 'This role name is already used.',
+		ROLE_IN_USE: 'Some users still have this role. Move them to another role first.',
+		ROLE_LOCKED: 'A built-in role cannot be deleted or renamed, and Owner cannot change.',
+		OWN_ACCOUNT: 'You cannot change your own role or deactivate your own account.',
+		PRIVILEGE_TOO_HIGH: 'You cannot grant or change access that you do not have yourself.'
 	}
 };
 

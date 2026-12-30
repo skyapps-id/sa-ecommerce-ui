@@ -104,6 +104,9 @@ export function adminAuthApi(request: Request) {
 		login: (input: LoginInput) =>
 			request<Admin>('/v1/admin/auth/login', { method: 'POST', body: input }),
 		logout: () => request<Message>('/v1/admin/auth/logout', { method: 'POST' }),
-		me: () => request<Admin>('/v1/admin/auth/me')
+		me: () => request<Admin>('/v1/admin/auth/me'),
+		/** Your own; signs out your other devices. */
+		changePassword: (input: ChangePasswordInput) =>
+			request<Message>('/v1/admin/auth/password', { method: 'PUT', body: input })
 	};
 }

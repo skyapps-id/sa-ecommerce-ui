@@ -30,6 +30,7 @@
 	import { cn } from '#lib/utils.js';
 	import { nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -157,9 +158,11 @@
 			<div class="min-w-0 flex-1 basis-72">
 				<ClosingChecks {check} {next} />
 			</div>
-			<Button disabled={busy || !check?.ready} onclick={() => (asking = 'close')}>
-				{next ? mc.close(next) : mc.title}
-			</Button>
+			{#if may('ledger.close')}
+				<Button disabled={busy || !check?.ready} onclick={() => (asking = 'close')}>
+					{next ? mc.close(next) : mc.title}
+				</Button>
+			{/if}
 		</div>
 	</SettingsCard>
 
@@ -191,7 +194,7 @@
 					</div>
 					<div class="mt-auto flex flex-wrap items-center justify-between gap-2">
 						<span class="text-sm text-muted-foreground">{mc.statuses[row.status]}</span>
-						{#if row.month === closedMonth && !monthShut}
+						{#if row.month === closedMonth && !monthShut && may('ledger.close')}
 							<Button
 								variant="outline"
 								size="sm"
@@ -244,7 +247,7 @@
 							</Table.Cell>
 							<Table.Cell class="pr-5">
 								<div class="flex flex-wrap items-center justify-end gap-2">
-									{#if y.ready}
+									{#if y.ready && may('ledger.close')}
 										<Button
 											size="sm"
 											disabled={busy}
@@ -252,7 +255,7 @@
 										>
 											{mc.close(name(y.year))}
 										</Button>
-									{:else if y.year === lastClosed}
+									{:else if y.year === lastClosed && may('ledger.close')}
 										<Button
 											variant="outline"
 											size="sm"

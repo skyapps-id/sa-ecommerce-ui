@@ -16,6 +16,7 @@
 	import { docBadge, formatDate, nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	interface Props {
 		kind: 'adjustments' | 'opnames' | 'transfers';
@@ -30,6 +31,11 @@
 	const m = $derived(t());
 	const md = $derived(m.stockDocs);
 	const base = $derived(`/stock-${kind}`);
+	const MANAGE = {
+		adjustments: 'stock.adjust',
+		opnames: 'stock.opname',
+		transfers: 'stock.transfer'
+	};
 
 	const LIMIT = 20;
 	const COLS = 5;
@@ -76,7 +82,9 @@
 
 <PageHeader {title} {description}>
 	{#snippet actions()}
-		{#if onadd}
+		{#if !may(MANAGE[kind])}
+			<!-- Only looking. -->
+		{:else if onadd}
 			<Button onclick={onadd}><PlusIcon aria-hidden="true" />{addLabel}</Button>
 		{:else}
 			<Button href="{base}/new"><PlusIcon aria-hidden="true" />{addLabel}</Button>

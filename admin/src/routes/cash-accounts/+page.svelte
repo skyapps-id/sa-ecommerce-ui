@@ -19,6 +19,7 @@
 	import { nativeSelect } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -108,7 +109,9 @@
 
 <PageHeader title={mc.title} description={mc.description}>
 	{#snippet actions()}
-		<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mc.add}</Button>
+		{#if may('cash.account')}
+			<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mc.add}</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 
@@ -173,19 +176,23 @@
 									<BookOpenIcon aria-hidden="true" /><span class="hidden lg:inline">{mc.book}</span>
 								</Button>
 								{#if !a.is_system}
-									<Button variant="ghost" size="sm" disabled={busy} onclick={() => toggle(a)}>
-										{a.is_active ? mc.deactivate : mc.activate}
+									{#if may('cash.account')}
+										<Button variant="ghost" size="sm" disabled={busy} onclick={() => toggle(a)}>
+											{a.is_active ? mc.deactivate : mc.activate}
+										</Button>
+									{/if}
+								{/if}
+								{#if may('cash.account')}
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label={mc.edit(a.name)}
+										title={mc.edit(a.name)}
+										onclick={() => edit(a)}
+									>
+										<PencilIcon aria-hidden="true" />
 									</Button>
 								{/if}
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									aria-label={mc.edit(a.name)}
-									title={mc.edit(a.name)}
-									onclick={() => edit(a)}
-								>
-									<PencilIcon aria-hidden="true" />
-								</Button>
 							</div>
 						</Table.Cell>
 					</Table.Row>

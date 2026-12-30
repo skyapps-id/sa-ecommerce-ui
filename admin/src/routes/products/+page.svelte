@@ -17,6 +17,7 @@
 	import { formatDateTime, formatPriceRange } from '#lib/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { page as appPage } from '$app/state';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mp = $derived(m.products);
@@ -54,10 +55,12 @@
 
 <PageHeader title={mp.title} description={mp.description}>
 	{#snippet actions()}
-		<Button href="/products/new">
-			<PlusIcon aria-hidden="true" />
-			{mp.add}
-		</Button>
+		{#if may('product.manage')}
+			<Button href="/products/new">
+				<PlusIcon aria-hidden="true" />
+				{mp.add}
+			</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 

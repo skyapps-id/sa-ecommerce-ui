@@ -873,6 +873,80 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/audit-logs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Audit log
+		 * @description What was changed from the dashboard, newest first.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Start of the document's number or name */
+					q?: string;
+					/** @description Any of these user ids, comma separated; empty for all */
+					user?: string[];
+					/** @description Any of these entities (product, order, …), comma separated; empty for all */
+					entity?: string[];
+					/** @description First day (YYYY-MM-DD, WIB) */
+					from?: string;
+					/** @description Last day (YYYY-MM-DD, WIB) */
+					to?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['AuditLogListResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/auth/login': {
 		parameters: {
 			query?: never;
@@ -1023,6 +1097,70 @@ export interface paths {
 			};
 		};
 		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/auth/password': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Change your own password
+		 * @description Signs out every other device.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Passwords */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['AdminPasswordRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED (details: current_password, new_password) */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TOO_MANY_ATTEMPTS */
+				429: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
 		post?: never;
 		delete?: never;
 		options?: never;
@@ -5897,6 +6035,47 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/permissions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * What a role can allow
+		 * @description In display order. A permission is saved together with what it needs.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PermissionResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/products': {
 		parameters: {
 			query?: never;
@@ -8146,6 +8325,244 @@ export interface paths {
 		};
 		post?: never;
 		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/roles': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List roles
+		 * @description The built-in ones first.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['RoleResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Add a role */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['RoleRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['RoleResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description PRIVILEGE_TOO_HIGH */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ROLE_NAME_TAKEN */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/roles/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** One role */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Role id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['RoleResponse'];
+						};
+					};
+				};
+				/** @description ROLE_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/**
+		 * Change a role
+		 * @description Applies at once, without signing in again.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Role id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['RoleRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['RoleResponse'];
+						};
+					};
+				};
+				/** @description PRIVILEGE_TOO_HIGH */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ROLE_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ROLE_LOCKED, ROLE_NAME_TAKEN */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/** Delete a role */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Role id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description ROLE_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ROLE_LOCKED, ROLE_IN_USE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -10953,6 +11370,316 @@ export interface paths {
 				};
 			};
 		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/users': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List dashboard users
+		 * @description Active ones first, by name.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description Name or email */
+					q?: string;
+					/** @description Any of these role ids, comma separated; empty for all */
+					role?: string[];
+					/** @description true or false; empty for both */
+					active?: 'true' | 'false';
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['UserListResponse'];
+						};
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/** Add a dashboard user */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description User */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['CreateUserRequest'];
+				};
+			};
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['UserResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description PRIVILEGE_TOO_HIGH */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description ROLE_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description EMAIL_TAKEN */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/users/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** One dashboard user */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description User id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['UserResponse'];
+						};
+					};
+				};
+				/** @description USER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/**
+		 * Change a dashboard user
+		 * @description Switching one off signs them out everywhere. Nobody changes their own role or switches themselves off.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description User id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description User */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['UserRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['UserResponse'];
+						};
+					};
+				};
+				/** @description PRIVILEGE_TOO_HIGH */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description USER_NOT_FOUND, ROLE_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description EMAIL_TAKEN, OWN_ACCOUNT */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/users/{id}/password': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Give a user a new password
+		 * @description Signs them out everywhere. Change your own at /v1/admin/auth/password.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description User id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Password */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['SetPasswordRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description PRIVILEGE_TOO_HIGH */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description USER_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description OWN_ACCOUNT */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -13881,6 +14608,10 @@ export interface components {
 			total?: string;
 			total_weight_gram?: number;
 		};
+		AdminPasswordRequest: {
+			current_password: string;
+			new_password: string;
+		};
 		AdminPromotionListResponse: {
 			list?: components['schemas']['AdminPromotionResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
@@ -13943,6 +14674,10 @@ export interface components {
 			id?: string;
 			last_login_at?: string;
 			name?: string;
+			/** @description Permissions are all the role gives; the server checks them on every call. */
+			permissions?: string[];
+			/** @description Role is null for a user who was never given one: they may do nothing. */
+			role?: components['schemas']['UserRoleResponse'];
 		};
 		AdminReviewListResponse: {
 			list?: components['schemas']['AdminReviewResponse'][];
@@ -13979,6 +14714,33 @@ export interface components {
 		ApproveCancelRequest: {
 			/** @description Restock puts the items back on hand. */
 			restock?: boolean;
+		};
+		AuditChangeResponse: {
+			/** @description Field is a path: "variants.SKU-1.price". */
+			field?: string;
+			new?: string;
+			old?: string;
+		};
+		AuditLogListResponse: {
+			list?: components['schemas']['AuditLogResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		AuditLogResponse: {
+			/** @example product.update */
+			action?: string;
+			changes?: components['schemas']['AuditChangeResponse'][];
+			/** @example product */
+			entity?: string;
+			/** @description EntityID opens the document: an order number, else its id. */
+			entity_id?: string;
+			id?: string;
+			ip?: string;
+			label?: string;
+			occurred_at?: string;
+			user?: string;
+			user_agent?: string;
+			/** @description UserID is empty for a failed sign-in and the command line. */
+			user_id?: string;
 		};
 		BalanceSheetResponse: {
 			assets?: components['schemas']['StatementGroupResponse'][];
@@ -14234,6 +14996,7 @@ export interface components {
 		CashAccountResponse: {
 			account_holder?: string;
 			account_number?: string;
+			/** @description Balance is empty for users without cash.view. */
 			balance?: string;
 			bank_name?: string;
 			code?: string;
@@ -14534,6 +15297,13 @@ export interface components {
 		CourierResponse: {
 			code?: string;
 			name?: string;
+		};
+		CreateUserRequest: {
+			email: string;
+			is_active?: boolean;
+			name: string;
+			password: string;
+			role_id: string;
 		};
 		CustomerResponse: {
 			avatar_url?: string;
@@ -15546,6 +16316,11 @@ export interface components {
 			from?: string;
 			/** @example 2026-12-29 */
 			to?: string;
+		};
+		PermissionResponse: {
+			code?: string;
+			group?: string;
+			needs?: string[];
 		};
 		PickupResponse: {
 			address?: string;
@@ -16744,6 +17519,23 @@ export interface components {
 		ReviewVisibilityRequest: {
 			hidden?: boolean;
 		};
+		RoleRequest: {
+			name: string;
+			/** @description Permissions: what they need is added, e.g. order.view for order.process. */
+			permissions: string[];
+		};
+		RoleResponse: {
+			/**
+			 * @description Code is set for the built-in roles only; translate their name by it.
+			 * @enum {string}
+			 */
+			code?: '' | 'owner' | 'manager' | 'orders' | 'warehouse' | 'finance' | 'marketing';
+			id?: string;
+			name?: string;
+			permissions?: string[];
+			updated_at?: string;
+			users?: number;
+		};
 		SalesDayResponse: {
 			/**
 			 * @description Date is the day in WIB.
@@ -16800,6 +17592,9 @@ export interface components {
 		SaveVoucherRequest: {
 			/** @example HEMAT50 */
 			code: string;
+		};
+		SetPasswordRequest: {
+			password: string;
 		};
 		ShipOrderRequest: {
 			note?: string;
@@ -17415,6 +18210,35 @@ export interface components {
 			is_active?: boolean;
 			usage_limit?: number;
 		};
+		UserListResponse: {
+			list?: components['schemas']['UserResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		UserRequest: {
+			email: string;
+			is_active?: boolean;
+			name: string;
+			role_id: string;
+		};
+		UserResponse: {
+			created_at?: string;
+			email?: string;
+			id?: string;
+			is_active?: boolean;
+			last_login_at?: string;
+			name?: string;
+			/** @description Role is null for a user who was never given one: they may do nothing. */
+			role?: components['schemas']['UserRoleResponse'];
+		};
+		UserRoleResponse: {
+			/**
+			 * @description Code is set for the built-in roles only; translate their name by it.
+			 * @enum {string}
+			 */
+			code?: '' | 'owner' | 'manager' | 'orders' | 'warehouse' | 'finance' | 'marketing';
+			id?: string;
+			name?: string;
+		};
 		VariantUnitRequest: {
 			/**
 			 * @description Factor is how many base units one holds, a decimal string above 1.
@@ -17616,6 +18440,12 @@ export interface components {
 		CashAccountRequest: {
 			content: {
 				'application/json': components['schemas']['CashAccountRequest'];
+			};
+		};
+		/** @description Role */
+		RoleRequest: {
+			content: {
+				'application/json': components['schemas']['RoleRequest'];
 			};
 		};
 		/** @description Credentials */

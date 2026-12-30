@@ -17,6 +17,7 @@
 	import { soldPercent } from '#lib/flashsales.js';
 	import { formatDateTime } from '#lib/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mf = $derived(m.flashSales);
@@ -59,10 +60,12 @@
 
 <PageHeader title={mf.title} description={mf.description}>
 	{#snippet actions()}
-		<Button href="/flash-sales/new">
-			<PlusIcon aria-hidden="true" />
-			{mf.add}
-		</Button>
+		{#if may('promotion.manage')}
+			<Button href="/flash-sales/new">
+				<PlusIcon aria-hidden="true" />
+				{mf.add}
+			</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 
@@ -88,10 +91,12 @@
 		</span>
 		<h2 class="mt-4 font-semibold">{mf.none}</h2>
 		<p class="mt-1 max-w-md text-muted-foreground">{mf.noneText}</p>
-		<Button class="mt-5" href="/flash-sales/new">
-			<PlusIcon aria-hidden="true" />
-			{mf.add}
-		</Button>
+		{#if may('promotion.manage')}
+			<Button class="mt-5" href="/flash-sales/new">
+				<PlusIcon aria-hidden="true" />
+				{mf.add}
+			</Button>
+		{/if}
 	</div>
 {:else}
 	<ul class="space-y-3">
@@ -127,16 +132,18 @@
 						>
 							<PencilIcon aria-hidden="true" />
 						</Button>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							class="text-destructive hover:text-destructive"
-							disabled={s.sold > 0}
-							onclick={() => (deleting = s)}
-							aria-label={mf.remove(s.title)}
-						>
-							<Trash2Icon aria-hidden="true" />
-						</Button>
+						{#if may('promotion.manage')}
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								class="text-destructive hover:text-destructive"
+								disabled={s.sold > 0}
+								onclick={() => (deleting = s)}
+								aria-label={mf.remove(s.title)}
+							>
+								<Trash2Icon aria-hidden="true" />
+							</Button>
+						{/if}
 					</div>
 				</div>
 

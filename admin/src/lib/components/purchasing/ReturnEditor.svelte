@@ -47,6 +47,7 @@
 	import { bumpLine, unitsOf } from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	interface Props {
 		/** Empty for a new return. */
@@ -85,7 +86,7 @@
 		enabled: !!id
 	}));
 	const doc = $derived(docQ.data);
-	const editable = $derived(!id || doc?.status === 'draft');
+	const editable = $derived((!id || doc?.status === 'draft') && may('purchase.manage'));
 
 	let supplierId = $state('');
 	let purchaseId = $state('');

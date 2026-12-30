@@ -1,4 +1,5 @@
 import type { Messages } from './id';
+import { usersEn } from './users.en';
 
 /** English admin text; typed by the Indonesian source so no key is missed. */
 export const en: Messages = {
@@ -92,7 +93,11 @@ export const en: Messages = {
 		incomeStatement: 'Income Statement',
 		balanceSheet: 'Balance Sheet',
 		cashFlow: 'Cash Flow',
-		periodClosing: 'Period Closing'
+		periodClosing: 'Period Closing',
+		userManagement: 'User Management',
+		users: 'Users',
+		roles: 'Roles',
+		auditLog: 'Audit Log'
 	},
 	reports: {
 		title: 'Reports',
@@ -2872,6 +2877,7 @@ export const en: Messages = {
 		rateHint: 'The default rate on every purchase line.',
 		saved: 'Tax settings saved.'
 	},
+	...usersEn,
 	fields: {
 		productTaken: 'Already used by another product.',
 		skuTaken: 'This SKU is used by another variant.',

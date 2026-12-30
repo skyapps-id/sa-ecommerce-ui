@@ -20,6 +20,7 @@
 	import { formatQty } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import type { LayoutProps } from './$types';
+	import { may } from '#lib/session.svelte.js';
 
 	let { children }: LayoutProps = $props();
 
@@ -110,7 +111,7 @@
 {/if}
 
 {#snippet buttons()}
-	{#if p}
+	{#if p && may('promotion.manage')}
 		{#if can.includes('activate')}
 			<Button size="sm" disabled={busy} onclick={() => setStatus.mutate('activate')}>
 				<PlayIcon aria-hidden="true" />

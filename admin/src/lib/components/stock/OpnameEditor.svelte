@@ -28,6 +28,7 @@
 	import { docBadge, formatDate, formatQty, formatSigned, stockName } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	let { id }: { id: string } = $props();
 
@@ -42,7 +43,8 @@
 		queryFn: () => api.admin.stockDocs.opnames.get(id)
 	}));
 	const doc = $derived(docQ.data);
-	const draft = $derived(doc?.status === 'draft');
+	/** Being counted, by someone who may. */
+	const draft = $derived(doc?.status === 'draft' && may('stock.opname'));
 
 	let searchInput = $state('');
 	let search = $state('');

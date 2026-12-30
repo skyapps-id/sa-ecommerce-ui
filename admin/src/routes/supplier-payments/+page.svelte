@@ -23,6 +23,7 @@
 	import { formatDate, nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -109,7 +110,9 @@
 
 <PageHeader title={ms.title} description={ms.description}>
 	{#snippet actions()}
-		<Button onclick={() => (payOpen = true)}><PlusIcon aria-hidden="true" />{ms.add}</Button>
+		{#if may('purchase.pay')}
+			<Button onclick={() => (payOpen = true)}><PlusIcon aria-hidden="true" />{ms.add}</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 
@@ -226,7 +229,7 @@
 							{formatRupiah(p.amount)}
 						</Table.Cell>
 						<Table.Cell class="align-top">
-							{#if p.status === 'posted' && p.method !== 'return'}
+							{#if p.status === 'posted' && p.method !== 'return' && may('purchase.void')}
 								<Button
 									variant="ghost"
 									size="sm"

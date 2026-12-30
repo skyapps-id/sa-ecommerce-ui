@@ -33,6 +33,7 @@
 	import { itemCount, statusVariant } from '#lib/orders.js';
 	import { formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mo = $derived(m.orders);
@@ -91,7 +92,9 @@
 		confirmOpen = true;
 	}
 
-	const can = (o: AdminOrder, a: AdminOrder['next_actions'][number]) => o.next_actions.includes(a);
+	const can = (o: AdminOrder, a: AdminOrder['next_actions'][number]) =>
+		o.next_actions.includes(a) &&
+		may(a === 'cancel' || a.endsWith('_cancel') ? 'order.cancel' : 'order.process');
 
 	/** In the history a payment reads "paid", not "to process". */
 	const historyText = (o: AdminOrder, s: AdminOrder['status']) =>
@@ -452,7 +455,7 @@
 					<Card.Description>{order.customer_id ? mo.member : mo.guest}</Card.Description>
 				</Card.Header>
 				<Card.Content class="text-sm leading-relaxed">
-					{#if order.customer_id}
+					{#if order.customer_id && may('customer.view')}
 						<p>
 							<a
 								href="/customers/{order.customer_id}"

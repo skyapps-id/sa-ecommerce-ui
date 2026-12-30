@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { holds, mayOpen, pageNeeds, visibleGroups } from './access';
+import { navGroups } from './nav';
+
+const user = (...permissions: string[]) => ({ permissions });
+
+describe('pageNeeds', () => {
+	it.each([
+		['/', []],
+		['/orders/SA-1/print', ['order.view']],
+		['/products/new', ['product.manage']],
+		['/products/01a', ['product.view']],
+		['/products/', ['product.view']],
+		['/promotions/01a/vouchers', ['promotion.view']],
+		['/reports/profit', ['report.finance']],
+		['/reports/stock-low', ['report.stock']],
+		['/reports/purchases-by-product', ['report.purchase']],
+		['/reports/loyalty-points', ['report.sales']],
+		['/nowhere', undefined]
+	])('%s needs %j', (path, want) => {
+		expect(pageNeeds(path)).toEqual(want);
+	});
+
+	it('knows every page of the dashboard', () => {
+		const pages = Object.keys(import.meta.glob('../routes/**/+page.svelte'))
+			.map((f) => f.replace('../routes', '').replace('/+page.svelte', '') || '/')
+			.filter((p) => p !== '/login');
+		expect(pages.length).toBeGreaterThan(50);
+		expect(pages.filter((p) => !pageNeeds(p))).toEqual([]);
+	});
+});
+
+describe('mayOpen', () => {
+	it.each([
+		['a signed-out visitor', null, '/', false],
+		['a user without a role on the home page', user(), '/', true],
+		['a user without a role on orders', user(), '/orders', false],
+		['one of several permissions', user('cash.view'), '/settings/payments', true],
+		['a filter in the link', user('order.view'), '/orders?status=PAID', true],
+		['view without manage', user('product.view'), '/products/new', false],
+		['an unknown page', user('order.view'), '/nowhere', false]
+	])('%s', (_, admin, href, want) => {
+		expect(mayOpen(admin, href)).toBe(want);
+	});
+});
+
+describe('visibleGroups', () => {
+	it('hides items and empty groups', () => {
+		const got = visibleGroups(user('order.view', 'stock.view'), navGroups);
+		expect(got.map((g) => g.label)).toEqual(['sales', 'inventory']);
+		expect(got[0].items.map((i) => i.label)).toEqual(['orders', 'refunds']);
+	});
+
+	it('shows nothing to a user without a role', () => {
+		expect(visibleGroups(user(), navGroups)).toEqual([]);
+	});
+});
+
+it('holds is true for any of the permissions', () => {
+	expect(holds(user('a', 'b'), 'x', 'b')).toBe(true);
+	expect(holds(user('a'), 'x')).toBe(false);
+	expect(holds(null, 'a')).toBe(false);
+});

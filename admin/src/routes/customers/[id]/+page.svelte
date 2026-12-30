@@ -13,6 +13,7 @@
 	import { formatDateTime, formatRupiah } from '#lib/format.js';
 	import { formatDate, formatQty } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mc = $derived(m.customers);
@@ -76,7 +77,9 @@
 
 	<div class="grid gap-4 lg:grid-cols-3">
 		<div class="lg:col-span-2">
-			{#key id}<CustomerOrders customerId={id} />{/key}
+			{#if may('order.view')}
+				{#key id}<CustomerOrders customerId={id} />{/key}
+			{/if}
 		</div>
 		<div class="space-y-4">
 			<Card.Root>

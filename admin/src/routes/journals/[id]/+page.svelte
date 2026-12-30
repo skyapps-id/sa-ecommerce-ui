@@ -20,6 +20,7 @@
 	import { docHref } from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -64,7 +65,7 @@
 <PageHeader title={j?.number ?? mj.number} back={{ href: '/journals', label: mj.back }}>
 	{#snippet actions()}
 		{#if j?.is_void}<Badge variant="destructive">{ma.void}</Badge>{/if}
-		{#if reversible}
+		{#if reversible && may('ledger.manage')}
 			<Button variant="outline" onclick={() => (reversing = true)}>
 				<Undo2Icon aria-hidden="true" />{mj.reverse}
 			</Button>

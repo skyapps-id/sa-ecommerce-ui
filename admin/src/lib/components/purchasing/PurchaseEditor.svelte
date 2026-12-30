@@ -52,6 +52,7 @@
 	import { bumpLine, unitsOf } from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	interface Props {
 		/** Empty for a new purchase. */
@@ -93,7 +94,7 @@
 		enabled: !!id
 	}));
 	const doc = $derived(docQ.data);
-	const editable = $derived(!id || doc?.status === 'draft');
+	const editable = $derived((!id || doc?.status === 'draft') && may('purchase.manage'));
 
 	let f = $state<PurchaseForm>({
 		supplierId: '',
@@ -393,16 +394,18 @@
 							<option value="">{mp.noSupplier}</option>
 							{#each suppliers as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
 						</select>
-						<Button
-							variant="outline"
-							size="icon"
-							class="shrink-0"
-							aria-label={m.suppliers.add}
-							title={m.suppliers.add}
-							onclick={() => (supplierOpen = true)}
-						>
-							<PlusIcon aria-hidden="true" />
-						</Button>
+						{#if may('supplier.manage')}
+							<Button
+								variant="outline"
+								size="icon"
+								class="shrink-0"
+								aria-label={m.suppliers.add}
+								title={m.suppliers.add}
+								onclick={() => (supplierOpen = true)}
+							>
+								<PlusIcon aria-hidden="true" />
+							</Button>
+						{/if}
 					</div>
 					{@render fieldError('supplier_id')}
 				</div>
@@ -864,28 +867,34 @@
 				{/if}
 			</section>
 			{#snippet actions()}
-				<Button
-					variant="ghost"
-					class="text-destructive hover:text-destructive"
-					disabled={busy}
-					onclick={() => {
-						voidReason = '';
-						voidOpen = true;
-					}}
-				>
-					{mp.void}
-				</Button>
-				{#if d.supplier_id}
+				{#if may('purchase.void')}
+					<Button
+						variant="ghost"
+						class="text-destructive hover:text-destructive"
+						disabled={busy}
+						onclick={() => {
+							voidReason = '';
+							voidOpen = true;
+						}}
+					>
+						{mp.void}
+					</Button>
+				{/if}
+				{#if d.supplier_id && may('purchase.manage')}
 					<Button variant="outline" href="/purchase-returns/new?purchase={d.id}">
 						{mp.makeReturn}
 					</Button>
 				{/if}
-				{#if d.payment_type === 'credit' && d.pay_status !== 'paid'}
+				{#if d.payment_type === 'credit' && d.pay_status !== 'paid' && may('purchase.pay')}
 					<Button onclick={() => (payOpen = true)}>{mp.pay}</Button>
 				{/if}
 			{/snippet}
 			<div class="w-full md:w-md md:max-w-[50%]">
-				<DocSummary actions={d.status === 'posted' ? actions : undefined}>
+				<DocSummary
+					actions={d.status === 'posted' && may('purchase.void', 'purchase.manage', 'purchase.pay')
+						? actions
+						: undefined}
+				>
 					{@render totals(d)}
 				</DocSummary>
 			</div>

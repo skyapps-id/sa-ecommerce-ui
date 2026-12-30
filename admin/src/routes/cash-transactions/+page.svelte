@@ -25,6 +25,7 @@
 	import { formatDate, nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const TYPES: CashTxType[] = [
 		'expense',
@@ -119,16 +120,18 @@
 
 <PageHeader title={mx.title} description={mx.description}>
 	{#snippet actions()}
-		<DropdownMenu.Root>
-			<DropdownMenu.Trigger class={buttonVariants()}>
-				<PlusIcon aria-hidden="true" />{mx.add}<ChevronDownIcon aria-hidden="true" />
-			</DropdownMenu.Trigger>
-			<DropdownMenu.Content align="end" class="w-56">
-				{#each TYPES as k (k)}
-					<DropdownMenu.Item onSelect={() => (recording = k)}>{mx.types[k]}</DropdownMenu.Item>
-				{/each}
-			</DropdownMenu.Content>
-		</DropdownMenu.Root>
+		{#if may('cash.manage')}
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger class={buttonVariants()}>
+					<PlusIcon aria-hidden="true" />{mx.add}<ChevronDownIcon aria-hidden="true" />
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="end" class="w-56">
+					{#each TYPES as k (k)}
+						<DropdownMenu.Item onSelect={() => (recording = k)}>{mx.types[k]}</DropdownMenu.Item>
+					{/each}
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
+		{/if}
 	{/snippet}
 </PageHeader>
 
@@ -252,7 +255,7 @@
 {/snippet}
 
 {#snippet voidButton(x: CashTransaction)}
-	{#if x.status === 'posted'}
+	{#if x.status === 'posted' && may('cash.void')}
 		<Button
 			variant="ghost"
 			size="sm"

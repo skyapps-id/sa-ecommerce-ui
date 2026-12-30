@@ -33,6 +33,7 @@
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import { page as appPage } from '$app/state';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mi = $derived(m.inventory);
@@ -328,14 +329,16 @@
 {/snippet}
 
 {#snippet actions(s: StockRow)}
-	<Button
-		variant="outline"
-		size="sm"
-		aria-label={mi.adjustOf(stockName(s.product_name, s.variant_label))}
-		onclick={() => open(s, 'adjust')}
-	>
-		{mi.adjust}
-	</Button>
+	{#if may('stock.adjust')}
+		<Button
+			variant="outline"
+			size="sm"
+			aria-label={mi.adjustOf(stockName(s.product_name, s.variant_label))}
+			onclick={() => open(s, 'adjust')}
+		>
+			{mi.adjust}
+		</Button>
+	{/if}
 	<Button
 		variant="ghost"
 		size="icon-sm"

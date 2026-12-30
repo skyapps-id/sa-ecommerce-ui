@@ -16,6 +16,7 @@
 	import { formatRupiah } from '#lib/format.js';
 	import { docBadge, formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mr = $derived(m.purchaseReturns);
@@ -56,7 +57,9 @@
 
 <PageHeader title={mr.title} description={mr.description}>
 	{#snippet actions()}
-		<Button href="/purchase-returns/new"><PlusIcon aria-hidden="true" />{mr.add}</Button>
+		{#if may('purchase.manage')}
+			<Button href="/purchase-returns/new"><PlusIcon aria-hidden="true" />{mr.add}</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 

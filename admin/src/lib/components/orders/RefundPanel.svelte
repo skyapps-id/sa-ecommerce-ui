@@ -10,6 +10,7 @@
 	import RefundAccountDialog from './RefundAccountDialog.svelte';
 	import RefundDialog from './RefundDialog.svelte';
 	import RejectAccountDialog from './RejectAccountDialog.svelte';
+	import { may } from '#lib/session.svelte.js';
 
 	interface Props {
 		order: AdminOrder;
@@ -75,17 +76,19 @@
 			{/if}
 		</div>
 	</div>
-	<div class="flex shrink-0 flex-wrap gap-2 max-sm:*:flex-1">
-		{#if ready}
-			<Button variant="outline" onclick={() => (rejectOpen = true)}>{mr.reject}</Button>
-		{/if}
-		<Button variant="outline" onclick={() => (accountOpen = true)}>
-			{ready ? mr.changeAccount : mr.setAccount}
-		</Button>
-		{#if ready || order.money?.gateway_refund}
-			<Button onclick={() => (doneOpen = true)}>{mr.send}</Button>
-		{/if}
-	</div>
+	{#if may('order.refund')}
+		<div class="flex shrink-0 flex-wrap gap-2 max-sm:*:flex-1">
+			{#if ready}
+				<Button variant="outline" onclick={() => (rejectOpen = true)}>{mr.reject}</Button>
+			{/if}
+			<Button variant="outline" onclick={() => (accountOpen = true)}>
+				{ready ? mr.changeAccount : mr.setAccount}
+			</Button>
+			{#if ready || order.money?.gateway_refund}
+				<Button onclick={() => (doneOpen = true)}>{mr.send}</Button>
+			{/if}
+		</div>
+	{/if}
 </section>
 
 <RefundAccountDialog bind:open={accountOpen} {order} {onDone} />

@@ -28,6 +28,7 @@
 	import { formatQty, nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mp = $derived(m.promotions);
@@ -39,7 +40,7 @@
 		queryKey: ['promotions', 'detail', id],
 		queryFn: () => api.admin.promotions.get(id)
 	}));
-	const locked = $derived(promotionQ.data?.status === 'ended');
+	const locked = $derived(promotionQ.data?.status === 'ended' || !may('promotion.manage'));
 
 	let searchInput = $state('');
 	let search = $state('');

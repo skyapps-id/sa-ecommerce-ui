@@ -25,6 +25,7 @@
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { page as appPage } from '$app/state';
 	import { replaceState } from '$app/navigation';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mp = $derived(m.promotions);
@@ -85,10 +86,12 @@
 
 <PageHeader title={mp.title} description={mp.description}>
 	{#snippet actions()}
-		<Button href="/promotions/new">
-			<PlusIcon aria-hidden="true" />
-			{mp.add}
-		</Button>
+		{#if may('promotion.manage')}
+			<Button href="/promotions/new">
+				<PlusIcon aria-hidden="true" />
+				{mp.add}
+			</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 
@@ -101,10 +104,12 @@
 		</span>
 		<h2 class="mt-4 font-semibold">{mp.none}</h2>
 		<p class="mt-1 max-w-md text-muted-foreground">{mp.noneText}</p>
-		<Button class="mt-5" href="/promotions/new">
-			<PlusIcon aria-hidden="true" />
-			{mp.add}
-		</Button>
+		{#if may('promotion.manage')}
+			<Button class="mt-5" href="/promotions/new">
+				<PlusIcon aria-hidden="true" />
+				{mp.add}
+			</Button>
+		{/if}
 	</div>
 {:else}
 	<div class="grid grid-cols-2 gap-3 sm:flex sm:items-center">

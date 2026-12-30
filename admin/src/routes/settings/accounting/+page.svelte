@@ -26,6 +26,7 @@
 	import { INTL_LOCALE } from '#lib/i18n/index.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -161,11 +162,11 @@
 						type="date"
 						bind:value={date}
 						required
-						disabled={!!state_.started_at}
+						disabled={!!state_.started_at || !may('ledger.close')}
 						class="min-w-40 flex-1"
 						aria-describedby="acc-start-note"
 					/>
-					{#if !state_.started_at}
+					{#if !state_.started_at && may('ledger.close')}
 						<Button type="submit" disabled={busy || !date || date === state_.start_date}>
 							{ms.save}
 						</Button>
@@ -191,7 +192,7 @@
 				<select
 					id="acc-fiscal"
 					class="{nativeSelect} w-full"
-					disabled={busy || fiscalLocked}
+					disabled={busy || fiscalLocked || !may('ledger.close')}
 					aria-describedby="acc-fiscal-note"
 					bind:value={() => fiscalMonth, (v) => saveFiscalMonth(v)}
 				>
@@ -221,6 +222,7 @@
 							id="link-{l.ref_id}"
 							value={l.account_id}
 							accounts={optionsFor(l)}
+							disabled={!may('ledger.manage')}
 							onchange={(next) => move(l, next)}
 						/>
 					</div>

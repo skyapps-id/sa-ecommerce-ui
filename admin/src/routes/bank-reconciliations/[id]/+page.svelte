@@ -27,6 +27,7 @@
 	import { docHref } from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -46,6 +47,8 @@
 	}));
 	const doc = $derived(docQ.data);
 	const draft = $derived(doc?.status === 'draft');
+	/** Still being ticked, by someone who may. */
+	const editable = $derived(draft && may('cash.manage'));
 	const balanced = $derived(!!doc && Number(doc.difference) === 0);
 
 	const entriesQ = createInfiniteQuery(() => ({
@@ -140,7 +143,7 @@
 	{#snippet actions()}
 		{#if doc}
 			<Badge variant={draft ? 'muted' : 'success'}>{mr.statuses[doc.status]}</Badge>
-			{#if draft}
+			{#if editable}
 				<Button variant="outline" onclick={() => (editOpen = true)}>{mr.edit}</Button>
 			{/if}
 		{/if}
@@ -173,9 +176,9 @@
 		<div class="flex flex-wrap items-end justify-between gap-3">
 			<div>
 				<h2 id="rec-entries" class="font-semibold">{mr.entries}</h2>
-				{#if draft}<p class="text-sm text-muted-foreground">{mr.entriesHint}</p>{/if}
+				{#if editable}<p class="text-sm text-muted-foreground">{mr.entriesHint}</p>{/if}
 			</div>
-			{#if draft && rows.length}
+			{#if editable && rows.length}
 				<div class="flex flex-wrap gap-2">
 					<Button variant="outline" size="sm" disabled={busy} onclick={() => tickAll(true)}>
 						{mr.tickAll}
@@ -210,7 +213,7 @@
 					{#each rows as e (e.id)}
 						<Table.Row class={cn(draft && e.ticked && 'bg-muted/40')}>
 							<Table.Cell class="align-top">
-								{#if draft}
+								{#if editable}
 									<input
 										type="checkbox"
 										class="size-4 align-middle accent-primary"
@@ -309,7 +312,7 @@
 			{/if}
 		</p>
 		{#snippet actions()}
-			{#if draft}
+			{#if editable}
 				<Button
 					variant="ghost"
 					class="text-destructive hover:text-destructive"
@@ -322,7 +325,7 @@
 					{mr.adjust}
 				</Button>
 				<Button disabled={busy || !balanced} onclick={complete}>{mr.complete}</Button>
-			{:else}
+			{:else if !draft && may('cash.void')}
 				<Button variant="outline" disabled={busy} onclick={reopen}>{mr.reopen}</Button>
 			{/if}
 		{/snippet}

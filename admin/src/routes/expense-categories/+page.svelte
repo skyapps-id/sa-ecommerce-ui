@@ -16,6 +16,7 @@
 	import { api, errorMessage, fieldErrors } from '#lib/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -64,7 +65,9 @@
 
 <PageHeader title={mc.title} description={mc.description}>
 	{#snippet actions()}
-		<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mc.add}</Button>
+		{#if may('cash.account')}
+			<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mc.add}</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 
@@ -91,15 +94,17 @@
 						</span>
 					</Table.Cell>
 					<Table.Cell>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							aria-label="{mc.editTitle}: {c.name}"
-							title={mc.editTitle}
-							onclick={() => edit(c)}
-						>
-							<PencilIcon aria-hidden="true" />
-						</Button>
+						{#if may('cash.account')}
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label="{mc.editTitle}: {c.name}"
+								title={mc.editTitle}
+								onclick={() => edit(c)}
+							>
+								<PencilIcon aria-hidden="true" />
+							</Button>
+						{/if}
 					</Table.Cell>
 				</Table.Row>
 			{/each}
