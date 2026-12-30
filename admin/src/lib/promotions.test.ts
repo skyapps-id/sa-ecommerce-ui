@@ -67,6 +67,13 @@ describe('promotion form', () => {
 		});
 	});
 
+	it('keeps a code secret unless the admin shows it', () => {
+		expect(emptyPromotion().listed).toBe(false);
+		expect(promotionForm(saved).listed).toBe(true);
+		// Turned into a voucher, an automatic promotion must not show its new code.
+		expect(promotionForm({ ...saved, kind: 'auto' }).listed).toBe(false);
+	});
+
 	it('takes a comma in the percentage', () => {
 		expect(promotionInput({ ...emptyPromotion(), percent: '7,5' }).percent).toBe('7.5');
 	});

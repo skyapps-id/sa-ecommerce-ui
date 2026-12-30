@@ -1085,8 +1085,9 @@ export const en: Messages = {
 		priorityHelp: '0–1000. Higher ones are counted first.',
 		combinable: 'Combine with other promos',
 		combinableHelp: 'When off, this promo is only used on its own.',
-		listed: 'Show in the store',
-		listedHelp: 'When off, only people who know the code can use it.',
+		listed: 'Show the code in the store',
+		listedHelp:
+			'When off, the code is secret: only people who know it can use it. When on, everyone sees it on the Promo page, product pages and at checkout.',
 
 		summary: 'Summary',
 		summaryAuto: 'Applies automatically',

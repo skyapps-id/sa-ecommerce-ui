@@ -1086,8 +1086,9 @@ export const id = {
 		priorityHelp: '0–1000. Yang lebih besar dihitung lebih dulu.',
 		combinable: 'Bisa digabung promo lain',
 		combinableHelp: 'Bila mati, promo ini hanya dipakai sendirian.',
-		listed: 'Tampilkan di toko',
-		listedHelp: 'Bila mati, hanya yang tahu kodenya yang bisa memakai.',
+		listed: 'Tampilkan kode di toko',
+		listedHelp:
+			'Bila mati, kodenya rahasia: hanya yang tahu yang bisa memakai. Bila nyala, kode terlihat semua orang di halaman Promo, halaman produk, dan checkout.',
 
 		summary: 'Ringkasan',
 		summaryAuto: 'Terpasang otomatis',

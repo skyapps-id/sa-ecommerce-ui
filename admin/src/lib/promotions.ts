@@ -106,7 +106,8 @@ export function emptyPromotion(now = new Date()): PromotionForm {
 		perCustomer: '',
 		priority: '0',
 		combinable: true,
-		listed: true,
+		// A code is secret unless the admin chooses to show it.
+		listed: false,
 		code: ''
 	};
 }
@@ -142,7 +143,8 @@ export function promotionForm(p: Promotion): PromotionForm {
 		perCustomer: orEmpty(p.per_customer_limit),
 		priority: String(p.priority),
 		combinable: p.is_combinable,
-		listed: p.is_listed
+		// Always on for an automatic promotion; it must not carry over to a voucher.
+		listed: p.kind === 'voucher' && p.is_listed
 	};
 }
 
