@@ -8,7 +8,7 @@
 	import AppSidebar from '#lib/components/layout/AppSidebar.svelte';
 	import ModeToggle from '#lib/components/layout/ModeToggle.svelte';
 	import MobileNav from '#lib/components/layout/MobileNav.svelte';
-	import LanguageToggle from '#lib/components/layout/LanguageToggle.svelte';
+	import LanguageMenu from '#lib/components/layout/LanguageMenu.svelte';
 	import AccountMenu from '#lib/components/layout/AccountMenu.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { page } from '$app/state';
@@ -92,7 +92,7 @@
 <QueryClientProvider client={queryClient}>
 	{#if onLogin}
 		<main class="flex min-h-svh flex-col items-center justify-center gap-6 p-4">
-			<div class="flex items-center gap-1 self-end"><LanguageToggle /><ModeToggle /></div>
+			<div class="flex items-center gap-1 self-end"><LanguageMenu /><ModeToggle /></div>
 			<div class="flex w-full flex-1 items-center justify-center">{@render children()}</div>
 		</main>
 	{:else if !session.admin}
@@ -117,7 +117,7 @@
 					<div class="lg:hidden"><MobileNav /></div>
 					<span class="min-w-0 truncate font-semibold lg:hidden">{adminName()}</span>
 					<div class="ml-auto flex items-center gap-1">
-						<LanguageToggle /><ModeToggle /><AccountMenu />
+						<LanguageMenu /><ModeToggle /><AccountMenu />
 					</div>
 				</header>
 				<main class="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 lg:p-8">
