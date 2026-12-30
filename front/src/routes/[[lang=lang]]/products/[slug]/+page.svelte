@@ -53,6 +53,15 @@
 	);
 	const anyInStock = $derived(p.variants.some((v) => v.in_stock));
 	const flash = $derived(variant.flash_sale);
+	// The buying information stands beside the photo while there is room for it:
+	// each group of options and a flash sale make that column longer, small photos
+	// make the main one shorter. Otherwise it is a strip below both.
+	const crowding = $derived(
+		p.option_names.length + (flash ? 1 : 0) + (p.images.length > 1 ? 1 : 0)
+	);
+	const infoBeside = $derived(
+		!p.option_names.length && !flash ? 'lg' : crowding === 1 ? 'xl' : 'never'
+	);
 	// A flash price is valid until its session ends (schema.org priceValidUntil).
 	const flashUntil = $derived(
 		range.min === range.max ? p.variants.find((v) => v.flash_sale)?.flash_sale?.ends_at : undefined
@@ -382,16 +391,24 @@
 				</div>
 			</form>
 
-			<!-- Without options to choose from this column is shorter than the photo;
-			     the panel grows to the photo's lower edge. -->
-			{#if !p.option_names.length}
-				<BuyingInfo
-					compact={p.images.length > 1 || !!flash}
-					class="mt-4 md:max-lg:hidden lg:flex-1"
-				/>
-			{/if}
+			<BuyingInfo
+				layout={crowding ? 'compact' : 'column'}
+				class={cn(
+					'mt-4 md:hidden',
+					infoBeside === 'lg' && 'lg:grid lg:flex-1',
+					infoBeside === 'xl' && 'xl:grid xl:flex-1'
+				)}
+			/>
 		</div>
 	</div>
+	<BuyingInfo
+		layout="wide"
+		class={cn(
+			'mt-8 hidden md:grid',
+			infoBeside === 'lg' && 'lg:hidden',
+			infoBeside === 'xl' && 'xl:hidden'
+		)}
+	/>
 	{#if p.specs.length || p.description}
 		{#key p.id}<ProductDetails specs={p.specs} description={p.description} />{/key}
 	{/if}
