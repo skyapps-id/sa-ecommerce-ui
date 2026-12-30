@@ -30,6 +30,14 @@ export function cartsApi(request: Request) {
 				headers: headers(token),
 				query: { locale }
 			}),
+		/** What the shopper asks of the product; empty removes it. */
+		setNote: (variantId: string, note: string, token?: string | null, locale?: Locale) =>
+			request<Cart>(`/v1/carts/current/items/${enc(variantId)}/note`, {
+				method: 'PUT',
+				body: { note },
+				headers: headers(token),
+				query: { locale }
+			}),
 		remove: (variantId: string, token?: string | null, locale?: Locale) =>
 			request<Cart>(`/v1/carts/current/items/${enc(variantId)}`, {
 				method: 'DELETE',

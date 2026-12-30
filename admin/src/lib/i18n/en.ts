@@ -1744,6 +1744,7 @@ export const en: Messages = {
 			SANDBOX_CARD: 'Credit/debit card (sandbox)'
 		} as Record<string, string>,
 		noteTitle: 'Buyer Note',
+		itemNote: 'Buyer note',
 		cancelReasonTitle: 'Cancel Reason',
 		historyTitle: 'History',
 		actor: { system: 'System', customer: 'Buyer', admin: 'Admin' },

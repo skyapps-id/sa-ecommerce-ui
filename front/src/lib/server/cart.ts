@@ -61,6 +61,8 @@ export function cartApi(event: CartEvent, locale: Locale) {
 			keep(await api.add({ variant_id: variantId, quantity }, token(), locale)),
 		setQuantity: async (variantId: string, quantity: number) =>
 			keep(await api.setQuantity(variantId, quantity, token(), locale)),
+		setNote: async (variantId: string, note: string) =>
+			keep(await api.setNote(variantId, note, token(), locale)),
 		remove: async (variantId: string) => keep(await api.remove(variantId, token(), locale))
 	};
 }

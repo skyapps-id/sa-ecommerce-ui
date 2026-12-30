@@ -13,6 +13,7 @@
 	import { formatHourMinute } from '#lib/countdown.js';
 	import Seo from '#lib/components/Seo.svelte';
 	import CartPromos from '#lib/components/promo/CartPromos.svelte';
+	import ItemNote from '#lib/components/cart/ItemNote.svelte';
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { formatRupiah } from '#lib/format.js';
@@ -304,6 +305,10 @@
 			{#if failureText(item)}
 				<p role="alert" class="mt-2 text-sm text-destructive">{failureText(item)}</p>
 			{/if}
+
+			<div class="mt-3">
+				<ItemNote variantId={item.variant_id} productName={item.product_name} note={item.note} />
+			</div>
 		</div>
 	</li>
 {/snippet}

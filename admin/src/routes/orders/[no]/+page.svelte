@@ -332,6 +332,12 @@
 									<p class="mt-1 text-sm text-muted-foreground tabular-nums">
 										{it.quantity} × {formatRupiah(it.price)}
 									</p>
+									{#if it.note}
+										<p class="mt-2 rounded-md bg-amber-500/10 px-2.5 py-1.5 text-sm wrap-anywhere">
+											<span class="font-medium">{mo.itemNote}:</span>
+											{it.note}
+										</p>
+									{/if}
 								</div>
 								<p class="font-medium whitespace-nowrap tabular-nums">
 									{formatRupiah(it.line_total)}
