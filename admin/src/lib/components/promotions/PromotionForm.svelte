@@ -61,7 +61,10 @@
 	// Load the form again when the saved promotion changes, not on every refetch.
 	let loaded = '';
 	$effect(() => {
-		const version = promotion ? JSON.stringify(promotionInput(promotionForm(promotion))) : 'new';
+		// Once locked, the form shows what is saved, not what was still being typed.
+		const version = promotion
+			? `${locked}${JSON.stringify(promotionInput(promotionForm(promotion)))}`
+			: 'new';
 		if (version === loaded) return;
 		loaded = version;
 		f = promotion ? promotionForm(promotion) : emptyPromotion();
@@ -81,6 +84,9 @@
 	});
 
 	const ended = $derived(promotion?.status === 'ended');
+	/** Shoppers are using it: pause it before changing its rules. */
+	const locked = $derived(ended || promotion?.state === 'live');
+	const paused = $derived(promotion?.status === 'paused');
 	const past = $derived(!ended && promotion?.state === 'ended');
 
 	const loyaltyQ = createQuery(() => ({
@@ -111,15 +117,17 @@
 	}
 
 	const save = createMutation(() => ({
-		mutationFn: (activate: boolean) => {
+		mutationFn: async (activate: boolean) => {
 			const input = promotionInput(f, promotion);
-			return promotion
-				? api.admin.promotions.update(promotion.id, input)
-				: api.admin.promotions.create({
-						...input,
-						code: f.kind === 'voucher' ? f.code.trim() : '',
-						activate
-					});
+			if (!promotion) {
+				return api.admin.promotions.create({
+					...input,
+					code: f.kind === 'voucher' ? f.code.trim() : '',
+					activate
+				});
+			}
+			const saved = await api.admin.promotions.update(promotion.id, input);
+			return activate ? api.admin.promotions.setStatus(promotion.id, 'activate') : saved;
 		},
 		onSuccess: (saved) => {
 			queryClient.setQueryData(['promotions', 'detail', saved.id], saved);
@@ -128,6 +136,10 @@
 			onSaved?.(saved);
 		},
 		onError: (e) => {
+			// It may have gone live, or been saved without resuming.
+			if (promotion) {
+				void queryClient.invalidateQueries({ queryKey: ['promotions', 'detail', promotion.id] });
+			}
 			if (e instanceof ApiError && e.code === 'VOUCHER_CODE_TAKEN') {
 				errors = { code: errorMessage(e) };
 			} else {
@@ -149,8 +161,9 @@
 	function submit(e: SubmitEvent) {
 		e.preventDefault();
 		const activate = (e.submitter as HTMLButtonElement | null)?.value === 'activate';
-		activating = activate;
-		const problems = checkPromotion(f, activate);
+		// A saved voucher has its codes on their own tab.
+		activating = activate && !promotion;
+		const problems = checkPromotion(f, activating);
 		errors = Object.fromEntries(problems.map((p) => [p, mp.problems[p]]));
 		if (problems.length) {
 			toast.error(mp.fixErrors);
@@ -229,7 +242,7 @@
 {/snippet}
 
 <form onsubmit={submit} novalidate>
-	<fieldset disabled={ended} class="min-w-0 space-y-4">
+	<fieldset disabled={locked} class="min-w-0 space-y-4">
 		{#if promotion && (ended || past || promotion.state === 'live')}
 			<p
 				role="status"
@@ -238,7 +251,7 @@
 					past ? 'border-warning/30 bg-warning/10 text-warning-text' : 'bg-muted'
 				)}
 			>
-				{#if ended}<LockIcon class="size-4 shrink-0" aria-hidden="true" />{/if}
+				{#if locked}<LockIcon class="size-4 shrink-0" aria-hidden="true" />{/if}
 				{ended ? mp.endedNote : past ? mp.pastNote : mp.liveNote}
 			</p>
 		{/if}
@@ -429,7 +442,7 @@
 						bind:value={f.categories}
 						find={findCategories}
 						error={err('category_ids')}
-						disabled={ended}
+						disabled={locked}
 					/>
 				{:else if f.scope === 'products'}
 					<TargetPicker
@@ -440,7 +453,7 @@
 						bind:value={f.products}
 						find={findProducts}
 						error={err('product_ids')}
-						disabled={ended}
+						disabled={locked}
 					/>
 				{/if}
 				{#if f.scope !== 'products'}
@@ -452,7 +465,7 @@
 						bind:value={f.excluded}
 						find={findProducts}
 						error={err('excluded_ids')}
-						disabled={ended}
+						disabled={locked}
 					/>
 				{/if}
 				{#if f.audience === 'tiers' && tiers.length}
@@ -478,7 +491,7 @@
 						bind:value={f.customers}
 						find={findCustomers}
 						error={err('customer_ids')}
-						disabled={ended}
+						disabled={locked}
 					/>
 				{/if}
 			</div>
@@ -562,15 +575,33 @@
 					</ul>
 				</div>
 			</div>
-			{#if !ended}
+			{#if !locked}
 				<div class="flex flex-wrap justify-end gap-2 border-t p-4">
 					{#if promotion}
-						<Button type="submit" disabled={save.isPending} class="max-sm:w-full">
-							{#if save.isPending}
+						<Button
+							type="submit"
+							variant={paused ? 'outline' : 'default'}
+							disabled={save.isPending}
+							class="max-sm:w-full"
+						>
+							{#if save.isPending && !paused}
 								<LoaderCircleIcon class="animate-spin" aria-hidden="true" />
 							{/if}
-							{save.isPending ? m.common.saving : mp.save}
+							{save.isPending && !paused ? m.common.saving : mp.save}
 						</Button>
+						{#if paused}
+							<Button
+								type="submit"
+								value="activate"
+								disabled={save.isPending}
+								class="max-sm:w-full"
+							>
+								{#if save.isPending}
+									<LoaderCircleIcon class="animate-spin" aria-hidden="true" />
+								{/if}
+								{save.isPending ? m.common.saving : mp.saveResume}
+							</Button>
+						{/if}
 					{:else}
 						<Button
 							type="submit"

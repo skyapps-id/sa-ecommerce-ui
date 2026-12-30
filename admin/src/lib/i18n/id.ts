@@ -1058,11 +1058,12 @@ export const id = {
 		saveDraft: 'Simpan sebagai draf',
 		saveActivate: 'Simpan & aktifkan',
 		save: 'Simpan perubahan',
+		saveResume: 'Simpan & lanjutkan',
 		saved: 'Promosi disimpan.',
 		fixErrors: 'Periksa lagi isian yang ditandai.',
 		endedNote: 'Promosi sudah diakhiri dan tidak bisa diubah lagi.',
 		pastNote: 'Jadwalnya sudah lewat. Ubah waktu selesai untuk menjalankannya lagi.',
-		liveNote: 'Promosi sedang berjalan: perubahan berlaku untuk pesanan berikutnya.',
+		liveNote: 'Promosi sedang berjalan. Jeda dulu untuk mengubah aturannya.',
 
 		activate: 'Aktifkan',
 		resume: 'Lanjutkan',

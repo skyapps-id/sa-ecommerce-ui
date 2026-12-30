@@ -1057,11 +1057,12 @@ export const en: Messages = {
 		saveDraft: 'Save as draft',
 		saveActivate: 'Save & activate',
 		save: 'Save changes',
+		saveResume: 'Save & resume',
 		saved: 'Promotion saved.',
 		fixErrors: 'Check the marked fields again.',
 		endedNote: 'This promotion has ended and can no longer change.',
 		pastNote: 'Its schedule has passed. Change the end time to run it again.',
-		liveNote: 'This promotion is live: changes apply to the next orders.',
+		liveNote: 'This promotion is live. Pause it to change its rules.',
 
 		activate: 'Activate',
 		resume: 'Resume',

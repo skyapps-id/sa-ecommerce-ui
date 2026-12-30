@@ -5660,7 +5660,7 @@ export interface paths {
 		};
 		/**
 		 * Update promotion
-		 * @description Changes count for orders placed from now on. The kind is fixed once orders used it; an ended promotion cannot change.
+		 * @description A live promotion must be paused first (PROMOTION_INVALID_STATUS), and an ended one cannot change. Changes count for orders placed from now on. The kind is fixed once orders used it.
 		 */
 		put: {
 			parameters: {
