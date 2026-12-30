@@ -13,6 +13,7 @@ import type {
 	LedgerCloseCheck,
 	LedgerLink,
 	LedgerState,
+	LedgerYear,
 	ReportPeriod,
 	TrialBalance
 } from './types';
@@ -34,6 +35,10 @@ export function adminLedgerApi(request: Request) {
 		/** month is yyyy-mm. */
 		close: (month: string) => post<LedgerState>(`${BASE}/close`, { month }),
 		reopen: () => post<LedgerState>(`${BASE}/reopen`),
+		/** Newest first; empty before bookkeeping starts. */
+		years: () => request<LedgerYear[]>(`${BASE}/years`),
+		closeYear: (year: number) => post<LedgerYear[]>(`${BASE}/years/${year}/close`),
+		reopenYear: (year: number) => post<LedgerYear[]>(`${BASE}/years/${year}/reopen`),
 		accounts: {
 			list: () => request<LedgerAccount[]>(`${BASE}/accounts`),
 			create: (input: LedgerAccountInput) => post<LedgerAccount>(`${BASE}/accounts`, input),

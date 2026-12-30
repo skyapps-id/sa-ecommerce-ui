@@ -88,7 +88,8 @@ export const en: Messages = {
 		trialBalance: 'Trial Balance',
 		incomeStatement: 'Income Statement',
 		balanceSheet: 'Balance Sheet',
-		cashFlow: 'Cash Flow'
+		cashFlow: 'Cash Flow',
+		periodClosing: 'Period Closing'
 	},
 	reports: {
 		title: 'Reports',
@@ -1871,7 +1872,8 @@ export const en: Messages = {
 			cash_transaction: 'Cash Transaction',
 			cash_opening: 'New Cash Account',
 			stock_adjustment: 'Stock Adjustment',
-			stock_opname: 'Stock Opname'
+			stock_opname: 'Stock Opname',
+			year_closing: 'Year Closing'
 		},
 		void: 'Reversal',
 		chart: {
@@ -1945,7 +1947,7 @@ export const en: Messages = {
 		trial: {
 			title: 'Trial Balance',
 			description: 'The balance of every account. Total debits and credits must be equal.',
-			retained: 'Profit of Earlier Years'
+			retained: 'Earlier Profit (Not Closed)'
 		},
 		income: {
 			title: 'Income Statement',
@@ -1966,7 +1968,7 @@ export const en: Messages = {
 			liabilities: 'Liabilities',
 			equity: 'Equity',
 			fundedBy: 'Liabilities & Equity',
-			retained: 'Retained Earnings',
+			retained: 'Earlier Profit (Not Closed)',
 			currentEarnings: 'Current Year Earnings',
 			totalAssets: 'Total Assets',
 			totalLiabilities: 'Total Liabilities',
@@ -1987,25 +1989,37 @@ export const en: Messages = {
 			closing: 'Cash at End of Period',
 			none: 'No cash moved'
 		},
-		settings: {
-			help: 'Bookkeeping start date, month closing and expense accounts.',
-			startTitle: 'Start of Bookkeeping',
-			startHelp:
-				'Cash, gateway money, stock and debts on this day become the opening balance. Once running, the date cannot change.',
-			startDate: 'Start date',
-			startToday: 'Starting today takes effect at once and cannot be undone.',
-			save: 'Save date',
-			turnOff: 'Cancel plan',
-			saved: 'Start date saved.',
-			startedOn: (date: string) => `Running since ${date}`,
-			startNowTitle: 'Start bookkeeping today?',
-			startNowBody:
-				'Current balances become the opening balance. The start date can no longer change.',
-			startNow: 'Start now',
-			closeTitle: 'Month Closing',
-			closeHelp: 'Once a month is closed, nothing can be recorded in it.',
-			closedThrough: (month: string) => `Last closed: ${month}`,
-			neverClosed: 'No month has been closed yet.',
+		periods: {
+			title: 'Period Closing',
+			description: 'Lock the books by month and by year so the statements no longer change.',
+			year: 'Year',
+			month: 'Month',
+			status: 'Status',
+			due: 'Closing Requirements',
+			yearsTitle: 'Year Closing',
+			yearsHelp:
+				'A closing journal moves the year’s profit or loss to Retained Earnings. Available once December is closed.',
+			monthsTitle: 'Month Closing',
+			profit: 'Net Profit',
+			yearClosed: 'Closed',
+			yearWaiting: 'Waiting for its months',
+			yearConfirm: (year: number) => `Close the year ${year}?`,
+			yearBody:
+				'A closing journal is written on 31 December: income and expenses go to zero, the difference to Retained Earnings. The year’s Income Statement stays as it is.',
+			yearDone: 'Year closed.',
+			yearReopenBody: 'Its closing journal is reversed, and December can be reopened.',
+			yearReopened: 'Year reopened.',
+			yearsLater: 'Shown once bookkeeping is running.',
+			statuses: {
+				before: 'Before bookkeeping',
+				closed: 'Closed',
+				ready: 'Ready to close',
+				blocked: 'Requirements not met',
+				running: 'In progress',
+				queued: 'Waiting for the month before',
+				future: 'Not started'
+			},
+			help: 'Once a month is closed, nothing can be recorded in it.',
 			close: (month: string) => `Close ${month}`,
 			closeConfirm: (month: string) => `Close the books of ${month}?`,
 			closeBody:
@@ -2016,6 +2030,7 @@ export const en: Messages = {
 			reopenAction: 'Reopen',
 			reopened: 'Month reopened.',
 			checks: {
+				anyEnded: 'The month is over',
 				ended: (month: string) => `${month} is over`,
 				waiting: 'Every document has its journal',
 				banks: 'Every bank account is reconciled',
@@ -2024,7 +2039,25 @@ export const en: Messages = {
 					`${n} ${n === 1 ? 'payment' : 'payments'} (${amount}) not paid out yet. This does not block closing.`
 			},
 			done: 'Done',
-			todo: 'To do',
+			todo: 'To do'
+		},
+		settings: {
+			help: 'Bookkeeping start date and expense accounts.',
+			startTitle: 'Start of Bookkeeping',
+			startHelp:
+				'Cash, gateway money, stock and debts on this day become the opening balance. Once running, the date cannot change.',
+			startDate: 'Start date',
+			startToday: 'Bookkeeping starts at once and its date can no longer change.',
+			startPast:
+				'Transactions since this date get their journals too. After that the date can no longer change.',
+			save: 'Save date',
+			turnOff: 'Cancel plan',
+			saved: 'Start date saved.',
+			startedOn: (date: string) => `Running since ${date}`,
+			startNowTitle: 'Start bookkeeping?',
+			startNowBody: (date: string) =>
+				`Balances as of ${date} become the opening balance. The start date can no longer change.`,
+			startNow: 'Start now',
 			linksTitle: 'Expense Category Accounts',
 			linksHelp: 'The account each expense category posts to. Changes apply to new transactions.',
 			linkSaved: 'Category account saved.',

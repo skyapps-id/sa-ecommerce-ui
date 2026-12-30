@@ -1012,6 +1012,7 @@ export type LedgerState = Omit<
 	Strict<Schemas['LedgerStateResponse'], 'start_date' | 'started_at' | 'closed_through'>,
 	'failures'
 > & { failures: LedgerFailure[] };
+export type LedgerYear = Strict<Schemas['LedgerYearResponse'], 'closed_at' | 'journal_id'>;
 export type LedgerCloseCheck = Strict<Schemas['LedgerCloseCheckResponse'], 'month'>;
 
 export type JournalSource = NonNullable<Schemas['JournalResponse']['source']>;

@@ -2,10 +2,6 @@
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import CalendarClockIcon from '@lucide/svelte/icons/calendar-clock';
-	import CheckIcon from '@lucide/svelte/icons/check';
-	import CircleIcon from '@lucide/svelte/icons/circle';
-	import InfoIcon from '@lucide/svelte/icons/info';
-	import LockIcon from '@lucide/svelte/icons/lock';
 	import ReceiptTextIcon from '@lucide/svelte/icons/receipt-text';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import type { JournalSource, LedgerLink } from '@sa-ecommerce/api';
@@ -18,8 +14,8 @@
 	import LedgerAccountSelect from '#lib/components/ledger/LedgerAccountSelect.svelte';
 	import SettingsCard from '#lib/components/settings/SettingsCard.svelte';
 	import { api, errorMessage } from '#lib/api.js';
-	import { formatDateTime, formatRupiah } from '#lib/format.js';
-	import { formatMonth, postable } from '#lib/ledger.js';
+	import { formatDateTime } from '#lib/format.js';
+	import { postable } from '#lib/ledger.js';
 	import { formatDate, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
@@ -32,11 +28,6 @@
 		queryKey: ['ledger', 'state'],
 		queryFn: () => api.admin.ledger.state()
 	}));
-	const checkQ = createQuery(() => ({
-		queryKey: ['ledger', 'close-check'],
-		queryFn: () => api.admin.ledger.closeCheck(),
-		enabled: !!stateQ.data?.started_at
-	}));
 	const linksQ = createQuery(() => ({
 		queryKey: ['ledger', 'links'],
 		queryFn: () => api.admin.ledger.links()
@@ -46,11 +37,6 @@
 		queryFn: () => api.admin.ledger.accounts.list()
 	}));
 	const state_ = $derived(stateQ.data);
-	const check = $derived(checkQ.data);
-	const month = $derived(check?.month ? formatMonth(check.month, locale.current) : '');
-	const closedMonth = $derived(
-		state_?.closed_through ? formatMonth(state_.closed_through.slice(0, 7), locale.current) : ''
-	);
 	const categories = $derived((linksQ.data ?? []).filter((l) => l.kind === 'expense_category'));
 	const accounts = $derived((accountsQ.data ?? []).filter(postable));
 
@@ -64,7 +50,7 @@
 	});
 
 	let busy = $state(false);
-	let asking = $state<'start' | 'close' | 'reopen' | null>(null);
+	let asking = $state(false);
 	async function run(call: () => Promise<unknown>, done: string) {
 		busy = true;
 		try {
@@ -74,8 +60,7 @@
 			toast.error(errorMessage(e));
 		} finally {
 			busy = false;
-			asking = null;
-			// Also after a refusal: the checklist may have changed.
+			asking = false;
 			void queryClient.invalidateQueries({ queryKey: ['ledger'] });
 		}
 	}
@@ -84,43 +69,9 @@
 			await api.admin.ledger.setStart(day);
 			date = day ?? '';
 		}, ms.saved);
-	const confirm = $derived(
-		asking === 'start'
-			? {
-					title: ms.startNowTitle,
-					body: ms.startNowBody,
-					action: ms.startNow,
-					run: () => saveStart(date)
-				}
-			: asking === 'close'
-				? {
-						title: ms.closeConfirm(month),
-						body: ms.closeBody,
-						action: ms.close(month),
-						run: () => run(() => api.admin.ledger.close(check?.month ?? ''), ms.closed)
-					}
-				: {
-						title: `${ms.reopen(closedMonth)}?`,
-						body: ms.reopenBody,
-						action: ms.reopenAction,
-						run: () => run(() => api.admin.ledger.reopen(), ms.reopened)
-					}
-	);
-
-	const checks = $derived(
-		check
-			? [
-					{ ok: check.ended, text: ms.checks.ended(month) },
-					{ ok: !check.waiting, text: ms.checks.waiting },
-					{
-						ok: !check.banks.length,
-						text: check.banks.length
-							? ms.checks.banksLeft(check.banks.join(', '))
-							: ms.checks.banks,
-						href: check.banks.length ? '/bank-reconciliations' : undefined
-					}
-				]
-			: []
+	/** A day that has come starts the books at once. */
+	const startNote = $derived(
+		!date || date > todayJakarta() ? '' : date === todayJakarta() ? ms.startToday : ms.startPast
 	);
 
 	async function move(l: LedgerLink, accountId: string) {
@@ -167,59 +118,10 @@
 	{/if}
 
 	{#if state_.started_at}
-		<SettingsCard id="acc-close" icon={LockIcon} title={ms.closeTitle} help={ms.closeHelp}>
-			<div class="flex flex-wrap items-center gap-2">
-				<Badge variant="success">
-					{ms.startedOn(formatDate(state_.start_date ?? '', locale.current))}
-				</Badge>
-				<span class="text-sm text-muted-foreground">
-					{closedMonth ? ms.closedThrough(closedMonth) : ms.neverClosed}
-				</span>
-			</div>
-			{#if check?.month}
-				<div class="mt-4 flex flex-wrap items-end justify-between gap-4">
-					<ul class="min-w-0 flex-1 basis-72 space-y-2 text-sm">
-						{#each checks as c (c.text)}
-							<li class="flex items-start gap-2">
-								{#if c.ok}
-									<CheckIcon class="mt-0.5 size-4 shrink-0 text-success-text" aria-hidden="true" />
-								{:else}
-									<CircleIcon
-										class="mt-0.5 size-4 shrink-0 text-muted-foreground"
-										aria-hidden="true"
-									/>
-								{/if}
-								<span class="min-w-0">
-									<span class="sr-only">{c.ok ? ms.done : ms.todo}:</span>
-									{#if c.href}
-										<a href={c.href} class="underline underline-offset-4">{c.text}</a>
-									{:else}
-										{c.text}
-									{/if}
-								</span>
-							</li>
-						{/each}
-						{#if check.clearing_count}
-							<li class="flex items-start gap-2 text-muted-foreground">
-								<InfoIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-								<a href="/payouts" class="min-w-0 hover:underline">
-									{ms.checks.clearing(check.clearing_count, formatRupiah(check.clearing_amount))}
-								</a>
-							</li>
-						{/if}
-					</ul>
-					<div class="flex flex-wrap gap-2">
-						<Button disabled={busy || !check.ready} onclick={() => (asking = 'close')}>
-							{ms.close(month)}
-						</Button>
-						{#if closedMonth}
-							<Button variant="ghost" disabled={busy} onclick={() => (asking = 'reopen')}>
-								{ms.reopen(closedMonth)}
-							</Button>
-						{/if}
-					</div>
-				</div>
-			{/if}
+		<SettingsCard id="acc-start" icon={CalendarClockIcon} title={ms.startTitle} help={ms.startHelp}>
+			<Badge variant="success">
+				{ms.startedOn(formatDate(state_.start_date ?? '', locale.current))}
+			</Badge>
 		</SettingsCard>
 	{:else}
 		<SettingsCard id="acc-start" icon={CalendarClockIcon} title={ms.startTitle} help={ms.startHelp}>
@@ -227,7 +129,7 @@
 				class="space-y-1.5 sm:max-w-xl"
 				onsubmit={(e) => {
 					e.preventDefault();
-					if (date === todayJakarta()) asking = 'start';
+					if (date <= todayJakarta()) asking = true;
 					else void saveStart(date);
 				}}
 			>
@@ -237,10 +139,9 @@
 						id="acc-start-date"
 						type="date"
 						bind:value={date}
-						min={todayJakarta()}
 						required
 						class="min-w-40 flex-1"
-						aria-describedby={date === todayJakarta() ? 'acc-start-note' : undefined}
+						aria-describedby={startNote ? 'acc-start-note' : undefined}
 					/>
 					<Button type="submit" disabled={busy || !date || date === state_.start_date}>
 						{ms.save}
@@ -251,8 +152,8 @@
 						</Button>
 					{/if}
 				</div>
-				{#if date === todayJakarta()}
-					<p id="acc-start-note" class="text-xs text-warning-text">{ms.startToday}</p>
+				{#if startNote}
+					<p id="acc-start-note" class="text-xs text-warning-text">{startNote}</p>
 				{/if}
 			</form>
 		</SettingsCard>
@@ -279,16 +180,18 @@
 	</SettingsCard>
 {/if}
 
-<AlertDialog.Root bind:open={() => asking !== null, (o) => !o && (asking = null)}>
+<AlertDialog.Root bind:open={asking}>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
-			<AlertDialog.Title>{confirm.title}</AlertDialog.Title>
-			<AlertDialog.Description>{confirm.body}</AlertDialog.Description>
+			<AlertDialog.Title>{ms.startNowTitle}</AlertDialog.Title>
+			<AlertDialog.Description>
+				{ms.startNowBody(formatDate(date, locale.current))}
+			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel>{m.common.cancel}</AlertDialog.Cancel>
-			<AlertDialog.Action disabled={busy} onclick={confirm.run}>
-				{confirm.action}
+			<AlertDialog.Action disabled={busy} onclick={() => saveStart(date)}>
+				{ms.startNow}
 			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>

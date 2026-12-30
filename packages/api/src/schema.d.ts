@@ -4086,6 +4086,153 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/ledger/years': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Years of the books with their profit, newest first */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerYearResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/years/{year}/close': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Close a year: move its profit to retained earnings */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Year */
+					year: number;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerYearResponse'][];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/ledger/years/{year}/reopen': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Reopen the last closed year */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Year */
+					year: number;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['LedgerYearResponse'][];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/orders': {
 		parameters: {
 			query?: never;
@@ -12603,7 +12750,8 @@ export interface components {
 				| 'cash_transaction'
 				| 'cash_opening'
 				| 'stock_adjustment'
-				| 'stock_opname';
+				| 'stock_opname'
+				| 'year_closing';
 			/** @description SourceID and SourceNumber are the document's. */
 			source_id?: string;
 			source_number?: string;
@@ -12797,6 +12945,18 @@ export interface components {
 			failures?: components['schemas']['LedgerFailureResponse'][];
 			start_date?: string;
 			started_at?: string;
+		};
+		LedgerYearResponse: {
+			closed_at?: string;
+			closed_by_name?: string;
+			/** @description JournalID is null when a closed year had nothing to move. */
+			journal_id?: string;
+			journal_number?: string;
+			/** @description Profit is before closing: it stays after the closing has moved it. */
+			profit?: string;
+			/** @description Ready to close: its months and the years before are closed. */
+			ready?: boolean;
+			year?: number;
 		};
 		LiveProductResponse: {
 			in_stock?: boolean;

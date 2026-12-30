@@ -58,7 +58,8 @@ export const JOURNAL_SOURCES: JournalSource[] = [
 	'cash_transaction',
 	'cash_opening',
 	'stock_adjustment',
-	'stock_opname'
+	'stock_opname',
+	'year_closing'
 ];
 
 /** The English name when there is one and the admin is in English. */
@@ -122,6 +123,37 @@ export function formatLedger(amount: string): string {
 		whole.format(abs / 100n) +
 		(part ? `,${part.toString().padStart(2, '0')}` : '')
 	);
+}
+
+export type MonthStatus =
+	'before' | 'closed' | 'ready' | 'blocked' | 'running' | 'queued' | 'future';
+
+export interface ClosingBooks {
+	/** Days, as "2027-01-01"; empty when there is none. */
+	start: string;
+	closedThrough: string;
+	today: string;
+	/** The month next in line and whether it may be closed. */
+	next: string;
+	ready: boolean;
+}
+
+/** Where each month of a year stands. Months are "2027-01". */
+export function closingMonths(
+	year: number,
+	b: ClosingBooks
+): { month: string; status: MonthStatus }[] {
+	const [start, closed, now] = [b.start, b.closedThrough, b.today].map((d) => d.slice(0, 7));
+	return Array.from({ length: 12 }, (_, i) => {
+		const month = `${year}-${String(i + 1).padStart(2, '0')}`;
+		let status: MonthStatus = 'queued';
+		if (start && month < start) status = 'before';
+		else if (month <= closed) status = 'closed';
+		else if (month > now || !b.next) status = 'future';
+		else if (month === now) status = 'running';
+		else if (month === b.next) status = b.ready ? 'ready' : 'blocked';
+		return { month, status };
+	});
 }
 
 export interface JournalLineDraft {

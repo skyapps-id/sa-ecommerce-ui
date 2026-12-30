@@ -5,6 +5,7 @@ import {
 	amountInput,
 	byClass,
 	cents,
+	closingMonths,
 	formatLedger,
 	formatMonth,
 	fromCents,
@@ -35,6 +36,40 @@ it('shows cents only when there are any', () => {
 	expect(plain('125000.5')).toBe('Rp 125.000,50');
 	expect(plain('-0.05')).toBe('-Rp 0,05');
 	expect(plain('90071992547409931')).toBe('Rp 90.071.992.547.409.931');
+});
+
+describe('closing months', () => {
+	const books = { start: '2027-02-10', closedThrough: '', today: '2027-05-03' };
+	const of = (more: object) =>
+		closingMonths(2027, { ...books, next: '2027-02', ready: false, ...more }).map((m) => m.status);
+
+	it('names where every month stands', () => {
+		expect(of({}).slice(0, 6)).toEqual([
+			'before',
+			'blocked',
+			'queued',
+			'queued',
+			'running',
+			'future'
+		]);
+		expect(of({ ready: true })[1]).toBe('ready');
+		expect(of({ closedThrough: '2027-02-28', next: '2027-03' }).slice(1, 3)).toEqual([
+			'closed',
+			'blocked'
+		]);
+	});
+
+	it('has nothing to close before the books start', () => {
+		const months = closingMonths(2027, {
+			start: '2027-01-01',
+			closedThrough: '',
+			today: '2026-12-30',
+			next: '',
+			ready: false
+		});
+		expect(new Set(months.map((m) => m.status))).toEqual(new Set(['future']));
+		expect(months[0].month).toBe('2027-01');
+	});
 });
 
 describe('manual journal', () => {

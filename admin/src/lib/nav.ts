@@ -27,6 +27,7 @@ import GalleryHorizontalIcon from '@lucide/svelte/icons/gallery-horizontal';
 import MessageSquareTextIcon from '@lucide/svelte/icons/message-square-text';
 import ZapIcon from '@lucide/svelte/icons/zap';
 import ListTreeIcon from '@lucide/svelte/icons/list-tree';
+import LockIcon from '@lucide/svelte/icons/lock';
 import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
 import BookOpenIcon from '@lucide/svelte/icons/book-open';
 import ScaleIcon from '@lucide/svelte/icons/scale';
@@ -128,7 +129,8 @@ export const navGroups: NavGroup[] = [
 			{ href: '/trial-balance', label: 'trialBalance', icon: ScaleIcon },
 			{ href: '/income-statement', label: 'incomeStatement', icon: TrendingUpIcon },
 			{ href: '/balance-sheet', label: 'balanceSheet', icon: FileSpreadsheetIcon },
-			{ href: '/cash-flow', label: 'cashFlow', icon: WavesIcon }
+			{ href: '/cash-flow', label: 'cashFlow', icon: WavesIcon },
+			{ href: '/period-closing', label: 'periodClosing', icon: LockIcon }
 		]
 	}
 ];

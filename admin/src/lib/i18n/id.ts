@@ -86,7 +86,8 @@ export const id = {
 		trialBalance: 'Neraca Saldo',
 		incomeStatement: 'Laba Rugi',
 		balanceSheet: 'Neraca',
-		cashFlow: 'Arus Kas'
+		cashFlow: 'Arus Kas',
+		periodClosing: 'Tutup Buku'
 	},
 	reports: {
 		title: 'Laporan',
@@ -1884,7 +1885,8 @@ export const id = {
 			cash_transaction: 'Transaksi Kas',
 			cash_opening: 'Akun Kas Baru',
 			stock_adjustment: 'Penyesuaian Stok',
-			stock_opname: 'Stok Opname'
+			stock_opname: 'Stok Opname',
+			year_closing: 'Tutup Tahun'
 		},
 		void: 'Pembatalan',
 		chart: {
@@ -1959,7 +1961,7 @@ export const id = {
 		trial: {
 			title: 'Neraca Saldo',
 			description: 'Saldo semua akun. Total debit dan kreditnya harus sama.',
-			retained: 'Laba Tahun Sebelumnya'
+			retained: 'Laba Tahun Lalu (Belum Ditutup)'
 		},
 		income: {
 			title: 'Laba Rugi',
@@ -1980,7 +1982,7 @@ export const id = {
 			liabilities: 'Kewajiban',
 			equity: 'Ekuitas',
 			fundedBy: 'Kewajiban & Ekuitas',
-			retained: 'Laba Ditahan',
+			retained: 'Laba Tahun Lalu (Belum Ditutup)',
 			currentEarnings: 'Laba Tahun Berjalan',
 			totalAssets: 'Total Aset',
 			totalLiabilities: 'Total Kewajiban',
@@ -2001,24 +2003,37 @@ export const id = {
 			closing: 'Kas Akhir Periode',
 			none: 'Tidak ada arus kas'
 		},
-		settings: {
-			help: 'Tanggal mulai pembukuan, tutup bulan, dan akun kategori biaya.',
-			startTitle: 'Mulai Pembukuan',
-			startHelp:
-				'Saldo kas, dana gateway, stok, dan hutang pada tanggal ini jadi saldo awal. Sesudah berjalan, tanggalnya tidak bisa diubah.',
-			startDate: 'Tanggal mulai',
-			startToday: 'Mulai hari ini berarti langsung berjalan dan tidak bisa diubah lagi.',
-			save: 'Simpan tanggal',
-			turnOff: 'Batalkan rencana',
-			saved: 'Tanggal mulai disimpan.',
-			startedOn: (date: string) => `Berjalan sejak ${date}`,
-			startNowTitle: 'Mulai pembukuan hari ini?',
-			startNowBody: 'Saldo saat ini jadi saldo awal. Tanggal mulai tidak bisa diubah lagi.',
-			startNow: 'Mulai sekarang',
-			closeTitle: 'Tutup Bulan',
-			closeHelp: 'Sesudah ditutup, tidak ada transaksi yang bisa dicatat di bulan itu.',
-			closedThrough: (month: string) => `Terakhir ditutup: ${month}`,
-			neverClosed: 'Belum ada bulan yang ditutup.',
+		periods: {
+			title: 'Tutup Buku',
+			description: 'Kunci pembukuan per bulan dan per tahun supaya laporannya tidak berubah lagi.',
+			year: 'Tahun',
+			month: 'Bulan',
+			status: 'Status',
+			due: 'Syarat Tutup Buku',
+			yearsTitle: 'Tutup Tahun',
+			yearsHelp:
+				'Laba atau rugi setahun dipindah ke Laba Ditahan lewat jurnal penutup. Bisa dilakukan setelah Desember ditutup.',
+			monthsTitle: 'Tutup Bulan',
+			profit: 'Laba Bersih',
+			yearClosed: 'Sudah ditutup',
+			yearWaiting: 'Menunggu tutup bulan',
+			yearConfirm: (year: number) => `Tutup tahun ${year}?`,
+			yearBody:
+				'Jurnal penutup dibuat per 31 Desember: pendapatan dan beban jadi nol, selisihnya masuk Laba Ditahan. Laporan Laba Rugi tahun itu tetap utuh.',
+			yearDone: 'Tahun ditutup.',
+			yearReopenBody: 'Jurnal penutupnya dibalik, lalu bulan Desember bisa dibuka lagi.',
+			yearReopened: 'Tahun dibuka lagi.',
+			yearsLater: 'Muncul setelah pembukuan berjalan.',
+			statuses: {
+				before: 'Sebelum pembukuan',
+				closed: 'Sudah ditutup',
+				ready: 'Siap ditutup',
+				blocked: 'Belum memenuhi syarat',
+				running: 'Sedang berjalan',
+				queued: 'Menunggu bulan sebelumnya',
+				future: 'Belum mulai'
+			},
+			help: 'Sesudah ditutup, tidak ada transaksi yang bisa dicatat di bulan itu.',
 			close: (month: string) => `Tutup ${month}`,
 			closeConfirm: (month: string) => `Tutup pembukuan ${month}?`,
 			closeBody:
@@ -2030,6 +2045,7 @@ export const id = {
 			reopenAction: 'Buka lagi',
 			reopened: 'Bulan dibuka lagi.',
 			checks: {
+				anyEnded: 'Bulannya sudah lewat',
 				ended: (month: string) => `${month} sudah lewat`,
 				waiting: 'Semua dokumen sudah dijurnal',
 				banks: 'Semua rekening bank sudah direkonsiliasi',
@@ -2038,7 +2054,25 @@ export const id = {
 					`${n} pembayaran (${amount}) belum cair. Tidak menghalangi tutup bulan.`
 			},
 			done: 'Selesai',
-			todo: 'Belum',
+			todo: 'Belum'
+		},
+		settings: {
+			help: 'Tanggal mulai pembukuan dan akun kategori biaya.',
+			startTitle: 'Mulai Pembukuan',
+			startHelp:
+				'Saldo kas, dana gateway, stok, dan hutang pada tanggal ini jadi saldo awal. Sesudah berjalan, tanggalnya tidak bisa diubah.',
+			startDate: 'Tanggal mulai',
+			startToday: 'Pembukuan langsung berjalan dan tanggalnya tidak bisa diubah lagi.',
+			startPast:
+				'Transaksi sejak tanggal ini ikut dijurnal. Sesudah itu tanggalnya tidak bisa diubah lagi.',
+			save: 'Simpan tanggal',
+			turnOff: 'Batalkan rencana',
+			saved: 'Tanggal mulai disimpan.',
+			startedOn: (date: string) => `Berjalan sejak ${date}`,
+			startNowTitle: 'Mulai pembukuan?',
+			startNowBody: (date: string) =>
+				`Saldo per ${date} jadi saldo awal. Tanggal mulai tidak bisa diubah lagi.`,
+			startNow: 'Mulai sekarang',
 			linksTitle: 'Akun Kategori Biaya',
 			linksHelp:
 				'Ke akun mana tiap kategori biaya dijurnal. Perubahan berlaku untuk transaksi baru.',
