@@ -397,14 +397,7 @@ export const en: Messages = {
 		outOfStock: 'Out of stock',
 		onlyLeft: (n: number) => `Only ${n} left`,
 		fixTo: (n: number) => `Change to ${n}`,
-		removed: 'Removed from your cart.',
-		addNote: 'Add a note',
-		editNote: 'Edit',
-		noteOf: (name: string) => `Note for ${name}`,
-		addNoteOf: (name: string) => `Add a note for ${name}`,
-		editNoteOf: (name: string) => `Edit the note for ${name}`,
-		notePlaceholder: 'E.g. black, gift wrap',
-		noteFailed: 'Your note was not saved. Please try again.'
+		removed: 'Removed from your cart.'
 	},
 	checkout: {
 		title: 'Checkout',
@@ -441,8 +434,8 @@ export const en: Messages = {
 		pickupUnavailable: 'The store does not offer pick-up yet.',
 		pickupHours: 'Opening hours',
 		pickupNote: 'Bring your order number when you collect it.',
-		noteTitle: 'Note for the whole order',
-		notePlaceholder: 'E.g. leave with security, deliver after 5 pm',
+		noteTitle: 'Note for the seller',
+		notePlaceholder: 'E.g. backup colour, leave with security',
 		summary: 'Order summary',
 		subtotal: (n: number) => `Subtotal (${n} ${n === 1 ? 'item' : 'items'})`,
 		shipping: 'Shipping',

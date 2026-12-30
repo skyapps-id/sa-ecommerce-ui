@@ -36,11 +36,7 @@ const FIELDS = [
 	'payment_method',
 	'voucher_codes'
 ] as const;
-/** Followed by the variant id. */
-const ITEM_NOTE = 'item_note.';
-export type CheckoutValues = Partial<
-	Record<(typeof FIELDS)[number] | `${typeof ITEM_NOTE}${string}`, string>
->;
+export type CheckoutValues = Partial<Record<(typeof FIELDS)[number], string>>;
 
 /** Both or neither: a half pin is no pin. */
 function coordinates(lat = '', lng = '') {
@@ -119,13 +115,6 @@ export const actions: Actions = {
 		const locale = localeFromParam(event.params.lang);
 		const data = await event.request.formData();
 		const values = Object.fromEntries(FIELDS.map((f) => [f, text(data, f)])) as CheckoutValues;
-		const itemNotes: Record<string, string> = {};
-		for (const field of data.keys()) {
-			if (!field.startsWith(ITEM_NOTE)) continue;
-			const note = text(data, field);
-			itemNotes[field.slice(ITEM_NOTE.length)] = note;
-			values[field as `${typeof ITEM_NOTE}${string}`] = note;
-		}
 		const key = text(data, 'idempotency_key');
 		const [courier_code = '', service_code = ''] = (values.option ?? '').split('|');
 		if (!KEY.test(key) || !courier_code) {
@@ -144,7 +133,6 @@ export const actions: Actions = {
 			service_code,
 			expected_total: text(data, 'expected_total'),
 			note: values.note,
-			item_notes: itemNotes,
 			payment_method: values.payment_method || undefined,
 			voucher_codes: codesOf(values.voucher_codes)
 		};

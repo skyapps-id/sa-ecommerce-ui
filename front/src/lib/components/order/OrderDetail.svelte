@@ -621,11 +621,6 @@
 					</p>
 					<p class="font-semibold">{formatRupiah(item.line_total)}</p>
 				</div>
-				{#if item.note}
-					<p class="mt-1 wrap-anywhere text-muted-foreground">
-						{m.note}: <span class="text-foreground">{item.note}</span>
-					</p>
-				{/if}
 			</div>
 		</div>
 		{#if item.review}

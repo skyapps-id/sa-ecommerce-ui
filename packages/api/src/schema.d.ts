@@ -11076,79 +11076,6 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	'/v1/carts/current/items/{variant_id}/note': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		/**
-		 * Set a cart item's note
-		 * @description What the shopper asks of the product; copied to the order. Empty removes it.
-		 */
-		put: {
-			parameters: {
-				query?: {
-					/** @description id (default) or en */
-					locale?: 'id' | 'en';
-				};
-				header?: {
-					/** @description Guest cart token */
-					'X-Cart-Token'?: string;
-				};
-				path: {
-					/** @description Variant ID */
-					variant_id: string;
-				};
-				cookie?: never;
-			};
-			/** @description Note */
-			requestBody: {
-				content: {
-					'application/json': components['schemas']['CartNoteRequest'];
-				};
-			};
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['CartResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description VARIANT_NOT_FOUND: not in the cart */
-				404: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
 	'/v1/categories': {
 		parameters: {
 			query?: never;
@@ -13078,11 +13005,6 @@ export interface components {
 			line_total?: string;
 			/** @description MaxQuantity is the most this line may hold now (stock, at most 99); 0 when it cannot be bought. */
 			max_quantity?: number;
-			/**
-			 * @description Note is what the shopper asks of this product.
-			 * @example Warna hitam
-			 */
-			note?: string;
 			options?: {
 				[key: string]: string;
 			};
@@ -13102,13 +13024,6 @@ export interface components {
 			variant_id?: string;
 			/** @example M / Merah */
 			variant_label?: string;
-		};
-		CartNoteRequest: {
-			/**
-			 * @description Note empty removes it.
-			 * @example Warna hitam
-			 */
-			note?: string;
 		};
 		CartPromotionsResponse: {
 			applied?: components['schemas']['AppliedPromotionResponse'][];
@@ -14142,11 +14057,6 @@ export interface components {
 			image_url?: string;
 			/** @example 150000 */
 			line_total?: string;
-			/**
-			 * @description Note is what the shopper asked of this product.
-			 * @example Warna hitam
-			 */
-			note?: string;
 			/** @example 75000 */
 			price?: string;
 			product_id?: string;
@@ -14435,10 +14345,6 @@ export interface components {
 			 * @example 168000
 			 */
 			expected_total: string;
-			/** @description ItemNotes by variant id, as last typed; they win over the notes in the cart. */
-			item_notes?: {
-				[key: string]: string;
-			};
 			note?: string;
 			/**
 			 * @description PaymentMethod is one of /v1/checkout/payment-methods; empty leaves the choice for the order page.

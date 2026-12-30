@@ -25,7 +25,6 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import MapPicker from '#lib/components/address/MapPicker.svelte';
 	import RegionPicker from '#lib/components/address/RegionPicker.svelte';
-	import ItemNote from '#lib/components/cart/ItemNote.svelte';
 	import FormAlert from '#lib/components/form/FormAlert.svelte';
 	import FormField from '#lib/components/form/FormField.svelte';
 	import VoucherBox from '#lib/components/promo/VoucherBox.svelte';
@@ -538,36 +537,26 @@
 			<h2 id="sec-summary" class="text-lg font-semibold">{m.summary}</h2>
 			<ul class="mt-4 space-y-3">
 				{#each data.cart.items as item (item.variant_id)}
-					<li class="text-sm">
-						<div class="flex gap-3">
-							<span class="relative block size-14 shrink-0 overflow-hidden rounded-md bg-muted">
-								{#if item.image_url}
-									<img src={item.image_url} alt="" loading="lazy" class="size-full object-cover" />
-								{:else}
-									<span class="grid size-full place-items-center">
-										<ImageIcon class="size-5 text-muted-foreground/50" aria-hidden="true" />
-									</span>
-								{/if}
-							</span>
-							<span class="min-w-0 flex-1">
-								<span class="line-clamp-2 font-medium">{item.product_name}</span>
-								{#if item.variant_label}
-									<span class="block text-muted-foreground">{item.variant_label}</span>
-								{/if}
-								<span class="block text-muted-foreground tabular-nums">
-									{t().orders.qtyTimes(item.quantity, formatRupiah(item.price))}
+					<li class="flex gap-3 text-sm">
+						<span class="relative block size-14 shrink-0 overflow-hidden rounded-md bg-muted">
+							{#if item.image_url}
+								<img src={item.image_url} alt="" loading="lazy" class="size-full object-cover" />
+							{:else}
+								<span class="grid size-full place-items-center">
+									<ImageIcon class="size-5 text-muted-foreground/50" aria-hidden="true" />
 								</span>
+							{/if}
+						</span>
+						<span class="min-w-0 flex-1">
+							<span class="line-clamp-2 font-medium">{item.product_name}</span>
+							{#if item.variant_label}
+								<span class="block text-muted-foreground">{item.variant_label}</span>
+							{/if}
+							<span class="block text-muted-foreground tabular-nums">
+								{t().orders.qtyTimes(item.quantity, formatRupiah(item.price))}
 							</span>
-							<span class="font-medium tabular-nums">{formatRupiah(item.line_total)}</span>
-						</div>
-						<div class="mt-2">
-							<ItemNote
-								variantId={item.variant_id}
-								productName={item.product_name}
-								note={start[`item_note.${item.variant_id}`] ?? item.note}
-								name="item_note.{item.variant_id}"
-							/>
-						</div>
+						</span>
+						<span class="font-medium tabular-nums">{formatRupiah(item.line_total)}</span>
 					</li>
 				{/each}
 			</ul>

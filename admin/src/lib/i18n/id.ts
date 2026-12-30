@@ -1751,7 +1751,6 @@ export const id = {
 			SANDBOX_CARD: 'Kartu kredit/debit (sandbox)'
 		} as Record<string, string>,
 		noteTitle: 'Catatan Pembeli',
-		itemNote: 'Catatan pembeli',
 		cancelReasonTitle: 'Alasan Batal',
 		historyTitle: 'Riwayat',
 		actor: { system: 'Sistem', customer: 'Pembeli', admin: 'Admin' },

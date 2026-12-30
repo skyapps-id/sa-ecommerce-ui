@@ -626,8 +626,6 @@ export type PlaceOrderInput = CheckoutDestination & {
 	/** The total shown to the shopper; PRICE_CHANGED (details.total) when it differs. */
 	expected_total: string;
 	note?: string;
-	/** By variant id, as last typed; they win over the notes in the cart. */
-	item_notes?: Record<string, string>;
 	/** One of checkout.paymentMethods; without it the order page asks. */
 	payment_method?: string;
 	voucher_codes?: string[];

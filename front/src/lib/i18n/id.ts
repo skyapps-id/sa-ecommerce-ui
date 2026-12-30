@@ -392,14 +392,7 @@ export const id = {
 		outOfStock: 'Stok habis',
 		onlyLeft: (n: number) => `Stok tersisa ${n}`,
 		fixTo: (n: number) => `Ubah jadi ${n}`,
-		removed: 'Produk dihapus dari keranjang.',
-		addNote: 'Tambah catatan',
-		editNote: 'Ubah',
-		noteOf: (name: string) => `Catatan untuk ${name}`,
-		addNoteOf: (name: string) => `Tambah catatan untuk ${name}`,
-		editNoteOf: (name: string) => `Ubah catatan untuk ${name}`,
-		notePlaceholder: 'Contoh: warna hitam, bungkus kado',
-		noteFailed: 'Catatan belum tersimpan. Coba lagi.'
+		removed: 'Produk dihapus dari keranjang.'
 	},
 	checkout: {
 		title: 'Checkout',
@@ -435,8 +428,8 @@ export const id = {
 		pickupUnavailable: 'Toko belum melayani ambil sendiri.',
 		pickupHours: 'Jam buka',
 		pickupNote: 'Bawa nomor pesanan saat mengambil.',
-		noteTitle: 'Catatan untuk seluruh pesanan',
-		notePlaceholder: 'Contoh: titip di satpam, kirim setelah jam 5 sore',
+		noteTitle: 'Catatan untuk penjual',
+		notePlaceholder: 'Contoh: warna cadangan, titip di satpam',
 		summary: 'Ringkasan pesanan',
 		subtotal: (n: number) => `Subtotal (${n} barang)`,
 		shipping: 'Ongkir',
