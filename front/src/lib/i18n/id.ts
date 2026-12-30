@@ -728,8 +728,9 @@ export const id = {
 			out_for_delivery: 'Paket sedang diantar ke tujuan',
 			delivery_failed: 'Paket gagal diantar'
 		},
-		shippedAt: (step: string) => `${step}. Tekan "Sudah saya terima" setelah paket sampai.`,
-		shippedText: 'Paket sedang dalam perjalanan. Tekan "Sudah saya terima" setelah paket sampai.',
+		shippedAt: (step: string) => `${step}. Kamu bisa konfirmasi penerimaan setelah paket sampai.`,
+		shippedText:
+			'Paket sedang dalam perjalanan. Kamu bisa konfirmasi penerimaan setelah paket sampai.',
 		pickedUpText: 'Pesanan sudah diambil. Tekan "Sudah saya terima" kalau semuanya sesuai.',
 		deliveredText: (date: string) =>
 			`Paket sudah sampai. Tekan "Sudah saya terima", atau pesanan selesai otomatis ${date}.`,

@@ -124,7 +124,7 @@ export function ordersApi(request: Request) {
 				headers: headers(orderToken),
 				query: { locale }
 			}),
-		/** The shopper confirms a shipped or delivered order arrived; it is completed. */
+		/** The shopper confirms a delivered order arrived; it is completed. */
 		complete: (orderNo: string, orderToken?: string | null) =>
 			request<Order>(`/v1/orders/${enc(orderNo)}/complete`, {
 				method: 'POST',

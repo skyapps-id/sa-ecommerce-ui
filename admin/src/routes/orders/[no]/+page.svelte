@@ -114,9 +114,10 @@
 		if (!o || can(o, 'approve_cancel')) return '';
 		switch (o.status) {
 			case 'PAID':
-			case 'SHIPPED':
 			case 'PENDING_PAYMENT':
 				return mo.nextStep[o.status];
+			case 'SHIPPED':
+				return o.courier_code === 'store' ? mo.nextStep.SHIPPED_STORE : mo.nextStep.SHIPPED;
 			case 'PROCESSING':
 				return o.is_pickup
 					? mo.nextStep.PROCESSING_PICKUP

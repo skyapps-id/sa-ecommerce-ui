@@ -104,7 +104,8 @@
 
 	/** Where the parcel has been, newest first. */
 	const shipmentEvents = $derived(order.shipment?.events ?? []);
-	const canReceive = $derived(order.status === 'SHIPPED' || order.status === 'DELIVERED');
+	/** Only once it arrived: a parcel on its way cannot have been received. */
+	const canReceive = $derived(order.status === 'DELIVERED');
 	/** A pick-up order is prepared and collected, not packed and delivered. */
 	function eventText(status: Order['status']) {
 		if (order.is_pickup && (status === 'PROCESSING' || status === 'DELIVERED')) {

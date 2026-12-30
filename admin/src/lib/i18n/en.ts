@@ -1789,7 +1789,8 @@ export const en: Messages = {
 			PROCESSING: 'Pack the items, then add the tracking number when the courier picks them up.',
 			PROCESSING_PICKUP: 'Prepare the items. Mark collected when the buyer comes.',
 			PROCESSING_STORE: 'Pack the items, then ship with the store courier.',
-			SHIPPED: 'On the way. The status updates once the courier or the buyer confirms.',
+			SHIPPED: 'On the way. The status updates once the courier reports the delivery.',
+			SHIPPED_STORE: 'With the store courier. Mark it delivered once the buyer has the items.',
 			DELIVERED: (days: number) => `Completes automatically ${days} days after delivery.`,
 			PENDING_PAYMENT: 'Waiting for the buyer to pay.'
 		},

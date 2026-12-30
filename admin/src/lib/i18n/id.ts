@@ -1795,7 +1795,9 @@ export const id = {
 			PROCESSING: 'Kemas barang, lalu input resi saat diserahkan ke kurir.',
 			PROCESSING_PICKUP: 'Siapkan barang. Tandai sudah diambil saat pembeli datang.',
 			PROCESSING_STORE: 'Kemas barang, lalu kirim dengan kurir toko.',
-			SHIPPED: 'Dalam perjalanan. Statusnya berubah sendiri saat kurir atau pembeli mengonfirmasi.',
+			SHIPPED: 'Dalam perjalanan. Statusnya berubah sendiri saat kurir melapor sudah sampai.',
+			SHIPPED_STORE:
+				'Sedang diantar kurir toko. Tandai sudah sampai setelah barang diterima pembeli.',
 			DELIVERED: (days: number) => `Selesai otomatis ${days} hari setelah sampai.`,
 			PENDING_PAYMENT: 'Menunggu pembayaran dari pembeli.'
 		},

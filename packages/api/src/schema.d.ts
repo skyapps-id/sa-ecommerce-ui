@@ -12629,7 +12629,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Confirm an order was received
-		 * @description The shopper confirms a shipped or delivered order arrived; it is then completed.
+		 * @description The shopper confirms a delivered order arrived; it is then completed.
 		 */
 		post: {
 			parameters: {

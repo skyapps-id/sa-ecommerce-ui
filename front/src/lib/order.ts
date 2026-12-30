@@ -27,7 +27,6 @@ function stampOf(o: OrderLike, s: OrderStatus): string | null {
 		case 'SHIPPED':
 			return o.shipped_at ?? null;
 		case 'DELIVERED':
-			// Also set when the shopper confirmed receipt straight from SHIPPED.
 			return o.delivered_at ?? null;
 		case 'COMPLETED':
 			return o.completed_at ?? null;

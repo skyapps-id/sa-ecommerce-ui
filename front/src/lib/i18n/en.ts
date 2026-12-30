@@ -735,8 +735,8 @@ export const en: Messages = {
 			out_for_delivery: 'Your parcel is out for delivery',
 			delivery_failed: 'The courier could not deliver your parcel'
 		},
-		shippedAt: (step: string) => `${step}. Press "I have received it" once it arrives.`,
-		shippedText: 'Your parcel is on its way. Press "I have received it" once it arrives.',
+		shippedAt: (step: string) => `${step}. You can confirm receipt once it arrives.`,
+		shippedText: 'Your parcel is on its way. You can confirm receipt once it arrives.',
 		pickedUpText: 'You collected the order. Press "I have received it" if everything is right.',
 		deliveredText: (date: string) =>
 			`Your parcel has arrived. Press "I have received it", or the order completes by itself on ${date}.`,
