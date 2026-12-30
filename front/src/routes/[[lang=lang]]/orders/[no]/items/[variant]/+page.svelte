@@ -67,11 +67,8 @@
 		{/if}
 	</section>
 
-	<div class="mt-6 grid gap-8 md:grid-cols-2 lg:gap-12">
-		<!-- The photos stay in view beside the details, where the screen fits them whole. -->
-		<div
-			class="min-w-0 self-start md:[@media(min-height:52rem)]:sticky md:[@media(min-height:52rem)]:top-20"
-		>
+	<div class="mt-6 grid gap-8 md:grid-cols-2 lg:grid-cols-[5fr_6fr] lg:gap-12">
+		<div class="min-w-0">
 			{#key item.sku}<ProductGallery images={item.images} name={item.name} />{/key}
 		</div>
 
@@ -103,12 +100,16 @@
 				{@render fact(m.itemSubtotal, formatRupiah(item.line_total))}
 			</dl>
 
-			<ProductDetails specs={item.specs} description={item.description} />
-			{#if !item.description && !item.is_complete}
+			{#if !item.specs.length && item.description}
+				<ProductDetails description={item.description} />
+			{:else if !item.description && !item.is_complete}
 				<p class="mt-6 text-sm text-muted-foreground">{s.incomplete}</p>
 			{/if}
 		</div>
 	</div>
+	{#if item.specs.length}
+		<ProductDetails specs={item.specs} description={item.description} />
+	{/if}
 </div>
 
 {#snippet fact(label: string, value: string)}

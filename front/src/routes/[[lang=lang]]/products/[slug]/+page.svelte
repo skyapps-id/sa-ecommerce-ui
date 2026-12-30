@@ -172,16 +172,19 @@
 		</ol>
 	</nav>
 
-	<div class="mt-6 grid gap-8 md:grid-cols-2 lg:gap-12">
-		<!-- The photos stay in view beside the details, where the screen fits them whole. -->
-		<div
-			class="min-w-0 self-start md:[@media(min-height:52rem)]:sticky md:[@media(min-height:52rem)]:top-20"
-		>
+	<div class="mt-6 grid gap-8 md:grid-cols-2 lg:grid-cols-[5fr_6fr] lg:gap-12">
+		<div class="min-w-0">
 			{#key p.id}<ProductGallery images={p.images} name={p.name} />{/key}
 		</div>
 
 		<div class="min-w-0">
-			<h1 class="text-2xl font-bold sm:text-3xl">{p.name}</h1>
+			<a
+				href={href(`/categories/${p.category.slug}`)}
+				class="inline-flex h-8 items-center rounded-full bg-secondary px-3 text-sm font-medium text-secondary-foreground hover:underline"
+			>
+				{p.category.name}
+			</a>
+			<h1 class="mt-3 text-2xl font-bold text-balance sm:text-3xl">{p.name}</h1>
 
 			{#if flash}
 				<div
@@ -274,21 +277,10 @@
 				</fieldset>
 			{/each}
 
-			<p class="mt-6 text-sm" role="status">
-				{#if !variant.in_stock}
-					<span class="font-semibold text-destructive">{m.product.soldOut}</span>
-				{:else if variant.low_stock}
-					<span class="font-semibold text-promo">{m.product.lowStock}</span>
-				{:else}
-					<span class="text-primary">{m.product.inStock}</span>
-				{/if}
-				<span class="text-muted-foreground">· {m.product.weight(variant.weight_gram)}</span>
-			</p>
-
 			<form
 				method="post"
 				action="?/add"
-				class="mt-6"
+				class="mt-6 rounded-2xl border p-4 shadow-xs sm:p-5"
 				{@attach enhance(({ submitter }) => {
 					busy = submitter?.getAttribute('name') === 'buy' ? 'buy' : 'add';
 					return async ({ update }) => {
@@ -298,8 +290,18 @@
 				})}
 			>
 				<input type="hidden" name="variant_id" value={variant.id} />
+				<p class="text-sm" role="status">
+					{#if !variant.in_stock}
+						<span class="font-semibold text-destructive">{m.product.soldOut}</span>
+					{:else if variant.low_stock}
+						<span class="font-semibold text-promo">{m.product.lowStock}</span>
+					{:else}
+						<span class="text-primary">{m.product.inStock}</span>
+					{/if}
+					<span class="text-muted-foreground">· {m.product.weight(variant.weight_gram)}</span>
+				</p>
 				{#if variant.in_stock}
-					<div class="flex items-center gap-4">
+					<div class="mt-4 flex items-center justify-between gap-4 border-t pt-4">
 						<label for="product-qty" class="font-semibold">{m.product.quantity}</label>
 						<QuantityStepper
 							id="product-qty"
@@ -321,14 +323,14 @@
 
 				<!-- On phones the buttons stay at the bottom of the screen, as in marketplace apps. -->
 				<div
-					class="mt-5 flex gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:mt-0 max-md:border-t max-md:bg-background/95 max-md:px-4 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:backdrop-blur"
+					class="mt-5 flex gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:mt-0 max-md:border-t max-md:bg-background/95 max-md:px-4 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:backdrop-blur md:max-lg:grid"
 				>
 					{#if variant.in_stock}
 						<Button
 							type="submit"
 							size="lg"
 							variant="outline"
-							class="min-w-0 flex-1 basis-0 border-primary text-primary hover:bg-secondary hover:text-primary max-md:px-3 md:flex-none md:basis-auto"
+							class="min-w-0 flex-1 basis-0 border-primary text-primary hover:bg-secondary hover:text-primary max-md:px-2 max-sm:basis-auto max-sm:text-sm"
 							disabled={!!busy}
 						>
 							{#if busy === 'add'}
@@ -342,7 +344,7 @@
 							name="buy"
 							value="1"
 							size="lg"
-							class="min-w-0 flex-1 basis-0 max-md:px-3 md:flex-none md:basis-auto"
+							class="min-w-0 flex-1 basis-0 max-md:px-2 max-sm:basis-auto max-sm:text-sm"
 							disabled={!!busy}
 						>
 							{#if busy === 'buy'}<LoaderCircle class="animate-spin" aria-hidden="true" />{/if}
@@ -351,7 +353,7 @@
 					{:else}
 						<Button
 							size="lg"
-							class="min-w-0 flex-1 basis-0 max-md:px-3 md:flex-none md:basis-auto"
+							class="min-w-0 flex-1 basis-0 max-md:px-2 max-sm:basis-auto max-sm:text-sm"
 							disabled
 						>
 							{m.product.soldOut}
@@ -360,9 +362,14 @@
 				</div>
 			</form>
 
-			{#key p.id}<ProductDetails specs={p.specs} description={p.description} />{/key}
+			{#if !p.specs.length && p.description}
+				<ProductDetails description={p.description} />
+			{/if}
 		</div>
 	</div>
+	{#if p.specs.length}
+		{#key p.id}<ProductDetails specs={p.specs} description={p.description} />{/key}
+	{/if}
 </div>
 
 {#if toastAt}

@@ -15,8 +15,8 @@
 	const image = $derived(images[index] ?? images[0]);
 </script>
 
-<div class="space-y-3">
-	<div class="aspect-square overflow-hidden rounded-2xl bg-muted">
+<div class="flex flex-col gap-3 xl:flex-row-reverse xl:items-start">
+	<div class="aspect-square min-w-0 overflow-hidden rounded-2xl bg-muted xl:flex-1">
 		{#if image}
 			<img
 				src={image.url}
@@ -33,7 +33,7 @@
 		{/if}
 	</div>
 	{#if images.length > 1}
-		<ul class="grid grid-cols-5 gap-2" aria-label={m.images}>
+		<ul class="grid grid-cols-5 gap-2 xl:w-18 xl:shrink-0 xl:grid-cols-1" aria-label={m.images}>
 			{#each images as img, i (img.url)}
 				<li>
 					<button
