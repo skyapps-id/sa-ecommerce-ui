@@ -56,8 +56,6 @@
 				<span class="font-mono text-sm font-semibold break-all">{p.code}</span>
 				<CopyButton value={p.code} label={m.copy(p.code)} />
 			</span>
-		{:else}
-			<span class="text-xs font-medium text-primary">{m.automatic}</span>
 		{/if}
 	</div>
 </div>

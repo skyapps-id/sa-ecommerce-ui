@@ -294,7 +294,6 @@ export const en: Messages = {
 		until: (date: string) => `Valid until ${date}`,
 		noEnd: 'No end date',
 		usedPercent: (n: number) => `${n}% used`,
-		automatic: 'Applies automatically',
 		copy: (code: string) => `Copy code ${code}`,
 		signIn: 'Sign in to use it',
 		storeTitle: 'Store Vouchers & Promos',

@@ -291,7 +291,6 @@ export const id = {
 		until: (date: string) => `Berlaku sampai ${date}`,
 		noEnd: 'Tanpa batas waktu',
 		usedPercent: (n: number) => `Terpakai ${n}%`,
-		automatic: 'Terpasang otomatis',
 		copy: (code: string) => `Salin kode ${code}`,
 		signIn: 'Masuk untuk memakai',
 		storeTitle: 'Voucher & Promo Toko',
