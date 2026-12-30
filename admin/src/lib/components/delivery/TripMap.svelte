@@ -1,18 +1,32 @@
 <script lang="ts">
 	import { PUBLIC_MAP_STYLE_URL } from '$app/env/public';
-	import type { Trip } from '@sa-ecommerce/api';
+	import type { Trip, TripStop } from '@sa-ecommerce/api';
 	import type * as MapLibre from 'maplibre-gl';
+	import MapPinPlusIcon from '@lucide/svelte/icons/map-pin-plus';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { distanceText, minutesOf, stopsLeft } from '#lib/delivery.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import PinDialog from './PinDialog.svelte';
 
-	let { trip, class: className = 'h-72' }: { trip: Trip; class?: string } = $props();
+	interface Props {
+		trip: Trip;
+		class?: string;
+		/** Set for those who may mark a stop without a pin, right from the map. */
+		onDone?: (t: Trip) => void;
+	}
+	let { trip, class: className = 'h-72', onDone }: Props = $props();
 	const routeQ = tripRouteQuery(() => trip);
 	const open = $derived(trip.status === 'assigned' || trip.status === 'on_road');
 	const route = $derived(open ? routeQ.data : undefined);
 	const left = $derived(stopsLeft(trip.stops));
-	const noPin = $derived(left.filter((s) => s.order.address?.latitude == null).length);
+	const noPins = $derived(
+		open ? left.filter((s) => s.order.address && s.order.address.latitude == null) : []
+	);
+	/** The stop being marked: kept while its dialog closes. */
+	let marking = $state.raw<TripStop | null>(null);
+	let pinOpen = $state(false);
 	const pin = $derived(t().shipping);
 	const md = $derived(t().delivery.detail);
 
@@ -24,8 +38,9 @@
 	let styled = $state(false);
 	let markers: MapLibre.Marker[] = [];
 	let driver: MapLibre.Marker | null = null;
-	/** 1 once the stops were brought into view, 2 with the way. */
-	let fitted = 0;
+	let store: MapLibre.Marker | null = null;
+	/** What the view was last fitted to. */
+	let fitted = '';
 
 	const stops = $derived(
 		trip.stops.filter((s) => s.order.address?.latitude != null && s.order.address.longitude != null)
@@ -53,11 +68,27 @@
 					zoom: 9,
 					attributionControl: { compact: true },
 					pitchWithRotate: false,
-					dragRotate: false
+					dragRotate: false,
+					// The page scrolls on when a finger or the wheel passes the map.
+					cooperativeGestures: true,
+					locale: {
+						'CooperativeGesturesHandler.WindowsHelpText': md.gesture.ctrl,
+						'CooperativeGesturesHandler.MacHelpText': md.gesture.cmd,
+						'CooperativeGesturesHandler.MobileHelpText': md.gesture.touch,
+						'FullscreenControl.Enter': md.gesture.enter,
+						'FullscreenControl.Exit': md.gesture.exit
+					}
 				});
 				made.touchZoomRotate.disableRotation();
 				made.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
-				made.once('load', () => (styled = !closed));
+				made.addControl(new ml.FullscreenControl(), 'top-right');
+				made.once('load', () => {
+					styled = !closed;
+					// Folded behind its button: open, it covers the way on a phone.
+					container
+						.querySelector('.maplibregl-ctrl-attrib')
+						?.classList.remove('maplibregl-compact-show');
+				});
 				map = made;
 			} catch {
 				failed = true;
@@ -70,8 +101,8 @@
 			map = null;
 			styled = false;
 			markers = [];
-			driver = null;
-			fitted = 0;
+			driver = store = null;
+			fitted = '';
 		};
 	});
 
@@ -119,6 +150,20 @@
 			bounds.extend(at);
 			return new lib!.Marker({ element: dot }).setLngLat(at).addTo(map!);
 		});
+		const home = route?.store;
+		if (home) {
+			const at: [number, number] = [home[0], home[1]];
+			bounds.extend(at);
+			if (!store) {
+				const dot = document.createElement('span');
+				dot.className = 'store-dot';
+				dot.textContent = md.store;
+				store = new lib.Marker({ element: dot, anchor: 'bottom' }).setLngLat(at).addTo(map);
+			} else store.setLngLat(at);
+		} else {
+			store?.remove();
+			store = null;
+		}
 		const p = trip.status === 'on_road' ? trip.position : null;
 		if (p) {
 			const at: [number, number] = [p.longitude, p.latitude];
@@ -136,10 +181,10 @@
 		}
 		const line = route?.line ?? [];
 		for (const at of line) bounds.extend(at);
-		// Once each: later the admin may be looking somewhere else.
-		const level = line.length ? 2 : 1;
-		if (fitted < level && !bounds.isEmpty()) {
-			fitted = level;
+		// Only when there is something new: the admin may be looking somewhere else.
+		const shown = `${stops.length} ${!!home} ${!!line.length}`;
+		if (fitted !== shown && !bounds.isEmpty()) {
+			fitted = shown;
 			map.fitBounds(bounds, { padding: 48, maxZoom: 15, duration: 0 });
 		}
 	});
@@ -148,12 +193,27 @@
 {#if failed}
 	<p class="p-4 text-sm text-destructive" role="alert">{pin.pinLoadFailed}</p>
 {:else}
-	<div
-		bind:this={el}
-		class={cn('relative isolate z-0 w-full overflow-hidden rounded-lg border bg-muted', className)}
-		role="application"
-		aria-label={md.map}
-	></div>
+	<div class={cn('relative isolate w-full overflow-hidden rounded-lg border bg-muted', className)}>
+		<div bind:this={el} class="size-full" role="application" aria-label={md.map}></div>
+		{#if noPins.length && onDone}
+			<div
+				class="absolute inset-x-3 bottom-9 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 shadow-md"
+			>
+				<p class="min-w-40 flex-1 text-sm">
+					{md.markFirst(noPins[0].order.address?.recipient_name ?? '')}
+				</p>
+				<Button
+					class="h-11 max-sm:w-full"
+					onclick={() => {
+						marking = noPins[0];
+						pinOpen = true;
+					}}
+				>
+					<MapPinPlusIcon aria-hidden="true" />{t().delivery.pin.add}
+				</Button>
+			</div>
+		{/if}
+	</div>
 	{#if route?.line.length}
 		<p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
 			<span class="font-semibold tabular-nums">
@@ -165,7 +225,11 @@
 	{#if route?.line.length && route.from_store && trip.status === 'on_road'}
 		<p class="mt-2 text-xs text-warning-text">{md.fromStore}</p>
 	{/if}
-	{#if open && noPin}
-		<p class="mt-2 text-xs text-warning-text">{md.noPinN(noPin)}</p>
+	{#if noPins.length > (onDone ? 1 : 0)}
+		<p class="mt-2 text-xs text-warning-text">{md.noPinN(noPins.length)}</p>
 	{/if}
+{/if}
+
+{#if marking && onDone}
+	<PinDialog bind:open={pinOpen} {trip} stop={marking} {onDone} />
 {/if}

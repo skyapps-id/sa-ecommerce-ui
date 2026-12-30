@@ -791,7 +791,9 @@ export type Trip = Omit<
 	'status' | 'driver' | 'stops' | 'position'
 > & { status: TripStatus; driver: Driver; stops: TripStop[]; position: DriverPosition | null };
 /** line is [longitude, latitude] of every bend; empty without a way to show. */
-export type TripRoute = Omit<Strict<Schemas['RouteResponse']>, 'line' | 'legs'> & {
+export type TripRoute = Omit<Strict<Schemas['RouteResponse']>, 'store' | 'line' | 'legs'> & {
+	/** [longitude, latitude] */
+	store: [number, number] | null;
 	line: [number, number][];
 	legs: Strict<Schemas['RouteLegResponse']>[];
 };

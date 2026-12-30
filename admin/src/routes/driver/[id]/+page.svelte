@@ -6,11 +6,9 @@
 	import FlagIcon from '@lucide/svelte/icons/flag';
 	import LocateFixedIcon from '@lucide/svelte/icons/locate-fixed';
 	import LocateOffIcon from '@lucide/svelte/icons/locate-off';
-	import MapIcon from '@lucide/svelte/icons/map';
 	import NavigationIcon from '@lucide/svelte/icons/navigation';
 	import type { Trip } from '@sa-ecommerce/api';
 	import { page } from '$app/state';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
@@ -18,10 +16,10 @@
 	import StopCard from '#lib/components/delivery/StopCard.svelte';
 	import TripMap from '#lib/components/delivery/TripMap.svelte';
 	import { api, errorMessage } from '#lib/api.js';
-	import { canFinish, distanceText, stopsLeft, tripVariant } from '#lib/delivery.js';
+	import { canFinish, stopsLeft, tripVariant } from '#lib/delivery.js';
 	import { DriverLocation } from '#lib/driver-location.svelte.js';
 	import { formatRupiah } from '#lib/format.js';
-	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { t } from '#lib/i18n/locale.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
 
@@ -57,7 +55,6 @@
 		},
 		{ label: mv.stats.held, value: formatRupiah(trip?.cash_held ?? '0') }
 	]);
-	let mapOpen = $state(false);
 
 	function updated(x: Trip) {
 		queryClient.setQueryData(['trips', 'detail', x.id], x);
@@ -140,16 +137,6 @@
 		{#if trip.notes}
 			<p class="rounded-lg bg-muted/60 px-3 py-2 text-sm wrap-break-word">{trip.notes}</p>
 		{/if}
-		{#if left.some((s) => s.order.address?.latitude != null)}
-			<Button variant="outline" class="h-11 w-full" onclick={() => (mapOpen = true)}>
-				<MapIcon aria-hidden="true" />{mv.seeRoute}
-				{#if routeQ.data?.line.length}
-					<span class="font-normal text-muted-foreground tabular-nums">
-						{distanceText(routeQ.data.distance, locale.current)}
-					</span>
-				{/if}
-			</Button>
-		{/if}
 	</header>
 
 	{#if sharing && gps.state !== 'off'}
@@ -170,6 +157,9 @@
 	{/if}
 
 	{#if left.length}
+		<section class="rounded-2xl border bg-card p-3 shadow-xs" aria-label={mv.route}>
+			<TripMap {trip} class="h-80" onDone={updated} />
+		</section>
 		<section class="space-y-3" aria-label={md.detail.stops}>
 			{#each left as s, i (s.id)}
 				<StopCard
@@ -216,16 +206,6 @@
 			{/if}
 		</div>
 	{/if}
-
-	<Dialog.Root bind:open={mapOpen}>
-		<Dialog.Content class="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
-			<Dialog.Header>
-				<Dialog.Title>{mv.route}</Dialog.Title>
-				<Dialog.Description>{mv.routeHelp}</Dialog.Description>
-			</Dialog.Header>
-			<div><TripMap {trip} class="h-[60dvh]" /></div>
-		</Dialog.Content>
-	</Dialog.Root>
 
 	<ConfirmDialog
 		bind:open={startOpen}

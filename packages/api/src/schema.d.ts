@@ -19797,6 +19797,8 @@ export interface components {
 			legs?: components['schemas']['RouteLegResponse'][];
 			/** @description Line is [longitude, latitude] of every bend, for GeoJSON; empty when there is no way to show. */
 			line?: number[][];
+			/** @description Store is its [longitude, latitude], also without a line; null when it has no pin. */
+			store?: number[];
 		};
 		SalesDayResponse: {
 			/**

@@ -96,7 +96,15 @@ export const deliveryId = {
 		wayHelp: 'Lewat jalan, belum termasuk macet dan waktu serah terima.',
 		noPinN: (n: number) => `${n} alamat belum punya titik peta, jadi tidak ada di rute ini.`,
 		fromStore: 'Posisi kurir belum ada atau di luar area peta jalan. Rute digambar dari toko.',
-		mapNoPin: 'Belum ada titik peta di alamat pesanan ini.',
+		store: 'Toko',
+		markFirst: (name: string) => `Tandai lokasi ${name} supaya rutenya muncul di peta.`,
+		gesture: {
+			ctrl: 'Tahan Ctrl sambil scroll untuk memperbesar peta',
+			cmd: 'Tahan ⌘ sambil scroll untuk memperbesar peta',
+			touch: 'Geser peta dengan dua jari',
+			enter: 'Layar penuh',
+			exit: 'Keluar dari layar penuh'
+		},
 		positionAt: (time: string) => `Posisi kurir ${time}`,
 		noPosition: 'Kurir belum membagikan lokasi.',
 		cash: 'Uang COD',
@@ -170,9 +178,7 @@ export const deliveryId = {
 		seeTrip: 'Lihat dan mulai',
 		others: 'Perjalanan Lain',
 		visited: 'Sudah Dikunjungi',
-		seeRoute: 'Lihat rute',
 		route: 'Rute Perjalanan',
-		routeHelp: 'Garis biru melewati tujuan sesuai urutannya.',
 		stats: {
 			arrivedToday: 'Sampai hari ini',
 			noneFailed: 'Tidak ada yang gagal',

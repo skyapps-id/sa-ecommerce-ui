@@ -123,6 +123,24 @@
 		</span>
 	</div>
 
+	{#if hasPin || trip.status === 'assigned' || trip.status === 'on_road'}
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>{mt.map}</Card.Title>
+				{#if trip.status === 'on_road'}
+					<Card.Description>
+						{trip.position
+							? mt.positionAt(formatDateTime(trip.position.updated_at, locale.current))
+							: mt.noPosition}
+					</Card.Description>
+				{/if}
+			</Card.Header>
+			<Card.Content>
+				<TripMap {trip} class="h-80 lg:h-96" onDone={manage ? updated : undefined} />
+			</Card.Content>
+		</Card.Root>
+	{/if}
+
 	<div class="grid items-start gap-4 lg:grid-cols-3">
 		<section class="space-y-3 lg:col-span-2" aria-label={mt.stops}>
 			{#each trip.stops as s (s.id)}
@@ -160,22 +178,6 @@
 					</dl>
 				</Card.Content>
 			</Card.Root>
-
-			{#if hasPin || trip.position}
-				<Card.Root>
-					<Card.Header>
-						<Card.Title>{mt.map}</Card.Title>
-						{#if trip.status === 'on_road'}
-							<Card.Description>
-								{trip.position
-									? mt.positionAt(formatDateTime(trip.position.updated_at, locale.current))
-									: mt.noPosition}
-							</Card.Description>
-						{/if}
-					</Card.Header>
-					<Card.Content><TripMap {trip} /></Card.Content>
-				</Card.Root>
-			{/if}
 
 			{#if Number(trip.cash_collected) > 0}
 				<Card.Root>

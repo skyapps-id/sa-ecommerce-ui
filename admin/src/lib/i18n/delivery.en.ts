@@ -102,7 +102,15 @@ export const deliveryEn: typeof deliveryId = {
 				: `${n} addresses have no map pin, so they are not on this route.`,
 		fromStore:
 			'The driver has no position yet, or is outside the road map. The route starts at the store.',
-		mapNoPin: 'The addresses of these orders have no map pin yet.',
+		store: 'Store',
+		markFirst: (name: string) => `Mark where ${name} lives to see the route on the map.`,
+		gesture: {
+			ctrl: 'Hold Ctrl and scroll to zoom the map',
+			cmd: 'Hold ⌘ and scroll to zoom the map',
+			touch: 'Move the map with two fingers',
+			enter: 'Full screen',
+			exit: 'Leave full screen'
+		},
 		positionAt: (time: string) => `Driver's position ${time}`,
 		noPosition: 'The driver has not shared a location yet.',
 		cash: 'COD Cash',
@@ -176,9 +184,7 @@ export const deliveryEn: typeof deliveryId = {
 		seeTrip: 'View and start',
 		others: 'Other Trips',
 		visited: 'Visited',
-		seeRoute: 'View route',
 		route: 'Trip Route',
-		routeHelp: 'The blue line passes the stops in their order.',
 		stats: {
 			arrivedToday: 'Delivered today',
 			noneFailed: 'None failed',
