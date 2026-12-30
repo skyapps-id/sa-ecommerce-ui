@@ -246,7 +246,7 @@
 				{:else}
 					<p
 						class={cn(
-							'mt-1 truncate text-3xl font-bold tracking-tight',
+							'mt-1 text-xl font-bold tracking-tight wrap-anywhere sm:text-2xl 2xl:text-3xl',
 							metric.value === null && 'text-muted-foreground/60'
 						)}
 					>
