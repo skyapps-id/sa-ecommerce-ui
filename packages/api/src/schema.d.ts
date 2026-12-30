@@ -722,6 +722,68 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/account/verify-email': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Send the verification email again
+		 * @description Does nothing when the address is already verified. At most 3 an hour.
+		 */
+		post: {
+			parameters: {
+				query?: {
+					/** @description Language of the email: id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TOO_MANY_ATTEMPTS, see Retry-After */
+				429: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/account/vouchers': {
 		parameters: {
 			query?: never;
@@ -2952,6 +3014,115 @@ export interface paths {
 		};
 		put?: never;
 		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/emails': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Emails to customers
+		 * @description Newest first.
+		 */
+		get: {
+			parameters: {
+				query?: {
+					/** @description pending, sent, failed and/or skipped, comma separated; empty for all */
+					status?: string[];
+					/** @description Start of the address or order number */
+					q?: string;
+					/** @description Page (default 1) */
+					page?: number;
+					/** @description Rows per page (default 20, max 100) */
+					limit?: number;
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['EmailListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/emails/{id}/retry': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Send a failed email again */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Email id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description EMAIL_NOT_FAILED */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -7902,6 +8073,120 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/settings/email': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Email settings
+		 * @description The provider and sender come from the server's environment; the name and reply address from the store profile.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MailStatusResponse'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/settings/email/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Send a test email */
+		post: {
+			parameters: {
+				query?: {
+					/** @description Language of the email: id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Address */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['TestEmailRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description MAIL_FAILED (details: reason) */
+				502: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/settings/loyalty': {
 		parameters: {
 			query?: never;
@@ -11047,6 +11332,73 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/auth/forgot-password': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Ask for a password link
+		 * @description Emails a link that sets a new password, valid for an hour. The answer is the same when the address has no account. At most 3 an hour per address.
+		 */
+		post: {
+			parameters: {
+				query?: {
+					/** @description Language of the email: id (default) or en */
+					locale?: 'id' | 'en';
+				};
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Address */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ForgotPasswordRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TOO_MANY_ATTEMPTS, see Retry-After */
+				429: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/auth/login': {
 		parameters: {
 			query?: never;
@@ -11169,7 +11521,10 @@ export interface paths {
 		 */
 		post: {
 			parameters: {
-				query?: never;
+				query?: {
+					/** @description Language of the verification email: id (default) or en */
+					locale?: 'id' | 'en';
+				};
 				header?: never;
 				path?: never;
 				cookie?: never;
@@ -11212,6 +11567,134 @@ export interface paths {
 				};
 				/** @description TOO_MANY_ATTEMPTS, see Retry-After */
 				429: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/reset-password': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Set a new password
+		 * @description Spends the link from the email and signs the account out everywhere.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Link token and new password */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ResetPasswordRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description LINK_INVALID */
+				422: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/verify-email': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Verify an email address
+		 * @description Spends the link from the email; opening it again is fine.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Link token */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['VerifyEmailRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description LINK_INVALID */
+				422: {
 					headers: {
 						[name: string]: unknown;
 					};
@@ -14017,6 +14500,33 @@ export interface components {
 			unit_code?: string;
 			variant_label?: string;
 		};
+		EmailListResponse: {
+			list?: components['schemas']['EmailResponse'][];
+			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		EmailResponse: {
+			attempts?: number;
+			created_at?: string;
+			/** @description Error is why the last attempt failed, or why it was skipped. */
+			error?: string;
+			id?: string;
+			/** @enum {string} */
+			kind?:
+				| 'verify_email'
+				| 'reset_password'
+				| 'order_placed'
+				| 'order_paid'
+				| 'order_shipped'
+				| 'order_cancelled'
+				| 'cancel_refused'
+				| 'refund_due'
+				| 'refund_sent';
+			order_no?: string;
+			sent_at?: string;
+			/** @enum {string} */
+			status?: 'pending' | 'sent' | 'failed' | 'skipped';
+			to?: string;
+		};
 		ErrorBody: {
 			code?: string;
 			details?: {
@@ -14141,6 +14651,9 @@ export interface components {
 			sku?: string;
 			variant_id?: string;
 			variant_label?: string;
+		};
+		ForgotPasswordRequest: {
+			email: string;
 		};
 		GatewayFeeReportResponse: {
 			/** @description Channels are the most expensive first. */
@@ -14517,6 +15030,19 @@ export interface components {
 			id?: string;
 			min_points?: number;
 			name?: string;
+		};
+		MailStatusResponse: {
+			from_email?: string;
+			from_name?: string;
+			/** @description MailboxURL is where the sandbox shows its emails. */
+			mailbox_url?: string;
+			/**
+			 * @description Provider is "sandbox" while emails are only kept to read, not sent.
+			 * @enum {string}
+			 */
+			provider?: 'sandbox' | 'mailjet';
+			/** @description ReplyTo is the store's own address; empty when it has none. */
+			reply_to?: string;
 		};
 		MessageData: {
 			message?: string;
@@ -16122,6 +16648,10 @@ export interface components {
 				| 'payout'
 				| 'cash_kind';
 		};
+		ResetPasswordRequest: {
+			password: string;
+			token: string;
+		};
 		ReviewReplyRequest: {
 			/** @description Reply is shown under the review; empty takes it away. */
 			reply?: string;
@@ -16671,6 +17201,9 @@ export interface components {
 			purchase_tax_rate?: string;
 			tax_enabled?: boolean;
 		};
+		TestEmailRequest: {
+			to: string;
+		};
 		TopProductResponse: {
 			image_url?: string;
 			/** @example Bola Basket */
@@ -16788,6 +17321,9 @@ export interface components {
 			unit_code?: string;
 			unit_id?: string;
 			unit_name?: string;
+		};
+		VerifyEmailRequest: {
+			token: string;
 		};
 		VoidRequest: {
 			reason: string;

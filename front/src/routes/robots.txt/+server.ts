@@ -4,7 +4,17 @@ import { localizePath } from '#lib/i18n/index.js';
 import type { RequestHandler } from './$types';
 
 // Private and transactional pages carry no search value, in any language.
-const PRIVATE = ['/cart', '/checkout', '/account', '/login', '/register', '/search'];
+const PRIVATE = [
+	'/cart',
+	'/checkout',
+	'/account',
+	'/login',
+	'/register',
+	'/forgot-password',
+	'/reset-password',
+	'/verify-email',
+	'/search'
+];
 const DISALLOW = LOCALES.flatMap((l) => PRIVATE.map((p) => localizePath(p, l)));
 
 export const GET: RequestHandler = () => {

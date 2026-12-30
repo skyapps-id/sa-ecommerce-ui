@@ -1258,3 +1258,18 @@ export type StoreSeo = Omit<Strict<Schemas['StoreSEOBody']>, 'translations'> & {
 export type PublicStore = Omit<Strict<Schemas['PublicStoreResponse']>, 'seo'> & {
 	seo: Strict<Schemas['PublicStoreSEO']>;
 };
+
+// Email (server RFC 0020)
+
+export type MailStatus = Omit<Strict<Schemas['MailStatusResponse']>, 'mailbox_url'> & {
+	mailbox_url?: string;
+};
+export type EmailLog = Strict<Schemas['EmailResponse'], 'order_no' | 'sent_at'>;
+export type EmailKind = EmailLog['kind'];
+export type EmailStatus = EmailLog['status'];
+export interface EmailListQuery {
+	q?: string;
+	status?: EmailStatus[];
+	page?: number;
+	limit?: number;
+}

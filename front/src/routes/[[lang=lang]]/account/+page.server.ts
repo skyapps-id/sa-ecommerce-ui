@@ -37,6 +37,15 @@ export const actions: Actions = {
 		return { saved: true };
 	},
 
+	verify: async (event) => {
+		try {
+			await customerApi(event).account.sendVerification(localeFromParam(event.params.lang));
+		} catch (e) {
+			return fail(400, { verifyCode: failureOf(e).code });
+		}
+		return { verificationSent: true };
+	},
+
 	logout: async (event) => {
 		try {
 			await customerApi(event).auth.logout();

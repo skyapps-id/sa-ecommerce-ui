@@ -26,11 +26,27 @@ const enc = encodeURIComponent;
  */
 export function authApi(request: Request) {
 	return {
-		register: (input: RegisterInput) =>
-			request<CustomerSession>('/v1/auth/register', { method: 'POST', body: input }),
+		/** Also emails a verification link in `locale`. */
+		register: (input: RegisterInput, locale?: Locale) =>
+			request<CustomerSession>('/v1/auth/register', {
+				method: 'POST',
+				body: input,
+				query: { locale }
+			}),
 		login: (input: LoginInput) =>
 			request<CustomerSession>('/v1/auth/login', { method: 'POST', body: input }),
-		logout: () => request<Message>('/v1/auth/logout', { method: 'POST' })
+		logout: () => request<Message>('/v1/auth/logout', { method: 'POST' }),
+		/** Emails a link; answers the same for an address without an account. */
+		forgotPassword: (email: string, locale?: Locale) =>
+			request<Message>('/v1/auth/forgot-password', {
+				method: 'POST',
+				body: { email },
+				query: { locale }
+			}),
+		resetPassword: (token: string, password: string) =>
+			request<Message>('/v1/auth/reset-password', { method: 'POST', body: { token, password } }),
+		verifyEmail: (token: string) =>
+			request<Message>('/v1/auth/verify-email', { method: 'POST', body: { token } })
 	};
 }
 
@@ -49,6 +65,9 @@ export function accountApi(request: Request) {
 		loyalty: () => request<LoyaltyStatus>('/v1/account/loyalty'),
 		update: (input: ProfileInput) =>
 			request<Customer>('/v1/account', { method: 'PUT', body: input }),
+		/** Emails a new verification link. */
+		sendVerification: (locale?: Locale) =>
+			request<Message>('/v1/account/verify-email', { method: 'POST', query: { locale } }),
 		/** Signs out every other device of the account. */
 		changePassword: (input: ChangePasswordInput) =>
 			request<Message>('/v1/account/password', { method: 'PUT', body: input }),

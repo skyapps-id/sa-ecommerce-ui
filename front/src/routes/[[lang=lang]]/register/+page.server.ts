@@ -21,11 +21,14 @@ export const actions: Actions = {
 			phone: text(data, 'phone')
 		};
 		try {
-			const session = await customerApi(event).auth.register({
-				...values,
-				phone: values.phone || undefined,
-				password: secret(data, 'password')
-			});
+			const session = await customerApi(event).auth.register(
+				{
+					...values,
+					phone: values.phone || undefined,
+					password: secret(data, 'password')
+				},
+				localeFromParam(event.params.lang)
+			);
 			setSession(event.cookies, session.token);
 			// Recount on the next page, which merges the guest cart into the account.
 			forgetCartCount(event.cookies);

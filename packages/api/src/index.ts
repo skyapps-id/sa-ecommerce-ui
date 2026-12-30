@@ -5,6 +5,7 @@ import { adminCustomersApi } from './customers';
 import { adminCategoriesApi, categoriesApi } from './categories';
 import { adminFlashSalesApi, flashSalesApi } from './flashsales';
 import { createRequest, type ClientOptions } from './client';
+import { adminMailApi } from './mail';
 import { adminOrdersApi, adminSettingsApi, checkoutApi, ordersApi } from './orders';
 import { adminProductsApi, adminUploadsApi, productsApi } from './products';
 import { adminPromotionsApi, promotionsApi } from './promotions';
@@ -49,6 +50,7 @@ export function createApi(opts: ClientOptions) {
 			uploads: adminUploadsApi(request),
 			banners: adminBannersApi(request),
 			settings: adminSettingsApi(request),
+			mail: adminMailApi(request),
 			orders: adminOrdersApi(request),
 			customers: adminCustomersApi(request),
 			reviews: adminReviewsApi(request),

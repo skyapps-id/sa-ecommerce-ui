@@ -57,6 +57,14 @@
 			required
 			error={err('password')}
 		/>
+		<p class="text-right text-sm">
+			<a
+				href={href('/forgot-password')}
+				class="inline-flex min-h-6 items-center font-medium text-primary underline-offset-4 hover:underline"
+			>
+				{m.forgotLink}
+			</a>
+		</p>
 		<Button type="submit" class="h-11 w-full md:h-10" disabled={submitting}>
 			{submitting ? m.submitting : m.loginSubmit}
 		</Button>

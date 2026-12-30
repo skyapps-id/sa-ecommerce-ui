@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
+	import BadgeCheckIcon from '@lucide/svelte/icons/badge-check';
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import MailIcon from '@lucide/svelte/icons/mail';
@@ -8,6 +9,7 @@
 	import PhoneIcon from '@lucide/svelte/icons/phone';
 	import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
 	import UserRoundIcon from '@lucide/svelte/icons/user-round';
+	import { enhance } from '$app/forms';
 	import Seo from '#lib/components/Seo.svelte';
 	import EditProfileDialog from '#lib/components/account/EditProfileDialog.svelte';
 	import MemberCard from '#lib/components/account/MemberCard.svelte';
@@ -20,7 +22,7 @@
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 
 	const m = $derived(t().account);
 	const a = $derived(t().auth);
@@ -44,6 +46,7 @@
 
 	let editing = $state(false);
 	let saved = $state(false);
+	let sending = $state(false);
 </script>
 
 <Seo title={m.title} noindex />
@@ -101,6 +104,35 @@
 			{@render detail(PhoneIcon, a.phone, account.phone)}
 			{@render detail(MailIcon, a.email, account.email, m.emailFixed)}
 		</dl>
+		<div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 pl-14 text-sm">
+			{#if account.email_verified}
+				<p class="flex items-center gap-1.5 font-medium text-primary">
+					<BadgeCheckIcon class="size-4" aria-hidden="true" />{m.emailVerified}
+				</p>
+			{:else if form && 'verificationSent' in form}
+				<p role="status" class="text-primary">{m.verificationSent}</p>
+			{:else}
+				<p class="text-muted-foreground">{m.emailUnverified}</p>
+				<form
+					method="post"
+					action="?/verify"
+					{@attach enhance(() => {
+						sending = true;
+						return async ({ update }) => {
+							await update();
+							sending = false;
+						};
+					})}
+				>
+					<Button type="submit" variant="outline" size="sm" disabled={sending}>
+						{sending ? a.submitting : m.sendVerification}
+					</Button>
+				</form>
+			{/if}
+			{#if form && 'verifyCode' in form}
+				<div class="w-full"><FormAlert code={form.verifyCode} /></div>
+			{/if}
+		</div>
 	</section>
 
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:max-lg:grid-cols-2 lg:col-span-2">
