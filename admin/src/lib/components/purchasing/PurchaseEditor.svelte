@@ -134,10 +134,14 @@
 			f.warehouseId = (warehouses.find((w) => w.is_online) ?? warehouses[0]).id;
 		}
 	});
+	// The warehouse's branch pays from its own cash, until somebody picks another.
+	let suggested = '';
 	$effect(() => {
-		if (!f.cashAccountId && accounts.length) {
-			f.cashAccountId = (accounts.find((a) => a.is_system) ?? accounts[0]).id;
-		}
+		const home = warehouses.find((w) => w.id === f.warehouseId)?.branch_id;
+		if (!home || !accounts.length || (f.cashAccountId && f.cashAccountId !== suggested)) return;
+		const own = accounts.filter((a) => a.is_system);
+		suggested = (own.find((a) => a.branch_id === home) ?? own[0] ?? accounts[0]).id;
+		f.cashAccountId = suggested;
 	});
 
 	$effect(() => {

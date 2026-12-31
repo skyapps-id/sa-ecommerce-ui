@@ -89,7 +89,13 @@
 					{:else if diff !== null}{md.over(formatRupiah(String(diff)))}{/if}
 				</p>
 			</div>
-			<AccountSelect id="deposit-account" label={md.account} bind:value={account} prefer="cash" />
+			<AccountSelect
+				id="deposit-account"
+				label={md.account}
+				bind:value={account}
+				prefer="cash"
+				branch={trip.branch_id}
+			/>
 			<div class="space-y-1.5">
 				<Label for="deposit-note">{md.note}</Label>
 				<Textarea id="deposit-note" bind:value={note} rows={2} maxlength={300} />

@@ -257,7 +257,7 @@
 				<select
 					id="ca-type"
 					bind:value={type}
-					disabled={editing?.has_entries}
+					disabled={editing?.has_entries || editing?.is_system}
 					class="{nativeSelect} w-full"
 					aria-describedby={editing?.has_entries ? 'ca-type-hint' : undefined}
 				>

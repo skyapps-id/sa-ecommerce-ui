@@ -47,6 +47,8 @@
 			await api.admin.branches.setActive(b.id, on);
 			toast.success((on ? mb.opened : mb.closed)(b.name));
 			void queryClient.invalidateQueries({ queryKey: ['branches'] });
+			// A new branch comes with its cash account.
+			void queryClient.invalidateQueries({ queryKey: ['cash'] });
 			confirmOpen = false;
 		} catch (e) {
 			toast.error(errorMessage(e));

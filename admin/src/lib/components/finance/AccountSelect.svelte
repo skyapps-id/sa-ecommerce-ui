@@ -18,6 +18,8 @@
 		exclude?: string;
 		/** Picks the first account of this type when nothing is chosen yet. */
 		prefer?: CashAccountType;
+		/** Only what this branch may use: its own accounts and the company's. */
+		branch?: string;
 		required?: boolean;
 		invalid?: boolean;
 	}
@@ -29,6 +31,7 @@
 		noCash = false,
 		exclude = '',
 		prefer,
+		branch,
 		required = true,
 		invalid = false
 	}: Props = $props();
@@ -41,7 +44,13 @@
 	}));
 	const all = $derived(accountsQ.data ?? []);
 	const options = $derived(
-		all.filter((a) => a.is_active && a.id !== exclude && !(noCash && a.type === 'cash'))
+		all.filter(
+			(a) =>
+				a.is_active &&
+				a.id !== exclude &&
+				!(noCash && a.type === 'cash') &&
+				(!branch || !a.branch_id || a.branch_id === branch)
+		)
 	);
 
 	$effect(() => {
