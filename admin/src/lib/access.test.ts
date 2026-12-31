@@ -45,6 +45,16 @@ describe('mayOpen', () => {
 	});
 });
 
+it('leaves the data page to the Owner', () => {
+	const role = (code: 'owner' | 'manager') => ({
+		...user('settings.manage'),
+		role: { id: '1', code, name: code }
+	});
+	expect(mayOpen(role('owner'), '/settings/data')).toBe(true);
+	expect(mayOpen(role('manager'), '/settings/data')).toBe(false);
+	expect(mayOpen(user('settings.manage'), '/settings/data')).toBe(false);
+});
+
 describe('onlyDrives', () => {
 	it.each([
 		['a driver', user('delivery.drive'), true],

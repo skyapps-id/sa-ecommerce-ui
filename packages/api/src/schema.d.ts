@@ -3328,6 +3328,337 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/data/backups': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Backups, newest first, and the last job
+		 * @description Owner only. Ask again while job.status is running.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BackupListResponse'];
+						};
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Make a backup
+		 * @description Owner only. Goes on after the answer.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Accepted */
+				202: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['DataJobResponse'];
+						};
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DATA_BUSY */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/data/backups/{name}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/**
+		 * Delete a backup
+		 * @description Owner only.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description File name */
+					name: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['MessageData'];
+						};
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description BACKUP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/data/backups/{name}/file': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Download a backup
+		 * @description Owner only, and logged: the file holds all of the store's data.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description File name */
+					name: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/octet-stream': string;
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/octet-stream': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description BACKUP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/octet-stream': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/data/purge': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * What a purge would delete
+		 * @description Owner only.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['PurgePreviewResponse'];
+						};
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Delete all transactions, or everything
+		 * @description Owner only. Goes on after the answer: a backup first, then all or nothing is deleted.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description What to delete, confirmed */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['PurgeRequest'];
+				};
+			};
+			responses: {
+				/** @description Accepted */
+				202: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['DataJobResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED: password or store_name */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DATA_BUSY */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Too many wrong passwords */
+				429: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/delivery-trips': {
 		parameters: {
 			query?: never;
@@ -17638,6 +17969,20 @@ export interface components {
 			/** @description UserID is empty for a failed sign-in and the command line. */
 			user_id?: string;
 		};
+		BackupListResponse: {
+			/** @description Job is the last backup or purge, null when there was none. */
+			job?: components['schemas']['DataJobResponse'];
+			/** @description KeepDaily is how many daily backups stay; 0 when they are off. */
+			keep_daily?: number;
+			list?: components['schemas']['BackupResponse'][];
+		};
+		BackupResponse: {
+			bytes?: number;
+			created_at?: string;
+			/** @enum {string} */
+			kind?: 'daily' | 'manual' | 'pre-wipe' | 'pre-restore';
+			name?: string;
+		};
 		BalanceSheetResponse: {
 			assets?: components['schemas']['StatementGroupResponse'][];
 			balanced?: boolean;
@@ -18315,6 +18660,26 @@ export interface components {
 			customer?: components['schemas']['CustomerResponse'];
 			expires_at?: string;
 			token?: string;
+		};
+		DataJobResponse: {
+			/** @description Backup is the file made; for a purge, the one to restore from. */
+			backup?: string;
+			/** @description Error is a business code. */
+			error?: string;
+			finished_at?: string;
+			id?: string;
+			/** @enum {string} */
+			kind?: 'backup' | 'purge';
+			/** @enum {string} */
+			scope?: 'transactions' | 'all';
+			started_at?: string;
+			/** @enum {string} */
+			status?: 'running' | 'done' | 'failed';
+			/**
+			 * @description Step says what a running job is doing.
+			 * @enum {string}
+			 */
+			step?: 'backup' | 'delete';
 		};
 		DebtAgingResponse: {
 			/** @example 1000000 */
@@ -20573,6 +20938,51 @@ export interface components {
 			supplier_invoice_no?: string;
 			total_amount?: string;
 			warehouse?: string;
+		};
+		PurgeCashResponse: {
+			balance?: string;
+			name?: string;
+		};
+		PurgeCountResponse: {
+			/** @enum {string} */
+			key?:
+				| 'orders'
+				| 'purchases'
+				| 'stock_documents'
+				| 'stock_movements'
+				| 'cash_entries'
+				| 'journals'
+				| 'delivery_trips'
+				| 'reviews'
+				| 'products'
+				| 'customers'
+				| 'suppliers'
+				| 'promotions';
+			rows?: number;
+		};
+		PurgePreviewResponse: {
+			/** @description Bookkeeping has started, and will start over. */
+			bookkeeping?: boolean;
+			cash?: components['schemas']['PurgeCashResponse'][];
+			clearing?: string;
+			counts?: components['schemas']['PurgeCountResponse'][];
+			/** @description OpenOrders are paid or accepted, and not finished. */
+			open_orders?: number;
+			/** @description Payable is owed to suppliers, Clearing waits at the payment gateway. */
+			payable?: string;
+			stock_cells?: number;
+			stock_value?: string;
+		};
+		PurgeRequest: {
+			keep_cash?: boolean;
+			keep_stock?: boolean;
+			/** @description Password is the Owner's own. */
+			password: string;
+			reset_numbers?: boolean;
+			/** @enum {string} */
+			scope: 'transactions' | 'all';
+			/** @description StoreName typed in by hand. */
+			store_name: string;
 		};
 		QuickAdjustRequest: {
 			batch_code?: string;

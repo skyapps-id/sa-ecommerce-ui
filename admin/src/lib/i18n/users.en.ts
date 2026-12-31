@@ -206,9 +206,14 @@ export const usersEn: typeof usersId = {
 			journal: 'Journal',
 			books: 'Books',
 			settings: 'Settings',
-			email: 'Email'
+			email: 'Email',
+			data: 'Store data'
 		},
 		verbs: {
+			backup: 'Backed up',
+			download_backup: 'Downloaded a backup of',
+			delete_backup: 'Deleted a backup of',
+			purge: 'Reset',
 			import: 'Imported',
 			start: 'Started',
 			finish: 'Finished',
@@ -279,6 +284,9 @@ export const usersEn: typeof usersId = {
 		},
 		// The server's field names are English already; only the unclear ones need a label.
 		fields: {
+			keep_stock: 'Stock carried over',
+			keep_cash: 'Cash carried over',
+			reset_numbers: 'Numbers restarted',
 			rows_created: 'New lines',
 			rows_updated: 'Changed lines',
 			rows_failed: 'Failed lines',
@@ -312,6 +320,8 @@ export const usersEn: typeof usersId = {
 			weight_gram: 'Weight (gram)'
 		},
 		values: {
+			transactions: 'All transactions',
+			all: 'The whole store',
 			draft: 'Draft',
 			active: 'Active',
 			archived: 'Archived',

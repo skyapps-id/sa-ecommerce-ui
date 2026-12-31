@@ -205,9 +205,14 @@ export const usersId = {
 			journal: 'Jurnal',
 			books: 'Pembukuan',
 			settings: 'Pengaturan',
-			email: 'Email'
+			email: 'Email',
+			data: 'Data toko'
 		} as Record<string, string>,
 		verbs: {
+			backup: 'Mem-backup',
+			download_backup: 'Mengunduh backup',
+			delete_backup: 'Menghapus backup',
+			purge: 'Mereset',
 			import: 'Mengimpor',
 			start: 'Memulai',
 			finish: 'Menyelesaikan',
@@ -278,6 +283,9 @@ export const usersId = {
 		} as Record<string, string>,
 		/** Names of the fields in a change; one that is missing shows its own name, spaced. */
 		fields: {
+			keep_stock: 'Bawa stok',
+			keep_cash: 'Bawa saldo kas',
+			reset_numbers: 'Nomor dari awal',
 			rows_created: 'Baris baru',
 			rows_updated: 'Baris diubah',
 			rows_failed: 'Baris gagal',
@@ -430,6 +438,8 @@ export const usersId = {
 		} as Record<string, string>,
 		/** Fixed values that would otherwise show as the code the server uses. */
 		values: {
+			transactions: 'Semua transaksi',
+			all: 'Seluruh toko',
 			draft: 'Draft',
 			active: 'Aktif',
 			archived: 'Diarsipkan',

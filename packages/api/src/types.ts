@@ -1477,3 +1477,20 @@ export type ImportRow = Omit<Strict<Schemas['ImportRowResponse']>, 'values'> & {
 	values: Record<string, string>;
 };
 export type ImportResult = Omit<Strict<Schemas['ImportResponse']>, 'rows'> & { rows: ImportRow[] };
+
+// Backups and deleting data (server RFC 0025)
+
+export type Backup = Strict<Schemas['BackupResponse']>;
+export type DataJob = Omit<
+	Strict<Schemas['DataJobResponse'], 'finished_at'>,
+	'scope' | 'backup' | 'error'
+> &
+	Pick<Schemas['DataJobResponse'], 'scope' | 'backup' | 'error'>;
+export type BackupList = { list: Backup[]; keep_daily: number; job: DataJob | null };
+export type PurgeInput = Required<Schemas['PurgeRequest']>;
+export type PurgeScope = PurgeInput['scope'];
+export type PurgeCount = Strict<Schemas['PurgeCountResponse']>;
+export type PurgePreview = Omit<Strict<Schemas['PurgePreviewResponse']>, 'counts' | 'cash'> & {
+	counts: PurgeCount[];
+	cash: Strict<Schemas['PurgeCashResponse']>[];
+};

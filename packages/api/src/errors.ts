@@ -16,6 +16,11 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		NETWORK_ERROR: 'Tidak dapat terhubung ke server.',
 		UNKNOWN: 'Terjadi kesalahan.',
 
+		DATA_BUSY:
+			'Backup atau penghapusan lain sedang berjalan, atau toko sedang terlalu sibuk. Coba lagi sebentar lagi.',
+		BACKUP_FAILED: 'Backup tidak bisa dibuat. Periksa ruang disk dan log server.',
+		BACKUP_NOT_FOUND: 'File backup tidak ditemukan.',
+
 		CATEGORY_NOT_FOUND: 'Kategori tidak ditemukan.',
 		CATEGORY_SLUG_TAKEN: 'Slug kategori sudah dipakai.',
 		CATEGORY_IN_USE: 'Kategori masih punya sub-kategori atau produk, jadi tidak bisa dihapus.',
@@ -185,6 +190,11 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		NOT_FOUND: 'Not found.',
 		NETWORK_ERROR: 'Cannot reach the server.',
 		UNKNOWN: 'Something went wrong.',
+
+		DATA_BUSY:
+			'Another backup or deletion is running, or the store is too busy. Try again shortly.',
+		BACKUP_FAILED: 'The backup could not be made. Check the disk space and the server log.',
+		BACKUP_NOT_FOUND: 'Backup file not found.',
 
 		CATEGORY_NOT_FOUND: 'Category not found.',
 		CATEGORY_SLUG_TAKEN: 'This category slug is already used.',

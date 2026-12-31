@@ -27,7 +27,8 @@
 				label: ms.accounting,
 				description: m.accounting.settings.help
 			},
-			{ href: '/settings/numbering', label: ms.numbering, description: m.numbering.description }
+			{ href: '/settings/numbering', label: ms.numbering, description: m.numbering.description },
+			{ href: '/settings/data', label: m.data.tab, description: m.data.description }
 		].filter((tab) => canOpen(tab.href))
 	);
 	const current = $derived(tabs.find((tab) => tab.href === page.url.pathname));

@@ -1,6 +1,9 @@
 import { holds, type Holder } from '@sa-ecommerce/ui/access.js';
 import type { NavGroup } from './nav';
 
+/** Stands for the Owner among the permissions below: no role can be given it. */
+const OWNER = 'owner';
+
 /**
  * What each page needs: any one of the listed permissions; an empty list is
  * for everyone. The server decides for real (server RFC 0021); this only keeps
@@ -83,7 +86,8 @@ const PAGES: Record<string, string[]> = {
 	'/settings/email': ['settings.manage'],
 	'/settings/loyalty': ['settings.manage'],
 	'/settings/accounting': ['ledger.view'],
-	'/settings/numbering': ['settings.manage']
+	'/settings/numbering': ['settings.manage'],
+	'/settings/data': [OWNER]
 };
 
 /** What a table report needs, by its code; the same rule as the server. */
@@ -112,7 +116,9 @@ export function pageNeeds(pathname: string): string[] | undefined {
 
 export function mayOpen(admin: Holder, href: string): boolean {
 	const needs = pageNeeds(href.split(/[?#]/)[0]);
-	return !!admin && !!needs && (needs.length === 0 || holds(admin, ...needs));
+	if (!admin || !needs) return false;
+	if (needs.includes(OWNER)) return admin.role?.code === 'owner';
+	return needs.length === 0 || holds(admin, ...needs);
 }
 
 /** Someone whose only work is driving: they belong in the driver app. */

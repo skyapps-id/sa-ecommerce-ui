@@ -2,6 +2,7 @@ import { accountApi, adminAuthApi, authApi } from './auth';
 import { adminBannersApi, bannersApi } from './banners';
 import { cartsApi } from './carts';
 import { adminCustomersApi } from './customers';
+import { adminDataApi } from './data';
 import { adminDeliveryApi } from './delivery';
 import { adminCategoriesApi, categoriesApi } from './categories';
 import { adminFlashSalesApi, flashSalesApi } from './flashsales';
@@ -73,7 +74,8 @@ export function createApi(opts: ClientOptions) {
 			purchasing: adminPurchasingApi(request),
 			users: adminUsersApi(request),
 			roles: adminRolesApi(request),
-			audit: adminAuditApi(request)
+			audit: adminAuditApi(request),
+			data: adminDataApi(request)
 		}
 	};
 }
