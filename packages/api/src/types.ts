@@ -170,6 +170,11 @@ export interface LedgerQuery {
 }
 export type BatchRow = Strict<Schemas['BatchRowResponse']>;
 
+// Branches (server RFC 0027)
+
+export type Branch = Strict<Schemas['BranchResponse']>;
+export type BranchInput = Required<Schemas['BranchRequest']>;
+
 export type Warehouse = Strict<Schemas['WarehouseResponse']>;
 export type WarehouseInput = Schemas['WarehouseRequest'];
 export type Unit = Strict<Schemas['UnitResponse']>;
@@ -272,7 +277,11 @@ export type CashTxType =
 export type CashTransaction = Omit<
 	Strict<
 		Schemas['CashTransactionResponse'],
-		'to_cash_account_id' | 'expense_category_id' | 'ledger_account_id' | 'counted_balance'
+		| 'branch_id'
+		| 'to_cash_account_id'
+		| 'expense_category_id'
+		| 'ledger_account_id'
+		| 'counted_balance'
 	>,
 	'type' | 'status'
 > & { type: CashTxType; status: 'posted' | 'voided' };
@@ -587,8 +596,13 @@ export type CartItem = Omit<
 	'problem' | 'flash_sale'
 > & { problem: CartProblem; flash_sale: PublicFlashOffer | null };
 /** token is present only when the call created a guest cart. */
-export type Cart = Omit<Strict<Schemas['CartResponse']>, 'items' | 'token' | 'promotions'> & {
+export type Cart = Omit<
+	Strict<Schemas['CartResponse']>,
+	'items' | 'token' | 'promotions' | 'groups'
+> & {
 	items: CartItem[];
+	/** The parcels it becomes, one per branch; empty when the store has one. */
+	groups: { branch: OrderBranch; variant_ids: string[] }[];
 	/** Null when there is nothing to buy. */
 	promotions: CartPromotions | null;
 	token?: string;
@@ -625,11 +639,27 @@ export type ShippingOption = Omit<Strict<Schemas['ShippingOptionResponse']>, 'ki
 	pricing: PromotionPricing;
 };
 export type PickupInfo = Strict<Schemas['PickupResponse']>;
-export type CheckoutQuote = Omit<
-	Strict<Schemas['CheckoutQuoteResponse'], 'pickup'>,
-	'options' | 'pricing' | 'vouchers'
+/** Where an order ships from; place is what shoppers call it, a city (server RFC 0027). */
+export type OrderBranch = Strict<Schemas['OrderBranchResponse']>;
+/** What one branch ships: it becomes one order. */
+export type CheckoutGroup = Omit<
+	Strict<Schemas['CheckoutGroupResponse']>,
+	'branch' | 'lines' | 'options' | 'pickup'
 > & {
+	branch: OrderBranch;
+	lines: { variant_id: string; quantity: number }[];
 	options: ShippingOption[];
+	/** Null when the branch does not offer it. */
+	pickup: PickupInfo | null;
+};
+/** The delivery chosen for what one branch ships. */
+export type ShipmentChoice = Strict<Schemas['ShipmentChoiceRequest']>;
+export type CheckoutQuote = Omit<
+	Strict<Schemas['CheckoutQuoteResponse']>,
+	'groups' | 'pricing' | 'vouchers'
+> & {
+	/** One per branch that ships; nearly always one. */
+	groups: CheckoutGroup[];
 	/** Before a delivery is chosen. */
 	pricing: PromotionPricing;
 	/** What the shopper could pick, the best usable one first. */
@@ -654,8 +684,8 @@ export type PlaceOrderInput = CheckoutDestination & {
 	contact_name: string;
 	email: string;
 	phone: string;
-	courier_code: string;
-	service_code: string;
+	/** One for every group of the quote; BRANCH_CHANGED when those are others now. */
+	shipments: ShipmentChoice[];
 	/** The total shown to the shopper; PRICE_CHANGED (details.total) when it differs. */
 	expected_total: string;
 	note?: string;
@@ -731,6 +761,15 @@ export type CancelRequest = Omit<
 > & {
 	status: 'pending' | 'approved' | 'rejected';
 };
+/** Another order of the same checkout. */
+export type OrderSibling = Omit<Strict<Schemas['OrderSiblingResponse']>, 'status'> & {
+	status: OrderStatus;
+};
+export interface OrderBill {
+	/** What one payment pays for all of them; at the door, this order's own total. */
+	total: string;
+	orders: OrderSibling[];
+}
 export type Invoice = Strict<Schemas['InvoiceResponse']>;
 export type Order = Omit<
 	Strict<
@@ -746,6 +785,8 @@ export type Order = Omit<
 		| 'shipment'
 		| 'driver'
 	>,
+	| 'branch'
+	| 'bill'
 	| 'status'
 	| 'items'
 	| 'address'
@@ -760,6 +801,10 @@ export type Order = Omit<
 	| 'promotions'
 > & {
 	status: OrderStatus;
+	/** Null when the store has only one. */
+	branch: OrderBranch | null;
+	/** The other orders one payment pays for; null when there are none, and in lists. */
+	bill: OrderBill | null;
 	items: OrderItem[];
 	/** Already in discount and shipping_cost; empty in lists. */
 	promotions: AppliedPromotion[];
@@ -1384,7 +1429,7 @@ export type LedgerMonth = Strict<Schemas['LedgerMonthResponse']>;
 export type LedgerCloseCheck = Strict<Schemas['LedgerCloseCheckResponse'], 'month'>;
 
 export type JournalSource = NonNullable<Schemas['JournalResponse']['source']>;
-export type JournalLine = Strict<Schemas['JournalLineResponse']>;
+export type JournalLine = Strict<Schemas['JournalLineResponse'], 'branch_id'>;
 /** lines are empty in a list. */
 export type Journal = Omit<
 	Strict<Schemas['JournalResponse'], 'source_id' | 'reverses_id' | 'reversed_by_id'>,
@@ -1420,8 +1465,9 @@ export type StatementRow = Strict<Schemas['StatementRowResponse']>;
 export type StatementGroup = { type: LedgerAccountType; rows: StatementRow[]; total: string };
 export type IncomeStatement = Omit<
 	Strict<Schemas['IncomeStatementResponse']>,
-	'period' | 'groups'
-> & { period: ReportPeriod; groups: StatementGroup[] };
+	'period' | 'groups' | 'branches'
+> & { period: ReportPeriod; groups: StatementGroup[]; branches: BranchProfit[] };
+export type BranchProfit = Strict<Schemas['BranchProfitResponse']>;
 export type BalanceSheet = Omit<
 	Strict<Schemas['BalanceSheetResponse']>,
 	'assets' | 'liabilities' | 'equity'

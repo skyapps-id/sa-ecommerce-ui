@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import type { CashTransactionInput, CashTxType } from '@sa-ecommerce/api';
@@ -9,6 +10,10 @@
 	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
 	import AccountSelect from './AccountSelect.svelte';
 	import LedgerAccountSelect from '#lib/components/ledger/LedgerAccountSelect.svelte';
+	import BranchSelect from '#lib/components/BranchSelect.svelte';
+	import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
+	import { useBranches } from '#lib/branches.svelte.js';
+	import { forCompany } from '#lib/session.svelte.js';
 	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { signedMoneyInput } from '#lib/finance.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
@@ -38,6 +43,7 @@
 	let busy = $state(false);
 	// One id per opening, so a double submit records one transaction.
 	let requestId = '';
+	let branchId = $state('');
 
 	$effect(() => {
 		if (!type) return;
@@ -48,6 +54,7 @@
 		toId = '';
 		categoryId = '';
 		ledgerId = '';
+		branchId = untrack(() => (forCompany() ? branch.id : branches.current));
 		amount = '';
 		counted = '';
 		payee = '';
@@ -65,10 +72,11 @@
 		queryFn: () => api.admin.finance.transactions.accounts(),
 		enabled: type === 'account_out' || type === 'account_in'
 	}));
+	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts'],
-		queryFn: () => api.admin.cash.list(),
-		enabled: type === 'adjustment'
+		queryKey: ['cash', 'accounts', 'active'],
+		queryFn: () => api.admin.cash.list({ active: true }),
+		enabled: !!type
 	}));
 	const account = $derived(accountsQ.data?.find((a) => a.id === accountId));
 	const countedValue = $derived(signedMoneyInput(counted));
@@ -76,8 +84,10 @@
 		account && countedValue ? Number(countedValue) - Number(account.balance) : null
 	);
 
-	const isAdjustment = $derived(kind === 'adjustment');
 	const isTransfer = $derived(kind === 'transfer');
+	/** Money of a shared account is for a branch, or for the company itself. */
+	const askBranch = $derived(branches.many && !!account && !account.branch_id && !isTransfer);
+	const isAdjustment = $derived(kind === 'adjustment');
 	const toLedger = $derived(kind === 'account_out' || kind === 'account_in');
 	const moneyIn = $derived(
 		kind === 'other_income' || kind === 'capital_in' || kind === 'account_in'
@@ -111,6 +121,7 @@
 			if (isTransfer) input.to_cash_account_id = toId;
 			if (kind === 'expense') input.expense_category_id = categoryId;
 			if (toLedger) input.ledger_account_id = ledgerId;
+			if (askBranch && branchId) input.branch_id = branchId;
 			if (hasPayee) input.payee = payee.trim();
 			await api.admin.finance.transactions.create(input);
 			toast.success(mx.posted);
@@ -227,6 +238,16 @@
 							aria-invalid={!!errors.amount || (!!amount.trim() && !moneyInput(amount))}
 						/>
 					</div>
+				{/if}
+				{#if askBranch}
+					<BranchSelect
+						id="tx-branch"
+						bind:value={branchId}
+						label={m.branches.txFor}
+						company={forCompany() ? m.branches.company : undefined}
+						help={m.branches.txForHelp}
+						class="sm:col-span-2"
+					/>
 				{/if}
 				{#if hasPayee}
 					<div class="space-y-1.5 sm:col-span-2">

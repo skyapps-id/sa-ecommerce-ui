@@ -117,6 +117,7 @@ export const usersEn: typeof usersId = {
 			'review.manage': ['Manage reviews', 'Reply to or hide reviews'],
 			'product.view': ['View products', 'Products, categories and units'],
 			'product.manage': ['Manage products', 'Add, change prices and delete'],
+			'branch.manage': ['Manage branches', 'Including the shipping address and store couriers'],
 			'warehouse.manage': ['Manage warehouses', 'Including choosing the online warehouse'],
 			'supplier.manage': ['Manage suppliers', 'Supplier details and bank accounts'],
 			'stock.view': ['View stock', 'Stock, movements and their documents'],
@@ -190,6 +191,7 @@ export const usersEn: typeof usersId = {
 			stock_adjustment: 'Stock adjustment',
 			stock_transfer: 'Stock transfer',
 			stock_opname: 'Stock opname',
+			branch: 'Branch',
 			warehouse: 'Warehouse',
 			supplier: 'Supplier',
 			purchase: 'Purchase',
@@ -287,6 +289,11 @@ export const usersEn: typeof usersId = {
 		},
 		// The server's field names are English already; only the unclear ones need a label.
 		fields: {
+			branch: 'Branch',
+			branches: 'Branches',
+			branch_ids: 'Branches',
+			all_branches: 'All branches',
+			city: 'City',
 			keep_stock: 'Stock carried over',
 			keep_cash: 'Cash carried over',
 			reset_numbers: 'Numbers restarted',

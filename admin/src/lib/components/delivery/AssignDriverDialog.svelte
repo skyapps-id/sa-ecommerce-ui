@@ -39,8 +39,10 @@
 		enabled: open,
 		staleTime: 0
 	}));
-	const trips = $derived((tripsQ.data?.list ?? []).filter((x) => x.driver.is_active));
-	const drivers = $derived((driversQ.data ?? []).filter((d) => d.is_active));
+	/** Only drivers of the branch the order ships from. */
+	const here = (x: { branch_id: string }) => !order.branch || x.branch_id === order.branch.id;
+	const trips = $derived((tripsQ.data?.list ?? []).filter((x) => x.driver.is_active && here(x)));
+	const drivers = $derived((driversQ.data ?? []).filter((d) => d.is_active && here(d)));
 	const trip = $derived(trips.find((x) => choice === `trip:${x.id}`));
 	const driver = $derived(drivers.find((d) => choice === `driver:${d.id}`));
 	const failed = $derived(tripsQ.error ?? driversQ.error);

@@ -25,6 +25,7 @@
 	import ViewCell from '#lib/components/stock/ViewCell.svelte';
 	import ViewField from '#lib/components/stock/ViewField.svelte';
 	import ReturnBatchSelect from './ReturnBatchSelect.svelte';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import {
@@ -74,9 +75,10 @@
 		queryKey: ['purchasing', 'suppliers', 'active'],
 		queryFn: () => api.admin.purchasing.suppliers.list({ active: true, limit: 100 })
 	}));
+	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts'],
-		queryFn: () => api.admin.cash.list()
+		queryKey: ['cash', 'accounts', 'active'],
+		queryFn: () => api.admin.cash.list({ active: true })
 	}));
 	const accounts = $derived((accountsQ.data ?? []).filter((a) => a.is_active));
 
@@ -411,7 +413,7 @@
 				<div class="space-y-1.5">
 					<Label for="ret-warehouse">{mp.warehouse}</Label>
 					<select id="ret-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full">
-						{#each warehouses as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
+						{#each warehouses as w (w.id)}<option value={w.id}>{branches.place(w)}</option>{/each}
 					</select>
 				</div>
 
@@ -438,7 +440,11 @@
 							class="{nativeSelect} w-full"
 							aria-invalid={!!errors.refund_cash_account_id}
 						>
-							{#each accounts as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
+							{#each accounts as a (a.id)}
+								<option value={a.id}>
+									{a.name}{branches.mixed && a.branch ? ` · ${a.branch}` : ''}
+								</option>
+							{/each}
 						</select>
 						{#if errors.refund_cash_account_id}
 							<p class="text-xs text-destructive">{errors.refund_cash_account_id}</p>

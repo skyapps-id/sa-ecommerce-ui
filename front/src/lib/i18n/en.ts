@@ -376,6 +376,7 @@ export const en: Messages = {
 		soldOut: 'Sold out',
 		lowStock: 'Only a few left',
 		inStock: 'In stock',
+		places: (cities: string) => `Available in ${cities}`,
 		weight: (gram: number) => `Weight ${gram} g`,
 		quantity: 'Quantity',
 		decrease: 'Decrease quantity',
@@ -490,6 +491,16 @@ export const en: Messages = {
 		shippingLoading: 'Calculating shipping…',
 		shippingNone: 'No courier delivers to this address yet. You can pick it up at the store.',
 		shippingFailed: 'Delivery options could not be loaded.',
+		shipsFrom: (place: string) => `Ships from ${place}`,
+		pickupAt: (place: string) => `Pick up in ${place}`,
+		shippingFrom: (place: string) => `Shipping from ${place}`,
+		splitHelp: (n: number) =>
+			`Your items are at ${n} branches, so they come in ${n} parcels. You still pay once.`,
+		collectSeveral: (n: number) =>
+			`Your items are at ${n} branches. Collect each parcel at its branch; you still pay once.`,
+		branchCollectOnly: 'No courier goes from this branch to your address yet.',
+		branchNoDelivery:
+			'This branch cannot deliver to your address yet. Try another address, or remove the items from your cart.',
 		retry: 'Try again',
 		storeCourier: 'Store courier',
 		etd: (etd: string) =>
@@ -812,6 +823,13 @@ export const en: Messages = {
 		itemSubtotal: 'Items subtotal',
 		shippingFee: 'Shipping',
 		discount: 'Discount',
+		bill: {
+			title: 'Other Parcels',
+			text: 'From the same checkout, handled separately.',
+			payOnce: (total: string, orders: string) => `One payment of ${total} for orders ${orders}.`,
+			cancelAll: (orders: string) =>
+				`Order ${orders} is cancelled too, because they share one payment.`
+		},
 		summaryTitle: 'Payment Summary',
 		grandTotal: 'Total',
 		paymentMethod: 'Method',

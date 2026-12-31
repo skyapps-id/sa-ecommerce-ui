@@ -49,6 +49,8 @@
 			: [m.reasons.address, m.reasons.items, m.reasons.mind, m.reasons.slow]
 	);
 
+	const siblings = $derived(unpaid ? (order.bill?.orders ?? []).map((o) => o.order_no) : []);
+
 	/** A free order received nothing to give back. */
 	const refunds = $derived(!unpaid && !owes && order.total !== '0');
 	let failure = $state<FormFailure>({});
@@ -76,7 +78,14 @@
 	<AlertDialog.Content class="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
 		<AlertDialog.Header>
 			<AlertDialog.Title>{copy.title}</AlertDialog.Title>
-			<AlertDialog.Description>{copy.text}</AlertDialog.Description>
+			<AlertDialog.Description>
+				{copy.text}
+				{#if siblings.length}
+					<strong class="font-semibold text-foreground">
+						{m.bill.cancelAll(siblings.join(', '))}
+					</strong>
+				{/if}
+			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<form
 			method="post"

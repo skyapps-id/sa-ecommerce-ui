@@ -5,7 +5,9 @@
 	import {
 		isPositiveMoney,
 		promotionLine,
+		type CartItem,
 		type CheckoutDestination,
+		type CheckoutGroup,
 		type CheckoutQuote,
 		type PickupInfo,
 		type ShippingOption
@@ -30,6 +32,17 @@
 	import VoucherBox from '#lib/components/promo/VoucherBox.svelte';
 	import PaymentMethods from '#lib/components/order/PaymentMethods.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import {
+		branchLabel,
+		canCollect,
+		chosenOf,
+		keyOf,
+		optionsOf,
+		picksOf,
+		pricedBy,
+		shipmentsOf,
+		type Picks
+	} from '#lib/checkout.js';
 	import { addressLines, needsPin } from '#lib/address.js';
 	import { fieldText, loginHref } from '#lib/forms.js';
 	import { formatRupiah } from '#lib/format.js';
@@ -39,8 +52,6 @@
 	import { COD, payChoices } from '#lib/order.js';
 	import { cn } from '#lib/utils.js';
 	import type { PageProps } from './$types';
-
-	type Quote = CheckoutQuote & { pickup: PickupInfo | null };
 
 	let { data, form }: PageProps = $props();
 
@@ -64,7 +75,7 @@
 	let latitude = $state(start.latitude ?? '');
 	let longitude = $state(start.longitude ?? '');
 	let mapCenter = $state<[number, number] | null>(null);
-	let option = $state(start.option ?? '');
+	let picks = $state<Picks>(picksOf(shipmentsOf(start.shipments)));
 
 	let voucherCodes = $state(codesOf(start.voucher_codes));
 	let method = $state(start.payment_method || initial.methods[0]?.code || '');
@@ -79,14 +90,14 @@
 	);
 
 	// The latest quote, and the destination it was for.
-	let quote = $state<Quote | null>(initial.quote);
-	let quoteFor = $state(initial.firstAddressId ? `saved:${initial.firstAddressId}` : '');
-	let quoteState = $state<'ready' | 'loading' | 'error'>(initial.quote ? 'ready' : 'error');
-	// Pick-up does not depend on the address, so it survives a failed quote.
-	let pickupOption = $state<ShippingOption | null>(
-		initial.quote?.options.find((o) => o.kind === 'pickup') ?? null
+	let quote = $state<CheckoutQuote | null>(initial.quote);
+	let quoteFor = $state(initial.firstAddressId ? `saved:${initial.firstAddressId}` : 'pickup');
+	// "updating": only prices may still move, so the options stay on screen.
+	let quoteState = $state<'ready' | 'loading' | 'updating' | 'error'>(
+		initial.quote ? 'ready' : 'error'
 	);
-	let pickupInfo = $state<PickupInfo | null>(initial.quote?.pickup ?? null);
+	// Known from an earlier quote, so the choice survives a failed one.
+	let collectable = $state(canCollect(initial.quote?.groups ?? []));
 
 	const isVillage = (code: string) => code.split('.').length === 4;
 	/** The destination the options must be for; '' while the address is incomplete. */
@@ -98,14 +109,14 @@
 	});
 
 	let seq = 0;
-	/** Prices the cart for a destination ('' for none); false when that failed. */
-	async function requote(key: string): Promise<boolean> {
+	/** Prices the cart for a destination ('' and pickup have no address); false when that failed. */
+	async function requote(key: string, quiet = false): Promise<boolean> {
 		const mine = ++seq;
 		quoteFor = key;
-		quoteState = 'loading';
+		quoteState = quiet ? 'updating' : 'loading';
 		const dest: CheckoutDestination = key.startsWith('saved:')
 			? { address_id: key.slice('saved:'.length) }
-			: !key
+			: !key || key === 'pickup'
 				? {}
 				: {
 						address: {
@@ -122,7 +133,11 @@
 			const r = await fetch(`/api/checkout/quote?locale=${currentLocale()}`, {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ ...dest, voucher_codes: voucherCodes })
+				body: JSON.stringify({
+					...dest,
+					voucher_codes: voucherCodes,
+					shipments: shipmentsOf(shipments)
+				})
 			});
 			if (mine !== seq) return false;
 			if (!r.ok) {
@@ -135,13 +150,11 @@
 				quoteState = 'error';
 				return false;
 			}
-			const q = (await r.json()) as Quote;
+			const q = (await r.json()) as CheckoutQuote;
 			if (mine !== seq) return false;
 			quote = q;
 			quoteState = 'ready';
-			const p = q.options.find((o) => o.kind === 'pickup');
-			if (p) pickupOption = p;
-			if (q.pickup) pickupInfo = q.pickup;
+			if (canCollect(q.groups)) collectable = true;
 			return true;
 		} catch {
 			if (mine === seq) quoteState = 'error';
@@ -149,8 +162,8 @@
 		}
 	}
 
-	/** Prices what is on screen again; picking up needs no address. */
-	const reprice = () => requote(receive === 'pickup' ? '' : destination);
+	/** Prices what is on screen again. */
+	const reprice = () => requote(destination);
 
 	async function setVouchers(next: string[]): Promise<boolean> {
 		const before = voucherCodes;
@@ -166,22 +179,46 @@
 
 	$effect(() => {
 		const key = destination;
-		if (key === '' || key === 'pickup') return;
+		if (key === '') return;
 		if (untrack(() => key === quoteFor && quoteState !== 'error')) return;
 		untrack(() => requote(key));
 	});
 
-	const keyOf = (o: ShippingOption) => `${o.courier_code}|${o.service_code}`;
-	const deliveryReady = $derived(
-		destination !== '' && destination === quoteFor && quoteState === 'ready'
+	/** The parcels: one per branch that ships, nearly always one. */
+	const groups = $derived(quote?.groups ?? []);
+	const several = $derived(groups.length > 1);
+	const branches = $derived(groups.map((g) => g.branch));
+	/** The store has branches at all: only then does it matter which one ships. */
+	const branched = $derived(data.cart.groups.length > 0);
+	const quoted = $derived(
+		destination !== '' &&
+			destination === quoteFor &&
+			(quoteState === 'ready' || quoteState === 'updating')
 	);
-	const deliveryOptions = $derived(
-		deliveryReady ? (quote?.options ?? []).filter((o) => o.kind !== 'pickup') : []
+	const options = $derived(groups.map((g) => (quoted ? optionsOf(g, receive, several) : [])));
+	const chosen = $derived(groups.map((g, i) => chosenOf(g, options[i], picks)));
+	/** Set once every parcel has a delivery; its price is the whole checkout's. */
+	const selected = $derived(pricedBy(chosen));
+	const shipments = $derived(
+		JSON.stringify(
+			groups.flatMap((g, i) => {
+				const o = chosen[i];
+				return o
+					? [{ branch_id: g.branch.id, courier_code: o.courier_code, service_code: o.service_code }]
+					: [];
+			})
+		)
 	);
-	const selected = $derived.by(() => {
-		if (receive === 'pickup') return pickupOption;
-		return deliveryOptions.find((o) => keyOf(o) === option) ?? deliveryOptions[0] ?? null;
-	});
+
+	function pickOption(g: CheckoutGroup, o: ShippingOption) {
+		picks = { ...picks, [g.branch.id]: keyOf(o) };
+		// Each option knows its price beside the others as they were: ask again.
+		if (several) void requote(destination, true);
+	}
+
+	const linesOf = (g: CheckoutGroup) =>
+		data.cart.items.filter((i) => g.lines.some((l) => l.variant_id === i.variant_id));
+	const pieces = (g: CheckoutGroup) => g.lines.reduce((n, l) => n + l.quantity, 0);
 
 	const subtotal = $derived(quote?.subtotal ?? data.cart.subtotal);
 	const pricing = $derived(selected?.pricing ?? quote?.pricing ?? null);
@@ -217,7 +254,7 @@
 	const step = $derived(data.signedIn ? 0 : 1);
 
 	let placing = $state(false);
-	const waiting = $derived(placing || quoteState === 'loading');
+	const waiting = $derived(placing || quoteState === 'loading' || quoteState === 'updating');
 	let chooseError = $state(false);
 </script>
 
@@ -251,13 +288,20 @@
 				placing = false;
 				await update({ reset: false });
 				const code = result.type === 'failure' ? result.data?.code : undefined;
-				if (code === 'PRICE_CHANGED' || code === 'PROMOTION_USED_UP') await reprice();
+				if (
+					code === 'PRICE_CHANGED' ||
+					code === 'PROMOTION_USED_UP' ||
+					code === 'BRANCH_CHANGED' ||
+					code === 'SHIPPING_UNAVAILABLE'
+				) {
+					await reprice();
+				}
 			};
 		})}
 	>
 		<input type="hidden" name="idempotency_key" value={data.idempotencyKey} />
 		<input type="hidden" name="mode" value={mode} />
-		<input type="hidden" name="option" value={selected ? keyOf(selected) : ''} />
+		<input type="hidden" name="shipments" value={selected ? shipments : ''} />
 		<input type="hidden" name="expected_total" value={total} />
 		<input type="hidden" name="voucher_codes" value={voucherCodes.join(',')} />
 		{#if mode === 'saved'}<input type="hidden" name="address_id" value={addressChoice} />{/if}
@@ -345,7 +389,7 @@
 			<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-delivery">
 				{@render heading('sec-delivery', step + 1, m.deliveryTitle)}
 
-				{#if pickupOption}
+				{#if collectable}
 					<div class="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-labelledby="sec-delivery">
 						{@render receiveCard('deliver', Truck, m.deliver, m.deliverHelp)}
 						{@render receiveCard('pickup', Store, m.pickup, m.pickupHelp)}
@@ -353,23 +397,29 @@
 				{/if}
 
 				{#if receive === 'pickup'}
-					{#if pickupInfo}
-						<div class="mt-4 rounded-lg bg-muted/60 p-4 text-sm">
-							<p class="flex items-center gap-2 font-semibold">
-								<Store class="size-4 text-primary" aria-hidden="true" />{pickupInfo.name}
+					<div class="mt-4 space-y-4" aria-live="polite" aria-busy={quoteState === 'loading'}>
+						{#if !quoted}
+							{@render quoteStatus()}
+						{:else if !canCollect(groups)}
+							<p class="rounded-lg bg-muted/60 p-4 text-sm text-muted-foreground">
+								{m.pickupUnavailable}
 							</p>
-							<p class="mt-2 flex gap-2 text-muted-foreground">
-								<MapPin class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{pickupInfo.address}
-							</p>
-							{#if pickupInfo.hours}
-								<p class="mt-1 flex gap-2 text-muted-foreground">
-									<Clock class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-									<span><span class="sr-only">{m.pickupHours}: </span>{pickupInfo.hours}</span>
-								</p>
-							{/if}
-							<p class="mt-3 text-muted-foreground">{pickupInfo.instructions || m.pickupNote}</p>
-						</div>
-					{/if}
+						{:else if several}
+							<p class="text-sm text-muted-foreground">{m.collectSeveral(groups.length)}</p>
+							{#each groups as g (g.branch.id)}
+								<div class="rounded-xl border">
+									{@render parcelHead(g, m.pickupAt(branchLabel(g.branch, branches)))}
+									<div class="p-4">
+										{#if g.pickup}{@render collectAt(g.pickup)}{/if}
+									</div>
+								</div>
+							{/each}
+						{:else}
+							{#each groups as g (g.branch.id)}
+								{#if g.pickup}{@render collectAt(g.pickup)}{/if}
+							{/each}
+						{/if}
+					</div>
 				{:else}
 					<h3 class="mt-5 text-sm font-semibold">{m.addressTitle}</h3>
 					{#if data.addresses.length > 0}
@@ -468,40 +518,46 @@
 			<!-- Delivery options (pick-up has only one) -->
 			{#if receive === 'deliver'}
 				<section class="rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sec-shipping">
-					{@render heading('sec-shipping', step + 2, m.shippingTitle)}
-					<div class="mt-4" aria-live="polite" aria-busy={quoteState === 'loading'}>
+					{@render heading(
+						'sec-shipping',
+						step + 2,
+						m.shippingTitle,
+						several
+							? m.splitHelp(groups.length)
+							: branched && quoted && groups[0]
+								? m.shipsFrom(branchLabel(groups[0].branch, branches))
+								: undefined
+					)}
+					<div class="mt-4 space-y-4" aria-live="polite" aria-busy={quoteState === 'loading'}>
 						{#if destination === ''}
 							<p class="rounded-lg bg-muted/60 p-4 text-sm text-muted-foreground">
 								{m.shippingNeedsAddress}
 							</p>
-						{:else if quoteState === 'loading' || destination !== quoteFor}
-							<p class="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-								<LoaderCircle class="size-4 animate-spin" aria-hidden="true" />{m.shippingLoading}
-							</p>
-						{:else if quoteState === 'error'}
-							<div
-								class="flex flex-wrap items-center gap-3 rounded-lg bg-destructive/10 p-4 text-sm"
-							>
-								<span class="text-destructive">{m.shippingFailed}</span>
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-									onclick={() => requote(destination)}
-								>
-									{m.retry}
-								</Button>
-							</div>
-						{:else if deliveryOptions.length === 0}
+						{:else if !quoted}
+							{@render quoteStatus()}
+						{/if}
+						{#if several}
+							{#each groups as g, i (g.branch.id)}
+								<div class="rounded-xl border">
+									{@render parcelHead(g, m.shipsFrom(branchLabel(g.branch, branches)))}
+									{#if quoted}
+										<div class="space-y-2 p-3 sm:p-4">
+											{#if !options[i].some((o) => o.kind !== 'pickup')}
+												<p class="text-sm text-muted-foreground">
+													{options[i].length ? m.branchCollectOnly : m.branchNoDelivery}
+												</p>
+											{/if}
+											{@render optionList(g, i)}
+										</div>
+									{/if}
+								</div>
+							{/each}
+						{:else if quoted && !options[0]?.length}
 							<p class="rounded-lg bg-muted/60 p-4 text-sm text-muted-foreground">
-								{pickupOption ? m.shippingNone : m.shippingFailed}
+								{collectable ? m.shippingNone : m.shippingFailed}
 							</p>
-						{:else}
-							<div class="space-y-2" role="radiogroup" aria-labelledby="sec-shipping">
-								{#each deliveryOptions as o (keyOf(o))}
-									{@render optionCard(o)}
-								{/each}
-							</div>
+						{:else if quoted}
+							{@render optionList(groups[0], 0)}
 						{/if}
 						{#if chooseError && !selected}
 							<p role="alert" class="mt-2 text-sm text-destructive">{m.chooseShipping}</p>
@@ -547,31 +603,12 @@
 
 		<aside class="rounded-xl border bg-card p-5 lg:sticky lg:top-24" aria-labelledby="sec-summary">
 			<h2 id="sec-summary" class="text-lg font-semibold">{m.summary}</h2>
-			<ul class="mt-4 space-y-3">
-				{#each data.cart.items as item (item.variant_id)}
-					<li class="flex gap-3 text-sm">
-						<span class="relative block size-14 shrink-0 overflow-hidden rounded-md bg-muted">
-							{#if item.image_url}
-								<img src={item.image_url} alt="" loading="lazy" class="size-full object-cover" />
-							{:else}
-								<span class="grid size-full place-items-center">
-									<ImageIcon class="size-5 text-muted-foreground/50" aria-hidden="true" />
-								</span>
-							{/if}
-						</span>
-						<span class="min-w-0 flex-1">
-							<span class="line-clamp-2 font-medium">{item.product_name}</span>
-							{#if item.variant_label}
-								<span class="block text-muted-foreground">{item.variant_label}</span>
-							{/if}
-							<span class="block text-muted-foreground tabular-nums">
-								{t().orders.qtyTimes(item.quantity, formatRupiah(item.price))}
-							</span>
-						</span>
-						<span class="font-medium tabular-nums">{formatRupiah(item.line_total)}</span>
-					</li>
-				{/each}
-			</ul>
+			<!-- Several parcels list their own items above. -->
+			{#if !several}
+				<ul class="mt-4 space-y-3">
+					{#each data.cart.items as item (item.variant_id)}{@render itemRow(item)}{/each}
+				</ul>
+			{/if}
 			<div class="mt-4">
 				<VoucherBox
 					codes={voucherCodes}
@@ -586,18 +623,13 @@
 					<dt class="text-muted-foreground">{m.subtotal(data.cart.item_count)}</dt>
 					<dd class="tabular-nums">{formatRupiah(subtotal)}</dd>
 				</div>
-				<div class="flex justify-between gap-4">
-					<dt class="text-muted-foreground">{m.shipping}</dt>
-					<dd class="tabular-nums">
-						{#if !selected}
-							<span class="text-muted-foreground">{m.shippingPending}</span>
-						{:else if selected.price === '0'}
-							<span class="font-medium text-primary">{m.free}</span>
-						{:else}
-							{formatRupiah(selected.price)}
-						{/if}
-					</dd>
-				</div>
+				{#if several && receive === 'deliver'}
+					{#each groups as g, i (g.branch.id)}
+						{@render shippingRow(m.shippingFrom(branchLabel(g.branch, branches)), chosen[i])}
+					{/each}
+				{:else}
+					{@render shippingRow(m.shipping, selected)}
+				{/if}
 				{#each pricing?.applied ?? [] as p (p.promotion_id + p.code)}
 					{#if isPositiveMoney(savingOf(p))}
 						<div class="flex justify-between gap-4 text-primary">
@@ -682,28 +714,134 @@
 	</label>
 {/snippet}
 
-{#snippet optionCard(o: ShippingOption)}
+<!-- Why there is nothing to choose from yet. -->
+{#snippet quoteStatus()}
+	{#if quoteState === 'error' && destination === quoteFor}
+		<div class="flex flex-wrap items-center gap-3 rounded-lg bg-destructive/10 p-4 text-sm">
+			<span class="text-destructive">{m.shippingFailed}</span>
+			<Button type="button" variant="outline" size="sm" onclick={() => requote(destination)}>
+				{m.retry}
+			</Button>
+		</div>
+	{:else}
+		<p class="flex items-center gap-2 p-4 text-sm text-muted-foreground">
+			<LoaderCircle class="size-4 animate-spin" aria-hidden="true" />{m.shippingLoading}
+		</p>
+	{/if}
+{/snippet}
+
+{#snippet collectAt(p: PickupInfo)}
+	<div class="rounded-lg bg-muted/60 p-4 text-sm">
+		<p class="flex items-center gap-2 font-semibold">
+			<Store class="size-4 text-primary" aria-hidden="true" />{p.name}
+		</p>
+		<p class="mt-2 flex gap-2 text-muted-foreground">
+			<MapPin class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{p.address}
+		</p>
+		{#if p.hours}
+			<p class="mt-1 flex gap-2 text-muted-foreground">
+				<Clock class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+				<span><span class="sr-only">{m.pickupHours}: </span>{p.hours}</span>
+			</p>
+		{/if}
+		<p class="mt-3 text-muted-foreground">{p.instructions || m.pickupNote}</p>
+	</div>
+{/snippet}
+
+<!-- Which branch a parcel comes from, and what is in it. -->
+{#snippet parcelHead(g: CheckoutGroup, title: string)}
+	<div class="border-b p-4">
+		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+			<h3 id="parcel-{g.branch.id}" class="flex items-center gap-2 text-sm font-semibold">
+				<Package class="size-4 shrink-0 text-primary" aria-hidden="true" />{title}
+			</h3>
+			<p class="text-sm text-muted-foreground tabular-nums">{t().cart.items(pieces(g))}</p>
+		</div>
+		<ul class="mt-3 space-y-3">
+			{#each linesOf(g) as item (item.variant_id)}{@render itemRow(item)}{/each}
+		</ul>
+	</div>
+{/snippet}
+
+{#snippet itemRow(item: CartItem)}
+	<li class="flex gap-3 text-sm">
+		<span class="relative block size-14 shrink-0 overflow-hidden rounded-md bg-muted">
+			{#if item.image_url}
+				<img src={item.image_url} alt="" loading="lazy" class="size-full object-cover" />
+			{:else}
+				<span class="grid size-full place-items-center">
+					<ImageIcon class="size-5 text-muted-foreground/50" aria-hidden="true" />
+				</span>
+			{/if}
+		</span>
+		<span class="min-w-0 flex-1">
+			<span class="line-clamp-2 font-medium">{item.product_name}</span>
+			{#if item.variant_label}
+				<span class="block text-muted-foreground">{item.variant_label}</span>
+			{/if}
+			<span class="block text-muted-foreground tabular-nums">
+				{t().orders.qtyTimes(item.quantity, formatRupiah(item.price))}
+			</span>
+		</span>
+		<span class="font-medium tabular-nums">{formatRupiah(item.line_total)}</span>
+	</li>
+{/snippet}
+
+{#snippet shippingRow(label: string, o: ShippingOption | null)}
+	<div class="flex justify-between gap-4">
+		<dt class="text-muted-foreground">{label}</dt>
+		<dd class="whitespace-nowrap tabular-nums">
+			{#if !o}
+				<span class="text-muted-foreground">{m.shippingPending}</span>
+			{:else if o.price === '0'}
+				<span class="font-medium text-primary">{m.free}</span>
+			{:else}
+				{formatRupiah(o.price)}
+			{/if}
+		</dd>
+	</div>
+{/snippet}
+
+{#snippet optionList(g: CheckoutGroup, i: number)}
+	<div
+		class="space-y-2"
+		role="radiogroup"
+		aria-labelledby={several ? `parcel-${g.branch.id}` : 'sec-shipping'}
+	>
+		{#each options[i] as o (keyOf(o))}{@render optionCard(g, i, o)}{/each}
+	</div>
+{/snippet}
+
+{#snippet optionCard(g: CheckoutGroup, i: number, o: ShippingOption)}
 	<label
 		class="flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-secondary/50 has-focus-visible:ring-2 has-focus-visible:ring-ring"
 	>
 		<input
 			type="radio"
-			name="option_choice"
+			name="option_{g.branch.id}"
 			value={keyOf(o)}
-			checked={selected ? keyOf(selected) === keyOf(o) : false}
-			onchange={() => (option = keyOf(o))}
+			checked={chosen[i] === o}
+			onchange={() => pickOption(g, o)}
 			class="size-4 shrink-0 accent-primary"
 		/>
 		{#if o.kind === 'store'}
 			<Bike class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+		{:else if o.kind === 'pickup'}
+			<Store class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
 		{:else}
 			<Truck class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
 		{/if}
 		<span class="min-w-0 flex-1 text-sm">
 			<span class="block font-semibold">
-				{o.kind === 'store' ? o.courier_name : `${o.courier_name} ${o.service_name}`}
+				{o.kind === 'pickup'
+					? m.pickup
+					: o.kind === 'store'
+						? o.courier_name
+						: `${o.courier_name} ${o.service_name}`}
 			</span>
-			{#if o.etd}<span class="block text-muted-foreground">{m.etd(o.etd)}</span>{/if}
+			{#if o.kind === 'pickup'}
+				<span class="block text-muted-foreground">{g.pickup?.address ?? m.pickupHelp}</span>
+			{:else if o.etd}<span class="block text-muted-foreground">{m.etd(o.etd)}</span>{/if}
 		</span>
 		<span class="text-sm font-semibold tabular-nums">
 			{o.price === '0' ? m.free : formatRupiah(o.price)}

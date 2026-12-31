@@ -18,6 +18,7 @@
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { isTripStatus, TRIP_STATUSES, tripVariant } from '@sa-ecommerce/ui/delivery.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { may } from '#lib/session.svelte.js';
 	import { nativeSelect } from '#lib/stock.js';
@@ -63,6 +64,7 @@
 		queryFn: () => api.admin.delivery.drivers.list(),
 		enabled: may('delivery.manage')
 	}));
+	const branches = useBranches();
 	const listQ = createQuery(() => ({
 		queryKey: ['trips', 'list', { status, driver, cash, search, page }],
 		queryFn: () =>
@@ -216,7 +218,9 @@
 						</Table.Cell>
 						<Table.Cell>
 							<p class="font-medium">{r.driver.name}</p>
-							<p class="text-xs text-muted-foreground">{r.driver.plate_no}</p>
+							<p class="text-xs text-muted-foreground">
+								{[r.driver.plate_no, branches.mixed && r.branch_name].filter(Boolean).join(' · ')}
+							</p>
 						</Table.Cell>
 						<Table.Cell>{@render progress(r)}</Table.Cell>
 						<Table.Cell class="text-right tabular-nums">

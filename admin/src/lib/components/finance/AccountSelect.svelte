@@ -4,6 +4,7 @@
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { api } from '@sa-ecommerce/ui/api.js';
 	import { accountLabel } from '#lib/finance.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { nativeSelect } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
@@ -33,9 +34,10 @@
 	}: Props = $props();
 	const mf = $derived(t().finance);
 
+	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts'],
-		queryFn: () => api.admin.cash.list()
+		queryKey: ['cash', 'accounts', 'active'],
+		queryFn: () => api.admin.cash.list({ active: true })
 	}));
 	const all = $derived(accountsQ.data ?? []);
 	const options = $derived(
@@ -55,7 +57,9 @@
 	<Label for={id}>{label}</Label>
 	<select {id} bind:value {required} class="{nativeSelect} w-full" aria-invalid={invalid}>
 		<option value="" disabled={required}>{mf.choose}</option>
-		{#each options as a (a.id)}<option value={a.id}>{accountLabel(a, all)}</option>{/each}
+		{#each options as a (a.id)}<option value={a.id}>
+				{accountLabel(a, all)}{branches.mixed && a.branch ? ` · ${a.branch}` : ''}
+			</option>{/each}
 	</select>
 	{#if accountsQ.data && !options.length}
 		<p class="text-xs text-destructive">{mf.noAccount}</p>

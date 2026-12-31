@@ -18,6 +18,8 @@
 
 	const m = $derived(t().orders);
 	const c = $derived(m.payCode);
+	/** One payment may cover several orders. */
+	const amount = $derived(order.payment?.amount ?? order.total);
 	const code = $derived(order.payment?.code ?? '');
 	const va = $derived(order.payment?.code_kind === 'va');
 	const method = $derived(order.payment?.method ?? '');
@@ -48,9 +50,9 @@
 				<p class="text-sm text-muted-foreground">{c.amount}</p>
 				<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
 					<p class="text-xl font-bold text-primary tabular-nums sm:text-2xl">
-						{formatRupiah(order.total)}
+						{formatRupiah(amount)}
 					</p>
-					{#if va}<CopyButton value={order.total} label={c.copyAmount} />{/if}
+					{#if va}<CopyButton value={amount} label={c.copyAmount} />{/if}
 				</div>
 			</div>
 		</div>

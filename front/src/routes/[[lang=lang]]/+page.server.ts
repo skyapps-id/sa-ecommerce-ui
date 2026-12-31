@@ -6,7 +6,7 @@ import {
 	type PublicProductSummary
 } from '@sa-ecommerce/api';
 import { localeFromParam } from '#lib/i18n/index.js';
-import { serverApi } from '#lib/server/api.js';
+import { catalogApi } from '#lib/server/api.js';
 import { categoryProducts } from '#lib/server/showcase.js';
 import {
 	buildShelves,
@@ -19,8 +19,9 @@ import {
 } from '#lib/showcase.js';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
-	const api = serverApi(fetch);
+export const load: PageServerLoad = async (event) => {
+	const { fetch, params, setHeaders } = event;
+	const api = catalogApi(event);
 	const locale = localeFromParam(params.lang);
 	let categories: PublicCategory[] = [];
 	let products: PublicProductSummary[] = [];

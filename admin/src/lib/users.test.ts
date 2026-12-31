@@ -15,6 +15,8 @@ const admin = (code: '' | 'owner', ...permissions: string[]): Admin => ({
 	name: 'A',
 	email: 'a@b.test',
 	last_login_at: null,
+	all_branches: true,
+	branch_ids: [],
 	role: { id: 'r', code, name: 'X' },
 	permissions
 });

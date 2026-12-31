@@ -1,4 +1,4 @@
-import { holds, type Holder } from '@sa-ecommerce/ui/access.js';
+import { companyWide, holds, type Holder } from '@sa-ecommerce/ui/access.js';
 import type { NavGroup } from './nav';
 
 /** Stands for the Owner among the permissions below: no role can be given it. */
@@ -31,6 +31,7 @@ const PAGES: Record<string, string[]> = {
 	'/products': ['product.view'],
 	'/products/new': ['product.manage'],
 	'/units': ['product.view'],
+	'/branches': ['branch.manage'],
 	'/warehouses': ['warehouse.manage'],
 	'/suppliers': ['supplier.manage', 'purchase.view'],
 	'/expense-categories': ['cash.view'],
@@ -78,10 +79,10 @@ const PAGES: Record<string, string[]> = {
 	'/reports/purchases': ['report.purchase'],
 	'/reports/payables': ['report.purchase'],
 
-	'/settings': ['settings.manage', 'ledger.view', 'cash.view'],
+	'/settings': ['settings.manage', 'branch.manage', 'ledger.view', 'cash.view'],
 	'/settings/general': ['settings.manage'],
 	'/settings/seo': ['settings.manage'],
-	'/settings/shipping': ['settings.manage'],
+	'/settings/shipping': ['settings.manage', 'branch.manage'],
 	'/settings/payments': ['settings.manage', 'cash.view'],
 	'/settings/email': ['settings.manage'],
 	'/settings/loyalty': ['settings.manage'],
@@ -90,6 +91,9 @@ const PAGES: Record<string, string[]> = {
 	'/settings/storage': [OWNER],
 	'/settings/data': [OWNER]
 };
+
+/** Money of the whole company: not for someone of a few branches, though their role covers it. */
+const COMPANY = ['/payouts', '/bank-reconciliations', '/reports/gateway', '/settings'];
 
 /** What a table report needs, by its code; the same rule as the server. */
 export function reportPermission(code: string): string {
@@ -116,8 +120,12 @@ export function pageNeeds(pathname: string): string[] | undefined {
 }
 
 export function mayOpen(admin: Holder, href: string): boolean {
-	const needs = pageNeeds(href.split(/[?#]/)[0]);
+	const path = href.split(/[?#]/)[0];
+	const needs = pageNeeds(path);
 	if (!admin || !needs) return false;
+	if (!companyWide(admin) && COMPANY.some((p) => path === p || path.startsWith(`${p}/`))) {
+		return false;
+	}
 	if (needs.includes(OWNER)) return admin.role?.code === 'owner';
 	return needs.length === 0 || holds(admin, ...needs);
 }

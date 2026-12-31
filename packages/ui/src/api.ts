@@ -1,6 +1,7 @@
 import { goto } from '$app/navigation';
 import { PUBLIC_API_BASE_URL } from '$app/env/public';
 import { createApi, errorMessage as messageIn } from '@sa-ecommerce/api';
+import { branch } from './branch.svelte';
 import { locale } from './i18n/locale.svelte';
 import { loginHref } from './redirect';
 import { session } from './session.svelte';
@@ -23,5 +24,6 @@ function signedOut() {
 export const api = createApi({
 	baseUrl: PUBLIC_API_BASE_URL,
 	credentials: 'include',
+	getHeaders: (): Record<string, string> => (branch.id ? { 'X-Branch-ID': branch.id } : {}),
 	onUnauthorized: signedOut
 });

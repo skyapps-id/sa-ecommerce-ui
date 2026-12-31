@@ -3,17 +3,17 @@ import {
 	ApiError,
 	type Address,
 	type CheckoutQuote,
-	type PickupInfo,
 	type PlaceOrderInput
 } from '@sa-ecommerce/api';
 import { needsPin, needsRegion } from '#lib/address.js';
+import { shipmentsOf } from '#lib/checkout.js';
 import { failureOf, text } from '#lib/forms.js';
 import { localeFromParam, localizePath } from '#lib/i18n/index.js';
 import { codesOf } from '#lib/promotions.js';
 import { customerApi } from '#lib/server/api.js';
 import { cartApi, cartToken, forgetCartCount } from '#lib/server/cart.js';
 import { paymentOptions } from '#lib/server/order-page.js';
-import { rememberOrder, toPayment } from '#lib/server/orders.js';
+import { rememberOrders, toPayment } from '#lib/server/orders.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /** What the shopper typed, given back after a failed attempt. */
@@ -31,7 +31,7 @@ const FIELDS = [
 	'address_note',
 	'latitude',
 	'longitude',
-	'option',
+	'shipments',
 	'note',
 	'payment_method',
 	'voucher_codes'
@@ -81,7 +81,7 @@ export const load: PageServerLoad = async (event) => {
 	const options = paymentOptions(event);
 
 	// The first quote: the shopper's main address, or pick-up only for a guest.
-	let quote: (CheckoutQuote & { pickup: PickupInfo | null }) | null = null;
+	let quote: CheckoutQuote | null = null;
 	try {
 		quote = await api.checkout.quote(
 			first ? { address_id: first.id } : {},
@@ -116,11 +116,11 @@ export const actions: Actions = {
 		const data = await event.request.formData();
 		const values = Object.fromEntries(FIELDS.map((f) => [f, text(data, f)])) as CheckoutValues;
 		const key = text(data, 'idempotency_key');
-		const [courier_code = '', service_code = ''] = (values.option ?? '').split('|');
-		if (!KEY.test(key) || !courier_code) {
+		const shipments = shipmentsOf(values.shipments);
+		if (!KEY.test(key) || !shipments.length) {
 			return fail(400, {
 				values,
-				code: courier_code ? 'INVALID_REQUEST' : 'SHIPPING_UNAVAILABLE',
+				code: shipments.length ? 'INVALID_REQUEST' : 'SHIPPING_UNAVAILABLE',
 				errors: {} as Record<string, string>
 			});
 		}
@@ -129,8 +129,7 @@ export const actions: Actions = {
 			contact_name: values.contact_name ?? '',
 			email: values.email ?? '',
 			phone: values.phone ?? '',
-			courier_code,
-			service_code,
+			shipments,
 			expected_total: text(data, 'expected_total'),
 			note: values.note,
 			payment_method: values.payment_method || undefined,
@@ -168,7 +167,9 @@ export const actions: Actions = {
 			});
 		}
 
-		rememberOrder(event.cookies, placed.order.order_no, placed.access_token);
+		// One checkout, one token: it opens every order that was made.
+		const made = [...(placed.order.bill?.orders ?? []), placed.order].map((o) => o.order_no);
+		rememberOrders(event.cookies, made, placed.access_token);
 		forgetCartCount(event.cookies);
 		// Straight to the payment page, or to the order page with the code to pay with.
 		const orderPage = localizePath(`/orders/${placed.order.order_no}`, locale);

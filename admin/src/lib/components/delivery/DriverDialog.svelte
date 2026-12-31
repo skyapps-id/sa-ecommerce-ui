@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import type { Driver, VehicleKind } from '@sa-ecommerce/api';
@@ -10,6 +11,8 @@
 	import PasswordInput from '@sa-ecommerce/ui/components/account/PasswordInput.svelte';
 	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
+	import BranchSelect from '#lib/components/BranchSelect.svelte';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { may } from '#lib/session.svelte.js';
 	import { nativeSelect } from '#lib/stock.js';
 	import { MIN_PASSWORD } from '@sa-ecommerce/ui/password.js';
@@ -32,6 +35,8 @@
 	let vehicle = $state<VehicleKind>('motorcycle');
 	let plate = $state('');
 	let active = $state(true);
+	let branchId = $state('');
+	const branches = useBranches();
 	let errors = $state<Record<string, string | undefined>>({});
 	let busy = $state(false);
 
@@ -43,6 +48,7 @@
 		vehicle = editing?.vehicle ?? 'motorcycle';
 		plate = editing?.plate_no ?? '';
 		active = editing?.is_active ?? true;
+		branchId = editing?.branch_id || untrack(() => branches.current);
 		errors = {};
 	});
 
@@ -67,7 +73,7 @@
 		};
 		if (Object.values(errors).some(Boolean)) return;
 		busy = true;
-		const input = { phone: phone.trim(), vehicle, plate_no: plate.trim() };
+		const input = { phone: phone.trim(), vehicle, plate_no: plate.trim(), branch_id: branchId };
 		try {
 			if (editing) {
 				await api.admin.delivery.drivers.update(editing.id, { ...input, is_active: active });
@@ -84,7 +90,10 @@
 						email: email.trim(),
 						password,
 						role_id: role.id,
-						is_active: true
+						is_active: true,
+						// With one branch there is nothing to tell apart.
+						all_branches: !branches.many,
+						branch_ids: branches.many ? [branchId] : []
 					});
 					void queryClient.invalidateQueries({ queryKey: ['users'] });
 					// The account exists now: a second try only adds the driver to it.
@@ -193,6 +202,7 @@
 						{@render problem('user_id')}
 					</div>
 				{/if}
+				<BranchSelect id="driver-branch" bind:value={branchId} class="sm:col-span-2" />
 				<div class="space-y-1.5">
 					<Label for="driver-phone">{md.phone}</Label>
 					<Input

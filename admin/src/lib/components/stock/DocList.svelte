@@ -15,6 +15,7 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { docBadge, formatDate, nativeSelect } from '#lib/stock.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { may } from '#lib/session.svelte.js';
@@ -59,6 +60,7 @@
 		return () => clearTimeout(timer);
 	});
 
+	const branches = useBranches();
 	const warehousesQ = createQuery(() => ({
 		queryKey: ['inventory', 'warehouses'],
 		queryFn: () => api.admin.inventory.warehouses()
@@ -127,7 +129,9 @@
 		class={cn(nativeSelect, 'max-sm:w-full')}
 	>
 		<option value="">{m.inventory.allWarehouses}</option>
-		{#each warehousesQ.data ?? [] as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
+		{#each warehousesQ.data ?? [] as w (w.id)}<option value={w.id}>
+				{branches.place(w)}
+			</option>{/each}
 	</select>
 </div>
 

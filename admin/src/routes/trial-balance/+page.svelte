@@ -87,6 +87,7 @@
 <LedgerNotice />
 <PeriodFilter>
 	<DownloadMenu
+		scope=""
 		title={ma.trial.title}
 		dates={[range.from, range.to]}
 		{table}

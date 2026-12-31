@@ -45,6 +45,21 @@ describe('mayOpen', () => {
 	});
 });
 
+it('keeps what every branch shares from someone of a few branches', () => {
+	const few = {
+		...user('product.view', 'product.manage', 'cash.view', 'settings.manage', 'ledger.view'),
+		all_branches: false
+	};
+	expect(mayOpen(few, '/products')).toBe(true);
+	expect(mayOpen(few, '/products/new')).toBe(false);
+	expect(mayOpen(few, '/cash-accounts')).toBe(true);
+	for (const p of ['/payouts/new', '/bank-reconciliations', '/settings', '/settings/shipping']) {
+		expect(mayOpen(few, p)).toBe(false);
+	}
+	expect(visibleGroups(few, navGroups).map((g) => g.label)).toEqual(['masterData', 'finance']);
+	expect(mayOpen({ ...few, all_branches: true }, '/settings/shipping')).toBe(true);
+});
+
 it('leaves the data page to the Owner', () => {
 	const role = (code: 'owner' | 'manager') => ({
 		...user('settings.manage'),

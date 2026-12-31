@@ -13,6 +13,7 @@
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import DocSummary from '#lib/components/stock/DocSummary.svelte';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import {
 		formatLedger,
@@ -22,13 +23,20 @@
 		newJournalLine,
 		postable
 	} from '#lib/ledger.js';
-	import { todayJakarta } from '#lib/stock.js';
+	import { nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	const MAX_LINES = 100;
-	const GRID =
-		'md:grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_9.5rem_9.5rem_2rem] md:items-start md:gap-2';
+	const branches = useBranches();
+	const GRID = $derived(
+		cn(
+			'md:grid md:items-start md:gap-2',
+			branches.many
+				? 'md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,1fr)_8.5rem_8.5rem_2rem]'
+				: 'md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_9.5rem_9.5rem_2rem]'
+		)
+	);
 	const label = 'text-xs font-medium text-muted-foreground md:sr-only';
 
 	const queryClient = useQueryClient();
@@ -124,6 +132,7 @@
 				aria-hidden="true"
 			>
 				<span>{ma.account}</span>
+				{#if branches.many}<span>{m.branches.branch}</span>{/if}
 				<span>{mj.memo}</span>
 				<span class="text-right">{ma.debit}</span>
 				<span class="text-right">{ma.credit}</span>
@@ -145,6 +154,21 @@
 									invalid={checked && lineProblem(line) === 'account'}
 								/>
 							</div>
+							{#if branches.many}
+								<div class="col-span-2 space-y-1 md:col-span-1 md:space-y-0">
+									<label for="jl-{line.key}-branch" class={label}>{m.branches.branch}</label>
+									<select
+										id="jl-{line.key}-branch"
+										bind:value={lines[i].branchId}
+										class="{nativeSelect} w-full"
+									>
+										<option value="">{m.branches.company}</option>
+										{#each branches.list as b (b.id)}
+											<option value={b.id}>{b.name}</option>
+										{/each}
+									</select>
+								</div>
+							{/if}
 							<div class="col-span-2 space-y-1 md:col-span-1 md:space-y-0">
 								<label for="jl-{line.key}-memo" class={label}>{mj.memo}</label>
 								<Input

@@ -29,6 +29,7 @@
 	import PurchaseLineRow from './PurchaseLineRow.svelte';
 	import PayDialog from './PayDialog.svelte';
 	import SupplierDialog from './SupplierDialog.svelte';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import {
@@ -78,9 +79,10 @@
 		queryFn: () => api.admin.purchasing.suppliers.list({ active: true, limit: 100 })
 	}));
 	const suppliers = $derived(suppliersQ.data?.list ?? []);
+	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts'],
-		queryFn: () => api.admin.cash.list()
+		queryKey: ['cash', 'accounts', 'active'],
+		queryFn: () => api.admin.cash.list({ active: true })
 	}));
 	const accounts = $derived((accountsQ.data ?? []).filter((a) => a.is_active));
 	const taxQ = createQuery(() => ({
@@ -420,7 +422,7 @@
 				<div class="space-y-1.5">
 					<Label for="pur-warehouse">{mp.warehouseTo}</Label>
 					<select id="pur-warehouse" bind:value={f.warehouseId} class={cn(nativeSelect, 'w-full')}>
-						{#each warehouses as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
+						{#each warehouses as w (w.id)}<option value={w.id}>{branches.place(w)}</option>{/each}
 					</select>
 				</div>
 
@@ -975,7 +977,11 @@
 					class={cn(nativeSelect, 'w-full')}
 					aria-describedby="pur-account-hint"
 				>
-					{#each accounts as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
+					{#each accounts as a (a.id)}
+						<option value={a.id}>
+							{a.name}{branches.mixed && a.branch ? ` · ${a.branch}` : ''}
+						</option>
+					{/each}
 				</select>
 				<p
 					id="pur-account-hint"

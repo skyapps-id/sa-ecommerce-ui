@@ -13,18 +13,22 @@
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import BranchSelect from '#lib/components/BranchSelect.svelte';
+	import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { moneyInput } from '#lib/purchasing.js';
 	import { nativeSelect } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
-	import { may } from '#lib/session.svelte.js';
+	import { forCompany, may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
 	const mc = $derived(m.cash);
-	const COLS = 4;
+	const branches = useBranches();
+	const COLS = $derived(branches.mixed ? 5 : 4);
 	const TYPES: CashAccountType[] = ['cash', 'bank', 'ewallet'];
 
 	const listQ = createQuery(() => ({
@@ -45,6 +49,7 @@
 	let accountNumber = $state('');
 	let accountHolder = $state('');
 	let opening = $state('');
+	let branchId = $state('');
 	let errors = $state<Record<string, string>>({});
 	let busy = $state(false);
 
@@ -57,9 +62,15 @@
 		accountNumber = a?.account_number ?? '';
 		accountHolder = a?.account_holder ?? '';
 		opening = '';
+		branchId = a ? (a.branch_id ?? '') : forCompany() ? branch.id : branches.current;
 		errors = {};
 		open = true;
 	}
+
+	// Cash is somewhere: only an account can be shared.
+	$effect(() => {
+		if (type === 'cash' && !branchId) branchId = branches.current;
+	});
 
 	function refresh() {
 		void queryClient.invalidateQueries({ queryKey: ['cash'] });
@@ -78,6 +89,7 @@
 				bank_name: banked ? bankName.trim() : '',
 				account_number: banked ? accountNumber.trim() : '',
 				account_holder: banked ? accountHolder.trim() : '',
+				branch_id: branchId || (banked ? '' : branches.current),
 				...(!editing && moneyInput(opening) ? { opening_balance: moneyInput(opening) } : {})
 			};
 			if (editing) await api.admin.cash.update(editing.id, input);
@@ -128,6 +140,9 @@
 			<Table.Row>
 				<Table.Head>{mc.name}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{mc.type}</Table.Head>
+				{#if branches.mixed}
+					<Table.Head class="hidden sm:table-cell">{m.branches.branch}</Table.Head>
+				{/if}
 				<Table.Head class="text-right">{mc.balance}</Table.Head>
 				<Table.Head class="w-0"><span class="sr-only">{m.common.actions}</span></Table.Head>
 			</Table.Row>
@@ -164,9 +179,14 @@
 									{[a.bank_name, a.account_number, a.account_holder].filter(Boolean).join(' · ')}
 								</p>
 							{/if}
-							<p class="text-xs text-muted-foreground sm:hidden">{mc.types[a.type]}</p>
+							<p class="text-xs text-muted-foreground sm:hidden">
+								{mc.types[a.type]}{branches.mixed ? ` · ${a.branch || m.branches.all}` : ''}
+							</p>
 						</Table.Cell>
 						<Table.Cell class="hidden sm:table-cell">{mc.types[a.type]}</Table.Cell>
+						{#if branches.mixed}
+							<Table.Cell class="hidden sm:table-cell">{a.branch || m.branches.all}</Table.Cell>
+						{/if}
 						<Table.Cell class="text-right font-medium tabular-nums">
 							{formatRupiah(a.balance)}
 						</Table.Cell>
@@ -241,6 +261,13 @@
 					<p id="ca-type-hint" class="text-xs text-muted-foreground">{mc.typeLocked}</p>
 				{/if}
 			</div>
+			<BranchSelect
+				id="ca-branch"
+				bind:value={branchId}
+				company={type !== 'cash' && forCompany() ? m.branches.shared : undefined}
+				help={m.branches.cashHelp}
+				disabled={editing?.has_entries || editing?.is_system}
+			/>
 			{#if type !== 'cash'}
 				<div class="grid gap-4 sm:grid-cols-2">
 					<div class="space-y-1.5">

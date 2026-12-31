@@ -24,6 +24,7 @@
 	import { move, sumOf } from '@sa-ecommerce/ui/delivery.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { may } from '#lib/session.svelte.js';
 
 	interface Props {
@@ -35,6 +36,7 @@
 	const md = $derived(m.delivery);
 	const mf = $derived(md.form);
 	const queryClient = useQueryClient();
+	const branches = useBranches();
 
 	let driverId = $state(untrack(() => trip?.driver.id ?? ''));
 	let notes = $state(untrack(() => trip?.notes ?? ''));
@@ -53,11 +55,23 @@
 		queryFn: () => api.admin.delivery.drivers.list()
 	}));
 	const drivers = $derived(
-		(driversQ.data ?? []).filter((d) => d.is_active || d.id === trip?.driver.id)
+		(driversQ.data ?? []).filter(
+			(d) => (d.is_active || d.id === trip?.driver.id) && (!trip || d.branch_id === trip.branch_id)
+		)
 	);
+	/** A trip carries the orders of its driver's branch only. */
+	const from = $derived(
+		branches.mixed ? (drivers.find((d) => d.id === driverId)?.branch_id ?? '') : ''
+	);
+	let chosenFrom = untrack(() => trip?.branch_id ?? '');
+	$effect(() => {
+		if (!from || from === chosenFrom) return;
+		chosen = [];
+		chosenFrom = from;
+	});
 	const readyQ = createQuery(() => ({
-		queryKey: ['trips', 'ready', search],
-		queryFn: () => api.admin.delivery.readyOrders(search),
+		queryKey: ['trips', 'ready', search, from],
+		queryFn: () => api.admin.delivery.readyOrders(search, from),
 		placeholderData: keepPreviousData
 	}));
 	// What is on this trip already stays in the list, so it can be put back.
@@ -181,7 +195,9 @@
 						<span class="min-w-0 flex-1">
 							<span class="block truncate text-sm font-medium">{d.name}</span>
 							<span class="block truncate text-xs text-muted-foreground">
-								{[md.drivers.vehicles[d.vehicle], d.plate_no].filter(Boolean).join(' · ')}
+								{[md.drivers.vehicles[d.vehicle], d.plate_no, branches.mixed && d.branch_name]
+									.filter(Boolean)
+									.join(' · ')}
 							</span>
 						</span>
 						<Badge variant={d.open_trips ? 'warning' : 'success'}>

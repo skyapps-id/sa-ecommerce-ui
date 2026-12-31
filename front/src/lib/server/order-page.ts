@@ -11,7 +11,7 @@ import { refundAccountInput } from '#lib/bank.js';
 import { text } from '#lib/forms.js';
 import { localeFromParam } from '#lib/i18n/index.js';
 import { customerApi } from '#lib/server/api.js';
-import { orderToken, toPayment } from '#lib/server/orders.js';
+import { orderToken, rememberOrders, toPayment } from '#lib/server/orders.js';
 
 /** The order page lives at /orders/[no] (guests) and /account/orders/[no]. */
 type OrderEvent = RequestEvent<{ no: string; lang?: 'en' }>;
@@ -54,7 +54,13 @@ export async function loadOrder(event: OrderEvent & { depends: (dep: `app:${stri
 	// Status changes with payment: never cached.
 	event.setHeaders({ 'cache-control': 'private, no-store' });
 	try {
-		const order = await customerApi(event).orders.get(params.no, orderToken(cookies, params.no));
+		const token = orderToken(cookies, params.no);
+		const order = await customerApi(event).orders.get(params.no, token);
+		// The token opens the other orders of the checkout as well.
+		const others = (order.bill?.orders ?? []).map((o) => o.order_no);
+		if (token && others.some((no) => !orderToken(cookies, no))) {
+			rememberOrders(cookies, [params.no, ...others], token);
+		}
 		return {
 			order,
 			guest: !locals.customer,

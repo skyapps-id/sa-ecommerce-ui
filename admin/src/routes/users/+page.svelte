@@ -18,6 +18,7 @@
 	import { api } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import { covers, initials, roleName } from '#lib/users.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
@@ -61,6 +62,17 @@
 		placeholderData: keepPreviousData
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
+
+	const branches = useBranches();
+	const cols = $derived(branches.many ? 6 : 5);
+	/** Which branches a user reaches, in words. */
+	const reach = (u: User) =>
+		u.all_branches
+			? m.branches.all
+			: branches.list
+					.filter((b) => u.branch_ids.includes(b.id))
+					.map((b) => b.name)
+					.join(', ') || '-';
 
 	let open = $state(false);
 	let editing = $state<User | null>(null);
@@ -126,6 +138,9 @@
 			<Table.Row>
 				<Table.Head>{mu.user}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{mu.role}</Table.Head>
+				{#if branches.many}
+					<Table.Head class="hidden md:table-cell">{m.branches.branch}</Table.Head>
+				{/if}
 				<Table.Head class="hidden lg:table-cell">{mu.lastLogin}</Table.Head>
 				<Table.Head class="hidden md:table-cell">{m.common.status}</Table.Head>
 				<Table.Head class="w-0"><span class="sr-only">{m.common.actions}</span></Table.Head>
@@ -134,7 +149,7 @@
 		<Table.Body>
 			{#if rows.length === 0}
 				<TableState
-					cols={5}
+					{cols}
 					pending={listQ.isPending}
 					error={listQ.error}
 					empty={search || role.length || status.length ? mu.noMatch : mu.none}
@@ -177,6 +192,9 @@
 							{#if u.role}{roleName(u.role, m.roles)}
 							{:else}<span class="text-warning-text">{mu.noRole}</span>{/if}
 						</Table.Cell>
+						{#if branches.many}
+							<Table.Cell class="hidden max-w-56 truncate md:table-cell">{reach(u)}</Table.Cell>
+						{/if}
 						<Table.Cell class="hidden text-muted-foreground lg:table-cell">
 							{u.last_login_at ? formatDateTime(u.last_login_at, locale.current) : mu.never}
 						</Table.Cell>

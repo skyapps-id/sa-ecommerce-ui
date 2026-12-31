@@ -95,7 +95,13 @@
 	{#if date !== todayJakarta()}
 		<Button variant="outline" onclick={() => (date = todayJakarta())}>{mb.today}</Button>
 	{/if}
-	<DownloadMenu title={mb.title} dates={[date]} {table} disabled={!data || q.isPlaceholderData} />
+	<DownloadMenu
+		scope=""
+		title={mb.title}
+		dates={[date]}
+		{table}
+		disabled={!data || q.isPlaceholderData}
+	/>
 </div>
 
 {#if data && !(isZero(data.total_assets) && isZero(data.total_equity))}

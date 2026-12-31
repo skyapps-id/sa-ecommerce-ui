@@ -35,6 +35,13 @@
 	/** Its stock has been taken, so it can come back. */
 	const taken = $derived(order.status !== 'PENDING_PAYMENT');
 	const paid = $derived(taken && Number(order.cod_due) === 0);
+	/** Still going, from the same checkout. */
+	const siblings = $derived(
+		(order.bill?.orders ?? [])
+			.filter((o) => !['CANCELLED', 'EXPIRED'].includes(o.status))
+			.map((o) => o.order_no)
+			.join(', ')
+	);
 	const missing = $derived(touched && !reason.trim());
 
 	const cancel = createMutation(() => ({
@@ -64,6 +71,16 @@
 					{paid ? mo.cancelPaid : taken ? mo.cancelCod : mo.cancelUnpaid}
 				</Dialog.Description>
 			</Dialog.Header>
+
+			{#if siblings}
+				<p
+					class={taken
+						? 'text-sm text-muted-foreground'
+						: 'rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning-text'}
+				>
+					{(taken ? m.branches.cancelKeeps : m.branches.cancelSiblings)(siblings)}
+				</p>
+			{/if}
 
 			<div class="space-y-1.5">
 				<Label for="cancel-reason">{mo.cancelReason}</Label>

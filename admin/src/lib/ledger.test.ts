@@ -109,6 +109,14 @@ describe('manual journal', () => {
 	it('sums each side', () => {
 		expect(journalTotals(lines)).toEqual({ debit: '0.30', credit: '1000', difference: '-999.70' });
 	});
+	it('names the branch of a line that has one', () => {
+		const [a, b] = journalLines([
+			newJournalLine({ accountId: 'a', debit: '5', branchId: 'x' }),
+			newJournalLine({ accountId: 'b', credit: '5' })
+		]);
+		expect(a.branch_id).toBe('x');
+		expect(b).not.toHaveProperty('branch_id');
+	});
 	it('leaves blank lines out', () => {
 		expect(journalLines(lines)).toHaveLength(3);
 		expect(lineProblem(lines[3])).toBeNull();

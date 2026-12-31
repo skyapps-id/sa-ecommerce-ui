@@ -200,6 +200,8 @@ export function closingMonths(
 export interface JournalLineDraft {
 	key: number;
 	accountId: string;
+	/** '' is the company. */
+	branchId: string;
 	memo: string;
 	debit: string;
 	credit: string;
@@ -209,6 +211,7 @@ let seq = 0;
 export const newJournalLine = (over: Partial<JournalLineDraft> = {}): JournalLineDraft => ({
 	key: ++seq,
 	accountId: '',
+	branchId: '',
 	memo: '',
 	debit: '',
 	credit: '',
@@ -254,6 +257,7 @@ export function journalLines(lines: JournalLineDraft[]): JournalInput['lines'] {
 		.filter((l) => !isBlank(l))
 		.map((l) => ({
 			account_id: l.accountId,
+			...(l.branchId ? { branch_id: l.branchId } : {}),
 			memo: l.memo.trim(),
 			debit: amountInput(l.debit) ?? '',
 			credit: amountInput(l.credit) ?? ''

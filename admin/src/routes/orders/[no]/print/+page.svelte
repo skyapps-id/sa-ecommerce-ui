@@ -9,6 +9,7 @@
 	import InvoiceSheet from '#lib/components/orders/InvoiceSheet.svelte';
 	import ShippingLabel from '#lib/components/orders/ShippingLabel.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const m = $derived(t());
@@ -24,11 +25,15 @@
 		queryKey: ['settings', 'store'],
 		queryFn: () => api.admin.settings.store()
 	}));
+	const branches = useBranches();
+	/** The branch it ships from; the order names none when there is only one. */
+	const from = $derived(orderQ.data && (orderQ.data.branch?.id || branches.list[0]?.id));
 	const shippingQ = createQuery(() => ({
-		queryKey: ['settings', 'shipping'],
-		queryFn: () => api.admin.settings.shipping()
+		queryKey: ['settings', 'shipping', from],
+		queryFn: () => api.admin.branches.shipping(from ?? ''),
+		enabled: !!from
 	}));
-	const failed = $derived(orderQ.error ?? storeQ.error ?? shippingQ.error);
+	const failed = $derived(orderQ.error ?? storeQ.error ?? branches.q.error ?? shippingQ.error);
 	// All three read at once: a query only reports changes of what was read from it.
 	const loaded = $derived({
 		order: orderQ.data,

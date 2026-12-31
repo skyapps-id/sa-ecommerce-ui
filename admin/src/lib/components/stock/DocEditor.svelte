@@ -36,6 +36,7 @@
 		unitsOf,
 		type DocLine
 	} from '#lib/stockdocs.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { may } from '#lib/session.svelte.js';
@@ -63,6 +64,14 @@
 		queryKey: ['inventory', 'warehouses'],
 		queryFn: () => api.admin.inventory.warehouses()
 	}));
+	// Stock may go to another branch than the chosen one.
+	const branches = useBranches();
+	const everyQ = createQuery(() => ({
+		queryKey: ['inventory', 'warehouses', 'all'],
+		queryFn: () => api.admin.inventory.warehouses({ all: true }),
+		enabled: kind === 'transfer'
+	}));
+	const targets = $derived((everyQ.data ?? []).filter((w) => w.is_active));
 	const warehouses = $derived((warehousesQ.data ?? []).filter((w) => w.is_active));
 
 	const docQ = createQuery(() => ({
@@ -286,7 +295,9 @@
 					</Label>
 					<select id="doc-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full">
 						{#each warehouses as w (w.id)}
-							<option value={w.id}>{w.name}{w.is_online ? ` (${m.stock.online})` : ''}</option>
+							<option value={w.id}>
+								{branches.place(w)}{w.is_online ? ` (${m.stock.online})` : ''}
+							</option>
 						{/each}
 					</select>
 				</div>
@@ -295,8 +306,8 @@
 						<Label for="doc-dest">{m.transfers.dest}</Label>
 						<select id="doc-dest" bind:value={destId} class="{nativeSelect} w-full">
 							<option value="" disabled>{md.pickWarehouse}</option>
-							{#each warehouses.filter((w) => w.id !== warehouseId) as w (w.id)}
-								<option value={w.id}>{w.name}</option>
+							{#each targets.filter((w) => w.id !== warehouseId) as w (w.id)}
+								<option value={w.id}>{branches.place(w, true)}</option>
 							{/each}
 						</select>
 					</div>

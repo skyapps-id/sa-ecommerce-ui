@@ -16,6 +16,7 @@
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -72,6 +73,7 @@
 		}
 	});
 
+	const branches = useBranches();
 	const listQ = createQuery(() => ({
 		queryKey: ['orders', 'list', { status, refundOnly, cancelOnly, search, from, to, page }],
 		queryFn: () =>
@@ -224,7 +226,10 @@
 					<p class="mt-2 truncate text-sm">{itemsSummary(o, mo.more)}</p>
 					<div class="mt-1 flex items-end justify-between gap-3 text-sm">
 						<p class="min-w-0 truncate text-muted-foreground">
-							{o.contact_name} · {o.is_pickup ? mo.pickup : o.courier_name}
+							{o.contact_name} · {o.is_pickup ? mo.pickup : o.courier_name}{branches.mixed &&
+							o.branch
+								? ` · ${o.branch.name}`
+								: ''}
 						</p>
 						<p class="font-semibold whitespace-nowrap tabular-nums">{formatRupiah(o.total)}</p>
 					</div>
@@ -250,7 +255,9 @@
 			{#if listQ.isPending}
 				{#each { length: 5 }, i (i)}
 					<Table.Row>
-						<Table.Cell colspan={6}><Skeleton class="h-10 w-full" /></Table.Cell>
+						<Table.Cell colspan={6}>
+							<Skeleton class="h-10 w-full" />
+						</Table.Cell>
 					</Table.Row>
 				{/each}
 			{:else if listQ.isError}
@@ -291,7 +298,11 @@
 						</Table.Cell>
 						<Table.Cell class="hidden md:table-cell">
 							<p class="max-w-40 truncate">{itemsSummary(o, mo.more)}</p>
-							<p class="text-xs text-muted-foreground">{mo.itemCount(itemCount(o))}</p>
+							<p class="text-xs text-muted-foreground">
+								{mo.itemCount(itemCount(o))}{branches.mixed && o.branch
+									? ` · ${o.branch.name}`
+									: ''}
+							</p>
 						</Table.Cell>
 						<Table.Cell class="text-right font-medium whitespace-nowrap tabular-nums">
 							{formatRupiah(o.total)}

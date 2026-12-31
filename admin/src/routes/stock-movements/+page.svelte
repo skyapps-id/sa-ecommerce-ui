@@ -14,6 +14,7 @@
 	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import { formatCost, formatQty, formatSigned, nativeSelect } from '#lib/stock.js';
 	import { docHref } from '#lib/stockdocs.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 
@@ -53,6 +54,7 @@
 		return () => clearTimeout(timer);
 	});
 
+	const branches = useBranches();
 	const warehousesQ = createQuery(() => ({
 		queryKey: ['inventory', 'warehouses'],
 		queryFn: () => api.admin.inventory.warehouses()
@@ -118,7 +120,7 @@
 	>
 		<option value="">{mi.allWarehouses}</option>
 		{#each warehousesQ.data ?? [] as w (w.id)}
-			<option value={w.id}>{w.name}</option>
+			<option value={w.id}>{branches.place(w)}</option>
 		{/each}
 	</select>
 	<DateRangeFilter

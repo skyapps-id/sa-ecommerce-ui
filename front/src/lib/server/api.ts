@@ -43,6 +43,10 @@ export function customerApi(event: CustomerEvent) {
 	});
 }
 
+/** Products for this shopper: the cities they ship from come nearest first. */
+export const catalogApi = (event: CustomerEvent) =>
+	event.locals.customer ? customerApi(event) : serverApi(event.fetch);
+
 function clientAddress(event: CustomerEvent): string {
 	try {
 		return event.getClientAddress();

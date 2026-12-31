@@ -119,6 +119,7 @@
 	<div class="min-w-0 space-y-3">
 		<PeriodFilter>
 			<DownloadMenu
+				scope=""
 				title={accountTitle}
 				dates={[range.from, range.to]}
 				{table}

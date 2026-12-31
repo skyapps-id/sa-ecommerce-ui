@@ -26,10 +26,12 @@ export function orderToken(cookies: Cookies, orderNo: string): string | null {
 	return entries(cookies).find(([no]) => no === orderNo)?.[1] ?? null;
 }
 
-export function rememberOrder(cookies: Cookies, orderNo: string, token: string) {
-	if (!ORDER_NO.test(orderNo) || !TOKEN.test(token)) return;
-	const rest = entries(cookies).filter(([no]) => no !== orderNo);
-	const value = [[orderNo, token], ...rest]
+/** The orders of one checkout; they share its token. */
+export function rememberOrders(cookies: Cookies, orderNos: string[], token: string) {
+	const made = orderNos.filter((no) => ORDER_NO.test(no));
+	if (!made.length || !TOKEN.test(token)) return;
+	const rest = entries(cookies).filter(([no]) => !made.includes(no));
+	const value = [...made.map((no) => [no, token]), ...rest]
 		.slice(0, KEEP)
 		.map((e) => e.join(':'))
 		.join('|');

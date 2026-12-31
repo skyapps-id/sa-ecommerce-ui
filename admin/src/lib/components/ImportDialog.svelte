@@ -23,6 +23,7 @@
 		templateCsv
 	} from '#lib/imports.js';
 	import { formatQty, nativeSelect, todayJakarta } from '#lib/stock.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {
@@ -46,6 +47,7 @@
 	let warehouseId = $state('');
 	let date = $state(todayJakarta());
 	let notes = $state('');
+	const branches = useBranches();
 	const warehousesQ = createQuery(() => ({
 		queryKey: ['inventory', 'warehouses'],
 		queryFn: () => api.admin.inventory.warehouses(),
@@ -228,7 +230,9 @@
 								class="{nativeSelect} w-full"
 							>
 								{#each warehouses as w (w.id)}
-									<option value={w.id}>{w.name}{w.is_online ? ` (${m.stock.online})` : ''}</option>
+									<option value={w.id}>
+										{branches.place(w)}{w.is_online ? ` (${m.stock.online})` : ''}
+									</option>
 								{/each}
 							</select>
 						</div>

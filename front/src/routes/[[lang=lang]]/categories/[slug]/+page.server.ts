@@ -1,12 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
 import { ApiError, type PublicCategory } from '@sa-ecommerce/api';
-import { serverApi } from '#lib/server/api.js';
+import { catalogApi } from '#lib/server/api.js';
 import { PAGE_SIZE, parseListParams } from '#lib/listing.js';
 import { alternatesFromSlugs, localeFromParam } from '#lib/i18n/index.js';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ fetch, params, url, setHeaders }) => {
-	const api = serverApi(fetch);
+export const load: PageServerLoad = async (event) => {
+	const { params, url, setHeaders } = event;
+	const api = catalogApi(event);
 	const locale = localeFromParam(params.lang);
 	const { page, sort } = parseListParams(url);
 

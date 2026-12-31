@@ -11,6 +11,7 @@
 	import DriverDialog from '#lib/components/delivery/DriverDialog.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const m = $derived(t());
@@ -20,6 +21,7 @@
 		queryKey: ['drivers'],
 		queryFn: () => api.admin.delivery.drivers.list()
 	}));
+	const branches = useBranches();
 	let open = $state(false);
 	let editing = $state<Driver | null>(null);
 	function edit(d: Driver | null) {
@@ -62,6 +64,9 @@
 						<p class="text-sm text-muted-foreground">
 							{md.vehicles[d.vehicle]}{d.plate_no ? ` · ${d.plate_no}` : ''}
 						</p>
+						{#if branches.mixed}
+							<p class="truncate text-sm text-muted-foreground">{d.branch_name}</p>
+						{/if}
 						<p class="truncate text-sm">
 							<a href="tel:{d.phone}" class="hover:underline">{d.phone}</a>
 						</p>

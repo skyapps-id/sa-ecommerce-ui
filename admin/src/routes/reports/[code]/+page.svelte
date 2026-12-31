@@ -9,6 +9,7 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import CompanyWide from '#lib/components/reports/CompanyWide.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
@@ -88,9 +89,12 @@
 		title={mr.tables[code].title}
 		dates={snapshot ? [todayJakarta()] : [range.from, range.to]}
 		table={download}
+		scope={r?.branched ? undefined : ''}
 		disabled={rows.length === 0 || q.isPlaceholderData}
 	/>
 {/snippet}
+
+{#if r && !r.branched}<CompanyWide />{/if}
 
 {#if snapshot}
 	<div class="flex flex-wrap items-center gap-3">

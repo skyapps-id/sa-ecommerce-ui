@@ -5,6 +5,7 @@ import { columnName, fileName, tableSheet, toCsv, toXlsx, type Sheet } from './e
 import { id } from './i18n/id';
 
 const report: TableReport = {
+	branched: true,
 	code: 'delivery-speed',
 	period: { from: '2026-12-01', to: '2026-12-30' },
 	snapshot: false,

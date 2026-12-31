@@ -10,6 +10,8 @@ export interface ClientOptions {
 	credentials?: RequestCredentials;
 	/** Extra headers on every request, e.g. X-Forwarded-For from the front server. */
 	headers?: Record<string, string>;
+	/** Headers that can change between calls, e.g. the branch chosen in the dashboard. */
+	getHeaders?: () => Record<string, string>;
 	/** Called on 401 UNAUTHORIZED before the error is thrown, e.g. to show the login page. */
 	onUnauthorized?: () => void;
 	timeoutMs?: number;
@@ -47,6 +49,7 @@ export function createRequest(opts: ClientOptions): Request {
 	return async function request<T>(path: string, init?: RequestInit): Promise<T> {
 		const headers: Record<string, string> = {
 			...opts.headers,
+			...opts.getHeaders?.(),
 			...init?.headers,
 			Accept: 'application/json'
 		};

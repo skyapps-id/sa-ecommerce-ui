@@ -6,13 +6,15 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import { api } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
-	import { may } from '#lib/session.svelte.js';
+	import { forCompany, may } from '#lib/session.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	const m = $derived(t());
 	const md = $derived(m.finance.dash);
 
 	const cash = $derived(may('cash.view'));
+	/** Money still at the gateway is the company's. */
+	const gateway = $derived(cash && forCompany());
 	const purchases = $derived(may('purchase.view'));
 
 	const accountsQ = createQuery(() => ({
@@ -21,7 +23,7 @@
 		queryFn: () => api.admin.cash.list()
 	}));
 	const outstandingQ = createQuery(() => ({
-		enabled: cash,
+		enabled: gateway,
 		queryKey: ['finance', 'outstanding'],
 		queryFn: () => api.admin.finance.payouts.outstanding()
 	}));
@@ -46,7 +48,7 @@
 			},
 			{
 				label: md.uncleared,
-				shown: cash,
+				shown: gateway,
 				loading: outstandingQ.isPending,
 				value: outstandingQ.data ? sum(outstandingQ.data.map((c) => c.amount)) : null,
 				warning: aged > 0 ? md.aged(aged) : '',

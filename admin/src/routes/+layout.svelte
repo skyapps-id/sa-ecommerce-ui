@@ -8,6 +8,7 @@
 	import AppSidebar from '#lib/components/layout/AppSidebar.svelte';
 	import ModeToggle from '#lib/components/layout/ModeToggle.svelte';
 	import MobileNav from '#lib/components/layout/MobileNav.svelte';
+	import BranchPicker from '#lib/components/layout/BranchPicker.svelte';
 	import LanguageMenu from '#lib/components/layout/LanguageMenu.svelte';
 	import LiveOrders from '#lib/components/orders/LiveOrders.svelte';
 	import AccountMenu from '#lib/components/layout/AccountMenu.svelte';
@@ -20,6 +21,7 @@
 	import { adminName } from '#lib/brand.svelte.js';
 	import NoAccess from '#lib/components/layout/NoAccess.svelte';
 	import { onlyDrives } from '#lib/access.js';
+	import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
 	import { canOpen, may, session } from '#lib/session.svelte.js';
 	import type { LayoutProps } from './$types';
 
@@ -72,19 +74,24 @@
 				<AppSidebar />
 				<div class="flex min-w-0 flex-1 flex-col">
 					<header
-						class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card/90 px-4 backdrop-blur lg:px-6 print:hidden"
+						class="group/header sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card/90 px-4 backdrop-blur lg:px-6 print:hidden"
 					>
 						<div class="lg:hidden"><MobileNav /></div>
-						<span class="min-w-0 truncate font-semibold lg:hidden">{adminName()}</span>
-						<div class="ml-auto flex items-center gap-1">
-							<LanguageMenu /><ModeToggle /><AccountMenu />
+						<span
+							class="min-w-0 truncate font-semibold group-has-data-branch-picker/header:max-sm:hidden lg:hidden"
+						>
+							{adminName()}
+						</span>
+						<div class="ml-auto flex min-w-0 items-center gap-1">
+							<BranchPicker /><LanguageMenu /><ModeToggle /><AccountMenu />
 						</div>
 					</header>
 					<main
 						class="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 lg:p-8 print:max-w-none print:p-0"
 					>
 						{#if canOpen(page.url.pathname) || page.status === 404}
-							{@render children()}
+							<!-- Another branch starts the page anew: its forms hold choices of the old one. -->
+							{#key branch.id}{@render children()}{/key}
 						{:else}
 							<NoAccess />
 						{/if}

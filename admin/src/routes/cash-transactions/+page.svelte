@@ -19,6 +19,8 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { api } from '@sa-ecommerce/ui/api.js';
 	import { accountLabel, periodRange, type Period } from '#lib/finance.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
@@ -68,9 +70,11 @@
 	const filterSelect = `${nativeSelect} w-full min-w-0 truncate`;
 	const filtered = $derived(!!(search || type || status.length || accountId || from || to));
 
+	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts'],
-		queryFn: () => api.admin.cash.list()
+		// A chosen branch also has what it shares with the others.
+		queryKey: ['cash', 'accounts', branch.id ? 'active' : ''],
+		queryFn: () => api.admin.cash.list({ active: !!branch.id || undefined })
 	}));
 	const accounts = $derived(accountsQ.data ?? []);
 	const listQ = createQuery(() => ({
@@ -255,6 +259,9 @@
 
 {#snippet accountsOf(x: CashTransaction)}
 	<p>{x.cash_account}{x.to_cash_account ? ` → ${x.to_cash_account}` : ''}</p>
+	{#if branches.mixed}
+		<p class="text-muted-foreground">{x.branch || m.branches.company}</p>
+	{/if}
 {/snippet}
 
 {#snippet details(x: CashTransaction)}

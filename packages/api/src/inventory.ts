@@ -43,7 +43,9 @@ export function adminInventoryApi(request: Request) {
 				body: input
 			}),
 
-		warehouses: () => request<Warehouse[]>('/v1/admin/warehouses'),
+		/** Of the chosen branch; all: of every branch the user reaches. */
+		warehouses: (query?: { all?: boolean }) =>
+			request<Warehouse[]>('/v1/admin/warehouses', { query }),
 		createWarehouse: (input: WarehouseInput) =>
 			request<Warehouse>('/v1/admin/warehouses', { method: 'POST', body: input }),
 		updateWarehouse: (id: string, input: WarehouseInput) =>

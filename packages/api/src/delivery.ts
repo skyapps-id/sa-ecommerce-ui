@@ -48,9 +48,11 @@ export function adminDeliveryApi(request: Request) {
 			request<ListResult<Trip>>('/v1/admin/my-trips', { query: q }),
 		/** What the signed-in driver has left, holds and did in the last seven days. */
 		mySummary: () => request<DriverSummary>('/v1/admin/my-trips/summary'),
-		readyOrders: (q?: string) =>
+		/** branch: only what ships from there, for a trip of one of its drivers. */
+		readyOrders: (q?: string, branch?: string) =>
 			request<ReadyOrders>('/v1/admin/delivery-trips/ready-orders', {
-				query: { q: q || undefined }
+				query: { q: q || undefined },
+				headers: branch ? { 'X-Branch-ID': branch } : undefined
 			}),
 		get: (id: string) => request<Trip>(trip(id)),
 		/** The way along the roads past the stops still to visit. */

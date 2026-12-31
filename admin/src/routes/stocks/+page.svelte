@@ -30,6 +30,7 @@
 		stockTargetOf,
 		todayJakarta
 	} from '#lib/stock.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { page as appPage } from '$app/state';
@@ -66,6 +67,7 @@
 		return () => clearTimeout(timer);
 	});
 
+	const branches = useBranches();
 	const warehousesQ = createQuery(() => ({
 		queryKey: ['inventory', 'warehouses'],
 		queryFn: () => api.admin.inventory.warehouses()
@@ -96,7 +98,7 @@
 	const warehouseOptions = $derived(
 		(warehousesQ.data ?? []).map((w) => ({
 			value: w.id,
-			label: w.name + (w.is_online ? ` (${m.stock.online})` : '')
+			label: branches.place(w) + (w.is_online ? ` (${m.stock.online})` : '')
 		}))
 	);
 

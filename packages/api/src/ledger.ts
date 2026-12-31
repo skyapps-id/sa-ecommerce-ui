@@ -63,7 +63,8 @@ export function adminLedgerApi(request: Request) {
 		},
 		trialBalance: (query: ReportPeriod) =>
 			request<TrialBalance>(`${BASE}/trial-balance`, { query }),
-		incomeStatement: (query: ReportPeriod) =>
+		/** of: a branch's id, or "company" for what belongs to none. */
+		incomeStatement: (query: ReportPeriod & { of?: string }) =>
 			request<IncomeStatement>(`${BASE}/income-statement`, { query }),
 		/** The last twelve, or those since the books began; oldest first. */
 		months: () => request<LedgerMonth[]>(`${BASE}/months`),

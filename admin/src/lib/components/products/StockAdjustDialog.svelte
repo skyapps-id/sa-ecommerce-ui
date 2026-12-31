@@ -9,6 +9,7 @@
 	import { api, ApiError, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import type { StockTarget } from '#lib/products.js';
 	import { decimalInput, formatDate, formatQty, nativeSelect } from '#lib/stock.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {
@@ -42,6 +43,7 @@
 		warehouseId = '';
 	});
 
+	const branches = useBranches();
 	const warehousesQ = createQuery(() => ({
 		queryKey: ['inventory', 'warehouses'],
 		queryFn: () => api.admin.inventory.warehouses(),
@@ -146,7 +148,9 @@
 					<Label for="adj-warehouse">{ms.warehouse}</Label>
 					<select id="adj-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full">
 						{#each warehouses as w (w.id)}
-							<option value={w.id}>{w.name}{w.is_online ? ` (${ms.online})` : ''}</option>
+							<option value={w.id}>
+								{branches.place(w)}{w.is_online ? ` (${ms.online})` : ''}
+							</option>
 						{/each}
 					</select>
 				</div>

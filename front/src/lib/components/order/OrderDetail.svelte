@@ -28,6 +28,7 @@
 	import Truck from '@lucide/svelte/icons/truck';
 	import Wallet from '@lucide/svelte/icons/wallet';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import BillCard from './BillCard.svelte';
 	import CancelDialog from './CancelDialog.svelte';
 	import CopyButton from './CopyButton.svelte';
 	import DriverCard from './DriverCard.svelte';
@@ -357,6 +358,14 @@
 						<p class="font-semibold text-promo">
 							{m.payBefore(formatDateTime(order.expires_at, locale))}
 						</p>
+						{#if order.bill}
+							<p class="tabular-nums">
+								{m.bill.payOnce(
+									formatRupiah(order.bill.total),
+									[order, ...order.bill.orders].map((o) => o.order_no).join(', ')
+								)}
+							</p>
+						{/if}
 						{#if !choosing && !open?.code}
 							<p class="text-muted-foreground">{m.waiting}</p>
 						{:else if choosing && order.payment?.status === 'failed'}
@@ -627,6 +636,7 @@
 		</div>
 
 		<div class="min-w-0 space-y-4">
+			{#if order.bill}<BillCard bill={order.bill} {guest} />{/if}
 			<!-- What it cost -->
 			<section class="rounded-2xl border bg-card p-5" aria-labelledby="sec-summary">
 				<h2 id="sec-summary" class="text-lg font-semibold">{m.summaryTitle}</h2>
@@ -703,6 +713,11 @@
 						<p class="flex items-center gap-2 font-semibold">
 							<Truck class="size-4 shrink-0 text-primary" aria-hidden="true" />{courier}
 						</p>
+						{#if order.branch}
+							<p class="mt-1 text-muted-foreground">
+								{t().checkout.shipsFrom(order.branch.place || order.branch.name)}
+							</p>
+						{/if}
 						{#if order.shipment?.tracking_no}
 							<p class="mt-2 text-muted-foreground">{m.trackingNo}</p>
 							<div class="mt-0.5 flex flex-wrap items-center justify-between gap-2">

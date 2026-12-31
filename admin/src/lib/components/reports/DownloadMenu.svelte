@@ -8,6 +8,8 @@
 	import { buttonVariants } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import * as DropdownMenu from '@sa-ecommerce/ui/components/ui/dropdown-menu/index.js';
 	import { errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { brand } from '@sa-ecommerce/ui/brand.svelte.js';
 	import {
 		fileName,
@@ -26,19 +28,26 @@
 		dates: string[];
 		/** Builds the rows when they are asked for. */
 		table: () => SheetTable | Promise<SheetTable>;
+		/** Whose figures; without it the chosen branch, '' for the whole company. */
+		scope?: string;
 		/** Nothing to download (yet). */
 		disabled?: boolean;
 	}
-	let { title, dates, table, disabled = false }: Props = $props();
+	let { title, dates, table, scope, disabled = false }: Props = $props();
 	const m = $derived(t().reports.export);
+	const branches = useBranches();
+	const of = $derived(scope ?? branches.list.find((b) => b.id === branch.id)?.name ?? '');
 	let busy = $state(false);
 
 	async function save(format: SheetFormat) {
 		busy = true;
 		try {
 			const days = [...new Set(dates)].map((d) => formatDate(d, locale.current)).join(' – ');
-			const heading = [title, brand.name, days].filter(Boolean);
-			await saveSheet({ file: fileName(title, ...dates), heading, ...(await table()) }, format);
+			const heading = [title, brand.name, of, days].filter(Boolean);
+			await saveSheet(
+				{ file: fileName(of ? `${title} ${of}` : title, ...dates), heading, ...(await table()) },
+				format
+			);
 		} catch (e) {
 			toast.error(e instanceof TooManyRowsError ? m.tooMany : errorMessage(e));
 		} finally {

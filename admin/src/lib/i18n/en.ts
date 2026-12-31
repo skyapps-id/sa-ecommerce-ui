@@ -3,6 +3,7 @@ import type { Messages } from './id';
 import { importsEn } from './imports.en';
 import { dataEn } from './data.en';
 import { storageEn } from './storage.en';
+import { branchesEn } from './branches.en';
 import { integrationsEn } from './integrations.en';
 import { en as shared } from '@sa-ecommerce/ui/i18n/en.js';
 import { deliveryEn } from './delivery.en';
@@ -29,6 +30,7 @@ export const en: Messages = {
 		stockOpnames: 'Stock Opnames',
 		stockTransfers: 'Transfers',
 		masterData: 'Master Data',
+		branches: 'Branches',
 		warehouses: 'Warehouses',
 		units: 'Units (UoM)',
 		sales: 'Sales',
@@ -1472,6 +1474,7 @@ export const en: Messages = {
 	integrations: integrationsEn,
 	data: dataEn,
 	storage: storageEn,
+	branches: branchesEn,
 	shipping: {
 		description: 'Set where orders ship from and which delivery options checkout offers.',
 		saved: 'Shipping settings saved.',

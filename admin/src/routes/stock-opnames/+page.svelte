@@ -12,6 +12,7 @@
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { categoryOptions } from '#lib/categories.js';
 	import { nativeSelect, todayJakarta } from '#lib/stock.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const queryClient = useQueryClient();
@@ -27,6 +28,7 @@
 	let notes = $state('');
 	let busy = $state(false);
 
+	const branches = useBranches();
 	const warehousesQ = createQuery(() => ({
 		queryKey: ['inventory', 'warehouses'],
 		queryFn: () => api.admin.inventory.warehouses(),
@@ -88,7 +90,9 @@
 				<Label for="op-warehouse">{m.stockDocs.warehouse}</Label>
 				<select id="op-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full" required>
 					{#each warehouses as w (w.id)}
-						<option value={w.id}>{w.name}{w.is_online ? ` (${m.stock.online})` : ''}</option>
+						<option value={w.id}>
+							{branches.place(w)}{w.is_online ? ` (${m.stock.online})` : ''}
+						</option>
 					{/each}
 				</select>
 			</div>

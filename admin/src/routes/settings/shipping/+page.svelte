@@ -3,6 +3,9 @@
 	import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import { beforeNavigate } from '$app/navigation';
+	import { page } from '$app/state';
+	import { useBranches } from '#lib/branches.svelte.js';
+	import { nativeSelect } from '#lib/stock.js';
 	import BikeIcon from '@lucide/svelte/icons/bike';
 	import ClockIcon from '@lucide/svelte/icons/clock';
 	import FlaskConicalIcon from '@lucide/svelte/icons/flask-conical';
@@ -41,9 +44,14 @@
 	const ms = $derived(m.shipping);
 
 	const queryClient = useQueryClient();
+	// Every branch has its own address, areas and pick-up.
+	const branches = useBranches();
+	let chosenBranch = $state(page.url.searchParams.get('branch') ?? '');
+	const branchId = $derived(chosenBranch || branches.current);
 	const settingsQ = createQuery(() => ({
-		queryKey: ['settings', 'shipping'],
-		queryFn: () => api.admin.settings.shipping()
+		queryKey: ['settings', 'shipping', branchId],
+		queryFn: () => api.admin.branches.shipping(branchId),
+		enabled: !!branchId
 	}));
 
 	// The form starts from the saved settings, and again after each save.
@@ -69,11 +77,14 @@
 	const err = (key: string) => (errors[key] ? errorText(key, errors[key], ms.errors) : undefined);
 
 	const save = createMutation(() => ({
-		mutationFn: (f: ShippingForm) => api.admin.settings.saveShipping(inputOf(f)),
+		mutationFn: (f: ShippingForm) => api.admin.branches.saveShipping(branchId, inputOf(f)),
 		onSuccess: (data) => {
 			errors = {};
 			form = formOf(data);
-			queryClient.setQueryData(['settings', 'shipping'], data);
+			queryClient.setQueryData(['settings', 'shipping', branchId], data);
+			// The couriers count for all of them, and a branch shows its address.
+			void queryClient.invalidateQueries({ queryKey: ['settings', 'shipping'] });
+			void queryClient.invalidateQueries({ queryKey: ['branches'] });
 			toast.success(ms.saved);
 		},
 		onError: (e) => {
@@ -120,6 +131,14 @@
 		errors = {};
 	}
 
+	function pickBranch(id: string) {
+		if (dirty && !confirm(m.settings.leave)) return;
+		form = null;
+		loadedFrom = undefined;
+		errors = {};
+		chosenBranch = id;
+	}
+
 	/** Couriers of each provider in use, in the server's order. */
 	const byProvider = $derived(
 		Object.entries(Object.groupBy(settingsQ.data?.couriers ?? [], (c) => c.provider))
@@ -136,6 +155,20 @@
 	<div class="mb-6 space-y-6">
 		<ProviderCards kind="shipping" />
 		<ShippingRoutes />
+	</div>
+{/if}
+
+{#if branches.many}
+	<div class="mb-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
+		<Label for="shipping-branch" class="font-semibold">{m.branches.shippingFor}</Label>
+		<select
+			id="shipping-branch"
+			bind:value={() => branchId, pickBranch}
+			disabled={save.isPending}
+			class="{nativeSelect} w-full sm:w-72"
+		>
+			{#each branches.list as b (b.id)}<option value={b.id}>{b.name}</option>{/each}
+		</select>
 	</div>
 {/if}
 
@@ -245,6 +278,9 @@
 		<section class={card} aria-labelledby="sec-couriers">
 			{@render heading('sec-couriers', TruckIcon, ms.couriersTitle, ms.couriersHelp)}
 			<div class="{body} space-y-4">
+				{#if branches.many}
+					<p class="text-sm text-muted-foreground">{m.branches.couriersShared}</p>
+				{/if}
 				{#each byProvider as [provider, couriers] (provider)}
 					<fieldset>
 						<legend class="mb-2 flex w-full flex-wrap items-baseline gap-x-2 text-sm">

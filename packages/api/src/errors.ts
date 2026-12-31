@@ -87,6 +87,16 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		PURCHASE_HAS_PAYMENTS: 'Pembelian ini sudah dibayar. Void pembayarannya dulu.',
 		PAYMENT_NOT_FOUND: 'Pembayaran tidak ditemukan.',
 		PAYMENT_EXCEEDS_DEBT: 'Jumlah melebihi sisa hutang.',
+		BRANCH_NOT_FOUND: 'Cabang tidak ditemukan.',
+		BRANCH_CODE_TAKEN: 'Kode cabang sudah dipakai.',
+		BRANCH_NOT_READY:
+			'Cabang belum siap dibuka. Lengkapi alamat asal dan titik petanya, lalu pilih gudang onlinenya.',
+		BRANCH_IN_USE:
+			'Cabang belum bisa ditutup. Kantor pusat selalu buka, dan cabang lain harus kosong dari stok, pesanan berjalan, dan perjalanan kurir.',
+		BRANCH_MISMATCH: 'Kurir, pesanan, dan perjalanan harus dari cabang yang sama.',
+		BRANCH_CHANGED:
+			'Barangmu sekarang dikirim dari cabang lain. Cek lagi pengiriman dan totalnya, lalu bayar.',
+
 		WAREHOUSE_NOT_FOUND: 'Gudang tidak ditemukan.',
 		WAREHOUSE_CODE_TAKEN: 'Kode gudang sudah dipakai.',
 		WAREHOUSE_INACTIVE: 'Gudang ini nonaktif.',
@@ -262,6 +272,16 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		PURCHASE_HAS_PAYMENTS: 'This purchase has payments. Void them first.',
 		PAYMENT_NOT_FOUND: 'Payment not found.',
 		PAYMENT_EXCEEDS_DEBT: 'The amount is more than the remaining debt.',
+		BRANCH_NOT_FOUND: 'Branch not found.',
+		BRANCH_CODE_TAKEN: 'Branch code already used.',
+		BRANCH_NOT_READY:
+			'The branch cannot open yet. Set its shipping address with a map pin, then choose its online warehouse.',
+		BRANCH_IN_USE:
+			'The branch cannot close yet. The head office is always open; another branch must have no stock, open orders or driver trips.',
+		BRANCH_MISMATCH: 'The driver, orders and trip must belong to the same branch.',
+		BRANCH_CHANGED:
+			'Your items now ship from another branch. Check the delivery and the total, then pay.',
+
 		WAREHOUSE_NOT_FOUND: 'Warehouse not found.',
 		WAREHOUSE_CODE_TAKEN: 'Warehouse code already used.',
 		WAREHOUSE_INACTIVE: 'This warehouse is switched off.',

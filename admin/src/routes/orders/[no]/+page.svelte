@@ -24,6 +24,7 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import AddressMapDialog from '#lib/components/orders/AddressMapDialog.svelte';
+	import BillCard from '#lib/components/orders/BillCard.svelte';
 	import CancelOrderDialog from '#lib/components/orders/CancelOrderDialog.svelte';
 	import CancelRequestDialog from '#lib/components/orders/CancelRequestDialog.svelte';
 	import CourierDialog from '#lib/components/orders/CourierDialog.svelte';
@@ -309,6 +310,7 @@
 		{#if order.needs_refund}
 			<Badge variant="destructive">{mo.needsRefund}</Badge>
 		{/if}
+		{#if order.branch}<Badge variant="outline">{order.branch.name}</Badge>{/if}
 		{#if nextStep}
 			<span class="text-sm text-muted-foreground">{nextStep}</span>
 		{/if}
@@ -710,6 +712,8 @@
 					</dl>
 				</Card.Content>
 			</Card.Root>
+
+			{#if order.bill}<BillCard bill={order.bill} cod={Number(order.cod_due) > 0} />{/if}
 
 			{#if order.note || order.cancel_reason}
 				<Card.Root>

@@ -20,13 +20,11 @@ import type {
 	OrderNumberFormat,
 	OrderTab,
 	PaymentOptions,
-	PickupInfo,
 	PlacedOrder,
 	PlaceOrderInput,
+	ShipmentChoice,
 	ShipOrderInput,
 	TrackShipmentInput,
-	ShippingSettings,
-	ShippingSettingsInput,
 	StoreProfile,
 	StoreSeo,
 	RefundDoneInput,
@@ -53,11 +51,11 @@ export function checkoutApi(request: Request) {
 	return {
 		/** Delivery options; no destination quotes pick-up only. */
 		quote: (
-			dest: CheckoutDestination & { voucher_codes?: string[] },
+			dest: CheckoutDestination & { voucher_codes?: string[]; shipments?: ShipmentChoice[] },
 			cartToken?: string | null,
 			locale?: Locale
 		) =>
-			request<CheckoutQuote & { pickup: PickupInfo | null }>('/v1/checkout/quote', {
+			request<CheckoutQuote>('/v1/checkout/quote', {
 				method: 'POST',
 				body: dest,
 				headers: headers(cartToken),
@@ -214,9 +212,6 @@ export function adminOrdersApi(request: Request) {
 
 export function adminSettingsApi(request: Request) {
 	return {
-		shipping: () => request<ShippingSettings>('/v1/admin/settings/shipping'),
-		saveShipping: (input: ShippingSettingsInput) =>
-			request<ShippingSettings>('/v1/admin/settings/shipping', { method: 'PUT', body: input }),
 		store: () => request<StoreProfile>('/v1/admin/settings/store'),
 		saveStore: (input: StoreProfile) =>
 			request<StoreProfile>('/v1/admin/settings/store', { method: 'PUT', body: input }),

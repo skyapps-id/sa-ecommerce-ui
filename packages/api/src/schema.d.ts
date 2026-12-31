@@ -1986,6 +1986,345 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/branches': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List branches
+		 * @description Those the admin may work in, the head office first. The branch in the X-Branch-ID header narrows other lists, not this one.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BranchResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Create a branch
+		 * @description It is off until it has an address with a pin and a warehouse for web orders.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['BranchRequest'];
+			responses: {
+				/** @description Created */
+				201: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BranchResponse'];
+						};
+					};
+				};
+				/** @description VALIDATION_FAILED */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description BRANCH_CODE_TAKEN */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/branches/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get a branch */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Branch ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BranchResponse'];
+						};
+					};
+				};
+				/** @description BRANCH_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Change a branch */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Branch ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['BranchRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BranchResponse'];
+						};
+					};
+				};
+				/** @description BRANCH_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description BRANCH_CODE_TAKEN */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/branches/{id}/active': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Open or close a branch
+		 * @description Open, it sells online. It cannot open before it can ship, nor close while it holds stock, unfinished orders or trips.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Branch ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Open or closed */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['BranchActiveRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['BranchResponse'];
+						};
+					};
+				};
+				/** @description BRANCH_NOT_READY or BRANCH_IN_USE (details: what is missing or left) */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/branches/{id}/shipping': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * How a branch ships
+		 * @description Origin, provider couriers offered, the store's own courier and pick-up; also the couriers of every provider in use.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Branch ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ShippingSettingsResponse'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/**
+		 * Save how a branch ships
+		 * @description enabled_couriers is saved for every branch. Region names are filled from the codes. Errors are keyed like store_courier.zones[0].price.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Branch ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Settings */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['ShippingSettingsRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ShippingSettingsResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/cash-accounts': {
 		parameters: {
 			query?: never;
@@ -1997,7 +2336,7 @@ export interface paths {
 		get: {
 			parameters: {
 				query?: {
-					/** @description Only active accounts */
+					/** @description Only active accounts, to pay from: also the ones every branch shares */
 					active?: boolean;
 				};
 				header?: never;
@@ -5988,6 +6327,8 @@ export interface paths {
 					from?: string;
 					/** @description To date (yyyy-mm-dd), default today */
 					to?: string;
+					/** @description A branch id, or company for what belongs to no branch; empty for everyone */
+					of?: string;
 				};
 				header?: never;
 				path?: never;
@@ -11675,104 +12016,6 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	'/v1/admin/settings/shipping': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Shipping settings
-		 * @description Origin, provider couriers offered, the store's own courier and pick-up; also the couriers of every provider in use.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['ShippingSettingsResponse'];
-						};
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		/**
-		 * Save shipping settings
-		 * @description Region names are filled from the codes. Errors are keyed like store_courier.zones[0].price.
-		 */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			/** @description Settings */
-			requestBody: {
-				content: {
-					'application/json': components['schemas']['ShippingSettingsRequest'];
-				};
-			};
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['ShippingSettingsResponse'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description Unauthorized */
-				401: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
 	'/v1/admin/settings/shipping-routes': {
 		parameters: {
 			query?: never;
@@ -15034,7 +15277,7 @@ export interface paths {
 		};
 		/**
 		 * Change a dashboard user
-		 * @description Switching one off signs them out everywhere. Nobody changes their own role or switches themselves off.
+		 * @description Switching one off signs them out everywhere. Nobody changes their own role or branches, or switches themselves off.
 		 */
 		put: {
 			parameters: {
@@ -15358,11 +15601,14 @@ export interface paths {
 		};
 		/**
 		 * Warehouses
-		 * @description Every warehouse, the online one first.
+		 * @description Those of the chosen branch, the online ones first.
 		 */
 		get: {
 			parameters: {
-				query?: never;
+				query?: {
+					/** @description Of every branch you reach, whichever is chosen */
+					all?: boolean;
+				};
 				header?: never;
 				path?: never;
 				cookie?: never;
@@ -16462,7 +16708,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Place the order
-		 * @description Re-prices everything on the server, reserves the stock, empties the cart and starts a payment. The same Idempotency-Key returns the same order instead of a second one.
+		 * @description Re-prices everything on the server, reserves the stock, empties the cart and starts one payment. Items that ship from different branches become an order each. The same Idempotency-Key returns the same orders instead of new ones.
 		 */
 		post: {
 			parameters: {
@@ -16515,7 +16761,7 @@ export interface paths {
 						'application/json': components['schemas']['ErrorResponse'];
 					};
 				};
-				/** @description CART_EMPTY, CART_NOT_READY, PRICE_CHANGED (details: total), SHIPPING_UNAVAILABLE, COD_UNAVAILABLE, OUT_OF_STOCK (details: variant_id), PROMOTION_USED_UP (details: promotion, code) or IDEMPOTENCY_CONFLICT */
+				/** @description CART_EMPTY, CART_NOT_READY, PRICE_CHANGED (details: total), BRANCH_CHANGED (quote again), SHIPPING_UNAVAILABLE (details: branch_id), COD_UNAVAILABLE, OUT_OF_STOCK (details: variant_id), PROMOTION_USED_UP (details: promotion, code) or IDEMPOTENCY_CONFLICT */
 				409: {
 					headers: {
 						[name: string]: unknown;
@@ -16593,7 +16839,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Delivery options for the cart
-		 * @description Prices every way to deliver the cart: provider couriers the store offers, the store's own courier inside its areas, and pick-up. Without an address only pick-up is quoted. Each option carries the total with promotions and the vouchers given.
+		 * @description Prices every way to deliver the cart: provider couriers the store offers, the store's own courier inside its areas, and pick-up. Without an address only pick-up is quoted. The cart is split by the branch that ships each item, nearly always one: every group is one order with its own delivery. Each option carries the total of the whole checkout with that option, the other groups as selected, promotions and the vouchers given.
 		 */
 		post: {
 			parameters: {
@@ -18079,6 +18325,10 @@ export interface components {
 		AdminOrderResponse: {
 			address?: components['schemas']['OrderAddressResponse'];
 			admin_history?: components['schemas']['AdminOrderHistoryResponse'][];
+			/** @description Bill is null when the checkout made this order only, and in lists. */
+			bill?: components['schemas']['OrderBillResponse'];
+			/** @description Branch it ships from; null when the store has only one. */
+			branch?: components['schemas']['OrderBranchResponse'];
 			/**
 			 * @description CanReview: the shopper may write or change reviews of the items. Only on
 			 *     the order page and in the shopper's list.
@@ -18231,6 +18481,12 @@ export interface components {
 			voucher_count?: number;
 		};
 		AdminResponse: {
+			/**
+			 * @description AllBranches also opens what belongs to the company: products, promotions,
+			 *     settings and accounting. GET /v1/admin/branches lists the branches reached.
+			 */
+			all_branches?: boolean;
+			branch_ids?: string[];
 			email?: string;
 			id?: string;
 			last_login_at?: string;
@@ -18481,6 +18737,48 @@ export interface components {
 			warehouse_id?: string;
 			warehouse_name?: string;
 		};
+		BranchActiveRequest: {
+			is_active?: boolean;
+		};
+		BranchProfitResponse: {
+			branch_id?: string;
+			branch_name?: string;
+			gross_profit?: string;
+			net_profit?: string;
+			net_sales?: string;
+			operating_profit?: string;
+		};
+		BranchRequest: {
+			/**
+			 * @description City is what shoppers read under a product; empty takes the city of its address.
+			 * @example Bandung
+			 */
+			city?: string;
+			/** @example BDG */
+			code: string;
+			/** @example Cabang Bandung */
+			name: string;
+			phone?: string;
+		};
+		BranchResponse: {
+			/** @description Address it ships from; empty until the shipping of the branch is set. */
+			address?: string;
+			/** @example Bandung */
+			city?: string;
+			/** @example BDG */
+			code?: string;
+			created_at?: string;
+			has_pin?: boolean;
+			id?: string;
+			is_active?: boolean;
+			/** @description IsHQ marks the head office, which is always active. */
+			is_hq?: boolean;
+			/** @example Cabang Bandung */
+			name?: string;
+			/** @description OnlineWarehouse is where its web orders ship from; empty when none is chosen. */
+			online_warehouse?: string;
+			phone?: string;
+		};
 		CODSettingsRequest: {
 			enabled?: boolean;
 			guest_allowed?: boolean;
@@ -18521,6 +18819,10 @@ export interface components {
 			/** @example 1 */
 			quantity?: number;
 			variant_id: string;
+		};
+		CartGroupResponse: {
+			branch?: components['schemas']['OrderBranchResponse'];
+			variant_ids?: string[];
 		};
 		CartItemResponse: {
 			/** @example 99000 */
@@ -18570,6 +18872,11 @@ export interface components {
 			total?: string;
 		};
 		CartResponse: {
+			/**
+			 * @description Groups are the parcels the cart becomes, one per branch that ships; empty when the store has one
+			 *     branch. Lines with a problem are in none. The address given at checkout may change them.
+			 */
+			groups?: components['schemas']['CartGroupResponse'][];
 			has_problems?: boolean;
 			/** @description ItemCount counts pieces, problem lines included (for the cart badge). */
 			item_count?: number;
@@ -18599,6 +18906,8 @@ export interface components {
 			account_holder?: string;
 			account_number?: string;
 			bank_name?: string;
+			/** @description BranchID: empty for an account every branch shares. */
+			branch_id?: string;
 			/** @example BCA */
 			code: string;
 			/** @example Rekening BCA */
@@ -18620,6 +18929,9 @@ export interface components {
 			/** @description Balance is empty for users without cash.view. */
 			balance?: string;
 			bank_name?: string;
+			branch?: string;
+			/** @description BranchID is empty for an account every branch shares. */
+			branch_id?: string;
 			code?: string;
 			/** @description HasEntries: the type can no longer change. */
 			has_entries?: boolean;
@@ -18678,6 +18990,11 @@ export interface components {
 			 * @example 425000
 			 */
 			amount?: string;
+			/**
+			 * @description BranchID: which branch money of a shared account is for; empty is the
+			 *     company. A branch's own account always counts for its branch.
+			 */
+			branch_id?: string;
 			/** @example 2026-12-29 */
 			business_date?: string;
 			cash_account_id: string;
@@ -18706,6 +19023,9 @@ export interface components {
 		CashTransactionResponse: {
 			/** @description Amount is above 0; an adjustment's is the signed difference. */
 			amount?: string;
+			branch?: string;
+			/** @description BranchID is null for the company's own. */
+			branch_id?: string;
 			business_date?: string;
 			cash_account?: string;
 			cash_account_id?: string;
@@ -18857,9 +19177,25 @@ export interface components {
 			 */
 			region_code: string;
 		};
+		CheckoutGroupResponse: {
+			branch?: components['schemas']['OrderBranchResponse'];
+			lines?: components['schemas']['CheckoutLineResponse'][];
+			options?: components['schemas']['ShippingOptionResponse'][];
+			/** @description Pickup is set when collecting at the branch is offered. */
+			pickup?: components['schemas']['PickupResponse'];
+			/** @example 150000 */
+			subtotal?: string;
+			weight_gram?: number;
+		};
+		CheckoutLineResponse: {
+			quantity?: number;
+			variant_id?: string;
+		};
 		CheckoutQuoteRequest: {
 			address?: components['schemas']['CheckoutAddressRequest'];
 			address_id?: string;
+			/** @description Shipments are the deliveries picked so far; a group without one gets its first option. */
+			shipments?: components['schemas']['ShipmentChoiceRequest'][];
 			/**
 			 * @description VoucherCodes the shopper entered, at most 5; pricing says which apply.
 			 * @example [
@@ -18869,9 +19205,8 @@ export interface components {
 			voucher_codes?: string[];
 		};
 		CheckoutQuoteResponse: {
-			options?: components['schemas']['ShippingOptionResponse'][];
-			/** @description Pickup is set when collecting at the store is offered. */
-			pickup?: components['schemas']['PickupResponse'];
+			/** @description Groups are the orders the cart becomes, one per branch that ships; nearly always one. */
+			groups?: components['schemas']['CheckoutGroupResponse'][];
 			/** @description Pricing is the price before a delivery is chosen. */
 			pricing?: components['schemas']['PromotionPricingResponse'];
 			/** @example 150000 */
@@ -18988,6 +19323,8 @@ export interface components {
 			provider?: string;
 		};
 		CreateDriverRequest: {
+			/** @description BranchID must be one the user reaches; empty takes the branch chosen in the dashboard. */
+			branch_id?: string;
 			/** @example 081234567890 */
 			phone: string;
 			/** @example B 1234 XYZ */
@@ -18998,6 +19335,9 @@ export interface components {
 			vehicle: 'motorcycle' | 'car' | 'van';
 		};
 		CreateUserRequest: {
+			/** @description AllBranches, or only BranchIDs; neither is no access to any document. */
+			all_branches?: boolean;
+			branch_ids?: string[];
 			email: string;
 			is_active?: boolean;
 			name: string;
@@ -19101,6 +19441,10 @@ export interface components {
 			updated_at?: string;
 		};
 		DriverResponse: {
+			/** @description Only this branch's orders go on their trips. */
+			branch_id?: string;
+			/** @example Cabang Bandung */
+			branch_name?: string;
 			email?: string;
 			/** @description ID is the dashboard user's. */
 			id?: string;
@@ -19115,6 +19459,11 @@ export interface components {
 			vehicle?: 'motorcycle' | 'car' | 'van';
 		};
 		DriverSummaryResponse: {
+			/**
+			 * @description Branch the driver works for; empty when the store has only one.
+			 * @example Cabang Bandung
+			 */
+			branch?: string;
 			/**
 			 * @description CashHeld is not handed over to the store yet.
 			 * @example 161000
@@ -19367,11 +19716,15 @@ export interface components {
 			rows?: string[][];
 		};
 		IncomeStatementResponse: {
+			/** @description Branches add up to the whole; empty while the store has one branch. */
+			branches?: components['schemas']['BranchProfitResponse'][];
 			gross_profit?: string;
 			/** @description Groups are income, cogs, expense, other_income and other_expense, in that order. */
 			groups?: components['schemas']['StatementGroupResponse'][];
 			net_profit?: string;
 			net_sales?: string;
+			/** @description Of is the branch shown, company for what belongs to none, empty for all. */
+			of?: string;
 			/** @description OperatingProfit is before other income and expenses. */
 			operating_profit?: string;
 			period?: components['schemas']['PeriodResponse'];
@@ -19383,6 +19736,8 @@ export interface components {
 		};
 		JournalLineRequest: {
 			account_id: string;
+			/** @description BranchID is whose income or cost it is; empty is the company itself. */
+			branch_id?: string;
 			/** @example  */
 			credit?: string;
 			/**
@@ -19397,6 +19752,9 @@ export interface components {
 			account_id?: string;
 			account_name?: string;
 			account_name_en?: string;
+			/** @description BranchID is null for the company itself. */
+			branch_id?: string;
+			branch_name?: string;
 			credit?: string;
 			debit?: string;
 			memo?: string;
@@ -19834,6 +20192,25 @@ export interface components {
 			recipient_name?: string;
 			village?: string;
 		};
+		OrderBillResponse: {
+			/** @description Orders are the others of the checkout. */
+			orders?: components['schemas']['OrderSiblingResponse'][];
+			/**
+			 * @description Total is what one payment pays for all of them; for orders paid at the door, this order's own total.
+			 * @example 318000
+			 */
+			total?: string;
+		};
+		OrderBranchResponse: {
+			id?: string;
+			/** @example Cabang Bandung */
+			name?: string;
+			/**
+			 * @description Place is what shoppers call it: the city.
+			 * @example Bandung
+			 */
+			place?: string;
+		};
 		OrderDriverResponse: {
 			/** @description Heading: the driver is on the way to this address now. */
 			heading?: boolean;
@@ -19963,6 +20340,10 @@ export interface components {
 		};
 		OrderResponse: {
 			address?: components['schemas']['OrderAddressResponse'];
+			/** @description Bill is null when the checkout made this order only, and in lists. */
+			bill?: components['schemas']['OrderBillResponse'];
+			/** @description Branch it ships from; null when the store has only one. */
+			branch?: components['schemas']['OrderBranchResponse'];
 			/**
 			 * @description CanReview: the shopper may write or change reviews of the items. Only on
 			 *     the order page and in the shopper's list.
@@ -20037,6 +20418,28 @@ export interface components {
 			is_hidden?: boolean;
 			rating?: number;
 			reply?: string;
+		};
+		OrderSiblingResponse: {
+			/** @example SA-261228-7KQ2N */
+			order_no?: string;
+			/**
+			 * @description Place is the city it ships from.
+			 * @example Bandung
+			 */
+			place?: string;
+			/** @enum {string} */
+			status?:
+				| 'PENDING_PAYMENT'
+				| 'PAID'
+				| 'CONFIRMED'
+				| 'PROCESSING'
+				| 'SHIPPED'
+				| 'DELIVERED'
+				| 'COMPLETED'
+				| 'EXPIRED'
+				| 'CANCELLED';
+			/** @example 150000 */
+			total?: string;
 		};
 		OrderStopResponse: {
 			/** @description At is [longitude, latitude]. */
@@ -20206,6 +20609,11 @@ export interface components {
 		};
 		PaymentResponse: {
 			/**
+			 * @description Amount is the whole bill's, more than the order's total when it pays for several.
+			 * @example 168000
+			 */
+			amount?: string;
+			/**
 			 * @description Code is what to pay with, while the attempt is pending: a virtual account
 			 *     number (code_kind va) or the text to draw as a QR (code_kind qris).
 			 * @example 9901123456789012
@@ -20268,7 +20676,6 @@ export interface components {
 			address?: components['schemas']['CheckoutAddressRequest'];
 			address_id?: string;
 			contact_name: string;
-			courier_code: string;
 			email: string;
 			/**
 			 * @description ExpectedTotal is the total shown to the shopper; PRICE_CHANGED when it differs.
@@ -20283,14 +20690,18 @@ export interface components {
 			 */
 			payment_method?: string;
 			phone: string;
-			service_code: string;
+			/** @description Shipments has the delivery of every group of the quote; BRANCH_CHANGED when those are others now. */
+			shipments: components['schemas']['ShipmentChoiceRequest'][];
 			/** @description VoucherCodes as sent to the quote. One that no longer applies is left out: expected_total guards the price. */
 			voucher_codes?: string[];
 		};
 		PlaceOrderResponse: {
-			/** @description AccessToken opens the order without signing in: keep it (X-Order-Token). */
+			/** @description AccessToken opens each of them without signing in: keep it (X-Order-Token). */
 			access_token?: string;
+			/** @description Order is the one to show next. */
 			order?: components['schemas']['OrderResponse'];
+			/** @description OrderNos are all the orders the checkout became. */
+			order_nos?: string[];
 			/**
 			 * @description RedirectURL is the payment page; empty when the order page has the code to
 			 *     pay with, or still has to ask for a method.
@@ -20903,6 +21314,14 @@ export interface components {
 			image_url?: string;
 			in_stock?: boolean;
 			name?: string;
+			/**
+			 * @description Places are the cities it ships from, the nearest first; empty when the store has one branch.
+			 * @example [
+			 *       "Jakarta",
+			 *       "Bandung"
+			 *     ]
+			 */
+			places?: string[];
 			/** @example 85000 */
 			price_max?: string;
 			/** @example 75000 */
@@ -20930,6 +21349,14 @@ export interface components {
 			options?: {
 				[key: string]: string;
 			};
+			/**
+			 * @description Places are the cities it ships from, the nearest first; empty when the store has one branch.
+			 * @example [
+			 *       "Jakarta",
+			 *       "Bandung"
+			 *     ]
+			 */
+			places?: string[];
 			/** @example 75000 */
 			price?: string;
 			sku?: string;
@@ -21680,6 +22107,11 @@ export interface components {
 			 */
 			tracking_no?: string;
 		};
+		ShipmentChoiceRequest: {
+			branch_id: string;
+			courier_code: string;
+			service_code: string;
+		};
 		ShipmentEventResponse: {
 			at?: string;
 			/**
@@ -21707,7 +22139,7 @@ export interface components {
 			tracking_no?: string;
 		};
 		ShippingOptionResponse: {
-			/** @description COD: with this delivery the order may be paid at the door (payment_method "cod"). */
+			/** @description COD: with this delivery the checkout may be paid at the door (payment_method "cod"). */
 			cod?: boolean;
 			/** @example kilat */
 			courier_code?: string;
@@ -21725,8 +22157,13 @@ export interface components {
 			kind?: 'provider' | 'store' | 'pickup';
 			/** @example 18000 */
 			price?: string;
-			/** @description Pricing is the cart's price with this delivery and promotions; absent in settings. */
+			/**
+			 * @description Pricing is the whole checkout's price with this delivery, the other
+			 *     groups' as selected, and promotions; absent in settings.
+			 */
 			pricing?: components['schemas']['PromotionPricingResponse'];
+			/** @description Selected: it is the one priced for its group. */
+			selected?: boolean;
 			/** @example REG */
 			service_code?: string;
 			/** @example Reguler */
@@ -22148,6 +22585,8 @@ export interface components {
 		TableReportResponse: {
 			/** @description AsOf: as of the last day of the period. */
 			as_of?: boolean;
+			/** @description Branched: it follows the chosen branch; else it is about the whole company. */
+			branched?: boolean;
 			/** @example sales-by-product */
 			code?: string;
 			columns?: components['schemas']['ReportColumnResponse'][];
@@ -22319,6 +22758,8 @@ export interface components {
 			order_nos: string[];
 		};
 		TripResponse: {
+			branch_id?: string;
+			branch_name?: string;
 			/** @description CashCollected was taken at the doors; CashHeld is not handed over yet. */
 			cash_collected?: string;
 			cash_held?: string;
@@ -22375,6 +22816,8 @@ export interface components {
 			name?: string;
 		};
 		UpdateDriverRequest: {
+			/** @description BranchID can change only without open trips and cash; empty keeps it. */
+			branch_id?: string;
 			is_active?: boolean;
 			phone: string;
 			plate_no?: string;
@@ -22393,12 +22836,18 @@ export interface components {
 			pagination?: components['schemas']['HasMorePaginationMeta'];
 		};
 		UserRequest: {
+			/** @description AllBranches, or only BranchIDs; neither is no access to any document. */
+			all_branches?: boolean;
+			branch_ids?: string[];
 			email: string;
 			is_active?: boolean;
 			name: string;
 			role_id: string;
 		};
 		UserResponse: {
+			/** @description AllBranches reaches every branch; without it only BranchIDs. */
+			all_branches?: boolean;
+			branch_ids?: string[];
 			created_at?: string;
 			email?: string;
 			id?: string;
@@ -22522,12 +22971,16 @@ export interface components {
 		};
 		WarehouseRequest: {
 			address?: string;
+			/** @description BranchID: empty keeps the branch, or takes the head office for a new one. */
+			branch_id?: string;
 			/** @example TOKO1 */
 			code: string;
 			name: string;
 		};
 		WarehouseResponse: {
 			address?: string;
+			branch?: string;
+			branch_id?: string;
 			code?: string;
 			created_at?: string;
 			has_movement?: boolean;
@@ -22535,7 +22988,7 @@ export interface components {
 			has_stock?: boolean;
 			id?: string;
 			is_active?: boolean;
-			/** @description IsOnline: online orders reserve and ship from this warehouse. */
+			/** @description IsOnline: its branch's online orders reserve and ship from this warehouse. */
 			is_online?: boolean;
 			is_system?: boolean;
 			name?: string;
@@ -22606,6 +23059,12 @@ export interface components {
 		ExpenseCategoryRequest: {
 			content: {
 				'application/json': components['schemas']['ExpenseCategoryRequest'];
+			};
+		};
+		/** @description Branch */
+		BranchRequest: {
+			content: {
+				'application/json': components['schemas']['BranchRequest'];
 			};
 		};
 		/** @description Category */

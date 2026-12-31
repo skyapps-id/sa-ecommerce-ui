@@ -2,6 +2,7 @@
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import CompanyWide from '#lib/components/reports/CompanyWide.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
@@ -56,8 +57,11 @@
 	const shown = (v: string | undefined) => (q.isError ? '-' : v);
 </script>
 
+<CompanyWide />
+
 <PeriodFilter>
 	<DownloadMenu
+		scope=""
 		title={mg.title}
 		dates={[range.from, range.to]}
 		{table}

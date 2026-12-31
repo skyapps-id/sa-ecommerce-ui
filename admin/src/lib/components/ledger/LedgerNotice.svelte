@@ -2,10 +2,13 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import CalendarClockIcon from '@lucide/svelte/icons/calendar-clock';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import CompanyWide from '#lib/components/reports/CompanyWide.svelte';
 	import { api } from '@sa-ecommerce/ui/api.js';
 	import { formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
+	/** followed: the page can show one branch itself. */
+	let { followed = false }: { followed?: boolean } = $props();
 	const ma = $derived(t().accounting);
 	const stateQ = createQuery(() => ({
 		queryKey: ['ledger', 'state'],
@@ -13,6 +16,8 @@
 	}));
 	const start = $derived(stateQ.data?.start_date);
 </script>
+
+{#if !followed}<CompanyWide />{/if}
 
 <!-- Why the accounting pages are still empty. -->
 {#if stateQ.data && !stateQ.data.started_at}

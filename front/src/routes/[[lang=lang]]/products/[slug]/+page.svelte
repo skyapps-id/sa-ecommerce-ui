@@ -5,6 +5,7 @@
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import MapPinIcon from '@lucide/svelte/icons/map-pin';
 	import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
 	import WeightIcon from '@lucide/svelte/icons/weight';
 	import XIcon from '@lucide/svelte/icons/x';
@@ -357,6 +358,12 @@
 						<WeightIcon class="size-4" aria-hidden="true" />{m.product.weight(variant.weight_gram)}
 					</p>
 				</div>
+				{#if variant.places.length}
+					<p class="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">
+						<MapPinIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+						{m.product.places(variant.places.join(', '))}
+					</p>
+				{/if}
 				{#if variant.in_stock}
 					<div class="mt-4 flex items-center justify-between gap-4 border-t pt-4">
 						<label for="product-qty" class="font-semibold">{m.product.quantity}</label>

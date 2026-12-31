@@ -9,6 +9,7 @@
 	import { Switch } from '@sa-ecommerce/ui/components/ui/switch/index.js';
 	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 	import { nativeSelect } from '#lib/stock.js';
 	import { MIN_PASSWORD } from '@sa-ecommerce/ui/password.js';
@@ -39,6 +40,11 @@
 	let roleId = $state('');
 	let active = $state(true);
 	let password = $state('');
+	let allBranches = $state(true);
+	let branchIds = $state<string[]>([]);
+	const branches = useBranches();
+	/** The Owner always reaches every branch. */
+	const owner = $derived(roles.find((r) => r.id === roleId)?.code === 'owner');
 	let errors = $state<Record<string, string | undefined>>({});
 	let busy = $state(false);
 
@@ -49,12 +55,14 @@
 		roleId = editing?.role?.id ?? '';
 		active = editing?.is_active ?? true;
 		password = '';
+		allBranches = editing?.all_branches ?? true;
+		branchIds = [...(editing?.branch_ids ?? [])];
 		errors = {};
 	});
 
 	// What was wrong may be right by now.
 	$effect(() => {
-		void [name, email, roleId, password];
+		void [name, email, roleId, password, allBranches, branchIds];
 		errors = {};
 	});
 
@@ -64,11 +72,19 @@
 			name: name.trim() ? undefined : mu.required,
 			email: /^\S+@\S+\.\S+$/.test(email.trim()) ? undefined : mu.emailInvalid,
 			role_id: roleId ? undefined : mu.required,
+			branch_ids: branchIds.length || allBranches || owner ? undefined : m.branches.userNone,
 			password: editing || password.length >= MIN_PASSWORD ? undefined : m.access.passwordShort
 		};
 		if (Object.values(errors).some(Boolean)) return;
 		busy = true;
-		const input = { name: name.trim(), email: email.trim(), role_id: roleId, is_active: active };
+		const input = {
+			name: name.trim(),
+			email: email.trim(),
+			role_id: roleId,
+			is_active: active,
+			all_branches: allBranches || owner,
+			branch_ids: allBranches || owner ? [] : branchIds
+		};
 		try {
 			if (editing) await api.admin.users.update(editing.id, input);
 			else await api.admin.users.create({ ...input, password });
@@ -89,6 +105,24 @@
 		}
 	}
 </script>
+
+{#snippet reach(all: boolean, title: string, help: string)}
+	<label
+		class="flex cursor-pointer items-start gap-3 rounded-lg border p-3 hover:bg-muted/50 has-checked:border-primary has-checked:bg-primary/5"
+	>
+		<input
+			type="radio"
+			name="user-reach"
+			value={all}
+			bind:group={allBranches}
+			class="mt-0.5 size-4 shrink-0 accent-primary"
+		/>
+		<span class="min-w-0">
+			<span class="block text-sm font-medium">{title}</span>
+			<span class="block text-xs text-muted-foreground">{help}</span>
+		</span>
+	</label>
+{/snippet}
 
 {#snippet problem(key: string)}
 	{#if errors[key]}<p id="user-{key}-error" class="text-xs text-destructive">{errors[key]}</p>{/if}
@@ -154,6 +188,37 @@
 					error={errors.password}
 					generate
 				/>
+			{/if}
+			{#if branches.many && !owner}
+				<fieldset
+					class="min-w-0 space-y-2"
+					disabled={own}
+					aria-describedby={errors.branch_ids ? 'user-branch_ids-error' : undefined}
+				>
+					<legend class="mb-1.5 text-sm font-medium">{m.branches.userTitle}</legend>
+					<div class="grid gap-2 sm:grid-cols-2">
+						{@render reach(true, m.branches.userAll, m.branches.userAllHelp)}
+						{@render reach(false, m.branches.userSome, m.branches.userSomeHelp)}
+					</div>
+					{#if !allBranches}
+						<div class="grid gap-2 sm:grid-cols-2">
+							{#each branches.list as b (b.id)}
+								<label
+									class="flex min-h-10 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm hover:bg-muted/50 has-checked:border-primary has-checked:bg-primary/5"
+								>
+									<input
+										type="checkbox"
+										value={b.id}
+										bind:group={branchIds}
+										class="size-4 shrink-0 accent-primary"
+									/>
+									<span class="min-w-0 truncate">{b.name}</span>
+								</label>
+							{/each}
+						</div>
+					{/if}
+					{@render problem('branch_ids')}
+				</fieldset>
 			{/if}
 			<label class="flex items-center justify-between gap-4 rounded-lg border p-3">
 				<span>

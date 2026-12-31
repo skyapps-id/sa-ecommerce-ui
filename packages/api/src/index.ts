@@ -1,4 +1,5 @@
 import { accountApi, adminAuthApi, authApi } from './auth';
+import { adminBranchesApi } from './branches';
 import { adminBannersApi, bannersApi } from './banners';
 import { cartsApi } from './carts';
 import { adminCustomersApi } from './customers';
@@ -56,6 +57,7 @@ export function createApi(opts: ClientOptions) {
 			products: adminProductsApi(request),
 			uploads: adminUploadsApi(request),
 			imports: adminImportsApi(request),
+			branches: adminBranchesApi(request),
 			banners: adminBannersApi(request),
 			settings: adminSettingsApi(request),
 			integrations: adminIntegrationsApi(request),

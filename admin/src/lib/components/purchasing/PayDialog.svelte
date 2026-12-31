@@ -7,6 +7,7 @@
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { clientId, moneyInput } from '#lib/purchasing.js';
@@ -50,9 +51,10 @@
 		queryFn: () => api.admin.purchasing.suppliers.list({ limit: 100 }),
 		enabled: open && !supplierId
 	}));
+	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts'],
-		queryFn: () => api.admin.cash.list(),
+		queryKey: ['cash', 'accounts', 'active'],
+		queryFn: () => api.admin.cash.list({ active: true }),
 		enabled: open
 	}));
 	const accounts = $derived((accountsQ.data ?? []).filter((a) => a.is_active));
@@ -227,7 +229,11 @@
 						aria-invalid={!!errors.cash_account_id}
 					>
 						{#each accounts as a (a.id)}
-							<option value={a.id}>{a.name} · {formatRupiah(a.balance)}</option>
+							<option value={a.id}>
+								{a.name}{branches.mixed && a.branch ? ` · ${a.branch}` : ''} · {formatRupiah(
+									a.balance
+								)}
+							</option>
 						{/each}
 					</select>
 				</div>

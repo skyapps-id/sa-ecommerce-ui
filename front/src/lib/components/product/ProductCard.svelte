@@ -1,8 +1,10 @@
 <script lang="ts">
+	import MapPinIcon from '@lucide/svelte/icons/map-pin';
 	import StarIcon from '@lucide/svelte/icons/star';
 	import ZapIcon from '@lucide/svelte/icons/zap';
 	import type { PublicProductSummary } from '@sa-ecommerce/api';
 	import { categoryIcon } from '#lib/category-icon.js';
+	import { placesShort } from '#lib/checkout.js';
 	import { discountPercent, formatRupiah } from '#lib/format.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
 	import { ratingText } from '#lib/review.js';
@@ -100,5 +102,12 @@
 				</span>
 			{/if}
 		</p>
+		{#if product.places.length}
+			<p class="flex items-center gap-1 text-xs text-muted-foreground">
+				<MapPinIcon class="size-3.5 shrink-0" aria-hidden="true" />
+				<span class="truncate" aria-hidden="true">{placesShort(product.places)}</span>
+				<span class="sr-only">{m.places(product.places.join(', '))}</span>
+			</p>
+		{/if}
 	</div>
 </article>

@@ -13,6 +13,7 @@
 	import ReasonDialog from '#lib/components/finance/ReasonDialog.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import ViewField from '#lib/components/stock/ViewField.svelte';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import { accountName, debitAdds, formatLedger } from '#lib/ledger.js';
@@ -29,6 +30,7 @@
 	const id = $derived(page.params.id ?? '');
 	let reversing = $state(false);
 
+	const branches = useBranches();
 	const docQ = createQuery(() => ({
 		queryKey: ['ledger', 'journal', id],
 		queryFn: () => api.admin.ledger.journals.get(id)
@@ -132,7 +134,11 @@
 									locale.current
 								)}
 							</a>
-							{#if l.memo}<p class="text-xs text-muted-foreground">{l.memo}</p>{/if}
+							{#if l.memo || (branches.many && l.branch_name)}
+								<p class="text-xs text-muted-foreground">
+									{[branches.many && l.branch_name, l.memo].filter(Boolean).join(' · ')}
+								</p>
+							{/if}
 							<div class="mt-1 text-xs sm:hidden">{@render effect(adds(l))}</div>
 						</Table.Cell>
 						<Table.Cell class="hidden align-top sm:table-cell">

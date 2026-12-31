@@ -8,18 +8,19 @@ import {
 	type PublicReview
 } from '@sa-ecommerce/api';
 import { REVIEWS_PER_PAGE } from '#lib/review.js';
-import { serverApi } from '#lib/server/api.js';
+import { catalogApi, serverApi } from '#lib/server/api.js';
 import { storePromotions } from '#lib/server/promotions.js';
 import { cartApi } from '#lib/server/cart.js';
 import { text } from '#lib/forms.js';
 import { alternatesFromSlugs, localeFromParam, localizePath } from '#lib/i18n/index.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
+export const load: PageServerLoad = async (event) => {
+	const { fetch, params, setHeaders } = event;
 	const locale = localeFromParam(params.lang);
 	let product: PublicProduct;
 	try {
-		product = await serverApi(fetch).products.getBySlug(params.slug, locale);
+		product = await catalogApi(event).products.getBySlug(params.slug, locale);
 	} catch (e) {
 		if (e instanceof ApiError && e.status === 404) error(404, 'Product not found');
 		if (e instanceof ApiError) error(503, 'The store is unavailable');
@@ -33,7 +34,7 @@ export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
 	setHeaders({ 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
 	const [reviews, related, promotions] = await Promise.all([
 		firstReviews(fetch, product),
-		relatedProducts(fetch, product.id, locale),
+		relatedProducts(event, product.id, locale),
 		storePromotions(fetch, locale, product.id)
 	]);
 	return { product, alternates, reviews, related, promotions };
@@ -41,12 +42,12 @@ export const load: PageServerLoad = async ({ fetch, params, setHeaders }) => {
 
 /** Products like this one; the page still opens when they cannot be read. */
 async function relatedProducts(
-	fetch: typeof globalThis.fetch,
+	event: Parameters<typeof catalogApi>[0],
 	id: string,
 	locale: Locale
 ): Promise<PublicProductSummary[]> {
 	try {
-		return (await serverApi(fetch).products.related(id, locale)).list;
+		return (await catalogApi(event).products.related(id, locale)).list;
 	} catch (e) {
 		if (!(e instanceof ApiError)) throw e;
 		return [];

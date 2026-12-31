@@ -115,6 +115,7 @@ export const usersId = {
 			'review.manage': ['Kelola ulasan', 'Balas atau sembunyikan ulasan'],
 			'product.view': ['Lihat produk', 'Produk, kategori, dan satuan'],
 			'product.manage': ['Kelola produk', 'Tambah, ubah harga, dan hapus'],
+			'branch.manage': ['Kelola cabang', 'Termasuk alamat asal dan kurir toko tiap cabang'],
 			'warehouse.manage': ['Kelola gudang', 'Termasuk memilih gudang online'],
 			'supplier.manage': ['Kelola supplier', 'Data dan rekening supplier'],
 			'stock.view': ['Lihat stok', 'Stok, mutasi, dan dokumennya'],
@@ -189,6 +190,7 @@ export const usersId = {
 			stock_adjustment: 'Penyesuaian stok',
 			stock_transfer: 'Transfer stok',
 			stock_opname: 'Stok opname',
+			branch: 'Cabang',
 			warehouse: 'Gudang',
 			supplier: 'Supplier',
 			purchase: 'Pembelian',
@@ -286,6 +288,11 @@ export const usersId = {
 		} as Record<string, string>,
 		/** Names of the fields in a change; one that is missing shows its own name, spaced. */
 		fields: {
+			branch: 'Cabang',
+			branches: 'Cabang',
+			branch_ids: 'Cabang',
+			all_branches: 'Semua cabang',
+			city: 'Kota',
 			keep_stock: 'Bawa stok',
 			keep_cash: 'Bawa saldo kas',
 			reset_numbers: 'Nomor dari awal',

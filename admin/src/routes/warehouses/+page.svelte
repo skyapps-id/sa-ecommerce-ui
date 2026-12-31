@@ -14,7 +14,11 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import BranchSelect from '#lib/components/BranchSelect.svelte';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
@@ -22,7 +26,8 @@
 	const queryClient = useQueryClient();
 	const m = $derived(t());
 	const mw = $derived(m.warehouses);
-	const COLS = 4;
+	const branches = useBranches();
+	const COLS = $derived(branches.mixed ? 5 : 4);
 
 	const listQ = createQuery(() => ({
 		queryKey: ['inventory', 'warehouses'],
@@ -34,11 +39,13 @@
 	let code = $state('');
 	let name = $state('');
 	let address = $state('');
+	let branchId = $state('');
 	let errors = $state<Record<string, string>>({});
 	let busy = $state(false);
 
-	function edit(w: Warehouse | null) {
+	function edit(w: Warehouse | null, forBranch = '') {
 		editing = w;
+		branchId = w?.branch_id || forBranch || branches.current;
 		code = w?.code ?? '';
 		name = w?.name ?? '';
 		address = w?.address ?? '';
@@ -48,14 +55,28 @@
 
 	function refresh() {
 		void queryClient.invalidateQueries({ queryKey: ['inventory'] });
+		void queryClient.invalidateQueries({ queryKey: ['branches'] });
 	}
+
+	// Coming from a branch that has none yet.
+	const forBranch = page.url.searchParams.get('new');
+	$effect(() => {
+		if (!forBranch || !branches.list.length) return;
+		untrack(() => edit(null, forBranch));
+		void goto('/warehouses', { replace: true });
+	});
 
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
 		busy = true;
 		errors = {};
 		try {
-			const input = { code: code.trim().toUpperCase(), name: name.trim(), address: address.trim() };
+			const input = {
+				code: code.trim().toUpperCase(),
+				name: name.trim(),
+				address: address.trim(),
+				branch_id: branchId
+			};
 			if (editing) await api.admin.inventory.updateWarehouse(editing.id, input);
 			else await api.admin.inventory.createWarehouse(input);
 			toast.success(mw.saved);
@@ -126,6 +147,7 @@
 		<Table.Header>
 			<Table.Row>
 				<Table.Head>{mw.name}</Table.Head>
+				{#if branches.mixed}<Table.Head>{m.branches.branch}</Table.Head>{/if}
 				<Table.Head class="hidden md:table-cell">{mw.address}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{m.stockDocs.statusLabel}</Table.Head>
 				<Table.Head class="w-0"><span class="sr-only">{m.common.actions}</span></Table.Head>
@@ -158,6 +180,7 @@
 							<span class="ml-1 font-mono text-xs text-muted-foreground">{w.code}</span>
 							<p class="mt-1 flex flex-wrap gap-1 sm:hidden">{@render badges(w)}</p>
 						</Table.Cell>
+						{#if branches.mixed}<Table.Cell>{w.branch}</Table.Cell>{/if}
 						<Table.Cell class="hidden max-w-72 truncate text-muted-foreground md:table-cell">
 							{w.address || '-'}
 						</Table.Cell>
@@ -246,6 +269,11 @@
 					aria-invalid={!!errors.name}
 				/>
 			</div>
+			<BranchSelect
+				id="wh-branch"
+				bind:value={branchId}
+				help={editing ? m.branches.warehouseLocked : undefined}
+			/>
 			<div class="space-y-1.5">
 				<Label for="wh-address">{mw.address}</Label>
 				<Textarea id="wh-address" bind:value={address} rows={3} maxlength={500} />

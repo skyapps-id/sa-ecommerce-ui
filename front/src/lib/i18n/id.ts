@@ -372,6 +372,7 @@ export const id = {
 		soldOut: 'Stok habis',
 		lowStock: 'Sisa sedikit, segera pesan',
 		inStock: 'Stok tersedia',
+		places: (cities: string) => `Tersedia di ${cities}`,
 		weight: (gram: number) => `Berat ${gram} g`,
 		quantity: 'Jumlah',
 		decrease: 'Kurangi jumlah',
@@ -485,6 +486,16 @@ export const id = {
 		shippingLoading: 'Menghitung ongkir…',
 		shippingNone: 'Belum ada kurir ke alamat ini. Kamu bisa ambil di toko.',
 		shippingFailed: 'Pilihan pengiriman gagal dimuat.',
+		shipsFrom: (place: string) => `Dikirim dari ${place}`,
+		pickupAt: (place: string) => `Ambil di ${place}`,
+		shippingFrom: (place: string) => `Ongkir dari ${place}`,
+		splitHelp: (n: number) =>
+			`Barangmu ada di ${n} cabang, jadi dikirim dalam ${n} paket. Bayarnya tetap sekali.`,
+		collectSeveral: (n: number) =>
+			`Barangmu ada di ${n} cabang. Ambil tiap paket di cabangnya; bayarnya tetap sekali.`,
+		branchCollectOnly: 'Belum ada kurir dari cabang ini ke alamatmu.',
+		branchNoDelivery:
+			'Cabang ini belum bisa mengirim ke alamatmu. Coba alamat lain, atau hapus barangnya dari keranjang.',
 		retry: 'Coba lagi',
 		storeCourier: 'Kurir toko',
 		etd: (etd: string) => `Estimasi ${/^\d+(-\d+)?$/.test(etd) ? `${etd} hari` : etd}`,
@@ -807,6 +818,12 @@ export const id = {
 		itemSubtotal: 'Subtotal produk',
 		shippingFee: 'Ongkos kirim',
 		discount: 'Diskon',
+		bill: {
+			title: 'Paket Lain',
+			text: 'Dari checkout yang sama, diproses terpisah.',
+			payOnce: (total: string, orders: string) => `Sekali bayar ${total} untuk pesanan ${orders}.`,
+			cancelAll: (orders: string) => `Pesanan ${orders} ikut batal, karena bayarnya jadi satu.`
+		},
 		summaryTitle: 'Ringkasan Pembayaran',
 		grandTotal: 'Total',
 		paymentMethod: 'Metode',

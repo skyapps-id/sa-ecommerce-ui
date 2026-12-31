@@ -16,7 +16,7 @@
 	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
-	import { may } from '#lib/session.svelte.js';
+	import { forCompany, may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -65,7 +65,7 @@
 
 <PageHeader title={mc.title} description={mc.description}>
 	{#snippet actions()}
-		{#if may('cash.account')}
+		{#if may('cash.account') && forCompany()}
 			<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mc.add}</Button>
 		{/if}
 	{/snippet}
@@ -94,7 +94,7 @@
 						</span>
 					</Table.Cell>
 					<Table.Cell>
-						{#if may('cash.account')}
+						{#if may('cash.account') && forCompany()}
 							<Button
 								variant="ghost"
 								size="icon-sm"

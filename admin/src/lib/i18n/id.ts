@@ -2,6 +2,7 @@ import { DOKU_METHODS } from '@sa-ecommerce/api';
 import { importsId } from './imports.id';
 import { dataId } from './data.id';
 import { storageId } from './storage.id';
+import { branchesId } from './branches.id';
 import { integrationsId } from './integrations.id';
 import { id as shared } from '@sa-ecommerce/ui/i18n/id.js';
 import { deliveryId } from './delivery.id';
@@ -28,6 +29,7 @@ export const id = {
 		stockOpnames: 'Stok Opname',
 		stockTransfers: 'Transfer Stok',
 		masterData: 'Master Data',
+		branches: 'Cabang',
 		warehouses: 'Gudang',
 		units: 'Satuan (UoM)',
 		sales: 'Penjualan',
@@ -1477,6 +1479,7 @@ export const id = {
 	integrations: integrationsId,
 	data: dataId,
 	storage: storageId,
+	branches: branchesId,
 	shipping: {
 		description: 'Atur dari mana pesanan dikirim dan pilihan kurir di checkout.',
 		saved: 'Pengaturan pengiriman disimpan.',

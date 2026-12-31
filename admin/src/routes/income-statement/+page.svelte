@@ -2,6 +2,8 @@
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import type { IncomeStatement, StatementRow } from '@sa-ecommerce/api';
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import BranchProfits from '#lib/components/ledger/BranchProfits.svelte';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
 	import SplitBar from '#lib/components/ledger/SplitBar.svelte';
 	import StatementSummary from '#lib/components/ledger/StatementSummary.svelte';
@@ -10,12 +12,14 @@
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
+	import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { api } from '@sa-ecommerce/ui/api.js';
 	import type { SheetTable } from '#lib/export.js';
 	import { accountName, cents, formatLedger, fromCents, periodBefore } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { isZero, percentOf, validPeriod } from '#lib/reports.js';
-	import { formatDate } from '#lib/stock.js';
+	import { formatDate, nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 
@@ -23,12 +27,15 @@
 	const ma = $derived(m.accounting);
 	const mi = $derived(ma.income);
 	const range = $derived({ from: reportPeriod.from, to: reportPeriod.to });
+	const branches = useBranches();
+	/** A branch, 'company' for what belongs to none, '' for everything. */
+	let of = $state(branch.id);
 	const q = createQuery(() => ({
-		queryKey: ['ledger', 'income-statement', range],
+		queryKey: ['ledger', 'income-statement', range, of],
 		queryFn: async () => {
 			const [now, previous] = await Promise.all([
-				api.admin.ledger.incomeStatement(range),
-				api.admin.ledger.incomeStatement(periodBefore(range))
+				api.admin.ledger.incomeStatement({ ...range, of: of || undefined }),
+				api.admin.ledger.incomeStatement({ ...periodBefore(range), of: of || undefined })
 			]);
 			return { now, previous };
 		},
@@ -145,12 +152,25 @@
 </script>
 
 <PageHeader title={mi.title} description={mi.description} />
-<LedgerNotice />
+<LedgerNotice followed />
 <PeriodFilter>
+	{#if branches.many}
+		<div class="space-y-1.5 max-sm:w-full sm:w-52">
+			<Label for="income-branch">{m.branches.profitOf}</Label>
+			<select id="income-branch" bind:value={of} class="{nativeSelect} w-full">
+				<option value="">{m.branches.all}</option>
+				{#each branches.list as b (b.id)}<option value={b.id}>{b.name}</option>{/each}
+				<option value="company">{m.branches.company}</option>
+			</select>
+		</div>
+	{/if}
 	<DownloadMenu
 		title={mi.fileTitle}
 		dates={[range.from, range.to]}
 		{table}
+		scope={of === 'company'
+			? m.branches.company
+			: (branches.list.find((b) => b.id === of)?.name ?? '')}
 		disabled={!used || q.isPlaceholderData}
 	/>
 </PeriodFilter>
@@ -225,4 +245,7 @@
 		</Table.Body>
 	</Table.Root>
 </div>
+{#if now && used && !of && now.branches.length}
+	<BranchProfits rows={now.branches} total={now} onpick={(id) => (of = id)} />
+{/if}
 <p class="text-sm text-muted-foreground">{mi.note}</p>

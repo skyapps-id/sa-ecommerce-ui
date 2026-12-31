@@ -2,6 +2,7 @@
 	import DiscountLabel from '#lib/components/promo/DiscountLabel.svelte';
 	import { enhance } from '$app/forms';
 	import { codeMessage, isPositiveMoney, promotionLine, type CartItem } from '@sa-ecommerce/api';
+	import PackageIcon from '@lucide/svelte/icons/package';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import ShoppingBag from '@lucide/svelte/icons/shopping-bag';
@@ -15,6 +16,7 @@
 	import CartPromos from '#lib/components/promo/CartPromos.svelte';
 	import QuantityStepper from '#lib/components/cart/QuantityStepper.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { branchLabel } from '#lib/checkout.js';
 	import { formatRupiah } from '#lib/format.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
 	import { cn } from '#lib/utils.js';
@@ -29,6 +31,22 @@
 	const readyCount = $derived(
 		items.filter((i) => i.problem === '').reduce((n, i) => n + i.quantity, 0)
 	);
+
+	/** The parcels it becomes, each with its own heading; what cannot be bought comes first. */
+	const parcels = $derived.by(() => {
+		const groups = cart?.groups ?? [];
+		if (!groups.length) return [{ id: 'all', from: '', items }];
+		const grouped = new Set(groups.flatMap((g) => g.variant_ids));
+		const branches = groups.map((g) => g.branch);
+		return [
+			{ id: 'none', from: '', items: items.filter((i) => !grouped.has(i.variant_id)) },
+			...groups.map((g) => ({
+				id: g.branch.id,
+				from: t().checkout.shipsFrom(branchLabel(g.branch, branches)),
+				items: items.filter((i) => g.variant_ids.includes(i.variant_id))
+			}))
+		].filter((p) => p.items.length > 0);
+	});
 
 	const promos = $derived(cart?.promotions ?? null);
 	const promoNote = $derived(promos?.free_shipping || promos?.hint ? promos : null);
@@ -112,11 +130,22 @@
 					</p>
 				{/if}
 
-				<ul class="divide-y rounded-xl border bg-card">
-					{#each items as item (item.variant_id)}
-						{@render line(item)}
-					{/each}
-				</ul>
+				{#each parcels as p (p.id)}
+					<div class="rounded-xl border bg-card">
+						{#if p.from}
+							<h2
+								class="flex items-center gap-2 border-b px-4 py-3 font-sans text-sm font-semibold tracking-normal"
+							>
+								<PackageIcon class="size-4 shrink-0 text-primary" aria-hidden="true" />{p.from}
+							</h2>
+						{/if}
+						<ul class="divide-y">
+							{#each p.items as item (item.variant_id)}
+								{@render line(item)}
+							{/each}
+						</ul>
+					</div>
+				{/each}
 
 				{#if promoNote}
 					<div class="lg:hidden"><CartPromos promotions={promoNote} /></div>

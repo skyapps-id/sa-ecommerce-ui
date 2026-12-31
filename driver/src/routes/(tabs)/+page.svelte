@@ -71,7 +71,7 @@
 			day: 'numeric',
 			month: 'long',
 			timeZone: 'Asia/Jakarta'
-		}).format(new Date())}
+		}).format(new Date())}{sum?.branch ? ` · ${sum.branch}` : ''}
 	</p>
 	<h1 class="text-title font-bold tracking-tight wrap-break-word">
 		{mv.hello(session.admin?.name ?? '')}

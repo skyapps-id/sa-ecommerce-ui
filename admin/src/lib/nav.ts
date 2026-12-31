@@ -9,6 +9,7 @@ import UndoDotIcon from '@lucide/svelte/icons/undo-dot';
 import UsersIcon from '@lucide/svelte/icons/users';
 import TagsIcon from '@lucide/svelte/icons/tags';
 import PackageIcon from '@lucide/svelte/icons/package';
+import Building2Icon from '@lucide/svelte/icons/building-2';
 import WarehouseIcon from '@lucide/svelte/icons/warehouse';
 import RulerIcon from '@lucide/svelte/icons/ruler';
 import TruckIcon from '@lucide/svelte/icons/truck';
@@ -98,6 +99,7 @@ export const navGroups: NavGroup[] = [
 		items: [
 			{ href: '/categories', label: 'categories', icon: TagsIcon },
 			{ href: '/products', label: 'products', icon: PackageIcon },
+			{ href: '/branches', label: 'branches', icon: Building2Icon },
 			{ href: '/warehouses', label: 'warehouses', icon: WarehouseIcon },
 			{ href: '/units', label: 'units', icon: RulerIcon },
 			{ href: '/suppliers', label: 'suppliers', icon: TruckIcon },
