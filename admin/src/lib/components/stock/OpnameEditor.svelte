@@ -18,6 +18,7 @@
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import { Switch } from '@sa-ecommerce/ui/components/ui/switch/index.js';
+	import ImportButton from '#lib/components/ImportButton.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import DocSummary from './DocSummary.svelte';
 	import VariantPicker from './VariantPicker.svelte';
@@ -159,7 +160,11 @@
 	const diffs = $derived((doc?.lines ?? []).filter((l) => Number(l.diff) !== 0).length);
 </script>
 
-<PageHeader {title} back={{ href: '/stock-opnames', label: md.back }} />
+<PageHeader {title} back={{ href: '/stock-opnames', label: md.back }}>
+	{#snippet actions()}
+		{#if draft}<ImportButton kind="stock-opnames" opnameId={id} />{/if}
+	{/snippet}
+</PageHeader>
 
 {#if docQ.isPending}
 	<Skeleton class="h-64 w-full" />

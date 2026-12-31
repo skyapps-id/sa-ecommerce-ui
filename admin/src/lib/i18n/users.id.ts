@@ -208,6 +208,7 @@ export const usersId = {
 			email: 'Email'
 		} as Record<string, string>,
 		verbs: {
+			import: 'Mengimpor',
 			start: 'Memulai',
 			finish: 'Menyelesaikan',
 			pin: 'Menandai lokasi tujuan di',
@@ -277,6 +278,9 @@ export const usersId = {
 		} as Record<string, string>,
 		/** Names of the fields in a change; one that is missing shows its own name, spaced. */
 		fields: {
+			rows_created: 'Baris baru',
+			rows_updated: 'Baris diubah',
+			rows_failed: 'Baris gagal',
 			account_holder: 'Atas nama',
 			account_name: 'Nama akun',
 			account_number: 'Nomor rekening',

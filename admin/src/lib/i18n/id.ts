@@ -1,4 +1,5 @@
 import { DOKU_METHODS } from '@sa-ecommerce/api';
+import { importsId } from './imports.id';
 import { integrationsId } from './integrations.id';
 import { id as shared } from '@sa-ecommerce/ui/i18n/id.js';
 import { deliveryId } from './delivery.id';
@@ -1467,6 +1468,7 @@ export const id = {
 			tooLong: 'Terlalu panjang.'
 		}
 	},
+	imports: importsId,
 	integrations: integrationsId,
 	shipping: {
 		description: 'Atur dari mana pesanan dikirim dan pilihan kurir di checkout.',

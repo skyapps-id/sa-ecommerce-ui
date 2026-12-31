@@ -1450,3 +1450,16 @@ export interface EmailListQuery {
 	page?: number;
 	limit?: number;
 }
+
+// Importing CSV files (server RFC 0024)
+
+export type ImportKind =
+	'categories' | 'products' | 'suppliers' | 'stock-adjustments' | 'stock-opnames';
+/** What a new stock document needs beside its lines. */
+export type ImportFields = { warehouse_id?: string; business_date?: string; notes?: string };
+export type ImportColumn = Strict<Schemas['ImportColumnResponse']>;
+export type ImportTemplate = { columns: ImportColumn[]; rows: string[][] };
+export type ImportRow = Omit<Strict<Schemas['ImportRowResponse']>, 'values'> & {
+	values: Record<string, string>;
+};
+export type ImportResult = Omit<Strict<Schemas['ImportResponse']>, 'rows'> & { rows: ImportRow[] };

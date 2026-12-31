@@ -12,6 +12,7 @@
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import ImportButton from '#lib/components/ImportButton.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatPriceRange } from '@sa-ecommerce/ui/format.js';
@@ -56,6 +57,7 @@
 <PageHeader title={mp.title} description={mp.description}>
 	{#snippet actions()}
 		{#if may('product.manage')}
+			<ImportButton kind="products" />
 			<Button href="/products/new">
 				<PlusIcon aria-hidden="true" />
 				{mp.add}

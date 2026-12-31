@@ -19,6 +19,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import ImportButton from '#lib/components/ImportButton.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import CategoryFormDialog from '#lib/components/categories/CategoryFormDialog.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
@@ -87,6 +88,7 @@
 <PageHeader title={mc.title} description={mc.description}>
 	{#snippet actions()}
 		{#if may('product.manage')}
+			<ImportButton kind="categories" />
 			<Button onclick={openCreate}>
 				<PlusIcon aria-hidden="true" />
 				{mc.add}

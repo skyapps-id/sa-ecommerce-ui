@@ -21,6 +21,8 @@ export interface RequestInit {
 	query?: object;
 	/** Headers for this call only, e.g. X-Cart-Token. */
 	headers?: Record<string, string>;
+	/** For a call that takes longer than most, such as an import. */
+	timeoutMs?: number;
 }
 
 export type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
@@ -65,7 +67,7 @@ export function createRequest(opts: ClientOptions): Request {
 						? JSON.stringify(init.body)
 						: undefined,
 				credentials: opts.credentials,
-				signal: AbortSignal.timeout(timeoutMs)
+				signal: AbortSignal.timeout(init?.timeoutMs ?? timeoutMs)
 			});
 		} catch {
 			throw new ApiError(0, 'NETWORK_ERROR', 'network error');

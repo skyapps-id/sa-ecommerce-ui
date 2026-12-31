@@ -15,6 +15,7 @@
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import SupplierDialog from '#lib/components/purchasing/SupplierDialog.svelte';
+	import ImportButton from '#lib/components/ImportButton.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
@@ -97,6 +98,7 @@
 <PageHeader title={ms.title} description={ms.description}>
 	{#snippet actions()}
 		{#if may('supplier.manage')}
+			<ImportButton kind="suppliers" />
 			<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{ms.add}</Button>
 		{/if}
 	{/snippet}

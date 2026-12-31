@@ -92,6 +92,7 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		UNIT_CODE_TAKEN: 'Kode satuan sudah dipakai.',
 		UNIT_IN_USE: 'Satuan sedang dipakai, jadi tidak bisa diubah seperti itu.',
 		IMAGE_INVALID: 'Gambar harus JPEG, PNG, atau WebP, maksimal 5 MB.',
+		IMPORT_INVALID: 'File ini tidak bisa diimpor.',
 
 		INVALID_CREDENTIALS: 'Email atau password salah.',
 		EMAIL_TAKEN: 'Email ini sudah terdaftar. Silakan masuk.',
@@ -259,6 +260,7 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		UNIT_CODE_TAKEN: 'Unit code already used.',
 		UNIT_IN_USE: 'The unit is in use and cannot change like that.',
 		IMAGE_INVALID: 'Images must be JPEG, PNG or WebP, up to 5 MB.',
+		IMPORT_INVALID: 'This file cannot be imported.',
 
 		INVALID_CREDENTIALS: 'Incorrect email or password.',
 		EMAIL_TAKEN: 'This email is already registered. Please sign in.',

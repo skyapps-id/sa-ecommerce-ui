@@ -11,6 +11,7 @@
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import ImportButton from '#lib/components/ImportButton.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { docBadge, formatDate, nativeSelect } from '#lib/stock.js';
@@ -84,10 +85,13 @@
 	{#snippet actions()}
 		{#if !may(MANAGE[kind])}
 			<!-- Only looking. -->
-		{:else if onadd}
-			<Button onclick={onadd}><PlusIcon aria-hidden="true" />{addLabel}</Button>
 		{:else}
-			<Button href="{base}/new"><PlusIcon aria-hidden="true" />{addLabel}</Button>
+			{#if kind !== 'transfers'}<ImportButton kind="stock-{kind}" />{/if}
+			{#if onadd}
+				<Button onclick={onadd}><PlusIcon aria-hidden="true" />{addLabel}</Button>
+			{:else}
+				<Button href="{base}/new"><PlusIcon aria-hidden="true" />{addLabel}</Button>
+			{/if}
 		{/if}
 	{/snippet}
 </PageHeader>

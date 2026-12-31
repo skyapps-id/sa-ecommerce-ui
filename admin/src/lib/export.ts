@@ -76,7 +76,7 @@ export function tableSheet(r: TableReport, m: Messages, locale: 'id' | 'en'): Sh
 }
 
 // Shoppers type names and reasons: a spreadsheet must not run them as a formula.
-const FORMULA = /^[=+\-@\t\r]/;
+export const FORMULA = /^[=+\-@\t\r]/;
 
 function csvCell(v: string, type: SheetColumnType): string {
 	const s = type === 'text' && FORMULA.test(v) ? `'${v}` : v;
@@ -232,10 +232,14 @@ export async function saveSheet(s: Sheet, format: SheetFormat): Promise<void> {
 			: new Blob([await toXlsx(s)], {
 					type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 				});
+	saveBlob(blob, `${s.file}.${format}`);
+}
+
+export function saveBlob(blob: Blob, name: string): void {
 	const url = URL.createObjectURL(blob);
 	const a = document.createElement('a');
 	a.href = url;
-	a.download = `${s.file}.${format}`;
+	a.download = name;
 	document.body.append(a);
 	a.click();
 	a.remove();

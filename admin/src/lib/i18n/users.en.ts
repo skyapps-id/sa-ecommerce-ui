@@ -209,6 +209,7 @@ export const usersEn: typeof usersId = {
 			email: 'Email'
 		},
 		verbs: {
+			import: 'Imported',
 			start: 'Started',
 			finish: 'Finished',
 			pin: 'Marked a stop on the map of',
@@ -278,6 +279,9 @@ export const usersEn: typeof usersId = {
 		},
 		// The server's field names are English already; only the unclear ones need a label.
 		fields: {
+			rows_created: 'New lines',
+			rows_updated: 'Changed lines',
+			rows_failed: 'Failed lines',
 			audience: 'Who it is for',
 			compare_at_price: 'Compare-at price',
 			cost_method: 'Costing method',

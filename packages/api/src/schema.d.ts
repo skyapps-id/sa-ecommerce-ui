@@ -2592,6 +2592,131 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/categories/import': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * CSV template of categories
+		 * @description The columns and example rows.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportTemplateResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Import categories from CSV
+		 * @description Saves every line that is right; the others come back with their reason.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminCategoriesImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/categories/import/preview': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Check a CSV file of categories
+		 * @description Says what importing the file would do, line by line, without saving anything (RFC 0024).
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminCategoriesImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/categories/{id}': {
 		parameters: {
 			query?: never;
@@ -7741,6 +7866,131 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/products/import': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * CSV template of products
+		 * @description The columns and example rows.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportTemplateResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Import products from CSV
+		 * @description Saves every line that is right; the others come back with their reason.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminCategoriesImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/products/import/preview': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Check a CSV file of products
+		 * @description Says what importing the file would do, line by line, without saving anything (RFC 0024).
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminCategoriesImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/products/{id}': {
 		parameters: {
 			query?: never;
@@ -11502,6 +11752,131 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/stock-adjustments/import': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * CSV template of stock adjustments
+		 * @description The columns and example rows.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportTemplateResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Import a draft stock adjustment from CSV
+		 * @description Makes one draft of at most 500 lines; one bad line and nothing is saved.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminStockAdjustmentsImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-adjustments/import/preview': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Check a CSV file of a stock adjustment
+		 * @description Says what importing the file would do, line by line, without saving anything (RFC 0024).
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminStockAdjustmentsImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/stock-adjustments/{id}': {
 		parameters: {
 			query?: never;
@@ -11927,6 +12302,131 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/stock-opnames/import': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * CSV template of a stock count
+		 * @description The columns and example rows.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportTemplateResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Import a new draft stock count from CSV
+		 * @description Lines without a quantity are left out; one bad line and nothing is saved.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminStockAdjustmentsImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-opnames/import/preview': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Check a CSV file of a new stock count
+		 * @description Says what importing the file would do, line by line, without saving anything (RFC 0024).
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminStockAdjustmentsImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/stock-opnames/{id}': {
 		parameters: {
 			query?: never;
@@ -12115,6 +12615,185 @@ export interface paths {
 					content: {
 						'application/json': components['schemas']['SuccessResponse'] & {
 							data?: components['schemas']['OpnameResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-opnames/{id}/import': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Count sheet of a stock count
+		 * @description Its items that are not counted yet, to fill in and import.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Stock count ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportTemplateResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Import counted quantities into a draft
+		 * @description The system quantity is taken now; counting a cell again replaces it.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Stock count ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminCategoriesImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Conflict */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/stock-opnames/{id}/import/preview': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Check a CSV file of counted quantities
+		 * @description Says what importing the file would do, line by line, without saving anything (RFC 0024).
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Stock count ID */
+					id: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminCategoriesImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
 						};
 					};
 				};
@@ -12916,6 +13595,131 @@ export interface paths {
 				};
 				/** @description Conflict */
 				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/suppliers/import': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * CSV template of suppliers
+		 * @description The columns and example rows.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportTemplateResponse'];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		/**
+		 * Import suppliers from CSV
+		 * @description Saves every line that is right; the others come back with their reason.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminCategoriesImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/suppliers/import/preview': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Check a CSV file of suppliers
+		 * @description Says what importing the file would do, line by line, without saving anything (RFC 0024).
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['postV1AdminCategoriesImport'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ImportResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
 					headers: {
 						[name: string]: unknown;
 					};
@@ -17704,6 +18508,49 @@ export interface components {
 		ImageUploadResponse: {
 			url?: string;
 		};
+		ImportColumnResponse: {
+			/** @example sku */
+			name?: string;
+			required?: boolean;
+		};
+		ImportResponse: {
+			/** @description Blank lines of a count sheet were not counted. */
+			blank?: number;
+			created?: number;
+			/** @description DocumentID is the draft a stock import made or filled. */
+			document_id?: string;
+			failed?: number;
+			/** @description Ignored columns are not in the template. */
+			ignored?: string[];
+			rows?: components['schemas']['ImportRowResponse'][];
+			/** @description Saved is false for a preview, and for a stock document with a bad line. */
+			saved?: boolean;
+			updated?: number;
+		};
+		ImportRowResponse: {
+			code?: string;
+			/**
+			 * @description Column and Reason say what is wrong with an error; column is empty when
+			 *     it is not about one cell.
+			 */
+			column?: string;
+			/** @description Line in the file; the header is line 1. */
+			line?: number;
+			name?: string;
+			note?: string;
+			reason?: string;
+			/** @enum {string} */
+			status?: 'new' | 'update' | 'error';
+			/** @description Values as they were understood, by column. */
+			values?: {
+				[key: string]: string;
+			};
+		};
+		ImportTemplateResponse: {
+			columns?: components['schemas']['ImportColumnResponse'][];
+			/** @description Rows are examples, or the items of a count sheet, in the order of the columns. */
+			rows?: string[][];
+		};
 		IncomeStatementResponse: {
 			gross_profit?: string;
 			/** @description Groups are income, cogs, expense, other_income and other_expense, in that order. */
@@ -20860,6 +21707,23 @@ export interface components {
 				'application/json': components['schemas']['BankReconciliationRequest'];
 			};
 		};
+		postV1AdminStockAdjustmentsImport: {
+			content: {
+				'multipart/form-data': {
+					/** @description Warehouse */
+					warehouse_id: string;
+					/** @description Defaults to today (yyyy-mm-dd) */
+					business_date?: string;
+					/** @description Notes */
+					notes?: string;
+					/**
+					 * Format: binary
+					 * @description CSV file, at most 2 MB and 2000 lines
+					 */
+					file: string;
+				};
+			};
+		};
 		/** @description Address */
 		AddressRequest: {
 			content: {
@@ -20918,6 +21782,17 @@ export interface components {
 		CashAccountRequest: {
 			content: {
 				'application/json': components['schemas']['CashAccountRequest'];
+			};
+		};
+		postV1AdminCategoriesImport: {
+			content: {
+				'multipart/form-data': {
+					/**
+					 * Format: binary
+					 * @description CSV file, at most 2 MB and 2000 lines
+					 */
+					file: string;
+				};
 			};
 		};
 		/** @description Role */

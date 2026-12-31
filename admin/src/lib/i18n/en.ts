@@ -1,5 +1,6 @@
 import { DOKU_METHODS } from '@sa-ecommerce/api';
 import type { Messages } from './id';
+import { importsEn } from './imports.en';
 import { integrationsEn } from './integrations.en';
 import { en as shared } from '@sa-ecommerce/ui/i18n/en.js';
 import { deliveryEn } from './delivery.en';
@@ -1462,6 +1463,7 @@ export const en: Messages = {
 			tooLong: 'Too long.'
 		}
 	},
+	imports: importsEn,
 	integrations: integrationsEn,
 	shipping: {
 		description: 'Set where orders ship from and which delivery options checkout offers.',
