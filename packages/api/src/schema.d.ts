@@ -2269,7 +2269,14 @@ export interface paths {
 				query?: {
 					/** @description Type */
 					type?:
-						'expense' | 'other_income' | 'transfer' | 'capital_in' | 'owner_draw' | 'adjustment';
+						| 'expense'
+						| 'other_income'
+						| 'transfer'
+						| 'capital_in'
+						| 'owner_draw'
+						| 'account_out'
+						| 'account_in'
+						| 'adjustment';
 					/** @description Any of these, comma separated; empty for all */
 					status?: ('posted' | 'voided')[];
 					/** @description Account, on either side of a transfer */
@@ -2365,6 +2372,44 @@ export interface paths {
 				};
 			};
 		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/cash-transactions/accounts': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Asset and liability accounts money may go to or come from */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CashTransactionAccountResponse'][];
+						};
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -17902,6 +17947,20 @@ export interface components {
 			rows?: components['schemas']['StatementRowResponse'][];
 			total?: string;
 		};
+		CashTransactionAccountResponse: {
+			code?: string;
+			id?: string;
+			name?: string;
+			name_en?: string;
+			/** @enum {string} */
+			type?:
+				| 'receivable'
+				| 'other_asset'
+				| 'fixed_asset'
+				| 'payable'
+				| 'other_liability'
+				| 'long_term_liability';
+		};
 		CashTransactionListResponse: {
 			list?: components['schemas']['CashTransactionResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
@@ -17921,11 +17980,21 @@ export interface components {
 			counted_balance?: string;
 			description?: string;
 			expense_category_id?: string;
+			/** @description LedgerAccountID is the asset or liability of an account_out or account_in. */
+			ledger_account_id?: string;
 			/** @example PLN */
 			payee?: string;
 			to_cash_account_id?: string;
 			/** @enum {string} */
-			type: 'expense' | 'other_income' | 'transfer' | 'capital_in' | 'owner_draw' | 'adjustment';
+			type:
+				| 'expense'
+				| 'other_income'
+				| 'transfer'
+				| 'capital_in'
+				| 'owner_draw'
+				| 'account_out'
+				| 'account_in'
+				| 'adjustment';
 		};
 		CashTransactionResponse: {
 			/** @description Amount is above 0; an adjustment's is the signed difference. */
@@ -17940,6 +18009,9 @@ export interface components {
 			expense_category?: string;
 			expense_category_id?: string;
 			id?: string;
+			ledger_account?: string;
+			ledger_account_en?: string;
+			ledger_account_id?: string;
 			number?: string;
 			payee?: string;
 			/** @enum {string} */
@@ -17947,7 +18019,15 @@ export interface components {
 			to_cash_account?: string;
 			to_cash_account_id?: string;
 			/** @enum {string} */
-			type?: 'expense' | 'other_income' | 'transfer' | 'capital_in' | 'owner_draw' | 'adjustment';
+			type?:
+				| 'expense'
+				| 'other_income'
+				| 'transfer'
+				| 'capital_in'
+				| 'owner_draw'
+				| 'account_out'
+				| 'account_in'
+				| 'adjustment';
 			void_reason?: string;
 		};
 		CategoryListResponse: {

@@ -342,14 +342,17 @@ export const en: Messages = {
 			hidden: 'Hidden'
 		} as Record<string, string>,
 		profit: {
-			title: 'Profit & Loss',
-			card: 'Sales, cost, expenses and net profit for a period, next to the one before.',
-			description: 'Orders that were paid and not cancelled, less their cost and expenses.',
-			statement: 'Profit & Loss Statement',
+			title: 'Sales Profit',
+			card: 'Sales, cost and expenses of the orders paid, next to the period before.',
+			description: 'Orders paid in this period, less their cost and the expenses paid.',
+			official:
+				'Counted by payment date and without depreciation. For the store’s official profit, use the Income Statement in Accounting.',
+			openOfficial: 'Open Income Statement',
+			statement: 'Sales Profit Details',
 			item: 'Item',
 			netSales: 'Net sales',
 			grossProfit: 'Gross profit',
-			netProfit: 'Net profit',
+			netProfit: 'Profit after expenses',
 			margin: (percent: string) => `Margin ${percent}%`,
 			orders: (n: number) => `${n} ${n === 1 ? 'order' : 'orders'}`,
 			goods: 'Goods sold',
@@ -2504,7 +2507,7 @@ export const en: Messages = {
 			title: 'Income Statement',
 			fileTitle: 'Income Statement',
 			description: 'Income less expenses. Sales count when the order is completed.',
-			note: 'This can differ from the Profit report, which counts sales on the payment date.',
+			note: 'Differs from the Sales Profit report, which counts by payment date and leaves out depreciation.',
 			netSales: 'Net Sales',
 			grossProfit: 'Gross Profit',
 			operatingProfit: 'Operating Profit',
@@ -2654,7 +2657,8 @@ export const en: Messages = {
 		void: 'Void',
 		tx: {
 			title: 'Cash Transactions',
-			description: 'Expenses, other income, owner money and transfers. Posted when saved.',
+			description:
+				'Expenses, other income, owner money, assets, loans, tax and transfers. Posted when saved.',
 			add: 'Record',
 			types: {
 				expense: 'Expense',
@@ -2662,6 +2666,8 @@ export const en: Messages = {
 				transfer: 'Transfer Between Accounts',
 				capital_in: 'Owner Capital',
 				owner_draw: 'Owner Draw',
+				account_out: 'Pay for Assets, Loans, VAT',
+				account_in: 'Receive Loans, Sell Assets',
 				adjustment: 'Balance Adjustment'
 			},
 			hints: {
@@ -2670,8 +2676,13 @@ export const en: Messages = {
 				transfer: 'Move money from one account to another.',
 				capital_in: "The owner's money put into the store. Not income.",
 				owner_draw: 'Store money the owner takes out. Not an expense.',
+				account_out:
+					'For example equipment, loan principal or VAT due. Not an expense, so profit stays the same.',
+				account_in:
+					'For example a bank loan or the sale of an asset. Not income, so profit stays the same.',
 				adjustment: 'Match the recorded balance to the real money.'
 			},
+			ledgerAccount: 'For Account',
 			allTypes: 'All types',
 			period: 'Period',
 			periods: {
@@ -2879,6 +2890,8 @@ export const en: Messages = {
 			owner_draw: 'Owner draw',
 			transfer_out: 'Transfer out',
 			transfer_in: 'Transfer in',
+			account_out: 'Assets, loans, VAT',
+			account_in: 'Loans, asset sales',
 			adjustment: 'Adjustment',
 			reversal: 'Reversal'
 		} as Record<string, string>,

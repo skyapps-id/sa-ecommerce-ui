@@ -4,6 +4,7 @@ import type {
 	BankReconciliationInput,
 	CashEntry,
 	CashTransaction,
+	CashTransactionAccount,
 	CashTransactionInput,
 	CashTransactionQuery,
 	ClearingOutstanding,
@@ -42,6 +43,7 @@ export function adminFinanceApi(request: Request) {
 		transactions: {
 			list: (query?: CashTransactionQuery) =>
 				request<ListResult<CashTransaction>>('/v1/admin/cash-transactions', { query }),
+			accounts: () => request<CashTransactionAccount[]>('/v1/admin/cash-transactions/accounts'),
 			get: (id: string) => request<CashTransaction>(tx(id)),
 			create: (input: CashTransactionInput) =>
 				post<CashTransaction>('/v1/admin/cash-transactions', input),

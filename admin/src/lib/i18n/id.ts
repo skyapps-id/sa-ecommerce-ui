@@ -346,14 +346,17 @@ export const id = {
 			hidden: 'Disembunyikan'
 		} as Record<string, string>,
 		profit: {
-			title: 'Laba Rugi',
-			card: 'Penjualan, HPP, biaya, dan laba bersih per periode, dibanding periode sebelumnya.',
-			description: 'Pesanan yang sudah dibayar dan tidak dibatalkan, dikurangi HPP dan biaya.',
-			statement: 'Rincian Laba Rugi',
+			title: 'Laba Penjualan',
+			card: 'Penjualan, HPP, dan biaya dari pesanan yang dibayar, dibanding periode sebelumnya.',
+			description: 'Pesanan yang dibayar di periode ini, dikurangi HPP dan biaya yang dibayar.',
+			official:
+				'Dihitung dari tanggal bayar dan belum termasuk penyusutan. Untuk laba resmi toko, pakai Laba Rugi di Akuntansi.',
+			openOfficial: 'Buka Laba Rugi',
+			statement: 'Rincian Laba Penjualan',
 			item: 'Keterangan',
 			netSales: 'Penjualan bersih',
 			grossProfit: 'Laba kotor',
-			netProfit: 'Laba bersih',
+			netProfit: 'Laba setelah biaya',
 			margin: (percent: string) => `Margin ${percent}%`,
 			orders: (n: number) => `${n} pesanan`,
 			goods: 'Penjualan barang',
@@ -2514,9 +2517,9 @@ export const id = {
 		income: {
 			title: 'Laba Rugi',
 			/** Names the file, next to the one of the Profit report. */
-			fileTitle: 'Laba Rugi Akuntansi',
+			fileTitle: 'Laba Rugi',
 			description: 'Pendapatan dikurangi beban. Penjualan dihitung saat pesanan selesai.',
-			note: 'Bisa berbeda dari laporan Laba, yang menghitung penjualan pada tanggal bayar.',
+			note: 'Berbeda dari laporan Laba Penjualan, yang menghitung dari tanggal bayar dan belum termasuk penyusutan.',
 			netSales: 'Penjualan Bersih',
 			grossProfit: 'Laba Kotor',
 			operatingProfit: 'Laba Usaha',
@@ -2669,7 +2672,7 @@ export const id = {
 		tx: {
 			title: 'Transaksi Kas',
 			description:
-				'Biaya, pendapatan lain, modal, prive, dan mutasi antar akun. Langsung terposting.',
+				'Biaya, pendapatan lain, uang pemilik, aset, pinjaman, pajak, dan mutasi. Langsung terposting.',
 			add: 'Catat',
 			types: {
 				expense: 'Biaya',
@@ -2677,6 +2680,8 @@ export const id = {
 				transfer: 'Mutasi Antar Akun',
 				capital_in: 'Modal Pemilik',
 				owner_draw: 'Prive',
+				account_out: 'Bayar Aset, Pinjaman, PPN',
+				account_in: 'Terima Pinjaman, Jual Aset',
 				adjustment: 'Penyesuaian Saldo'
 			},
 			hints: {
@@ -2685,8 +2690,13 @@ export const id = {
 				transfer: 'Pindahkan uang dari satu akun ke akun lain.',
 				capital_in: 'Uang pemilik yang dimasukkan ke toko. Bukan pendapatan.',
 				owner_draw: 'Uang toko yang diambil pemilik. Bukan biaya.',
+				account_out:
+					'Misalnya beli peralatan, cicilan pokok pinjaman, atau setor PPN. Bukan biaya, jadi laba tidak berubah.',
+				account_in:
+					'Misalnya pencairan pinjaman bank atau hasil jual aset. Bukan pendapatan, jadi laba tidak berubah.',
 				adjustment: 'Samakan saldo tercatat dengan uang yang sebenarnya.'
 			},
+			ledgerAccount: 'Untuk Akun',
 			allTypes: 'Semua jenis',
 			period: 'Periode',
 			periods: {
@@ -2895,6 +2905,8 @@ export const id = {
 			owner_draw: 'Prive',
 			transfer_out: 'Transfer keluar',
 			transfer_in: 'Transfer masuk',
+			account_out: 'Aset, pinjaman, PPN',
+			account_in: 'Pinjaman, jual aset',
 			adjustment: 'Penyesuaian',
 			reversal: 'Pembatalan'
 		} as Record<string, string>,

@@ -33,6 +33,8 @@
 		'transfer',
 		'capital_in',
 		'owner_draw',
+		'account_out',
+		'account_in',
 		'adjustment'
 	];
 	const queryClient = useQueryClient();
@@ -111,9 +113,13 @@
 		void queryClient.invalidateQueries({ queryKey: ['cash'] });
 	}
 
+	const ledgerAccount = (x: CashTransaction) =>
+		(locale.current === 'en' && x.ledger_account_en) || x.ledger_account;
+
 	/** Money in is positive; a transfer changes no total, so it carries no sign. */
 	function signed(x: CashTransaction): string {
-		if (x.type === 'expense' || x.type === 'owner_draw') return formatRupiah(`-${x.amount}`);
+		if (['expense', 'owner_draw', 'account_out'].includes(x.type))
+			return formatRupiah(`-${x.amount}`);
 		return formatRupiah(x.amount);
 	}
 </script>
@@ -125,7 +131,7 @@
 				<DropdownMenu.Trigger class={buttonVariants()}>
 					<PlusIcon aria-hidden="true" />{mx.add}<ChevronDownIcon aria-hidden="true" />
 				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="end" class="w-56">
+				<DropdownMenu.Content align="end" class="w-68">
 					{#each TYPES as k (k)}
 						<DropdownMenu.Item onSelect={() => (recording = k)}>{mx.types[k]}</DropdownMenu.Item>
 					{/each}
@@ -201,7 +207,9 @@
 					)}
 				>
 					<Table.Cell class="align-top whitespace-normal">
-						<span class="font-medium">{x.expense_category || mx.types[x.type]}</span>
+						<span class="font-medium">
+							{x.expense_category || ledgerAccount(x) || mx.types[x.type]}
+						</span>
 						{#if x.status === 'voided'}
 							<Badge variant="destructive" class="ml-1">{mx.statuses.voided}</Badge>
 						{/if}

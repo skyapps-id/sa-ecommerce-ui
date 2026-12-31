@@ -66,10 +66,13 @@ export const JOURNAL_SOURCES: JournalSource[] = [
 export const accountName = (a: { name: string; name_en: string }, locale: Locale): string =>
 	(locale === 'en' && a.name_en) || a.name;
 
+/** What it takes to list an account and find it. */
+export type AccountOption = Pick<LedgerAccount, 'id' | 'code' | 'name' | 'name_en' | 'type'>;
+
 /** Accounts by class, leaving out empty classes; their order within a class stays. */
-export function byClass(
-	accounts: LedgerAccount[]
-): { key: AccountClass; accounts: LedgerAccount[] }[] {
+export function byClass<A extends AccountOption>(
+	accounts: A[]
+): { key: AccountClass; accounts: A[] }[] {
 	return ACCOUNT_CLASSES.map((key) => ({
 		key,
 		accounts: accounts.filter((a) => TYPE_CLASS[a.type] === key)
@@ -77,7 +80,7 @@ export function byClass(
 }
 
 /** Accounts whose code or name, in either language, holds every word of `q`. */
-export function findAccounts(accounts: LedgerAccount[], q: string): LedgerAccount[] {
+export function findAccounts<A extends AccountOption>(accounts: A[], q: string): A[] {
 	const words = q.toLowerCase().split(/\s+/).filter(Boolean);
 	return accounts.filter((a) => {
 		// The code also without its dash: 11101 finds 1-1101.

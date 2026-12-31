@@ -2,10 +2,9 @@
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import SearchIcon from '@lucide/svelte/icons/search';
-	import type { LedgerAccount } from '@sa-ecommerce/api';
 	import { Popover } from 'bits-ui';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
-	import { accountName, byClass, findAccounts } from '#lib/ledger.js';
+	import { accountName, byClass, findAccounts, type AccountOption } from '#lib/ledger.js';
 	import { nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
@@ -13,7 +12,7 @@
 	interface Props {
 		id: string;
 		value: string;
-		accounts: LedgerAccount[];
+		accounts: AccountOption[];
 		invalid?: boolean;
 		disabled?: boolean;
 		/** Names the select when no label points at it. */
@@ -47,11 +46,11 @@
 	/** Opens with the chosen account in view, or with the first key already typed. */
 	function show(q = '') {
 		search = q;
-		active = q ? 0 : Math.max(0, results.indexOf(chosen as LedgerAccount));
+		active = q ? 0 : Math.max(0, results.indexOf(chosen as AccountOption));
 		open = true;
 	}
 
-	function pick(a: LedgerAccount) {
+	function pick(a: AccountOption) {
 		open = false;
 		if (a.id === value) return;
 		value = a.id;
@@ -156,7 +155,7 @@
 	</Popover.Portal>
 </Popover.Root>
 
-{#snippet option(a: LedgerAccount, i: number)}
+{#snippet option(a: AccountOption, i: number)}
 	<button
 		type="button"
 		tabindex="-1"

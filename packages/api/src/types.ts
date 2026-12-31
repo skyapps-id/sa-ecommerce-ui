@@ -261,14 +261,28 @@ export type ExpenseCategory = Strict<Schemas['ExpenseCategoryResponse']>;
 export type ExpenseCategoryInput = Schemas['ExpenseCategoryRequest'];
 
 export type CashTxType =
-	'expense' | 'other_income' | 'transfer' | 'capital_in' | 'owner_draw' | 'adjustment';
+	| 'expense'
+	| 'other_income'
+	| 'transfer'
+	| 'capital_in'
+	| 'owner_draw'
+	| 'account_out'
+	| 'account_in'
+	| 'adjustment';
 export type CashTransaction = Omit<
 	Strict<
 		Schemas['CashTransactionResponse'],
-		'to_cash_account_id' | 'expense_category_id' | 'counted_balance'
+		'to_cash_account_id' | 'expense_category_id' | 'ledger_account_id' | 'counted_balance'
 	>,
 	'type' | 'status'
 > & { type: CashTxType; status: 'posted' | 'voided' };
+/** An asset or liability account that account_out and account_in may name. */
+export type CashTransactionAccount = Omit<
+	Strict<Schemas['CashTransactionAccountResponse']>,
+	'type'
+> & {
+	type: LedgerAccountType;
+};
 export type CashTransactionInput = Omit<Schemas['CashTransactionRequest'], 'type'> & {
 	type: CashTxType;
 };

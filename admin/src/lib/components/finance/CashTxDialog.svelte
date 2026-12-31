@@ -8,6 +8,7 @@
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
 	import AccountSelect from './AccountSelect.svelte';
+	import LedgerAccountSelect from '#lib/components/ledger/LedgerAccountSelect.svelte';
 	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { signedMoneyInput } from '#lib/finance.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
@@ -28,6 +29,7 @@
 	let accountId = $state('');
 	let toId = $state('');
 	let categoryId = $state('');
+	let ledgerId = $state('');
 	let amount = $state('');
 	let counted = $state('');
 	let payee = $state('');
@@ -45,6 +47,7 @@
 		accountId = '';
 		toId = '';
 		categoryId = '';
+		ledgerId = '';
 		amount = '';
 		counted = '';
 		payee = '';
@@ -56,6 +59,11 @@
 		queryKey: ['finance', 'categories', { active: true }],
 		queryFn: () => api.admin.finance.categories.list({ active: true }),
 		enabled: type === 'expense'
+	}));
+	const ledgerQ = createQuery(() => ({
+		queryKey: ['finance', 'transaction-accounts'],
+		queryFn: () => api.admin.finance.transactions.accounts(),
+		enabled: type === 'account_out' || type === 'account_in'
 	}));
 	const accountsQ = createQuery(() => ({
 		queryKey: ['cash', 'accounts'],
@@ -70,15 +78,19 @@
 
 	const isAdjustment = $derived(kind === 'adjustment');
 	const isTransfer = $derived(kind === 'transfer');
-	const moneyIn = $derived(kind === 'other_income' || kind === 'capital_in');
-	const hasPayee = $derived(kind === 'expense' || kind === 'other_income');
+	const toLedger = $derived(kind === 'account_out' || kind === 'account_in');
+	const moneyIn = $derived(
+		kind === 'other_income' || kind === 'capital_in' || kind === 'account_in'
+	);
+	const hasPayee = $derived(kind === 'expense' || kind === 'other_income' || toLedger);
 	const ready = $derived(
 		!!accountId &&
 			(isAdjustment
 				? difference !== null && difference !== 0 && !!description.trim()
 				: Number(moneyInput(amount)) > 0) &&
 			(!isTransfer || !!toId) &&
-			(kind !== 'expense' || !!categoryId)
+			(kind !== 'expense' || !!categoryId) &&
+			(!toLedger || !!ledgerId)
 	);
 
 	async function submit(e: SubmitEvent) {
@@ -98,6 +110,7 @@
 			else input.amount = moneyInput(amount);
 			if (isTransfer) input.to_cash_account_id = toId;
 			if (kind === 'expense') input.expense_category_id = categoryId;
+			if (toLedger) input.ledger_account_id = ledgerId;
 			if (hasPayee) input.payee = payee.trim();
 			await api.admin.finance.transactions.create(input);
 			toast.success(mx.posted);
@@ -165,6 +178,18 @@
 						</select>
 					</div>
 				{/if}
+				{#if toLedger}
+					<div class="space-y-1.5">
+						<Label for="tx-ledger">{mx.ledgerAccount}</Label>
+						<LedgerAccountSelect
+							id="tx-ledger"
+							bind:value={ledgerId}
+							accounts={ledgerQ.data ?? []}
+							disabled={ledgerQ.isPending}
+							invalid={!!errors.ledger_account_id}
+						/>
+					</div>
+				{/if}
 				{#if isAdjustment}
 					<div class="space-y-1.5 sm:col-span-2">
 						<Label for="tx-counted">{mx.counted}</Label>
@@ -205,7 +230,7 @@
 				{/if}
 				{#if hasPayee}
 					<div class="space-y-1.5 sm:col-span-2">
-						<Label for="tx-payee">{kind === 'expense' ? mx.payee : mx.payer}</Label>
+						<Label for="tx-payee">{moneyIn ? mx.payer : mx.payee}</Label>
 						<Input id="tx-payee" bind:value={payee} maxlength={150} />
 					</div>
 				{/if}

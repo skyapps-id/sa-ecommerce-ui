@@ -18,6 +18,7 @@
 	import { formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mr = $derived(m.reports);
@@ -113,6 +114,15 @@
 		disabled={!now || q.isPlaceholderData}
 	/>
 </PeriodFilter>
+
+<p class="text-sm text-muted-foreground">
+	{mp.official}
+	{#if may('ledger.view')}
+		<a href="/income-statement" class="font-medium text-primary hover:underline">
+			{mp.openOfficial}
+		</a>
+	{/if}
+</p>
 
 {#if now && now.uncosted_orders > 0}
 	<p
