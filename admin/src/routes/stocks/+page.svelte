@@ -259,7 +259,7 @@
 				{/if}
 			</div>
 		</Table.Cell>
-		<Table.Cell class="max-w-0 min-w-40 whitespace-normal sm:max-w-none">
+		<Table.Cell class="max-w-0 min-w-28 whitespace-normal sm:max-w-none">
 			<a href="/products/{s.product_id}" class="font-medium hover:underline">{s.product_name}</a>
 			<p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
 				{#if s.variant_label}<span class="text-foreground/80">{s.variant_label}</span>{/if}
