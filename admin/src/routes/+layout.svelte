@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import { onMount } from 'svelte';
-	import favicon from '@sa-ecommerce/ui/assets/favicon.svg';
+	import logo from '@sa-ecommerce/ui/assets/logo.svg';
 	import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from '@sa-ecommerce/ui/components/ui/sonner/index.js';
@@ -52,7 +52,8 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={brand.icon || favicon} />
+	<link rel="icon" href={brand.icon || logo} />
+	<link rel="apple-touch-icon" href={brand.icon || '/apple-touch-icon.png'} />
 </svelte:head>
 
 <ModeWatcher defaultMode="light" />

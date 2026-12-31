@@ -4,7 +4,7 @@
 	import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
 	import { ModeWatcher } from 'mode-watcher';
 	import { api } from '@sa-ecommerce/ui/api.js';
-	import favicon from '@sa-ecommerce/ui/assets/favicon.svg';
+	import logo from '@sa-ecommerce/ui/assets/logo.svg';
 	import { brand, setBrand } from '@sa-ecommerce/ui/brand.svelte.js';
 	import SessionGate from '@sa-ecommerce/ui/components/account/SessionGate.svelte';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
@@ -40,7 +40,8 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={brand.icon || favicon} />
+	<link rel="icon" href={brand.icon || logo} />
+	<link rel="apple-touch-icon" href={brand.icon || '/apple-touch-icon.png'} />
 </svelte:head>
 
 <ModeWatcher defaultMode="light" />
