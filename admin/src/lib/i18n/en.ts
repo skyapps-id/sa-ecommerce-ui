@@ -2419,7 +2419,7 @@ export const en: Messages = {
 			opening_balance: 'Opening Balance',
 			order_payment: 'Order Payment',
 			order_stock: 'Order Stock',
-			order_completed: 'Completed Order',
+			order_delivered: 'Delivered Order',
 			order_cancelled: 'Cancelled Order',
 			order_refund: 'Order Refund',
 			clearing_settlement: 'Payout',
@@ -2518,7 +2518,7 @@ export const en: Messages = {
 		income: {
 			title: 'Income Statement',
 			fileTitle: 'Income Statement',
-			description: 'Income less expenses. Sales count when the order is completed.',
+			description: 'Income less expenses. Sales count when the order is delivered.',
 			note: 'Differs from the Sales Profit report, which counts by payment date and leaves out depreciation.',
 			netSales: 'Net Sales',
 			grossProfit: 'Gross Profit',

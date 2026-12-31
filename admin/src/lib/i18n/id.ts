@@ -2429,7 +2429,7 @@ export const id = {
 			opening_balance: 'Saldo Awal',
 			order_payment: 'Pembayaran Pesanan',
 			order_stock: 'Stok Pesanan',
-			order_completed: 'Pesanan Selesai',
+			order_delivered: 'Pesanan Diterima',
 			order_cancelled: 'Pesanan Batal',
 			order_refund: 'Refund Pesanan',
 			clearing_settlement: 'Pencairan',
@@ -2530,7 +2530,7 @@ export const id = {
 			title: 'Laba Rugi',
 			/** Names the file, next to the one of the Profit report. */
 			fileTitle: 'Laba Rugi',
-			description: 'Pendapatan dikurangi beban. Penjualan dihitung saat pesanan selesai.',
+			description: 'Pendapatan dikurangi beban. Penjualan dihitung saat pesanan diterima pembeli.',
 			note: 'Berbeda dari laporan Laba Penjualan, yang menghitung dari tanggal bayar dan belum termasuk penyusutan.',
 			netSales: 'Penjualan Bersih',
 			grossProfit: 'Laba Kotor',
