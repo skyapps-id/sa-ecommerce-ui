@@ -41,10 +41,10 @@ describe('failureOf', () => {
 describe('redirects', () => {
 	it('stays on this site after signing in', () => {
 		expect(afterSignIn('/en/account/addresses', 'en')).toBe('/en/account/addresses');
-		expect(afterSignIn(null, 'en')).toBe('/en/account');
-		expect(afterSignIn('https://evil.example', 'id')).toBe('/account');
-		expect(afterSignIn('//evil.example', 'id')).toBe('/account');
-		expect(afterSignIn('/\\evil.example', 'id')).toBe('/account');
+		expect(afterSignIn(null, 'en')).toBe('/en');
+		expect(afterSignIn('https://evil.example', 'id')).toBe('/');
+		expect(afterSignIn('//evil.example', 'id')).toBe('/');
+		expect(afterSignIn('/\\evil.example', 'id')).toBe('/');
 	});
 
 	it('returns to the page that needed a login', () => {

@@ -57,13 +57,13 @@ export function secret(data: FormData, key: string): string {
 
 /**
  * Where to go after signing in: a path on this site from ?redirect=, else the
- * account page. Anything that could leave the site is ignored.
+ * home page. Anything that could leave the site is ignored.
  */
 export function afterSignIn(target: string | null, locale: Locale): string {
 	if (target && target.startsWith('/') && !target.startsWith('//') && !target.startsWith('/\\')) {
 		return target;
 	}
-	return localizePath('/account', locale);
+	return localizePath('/', locale);
 }
 
 /** The login page that comes back to `from` afterwards. */
