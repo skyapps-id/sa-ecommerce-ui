@@ -11,27 +11,20 @@
 	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
-	import { errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { providerSource, type ProviderKind } from '#lib/integrations.js';
+	import type { ProviderKind } from '#lib/integrations.js';
 	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 
-	let { kind }: { kind: ProviderKind } = $props();
+	let { kind }: { kind: Exclude<ProviderKind, 'storage'> } = $props();
 
 	const m = $derived(t());
 	const mi = $derived(m.integrations);
-	const source = $derived(providerSource(kind));
-	const title = $derived(
-		{ payment: mi.paymentTitle, shipping: mi.shippingTitle, storage: m.storage.providersTitle }[
-			kind
-		]
-	);
-	const help = $derived(
-		{ payment: mi.paymentHelp, shipping: mi.shippingHelp, storage: m.storage.providersHelp }[kind]
-	);
+	const title = $derived(kind === 'payment' ? mi.paymentTitle : mi.shippingTitle);
+	const help = $derived(kind === 'payment' ? mi.paymentHelp : mi.shippingHelp);
 	const listQ = createQuery(() => ({
-		queryKey: [...source.key, 'providers'],
-		queryFn: () => source.api.providers()
+		queryKey: ['settings', 'providers'],
+		queryFn: () => api.admin.integrations.providers()
 	}));
 	const rows = $derived((listQ.data?.list ?? []).filter((p) => p.kind === kind));
 
@@ -44,11 +37,7 @@
 	}
 
 	function uses(p: Provider): string {
-		const names: Record<string, string> = {
-			payment: mi.kinds,
-			shipping: mi.groups,
-			storage: { images: m.storage.images, backups: m.storage.backups }
-		}[kind];
+		const names: Record<string, string> = kind === 'payment' ? mi.kinds : mi.groups;
 		return p.used_for.map((g) => (g === 'hosted' ? mi.hosted(p.name) : names[g])).join(', ');
 	}
 </script>
@@ -70,20 +59,9 @@
 				{mi.secretMissing}
 			</p>
 		{/if}
-		<!-- Five are three over two, without a gap at the end. -->
-		<ul
-			class="grid grid-cols-1 gap-3 sm:grid-cols-2 {rows.length === 5
-				? 'xl:grid-cols-6'
-				: rows.length > 2
-					? 'xl:grid-cols-3'
-					: ''}"
-		>
-			{#each rows as p, i (p.id)}
-				<li
-					class="flex flex-col gap-3 rounded-lg border p-4 {rows.length === 5
-						? `sm:last:col-span-2 ${i < 3 ? 'xl:col-span-2' : 'xl:col-span-3 xl:last:col-span-3'}`
-						: ''}"
-				>
+		<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 {rows.length > 2 ? 'xl:grid-cols-3' : ''}">
+			{#each rows as p (p.id)}
+				<li class="flex flex-col gap-3 rounded-lg border p-4">
 					<div class="flex items-center gap-3">
 						<span
 							class="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-sm font-semibold"

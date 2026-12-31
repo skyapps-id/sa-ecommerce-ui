@@ -212,7 +212,7 @@ export const usersId = {
 		verbs: {
 			backup: 'Mem-backup',
 			move_images: 'Memindahkan gambar di',
-			update_routes: 'Mengubah tujuan file di',
+			use_server: 'Mengembalikan ke server ini:',
 			download_backup: 'Mengunduh backup',
 			delete_backup: 'Menghapus backup',
 			purge: 'Mereset',

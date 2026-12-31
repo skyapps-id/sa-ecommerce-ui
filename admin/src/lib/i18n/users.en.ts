@@ -213,7 +213,7 @@ export const usersEn: typeof usersId = {
 		verbs: {
 			backup: 'Backed up',
 			move_images: 'Moved the images of',
-			update_routes: 'Changed where files go in',
+			use_server: 'Moved back to this server:',
 			download_backup: 'Downloaded a backup of',
 			delete_backup: 'Deleted a backup of',
 			purge: 'Reset',

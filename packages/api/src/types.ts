@@ -1118,8 +1118,6 @@ export interface ProviderInput {
 	values: Record<string, string>;
 	secrets: Record<string, string>;
 }
-/** The account that holds each; empty is the store's server alone (server RFC 0026). */
-export type StorageRoutes = Strict<Schemas['StorageRoutes']>;
 export type ProviderTest = Strict<Schemas['ProviderTestResponse']>;
 export interface PaymentRoutesInput {
 	/** The provider whose own page asks how to pay, or empty. */

@@ -95,9 +95,7 @@ export const integrationsEn: typeof integrationsId = {
 			'must be a https url': 'Must be a full address starting with https://.',
 			'not in the right form': 'This is not in the right format.',
 			'not a bucket name': 'Not a valid bucket name.',
-			'fill in a bucket': 'Fill in at least one bucket.',
-			'must be another bucket': 'Must not be the image bucket: anyone can read that one.',
-			'in use': 'Still in use. Change where files go first.'
+			'must be another bucket': 'Must not be the image bucket: anyone can read that one.'
 		}
 	},
 

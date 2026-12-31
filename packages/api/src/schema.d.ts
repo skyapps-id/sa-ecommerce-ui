@@ -13740,6 +13740,56 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/storage/active': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/**
+		 * Keep files on this server
+		 * @description Owner only. New images stay on the server and backups are no longer copied. The account stays connected, for the images that are still there.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProviderListResponse'];
+						};
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/storage/providers': {
 		parameters: {
 			query?: never;
@@ -13799,8 +13849,8 @@ export interface paths {
 		};
 		get?: never;
 		/**
-		 * Connect an object storage account or change it
-		 * @description Owner only. The account is checked first, with a small file in each bucket. details.connection of STORAGE_REFUSED says what was wrong; empty when there was no answer.
+		 * Keep files in an object storage account
+		 * @description Owner only. Saves the account and uses it, instead of the one before, for new images and copies of backups. The account is checked first, with a small file in each bucket. details.connection of STORAGE_REFUSED says what was wrong; empty when there was no answer.
 		 */
 		put: {
 			parameters: {
@@ -13972,104 +14022,6 @@ export interface paths {
 				};
 			};
 		};
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/admin/storage/routes': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/**
-		 * Where images and copies of backups go
-		 * @description Owner only.
-		 */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['StorageRoutes'];
-						};
-					};
-				};
-				/** @description FORBIDDEN */
-				403: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		/**
-		 * Choose where images and copies of backups go
-		 * @description Owner only. Applies to new images at once; older ones stay where they are until they are moved. Backups are copied right away.
-		 */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			/** @description Routes */
-			requestBody: {
-				content: {
-					'application/json': components['schemas']['StorageRoutes'];
-				};
-			};
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['SuccessResponse'] & {
-							data?: components['schemas']['StorageRoutes'];
-						};
-					};
-				};
-				/** @description Bad Request */
-				400: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-				/** @description STORAGE_REFUSED */
-				422: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						'application/json': components['schemas']['ErrorResponse'];
-					};
-				};
-			};
-		};
-		post?: never;
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -21992,12 +21944,6 @@ export interface components {
 			 * @example 34
 			 */
 			variants?: number;
-		};
-		StorageRoutes: {
-			/** @example  */
-			backups?: string;
-			/** @example r2 */
-			images?: string;
 		};
 		StoreCourierRequest: {
 			cod?: components['schemas']['CODSettingsRequest'];

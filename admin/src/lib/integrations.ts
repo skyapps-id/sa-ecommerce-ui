@@ -1,5 +1,4 @@
 import type { PaymentRoutes, PaymentRoutesInput, Provider, ProviderInput } from '@sa-ecommerce/api';
-import { api } from '@sa-ecommerce/ui/api.js';
 import type { Messages } from './i18n/index';
 
 export type ProviderKind = Provider['kind'];
@@ -29,12 +28,6 @@ export function providerInput(
 	const typed = Object.entries(secrets).filter(([, v]) => v.trim() !== '');
 	return { values: { ...values }, secrets: Object.fromEntries(typed) };
 }
-
-/** Where a kind of provider is set up: storage is the Owner's alone (server RFC 0026). */
-export const providerSource = (kind: ProviderKind) =>
-	kind === 'storage'
-		? { api: api.admin.storage, key: ['storage'] }
-		: { api: api.admin.integrations, key: ['settings'] };
 
 /** Why a storage account was refused: a code, then what it is about. */
 export function storageRefusal(reason: string, m: Messages['storage']): string {

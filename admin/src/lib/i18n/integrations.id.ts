@@ -94,9 +94,7 @@ export const integrationsId = {
 			'must be a https url': 'Harus alamat lengkap yang diawali https://.',
 			'not in the right form': 'Formatnya tidak sesuai.',
 			'not a bucket name': 'Nama bucket tidak valid.',
-			'fill in a bucket': 'Isi minimal satu bucket.',
-			'must be another bucket': 'Harus berbeda dari bucket gambar: isinya bisa dilihat siapa saja.',
-			'in use': 'Masih dipakai. Ubah dulu pembagian file-nya.'
+			'must be another bucket': 'Harus berbeda dari bucket gambar: isinya bisa dilihat siapa saja.'
 		} as Record<string, string>
 	},
 

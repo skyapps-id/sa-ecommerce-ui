@@ -2,39 +2,53 @@ import type { storageId } from './storage.id';
 
 export const storageEn: typeof storageId = {
 	tab: 'File Storage',
-	description: 'Choose where store images and copies of backups are kept. Owner only.',
+	description: 'Choose one place for store images and copies of backups. Owner only.',
 
-	providersTitle: 'Storage Accounts',
-	providersHelp: 'Connect the store’s cloud accounts. More than one is fine.',
-	savedToast: (name: string) => `${name} is connected.`,
+	title: 'Where Files Are Kept',
+	help: 'Pick one. New images and copies of backups are kept there.',
+	here: 'This server',
+	hereAbout: 'No cloud account',
+	hereRisk: 'Images and backups are only on this server. If its disk fails, both are lost.',
+	other: 'Other (S3-compatible)',
+	about: {
+		s3: 'AWS, with a region in Jakarta',
+		gcs: 'Google, with an HMAC key',
+		wasabi: 'Public access is restricted',
+		r2: 'Images need your own domain',
+		s3compatible: 'Such as MinIO'
+	},
+	inUse: 'In use',
+	use: 'Save and use',
+	saved: (name: string) => `New files are kept at ${name}.`,
+	notInBackup: 'Images in the cloud are not included in backup files.',
 	testOk: 'The account works: a test file was written, read and deleted.',
 	disconnectBody:
 		'Its keys are deleted from the store, the files there are not. Move the images that are still there first, so the store keeps showing them.',
 	guideTitle: 'What you need',
 	guides: {
 		s3: [
-			'Create a bucket in the AWS console and note its region.',
-			'Create an access key for an IAM user that may read, write, delete and list the files in that bucket.',
+			'Create two buckets in the AWS console and note their region.',
+			'Create an access key for an IAM user that may read, write, delete and list the files in both.',
 			'Public image address: a CloudFront domain, or the bucket’s own address once it is open to the public.'
 		],
 		gcs: [
-			'Create a bucket in Google Cloud Storage.',
+			'Create two buckets in Google Cloud Storage.',
 			'Open Settings > Interoperability and create an HMAC key for a service account. Enter its access key and secret here.',
 			'Public image address: https://storage.googleapis.com/bucket-name, if the bucket is open to the public.'
 		],
 		wasabi: [
-			'Create a bucket in the Wasabi console and note its region.',
+			'Create two buckets in the Wasabi console and note their region.',
 			'Create an access key under Access Keys.',
 			'Wasabi restricts public access; you have to ask their support for it. Without it, leave the public image address empty.'
 		],
 		r2: [
-			'Create a bucket under R2 in Cloudflare. The account ID is on the same page.',
+			'Create two buckets under R2 in Cloudflare. The account ID is on the same page.',
 			'Create an R2 API token with Object Read & Write permission.',
 			'Public image address: connect your own domain to the bucket. An r2.dev address is rate limited and only for testing.'
 		],
 		s3compatible: [
 			'For other providers with an S3 API, such as MinIO or DigitalOcean Spaces.',
-			'Enter the endpoint, region and access key from the provider’s dashboard.'
+			'Create two buckets, then enter the endpoint, region and access key from the provider’s dashboard.'
 		]
 	},
 	refused: {
@@ -49,18 +63,6 @@ export const storageEn: typeof storageId = {
 			`Anyone can read bucket ${b}, and backups hold customer data. Make it private first.`
 	},
 	refusedOther: (reason: string) => `Refused: ${reason}`,
-
-	routesTitle: 'Where Files Go',
-	routesHelp: 'For new files. Existing images stay where they are until you move them.',
-	images: 'Store images',
-	imagesHere: 'This server',
-	imagesHereHelp: 'Images are included in backup files.',
-	imagesCloudHelp: 'Images in the cloud are not included in backup files.',
-	backups: 'Backup copies',
-	backupsNone: 'No copies',
-	backupsNoneHelp: 'Backups are only on this server. If its disk fails, they are lost with it.',
-	backupsCloudHelp: 'Every backup is copied automatically and kept by the same rules.',
-	routesSaved: 'File destinations saved.',
 
 	moveTitle: 'Existing images',
 	moveHelp: (to: string) =>
