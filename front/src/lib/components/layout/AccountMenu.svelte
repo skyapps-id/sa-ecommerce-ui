@@ -46,7 +46,7 @@
 			{/snippet}
 		</DropdownMenu.Item>
 		<DropdownMenu.Separator />
-		<DropdownMenu.Item class="min-h-10">
+		<DropdownMenu.Item class="min-h-10 w-full">
 			{#snippet child({ props })}
 				<button type="submit" form="sign-out" {...props}>
 					<LogOutIcon aria-hidden="true" />{m.signOut}
