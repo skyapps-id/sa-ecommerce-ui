@@ -10,11 +10,13 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import SetPasswordDialog from '#lib/components/users/SetPasswordDialog.svelte';
 	import UserDialog from '#lib/components/users/UserDialog.svelte';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { api } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -31,6 +33,7 @@
 	let search = $state('');
 	let role = $state<string[]>([]);
 	let status = $state<('active' | 'inactive')[]>([]);
+	const branch = new Filter();
 	let page = $state(1);
 	$effect(() => {
 		const v = searchInput.trim();
@@ -50,9 +53,9 @@
 	const roles = $derived(rolesQ.data ?? []);
 
 	const listQ = createQuery(() => ({
-		queryKey: ['users', 'list', { search, role, status, page }],
+		queryKey: ['users', 'list', { search, role, status, branch: branch.id, page }],
 		queryFn: () =>
-			api.admin.users.list({
+			branch.api.admin.users.list({
 				q: search,
 				role,
 				active: status.length === 1 ? status[0] === 'active' : undefined,
@@ -111,13 +114,14 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter filter={branch} onchange={() => (page = 1)} class="w-full sm:w-44" />
 	<MultiSelect
 		bind:value={role}
 		options={roles.map((r) => ({ value: r.id, label: roleName(r, m.roles) }))}
 		label={mu.role}
 		allLabel={mu.allRoles}
 		onchange={() => (page = 1)}
-		class="w-full sm:w-48"
+		class="w-full min-w-0 sm:w-48"
 	/>
 	<MultiSelect
 		bind:value={status}
@@ -128,7 +132,7 @@
 		label={m.common.status}
 		allLabel={mu.allStatuses}
 		onchange={() => (page = 1)}
-		class="w-full sm:w-40"
+		class="w-full min-w-0 max-sm:col-span-full sm:w-40"
 	/>
 </div>
 

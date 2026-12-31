@@ -17,8 +17,10 @@
 	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
 	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import PayDialog from '#lib/components/purchasing/PayDialog.svelte';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { formatDate, nativeSelect } from '#lib/stock.js';
@@ -39,6 +41,7 @@
 	let search = $state('');
 	let supplierId = $state('');
 	let status = $state<SupplierPayment['status'][]>([]);
+	const branch = new Filter();
 	let page = $state(1);
 	$effect(() => {
 		const v = searchInput.trim();
@@ -56,9 +59,9 @@
 		queryFn: () => api.admin.purchasing.suppliers.list({ limit: 100 })
 	}));
 	const listQ = createQuery(() => ({
-		queryKey: ['purchasing', 'payments', { search, status, supplierId, page }],
+		queryKey: ['purchasing', 'payments', { search, status, supplierId, branch: branch.id, page }],
 		queryFn: () =>
-			api.admin.purchasing.payments.list({
+			branch.api.admin.purchasing.payments.list({
 				search: search || undefined,
 				status,
 				supplier_id: supplierId || undefined,
@@ -81,7 +84,8 @@
 			page === 1 &&
 			!search &&
 			!status.length &&
-			!supplierId
+			!supplierId &&
+			!branch.param
 			? [focusQ.data, ...rows]
 			: rows
 	);
@@ -117,8 +121,8 @@
 	{/snippet}
 </PageHeader>
 
-<div class="flex flex-wrap items-center gap-3">
-	<div class="relative w-full sm:max-w-xs">
+<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:flex">
+	<div class="relative col-span-full xl:flex-1">
 		<label for="sp-search" class="sr-only">{m.stockDocs.searchPlaceholder}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -132,20 +136,21 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter filter={branch} onchange={() => (page = 1)} class="w-full xl:w-44" />
 	<MultiSelect
 		bind:value={status}
 		options={STATUSES.map((value) => ({ value, label: ms.statuses[value] }))}
 		label={m.common.status}
 		allLabel={mp.allStatuses}
 		onchange={() => (page = 1)}
-		class="w-full sm:w-44"
+		class="w-full min-w-0 xl:w-44"
 	/>
 	<label for="sp-supplier" class="sr-only">{ms.supplier}</label>
 	<select
 		id="sp-supplier"
 		bind:value={supplierId}
 		onchange={() => (page = 1)}
-		class={cn(nativeSelect, 'max-sm:w-full')}
+		class={cn(nativeSelect, 'w-full min-w-0 truncate max-md:col-span-full xl:w-52')}
 	>
 		<option value="">{mp.allSuppliers}</option>
 		{#each suppliersQ.data?.list ?? [] as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
@@ -278,7 +283,7 @@
 	</Button>
 </nav>
 
-<PayDialog bind:open={payOpen} />
+<PayDialog bind:open={payOpen} branch={branch.id} />
 
 <Dialog.Root open={!!voiding} onOpenChange={(v) => !v && (voiding = null)}>
 	<Dialog.Content class="sm:max-w-md">

@@ -13,7 +13,9 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { payBadge, purchaseBadge } from '#lib/purchasing.js';
@@ -35,6 +37,7 @@
 	let status = $state<PurchaseStatus[]>([]);
 	let payStatus = $state<PayStatus[]>([]);
 	let supplierId = $state(appPage.url.searchParams.get('supplier') ?? '');
+	const branch = new Filter(appPage.url.searchParams.get('branch'));
 	let page = $state(1);
 
 	$effect(() => {
@@ -54,9 +57,13 @@
 	}));
 
 	const listQ = createQuery(() => ({
-		queryKey: ['purchasing', 'purchases', { search, status, payStatus, supplierId, page }],
+		queryKey: [
+			'purchasing',
+			'purchases',
+			{ search, status, payStatus, supplierId, branch: branch.id, page }
+		],
 		queryFn: () =>
-			api.admin.purchasing.purchases.list({
+			branch.api.admin.purchasing.purchases.list({
 				search: search || undefined,
 				status,
 				pay_status: payStatus,
@@ -68,7 +75,9 @@
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
-	const filtered = $derived(!!(search || status.length || payStatus.length || supplierId));
+	const filtered = $derived(
+		!!(search || status.length || payStatus.length || supplierId || branch.param)
+	);
 </script>
 
 <PageHeader title={mp.title} description={mp.description}>
@@ -79,8 +88,8 @@
 	{/snippet}
 </PageHeader>
 
-<div class="flex flex-wrap items-center gap-3">
-	<div class="relative w-full sm:max-w-xs">
+<div class="grid grid-cols-2 gap-3 lg:grid-cols-4 2xl:flex">
+	<div class="relative col-span-full 2xl:flex-1">
 		<label for="pur-search" class="sr-only">{mp.searchPlaceholder}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -94,13 +103,14 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter filter={branch} onchange={() => (page = 1)} class="w-full 2xl:w-44" />
 	<MultiSelect
 		bind:value={status}
 		options={STATUSES.map((value) => ({ value, label: mp.status[value] }))}
 		label={m.common.status}
 		allLabel={mp.allStatuses}
 		onchange={() => (page = 1)}
-		class="w-full sm:w-44"
+		class="w-full min-w-0 2xl:w-44"
 	/>
 	<MultiSelect
 		bind:value={payStatus}
@@ -108,14 +118,14 @@
 		label={mp.paymentType}
 		allLabel={mp.allPayStatus}
 		onchange={() => (page = 1)}
-		class="w-full sm:w-44"
+		class="w-full min-w-0 2xl:w-44"
 	/>
 	<label for="pur-supplier" class="sr-only">{mp.supplier}</label>
 	<select
 		id="pur-supplier"
 		bind:value={supplierId}
 		onchange={() => (page = 1)}
-		class={cn(nativeSelect, 'max-sm:w-full')}
+		class={cn(nativeSelect, 'w-full min-w-0 truncate 2xl:w-52')}
 	>
 		<option value="">{mp.allSuppliers}</option>
 		{#each suppliersQ.data?.list ?? [] as s (s.id)}<option value={s.id}>{s.name}</option>{/each}

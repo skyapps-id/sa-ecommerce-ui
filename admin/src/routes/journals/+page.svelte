@@ -12,9 +12,11 @@
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { api } from '@sa-ecommerce/ui/api.js';
 	import { formatLedger, JOURNAL_SOURCES } from '#lib/ledger.js';
 	import { formatDate, nativeSelect, todayJakarta } from '#lib/stock.js';
@@ -30,6 +32,7 @@
 	let source = $state<JournalSource[]>([]);
 	let from = $state('');
 	let to = $state('');
+	const branch = new Filter();
 	let page = $state(1);
 	const first = () => (page = 1);
 	$effect(() => {
@@ -48,8 +51,9 @@
 		queryFn: () => api.admin.ledger.state()
 	}));
 	const listQ = createQuery(() => ({
-		queryKey: ['ledger', 'journals', { search, source, from, to, page }],
-		queryFn: () => api.admin.ledger.journals.list({ search, source, from, to, page, limit: 20 }),
+		queryKey: ['ledger', 'journals', { search, source, from, to, branch: branch.id, page }],
+		queryFn: () =>
+			branch.api.admin.ledger.journals.list({ search, source, from, to, page, limit: 20 }),
 		placeholderData: keepPreviousData
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
@@ -63,10 +67,10 @@
 	{/snippet}
 </PageHeader>
 
-<LedgerNotice />
+<LedgerNotice followed />
 
-<div class="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1fr)_15rem_17rem]">
-	<div class="relative max-lg:col-span-2">
+<div class="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_11rem_14rem_17rem]">
+	<div class="relative max-xl:col-span-full">
 		<label for="ju-search" class="sr-only">{mj.search}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -80,6 +84,7 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter filter={branch} onchange={first} class="w-full" />
 	<MultiSelect
 		bind:value={source}
 		options={JOURNAL_SOURCES.map((value) => ({ value, label: ma.sources[value] }))}
@@ -88,7 +93,13 @@
 		onchange={first}
 		class="w-full min-w-0"
 	/>
-	<DateRangeFilter bind:from bind:to label={m.finance.tx.period} onchange={first} />
+	<DateRangeFilter
+		bind:from
+		bind:to
+		label={m.finance.tx.period}
+		onchange={first}
+		class="max-lg:col-span-full"
+	/>
 </div>
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">

@@ -9,13 +9,14 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import CompanyWide from '#lib/components/reports/CompanyWide.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { tableSheet, TooManyRowsError } from '#lib/export.js';
 	import { statusVariant } from '#lib/orders.js';
-	import { reportPeriod } from '#lib/report-period.svelte.js';
+	import { reportBranch, reportPeriod } from '#lib/report-period.svelte.js';
 	import {
 		AS_OF,
 		GROUPED,
@@ -45,13 +46,13 @@
 		asOf ? { from: day, to: day } : { from: reportPeriod.from, to: reportPeriod.to }
 	);
 	// Another report or period starts at its first page.
-	const scope = $derived(`${code} ${range.from} ${range.to} ${group}`);
+	const scope = $derived(`${code} ${range.from} ${range.to} ${group} ${reportBranch.id}`);
 	let at = $state({ scope: '', page: 1 });
 	const page = $derived(at.scope === scope ? at.page : 1);
 
 	const q = createQuery(() => ({
-		queryKey: ['reports', 'table', code, snapshot ? null : range, group, page],
-		queryFn: () => api.admin.reports.table(code, { ...range, group, page }),
+		queryKey: ['reports', 'table', code, snapshot ? null : range, group, reportBranch.id, page],
+		queryFn: () => reportBranch.api.admin.reports.table(code, { ...range, group, page }),
 		enabled: snapshot || validPeriod(range),
 		// Keep showing the old rows while loading, but never another report's.
 		placeholderData: (prev: Awaited<ReturnType<typeof api.admin.reports.table>> | undefined) =>
@@ -65,7 +66,7 @@
 	const text = (c: ReportColumn, v: string | undefined) =>
 		reportCell(c.type, v, m, locale.current, c.key === 'month' ? 'month' : (r?.group ?? 'day'));
 	async function download() {
-		const all = await api.admin.reports.table(code, { ...range, group, all: true });
+		const all = await reportBranch.api.admin.reports.table(code, { ...range, group, all: true });
 		if (all.pagination.has_more) throw new TooManyRowsError();
 		return tableSheet(all, m, locale.current);
 	}
@@ -84,6 +85,12 @@
 	{/if}
 {/snippet}
 
+{#snippet branch()}
+	{#if r?.branched !== false}
+		<BranchFilter filter={reportBranch} labelled class="max-sm:w-full sm:w-52" />
+	{/if}
+{/snippet}
+
 {#snippet file()}
 	<DownloadMenu
 		title={mr.tables[code].title}
@@ -97,8 +104,9 @@
 {#if r && !r.branched}<CompanyWide />{/if}
 
 {#if snapshot}
-	<div class="flex flex-wrap items-center gap-3">
-		<p class="text-sm text-muted-foreground">{mr.snapshot}</p>
+	<p class="text-sm text-muted-foreground">{mr.snapshot}</p>
+	<div class="flex flex-wrap items-end gap-3">
+		{@render branch()}
 		{@render file()}
 	</div>
 {:else if asOf}
@@ -112,6 +120,7 @@
 				{m.accounting.sheet.today}
 			</Button>
 		{/if}
+		{@render branch()}
 		{@render file()}
 	</div>
 {:else}
@@ -128,6 +137,7 @@
 				</select>
 			</div>
 		{/if}
+		{@render branch()}
 		{@render file()}
 	</PeriodFilter>
 {/if}

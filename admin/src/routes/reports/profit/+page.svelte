@@ -5,15 +5,15 @@
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
 	import ShareList from '#lib/components/reports/ShareList.svelte';
-	import { api } from '@sa-ecommerce/ui/api.js';
 	import type { SheetTable } from '#lib/export.js';
 	import { percentChange } from '#lib/dashboard.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
-	import { reportPeriod } from '#lib/report-period.svelte.js';
+	import { reportBranch, reportPeriod } from '#lib/report-period.svelte.js';
 	import { courierCost, deduct, isZero, percentOf, validPeriod } from '#lib/reports.js';
 	import { formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -26,8 +26,8 @@
 
 	const range = $derived({ from: reportPeriod.from, to: reportPeriod.to });
 	const q = createQuery(() => ({
-		queryKey: ['reports', 'profit', range],
-		queryFn: () => api.admin.reports.profit(range),
+		queryKey: ['reports', 'profit', range, reportBranch.id],
+		queryFn: () => reportBranch.api.admin.reports.profit(range),
 		enabled: validPeriod(range),
 		placeholderData: keepPreviousData
 	}));
@@ -107,6 +107,7 @@
 {/snippet}
 
 <PeriodFilter>
+	<BranchFilter filter={reportBranch} labelled class="max-sm:w-full sm:w-52" />
 	<DownloadMenu
 		title={mp.title}
 		dates={[range.from, range.to]}

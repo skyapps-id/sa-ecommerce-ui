@@ -14,8 +14,10 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import RefundDialog from '#lib/components/orders/RefundDialog.svelte';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -33,6 +35,7 @@
 	let status = $state<RefundStatus[]>((url.get('status') ?? '').split(',').filter(isRefundStatus));
 	let searchInput = $state(url.get('q') ?? '');
 	let search = $state(url.get('q') ?? '');
+	const branch = new Filter(url.get('branch'));
 	let page = $state(1);
 
 	$effect(() => {
@@ -50,6 +53,7 @@
 		const q = new URLSearchParams();
 		if (status.length) q.set('status', status.join(','));
 		if (search) q.set('q', search);
+		if (branch.param) q.set('branch', branch.param);
 		const next = q.size ? `?${q}` : appPage.url.pathname;
 		try {
 			replaceState(next, {});
@@ -59,13 +63,14 @@
 	});
 
 	const listQ = createQuery(() => ({
-		queryKey: ['refunds', { status, search, page }],
-		queryFn: () => api.admin.orders.refunds({ status, q: search, page, limit: LIMIT }),
-		placeholderData: keepPreviousData
+		queryKey: ['refunds', { status, search, branch: branch.id, page }],
+		queryFn: () => branch.api.admin.orders.refunds({ status, q: search, page, limit: LIMIT }),
+		placeholderData: keepPreviousData,
+		refetchInterval: branch.refetchInterval
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
-	const filtered = $derived(!!(status.length || search));
+	const filtered = $derived(!!(status.length || search || branch.param));
 
 	// Marking one sent needs the order: what it received, and how it can go back.
 	let paying = $state<AdminOrder | null>(null);
@@ -90,8 +95,8 @@
 
 <PageHeader title={mr.title} description={mr.description} />
 
-<div class="flex flex-col gap-3 sm:flex-row">
-	<div class="relative flex-1">
+<div class="grid grid-cols-2 gap-3 sm:flex">
+	<div class="relative max-sm:col-span-full sm:flex-1">
 		<label for="refund-search" class="sr-only">{mr.searchLabel}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -105,13 +110,14 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter filter={branch} onchange={() => (page = 1)} class="w-full sm:w-44" />
 	<MultiSelect
 		bind:value={status}
 		options={REFUND_STATUSES.map((value) => ({ value, label: mr.status[value] }))}
 		label={mr.statusFilter}
 		allLabel={m.stockDocs.allStatuses}
 		onchange={() => (page = 1)}
-		class="w-full sm:w-56"
+		class="w-full min-w-0 sm:w-44 lg:w-56"
 	/>
 </div>
 

@@ -5,7 +5,7 @@
 	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
-	import { api } from '@sa-ecommerce/ui/api.js';
+	import { apiIn } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import type { StockTarget } from '#lib/products.js';
 	import { docHref } from '#lib/stockdocs.js';
@@ -16,18 +16,24 @@
 	interface Props {
 		open: boolean;
 		variant: StockTarget | null;
+		/** Whose stock; without it the branch chosen at the top. */
+		branch?: string;
 	}
 
-	let { open = $bindable(), variant }: Props = $props();
+	let { open = $bindable(), variant, branch }: Props = $props();
 
 	const m = $derived(t());
 	const mh = $derived(m.stockHistory);
 	const PAGE = 20;
 
 	const history = createInfiniteQuery(() => ({
-		queryKey: ['inventory', 'ledger', 'variant', variant?.id],
+		queryKey: ['inventory', 'ledger', 'variant', variant?.id, { branch }],
 		queryFn: ({ pageParam }) =>
-			api.admin.inventory.ledger({ variant_id: variant!.id, page: pageParam, limit: PAGE }),
+			apiIn(branch).admin.inventory.ledger({
+				variant_id: variant!.id,
+				page: pageParam,
+				limit: PAGE
+			}),
 		initialPageParam: 1,
 		getNextPageParam: (last, _all, page) => (last.pagination.has_more ? page + 1 : undefined),
 		enabled: open && !!variant,

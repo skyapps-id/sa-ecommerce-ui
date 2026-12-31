@@ -4,9 +4,11 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import BranchName from '#lib/components/BranchName.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import PayDialog from '#lib/components/purchasing/PayDialog.svelte';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { formatDate, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -18,9 +20,10 @@
 	const COLS = 6;
 	const today = todayJakarta();
 
+	const branch = new Filter();
 	const q = createQuery(() => ({
-		queryKey: ['purchasing', 'payables'],
-		queryFn: () => api.admin.purchasing.payables()
+		queryKey: ['purchasing', 'payables', { branch: branch.id }],
+		queryFn: () => branch.api.admin.purchasing.payables()
 	}));
 	const rows = $derived(q.data?.list ?? []);
 
@@ -33,6 +36,8 @@
 </script>
 
 <PageHeader title={mh.title} description={mh.description} />
+
+<BranchFilter filter={branch} class="w-full sm:w-52" />
 
 <div class="grid gap-3 sm:grid-cols-3">
 	{@render stat(mh.debt, q.data?.debt, '')}
@@ -76,7 +81,7 @@
 					<Table.Row>
 						<Table.Cell class="whitespace-normal">
 							<a
-								href="/purchases?supplier={r.supplier_id}"
+								href="/purchases?supplier={r.supplier_id}{branch.link}"
 								class="font-medium hover:underline"
 								title={mh.openInvoices}
 							>
@@ -146,5 +151,5 @@
 {/snippet}
 
 {#key paying}
-	<PayDialog bind:open={payOpen} supplierId={paying} />
+	<PayDialog bind:open={payOpen} branch={branch.id} supplierId={paying} />
 {/key}

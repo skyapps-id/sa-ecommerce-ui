@@ -13,11 +13,13 @@
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import BatchesDialog from '#lib/components/stock/BatchesDialog.svelte';
 	import StockAdjustDialog from '#lib/components/products/StockAdjustDialog.svelte';
 	import StockHistoryDialog from '#lib/components/products/StockHistoryDialog.svelte';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 	import type { StockTarget } from '#lib/products.js';
 	import {
 		expiryState,
@@ -54,6 +56,7 @@
 	const fromWarehouse = appPage.url.searchParams.get('warehouse');
 	let warehouseIds = $state<string[]>(fromWarehouse ? [fromWarehouse] : []);
 	let expiring = $state(false);
+	const branch = new Filter(appPage.url.searchParams.get('branch'));
 	let page = $state(1);
 
 	$effect(() => {
@@ -69,14 +72,18 @@
 
 	const branches = useBranches();
 	const warehousesQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses'],
-		queryFn: () => api.admin.inventory.warehouses()
+		queryKey: ['inventory', 'warehouses', { branch: branch.id }],
+		queryFn: () => branch.api.admin.inventory.warehouses()
 	}));
 
 	const listQ = createQuery(() => ({
-		queryKey: ['inventory', 'stock', { search, level, sort, warehouseIds, expiring, page }],
+		queryKey: [
+			'inventory',
+			'stock',
+			{ search, level, sort, warehouseIds, expiring, branch: branch.id, page }
+		],
 		queryFn: () =>
-			api.admin.inventory.stock({
+			branch.api.admin.inventory.stock({
 				search: search || undefined,
 				level,
 				warehouse_id: warehouseIds,
@@ -117,8 +124,8 @@
 
 <PageHeader title={mi.title} description={mi.description} />
 
-<div class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:flex">
-	<div class="relative col-span-full xl:flex-1">
+<div class="grid grid-cols-2 gap-3 md:grid-cols-6 2xl:flex">
+	<div class="relative col-span-full 2xl:flex-1">
 		<label for="stock-search" class="sr-only">{mi.searchLabel}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -132,13 +139,21 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter
+		filter={branch}
+		onchange={() => {
+			warehouseIds = [];
+			page = 1;
+		}}
+		class="w-full md:col-span-2 2xl:w-44"
+	/>
 	<MultiSelect
 		bind:value={level}
 		options={levels}
 		label={mi.levelFilter}
 		allLabel={mi.allLevels}
 		onchange={() => (page = 1)}
-		class="w-full xl:w-36"
+		class="w-full min-w-0 md:col-span-2 2xl:w-36"
 	/>
 	<MultiSelect
 		bind:value={warehouseIds}
@@ -146,12 +161,13 @@
 		label={mi.warehouseLabel}
 		allLabel={mi.allWarehouses}
 		onchange={() => (page = 1)}
-		class="w-full xl:w-44"
+		class="w-full min-w-0 md:col-span-2 2xl:w-44"
 	/>
 	<Button
 		variant={expiring ? 'secondary' : 'outline'}
 		aria-pressed={expiring}
 		title={mi.expiringHint(warningDays)}
+		class="md:col-span-3"
 		onclick={() => {
 			expiring = !expiring;
 			page = 1;
@@ -164,7 +180,7 @@
 		id="stock-sort"
 		bind:value={sort}
 		onchange={() => (page = 1)}
-		class="{nativeSelect} w-full xl:w-52"
+		class="{nativeSelect} w-full max-md:col-span-full md:col-span-3 2xl:w-52"
 	>
 		{#each SORTS as by (by)}
 			<option value={by}>{mi.sortLabel}: {mi.sorts[by]}</option>
@@ -244,9 +260,9 @@
 	</Button>
 </nav>
 
-<StockAdjustDialog bind:open={adjustOpen} variant={target} />
-<StockHistoryDialog bind:open={historyOpen} variant={target} />
-<BatchesDialog bind:open={batchesOpen} variant={target} {warningDays} />
+<StockAdjustDialog bind:open={adjustOpen} variant={target} branch={branch.id} />
+<StockHistoryDialog bind:open={historyOpen} variant={target} branch={branch.id} />
+<BatchesDialog bind:open={batchesOpen} variant={target} branch={branch.id} {warningDays} />
 
 {#snippet row(s: StockRow)}
 	<Table.Row class={cn(!s.is_active && 'text-muted-foreground')}>

@@ -10,8 +10,10 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import BranchName from '#lib/components/BranchName.svelte';
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import { formatCost, formatQty, formatSigned, nativeSelect } from '#lib/stock.js';
 	import { docHref } from '#lib/stockdocs.js';
@@ -42,6 +44,7 @@
 	let warehouseId = $state('');
 	let from = $state('');
 	let to = $state('');
+	const branch = new Filter();
 	let page = $state(1);
 
 	$effect(() => {
@@ -57,14 +60,18 @@
 
 	const branches = useBranches();
 	const warehousesQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses'],
-		queryFn: () => api.admin.inventory.warehouses()
+		queryKey: ['inventory', 'warehouses', { branch: branch.id }],
+		queryFn: () => branch.api.admin.inventory.warehouses()
 	}));
 
 	const listQ = createQuery(() => ({
-		queryKey: ['inventory', 'ledger', { search, type, warehouseId, from, to, page }],
+		queryKey: [
+			'inventory',
+			'ledger',
+			{ search, type, warehouseId, from, to, branch: branch.id, page }
+		],
 		queryFn: () =>
-			api.admin.inventory.ledger({
+			branch.api.admin.inventory.ledger({
 				search: search || undefined,
 				type: type || undefined,
 				warehouse_id: warehouseId || undefined,
@@ -77,16 +84,16 @@
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
-	const filtered = $derived(!!(search || type || warehouseId || from || to));
+	const filtered = $derived(!!(search || type || warehouseId || from || to || branch.param));
 	const reset = () => (page = 1);
 </script>
 
 <PageHeader title={mi.ledgerTitle} description={mi.ledgerDescription} />
 
 <div
-	class="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))_minmax(0,1.3fr)]"
+	class="grid grid-cols-2 gap-3 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.3fr)] 2xl:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_minmax(0,1.3fr)]"
 >
-	<div class="relative max-lg:col-span-2">
+	<div class="relative max-2xl:col-span-full">
 		<label for="ledger-search" class="sr-only">{mi.searchLabel}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -100,6 +107,14 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter
+		filter={branch}
+		onchange={() => {
+			warehouseId = '';
+			reset();
+		}}
+		class="w-full"
+	/>
 	<label for="ledger-type" class="sr-only">{mi.typeLabel}</label>
 	<select
 		id="ledger-type"
@@ -124,13 +139,7 @@
 			<option value={w.id}>{branches.place(w)}</option>
 		{/each}
 	</select>
-	<DateRangeFilter
-		bind:from
-		bind:to
-		label={m.finance.tx.period}
-		onchange={reset}
-		class="max-lg:col-span-2"
-	/>
+	<DateRangeFilter bind:from bind:to label={m.finance.tx.period} onchange={reset} class="min-w-0" />
 </div>
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">

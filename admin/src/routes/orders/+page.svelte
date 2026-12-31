@@ -16,9 +16,11 @@
 	import BranchName from '#lib/components/BranchName.svelte';
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { useBranches } from '#lib/branches.svelte.js';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import {
@@ -45,6 +47,7 @@
 	let search = $state(url.get('q') ?? '');
 	let from = $state(url.get('from') ?? '');
 	let to = $state(url.get('to') ?? '');
+	const branch = new Filter(url.get('branch'));
 	let page = $state(1);
 
 	$effect(() => {
@@ -66,6 +69,7 @@
 		if (search) q.set('q', search);
 		if (from) q.set('from', from);
 		if (to) q.set('to', to);
+		if (branch.param) q.set('branch', branch.param);
 		const next = q.size ? `?${q}` : appPage.url.pathname;
 		try {
 			replaceState(next, {});
@@ -76,9 +80,13 @@
 
 	const branches = useBranches();
 	const listQ = createQuery(() => ({
-		queryKey: ['orders', 'list', { status, refundOnly, cancelOnly, search, from, to, page }],
+		queryKey: [
+			'orders',
+			'list',
+			{ status, refundOnly, cancelOnly, search, from, to, branch: branch.id, page }
+		],
 		queryFn: () =>
-			api.admin.orders.list({
+			branch.api.admin.orders.list({
 				status,
 				needs_refund: refundOnly,
 				cancel_requested: cancelOnly,
@@ -88,7 +96,8 @@
 				page,
 				limit: LIMIT
 			}),
-		placeholderData: keepPreviousData
+		placeholderData: keepPreviousData,
+		refetchInterval: branch.refetchInterval
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
@@ -97,7 +106,9 @@
 	const cancelCount = $derived(listQ.data?.cancel_requests ?? 0);
 	const showRefund = $derived(refundCount > 0 || refundOnly);
 	const showCancel = $derived(cancelCount > 0 || cancelOnly);
-	const filtered = $derived(!!(status.length || refundOnly || cancelOnly || search || from || to));
+	const filtered = $derived(
+		!!(status.length || refundOnly || cancelOnly || search || from || to || branch.param)
+	);
 
 	const statusText = (o: Pick<AdminOrder, 'status' | 'is_pickup'>) =>
 		(o.is_pickup && mo.pickupStatus[o.status as keyof typeof mo.pickupStatus]) ||
@@ -121,6 +132,7 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter filter={branch} onchange={() => (page = 1)} class="w-full xl:w-44" />
 	<MultiSelect
 		bind:value={status}
 		options={STATUS_FILTERS.map((value) => ({
@@ -138,14 +150,10 @@
 		bind:to
 		label={m.finance.tx.period}
 		onchange={() => (page = 1)}
-		class="w-full xl:w-64"
+		class="w-full max-xl:col-span-full xl:w-64"
 	/>
-	<!-- Side by side they would squeeze the search: then they take a row of their own. -->
-	<div
-		class={showRefund && showCancel
-			? 'contents xl:order-last xl:flex xl:w-full xl:gap-3'
-			: 'contents'}
-	>
+	<!-- Beside the filters they would squeeze the search: they take a row of their own. -->
+	<div class={showRefund || showCancel ? 'contents xl:flex xl:w-full xl:gap-3' : 'contents'}>
 		{#if showCancel}
 			<Button
 				variant={cancelOnly ? 'secondary' : 'outline'}

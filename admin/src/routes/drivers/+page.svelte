@@ -9,17 +9,20 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import VehicleIcon from '#lib/components/delivery/VehicleIcon.svelte';
 	import DriverDialog from '#lib/components/delivery/DriverDialog.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { useBranches } from '#lib/branches.svelte.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const m = $derived(t());
 	const md = $derived(m.delivery.drivers);
 
+	const branch = new Filter();
 	const driversQ = createQuery(() => ({
-		queryKey: ['drivers'],
-		queryFn: () => api.admin.delivery.drivers.list()
+		queryKey: ['drivers', { branch: branch.id }],
+		queryFn: () => branch.api.admin.delivery.drivers.list()
 	}));
 	const branches = useBranches();
 	let open = $state(false);
@@ -35,6 +38,8 @@
 		<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{md.add}</Button>
 	{/snippet}
 </PageHeader>
+
+<BranchFilter filter={branch} class="w-full sm:w-52" />
 
 {#if driversQ.isPending}
 	<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -74,7 +79,7 @@
 				</div>
 				<div class="mt-3 flex items-center justify-between gap-3 border-t pt-3 text-sm">
 					<a
-						href="/delivery-trips?driver={d.id}&status=assigned,on_road"
+						href="/delivery-trips?driver={d.id}&status=assigned,on_road{branch.link}"
 						class="text-muted-foreground hover:text-foreground hover:underline"
 					>
 						{md.openTrips}: <span class="font-semibold text-foreground">{d.open_trips}</span>
@@ -88,4 +93,4 @@
 	</ul>
 {/if}
 
-<DriverDialog bind:open {editing} />
+<DriverDialog bind:open {editing} branch={branch.id} />

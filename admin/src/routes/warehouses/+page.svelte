@@ -13,6 +13,7 @@
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -20,6 +21,7 @@
 	import BranchName from '#lib/components/BranchName.svelte';
 	import BranchSelect from '#lib/components/BranchSelect.svelte';
 	import { useBranches } from '#lib/branches.svelte.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
@@ -30,9 +32,10 @@
 	const branches = useBranches();
 	const COLS = $derived(branches.known ? 5 : 4);
 
+	const branch = new Filter();
 	const listQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses'],
-		queryFn: () => api.admin.inventory.warehouses()
+		queryKey: ['inventory', 'warehouses', { branch: branch.id }],
+		queryFn: () => branch.api.admin.inventory.warehouses()
 	}));
 
 	let open = $state(false);
@@ -46,7 +49,7 @@
 
 	function edit(w: Warehouse | null, forBranch = '') {
 		editing = w;
-		branchId = w?.branch_id || forBranch || branches.current;
+		branchId = w?.branch_id || forBranch || branch.id || branches.current;
 		code = w?.code ?? '';
 		name = w?.name ?? '';
 		address = w?.address ?? '';
@@ -99,7 +102,8 @@
 			duration: 10000,
 			action: {
 				label: mw.viewStock,
-				onClick: () => goto(`/stocks?warehouse=${encodeURIComponent(w.id)}&level=in`)
+				onClick: () =>
+					goto(`/stocks?warehouse=${encodeURIComponent(w.id)}&level=in&branch=${w.branch_id}`)
 			}
 		});
 	}
@@ -142,6 +146,8 @@
 		<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mw.add}</Button>
 	{/snippet}
 </PageHeader>
+
+<BranchFilter filter={branch} class="w-full sm:w-52" />
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
 	<Table.Root>

@@ -12,7 +12,7 @@
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { api, apiIn, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { auditAction, auditField, auditHref, auditValue, deviceName } from '#lib/audit.js';
 	import { INTL_LOCALE } from '@sa-ecommerce/ui/i18n/index.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -45,7 +45,7 @@
 
 	const usersQ = createQuery(() => ({
 		queryKey: ['users', 'list', 'choices'],
-		queryFn: () => api.admin.users.list({ limit: 100 })
+		queryFn: () => apiIn('').admin.users.list({ limit: 100 })
 	}));
 	const listQ = createQuery(() => ({
 		queryKey: ['audit', { search, user, entity, from, to, page }],

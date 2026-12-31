@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
 	import type { StockValueRow } from '@sa-ecommerce/api';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
 	import ShareList from '#lib/components/reports/ShareList.svelte';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { reportBranch } from '#lib/report-period.svelte.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 	import type { SheetTable } from '#lib/export.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { formatQty, todayJakarta } from '#lib/stock.js';
@@ -14,8 +16,8 @@
 	const ms = $derived(mr.stock);
 
 	const q = createQuery(() => ({
-		queryKey: ['reports', 'stock-value'],
-		queryFn: () => api.admin.reports.stockValue()
+		queryKey: ['reports', 'stock-value', reportBranch.id],
+		queryFn: () => reportBranch.api.admin.reports.stockValue()
 	}));
 	const r = $derived(q.data);
 	const table = (): SheetTable => ({
@@ -47,7 +49,8 @@
 {#if q.isError}
 	<p role="alert" class="text-destructive">{errorMessage(q.error)}</p>
 {:else}
-	<div class="flex">
+	<div class="flex flex-wrap items-end gap-3">
+		<BranchFilter filter={reportBranch} labelled class="max-sm:w-full sm:w-52" />
 		<DownloadMenu title={ms.title} dates={[todayJakarta()]} {table} disabled={!r} />
 	</div>
 

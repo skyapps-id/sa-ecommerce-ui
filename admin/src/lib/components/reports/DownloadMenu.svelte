@@ -8,7 +8,7 @@
 	import { buttonVariants } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import * as DropdownMenu from '@sa-ecommerce/ui/components/ui/dropdown-menu/index.js';
 	import { errorMessage } from '@sa-ecommerce/ui/api.js';
-	import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
+	import { reportBranch } from '#lib/report-period.svelte.js';
 	import { useBranches } from '#lib/branches.svelte.js';
 	import { brand } from '@sa-ecommerce/ui/brand.svelte.js';
 	import {
@@ -28,7 +28,7 @@
 		dates: string[];
 		/** Builds the rows when they are asked for. */
 		table: () => SheetTable | Promise<SheetTable>;
-		/** Whose figures; without it the chosen branch, '' for the whole company. */
+		/** Whose figures; without it the branch chosen on the reports, '' for the whole company. */
 		scope?: string;
 		/** Nothing to download (yet). */
 		disabled?: boolean;
@@ -36,7 +36,7 @@
 	let { title, dates, table, scope, disabled = false }: Props = $props();
 	const m = $derived(t().reports.export);
 	const branches = useBranches();
-	const of = $derived(scope ?? branches.list.find((b) => b.id === branch.id)?.name ?? '');
+	const of = $derived(scope ?? branches.list.find((b) => b.id === reportBranch.id)?.name ?? '');
 	let busy = $state(false);
 
 	async function save(format: SheetFormat) {

@@ -6,7 +6,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
-	import { api, ApiError, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { api, apiIn, ApiError, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import type { StockTarget } from '#lib/products.js';
 	import { decimalInput, formatDate, formatQty, nativeSelect } from '#lib/stock.js';
 	import { useBranches } from '#lib/branches.svelte.js';
@@ -15,9 +15,11 @@
 	interface Props {
 		open: boolean;
 		variant: StockTarget | null;
+		/** Whose stock; without it the branch chosen at the top. */
+		branch?: string;
 	}
 
-	let { open = $bindable(), variant }: Props = $props();
+	let { open = $bindable(), variant, branch }: Props = $props();
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -45,8 +47,8 @@
 
 	const branches = useBranches();
 	const warehousesQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses'],
-		queryFn: () => api.admin.inventory.warehouses(),
+		queryKey: ['inventory', 'warehouses', { branch }],
+		queryFn: () => apiIn(branch).admin.inventory.warehouses(),
 		enabled: open
 	}));
 	const warehouses = $derived((warehousesQ.data ?? []).filter((w) => w.is_active));
@@ -59,8 +61,8 @@
 	const lot = $derived(!!variant?.lotTracked);
 
 	const batchesQ = createQuery(() => ({
-		queryKey: ['inventory', 'batches', variant?.id],
-		queryFn: () => api.admin.inventory.batches(variant!.id),
+		queryKey: ['inventory', 'batches', variant?.id, { branch }],
+		queryFn: () => apiIn(branch).admin.inventory.batches(variant!.id),
 		enabled: open && lot && !!variant
 	}));
 	const batches = $derived((batchesQ.data ?? []).filter((b) => b.warehouse_id === warehouseId));

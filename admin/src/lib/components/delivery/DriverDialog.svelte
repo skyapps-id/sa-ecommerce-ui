@@ -19,8 +19,14 @@
 	import { PUBLIC_DRIVER_URL } from '$app/env/public';
 	import VehicleIcon from './VehicleIcon.svelte';
 
-	/** editing null adds a driver. */
-	let { open = $bindable(), editing }: { open: boolean; editing: Driver | null } = $props();
+	interface Props {
+		open: boolean;
+		/** null adds a driver. */
+		editing: Driver | null;
+		/** Where a new driver starts, unless changed. */
+		branch?: string;
+	}
+	let { open = $bindable(), editing, branch = '' }: Props = $props();
 	const m = $derived(t());
 	const md = $derived(m.delivery.drivers);
 	const queryClient = useQueryClient();
@@ -48,7 +54,7 @@
 		vehicle = editing?.vehicle ?? 'motorcycle';
 		plate = editing?.plate_no ?? '';
 		active = editing?.is_active ?? true;
-		branchId = editing?.branch_id || untrack(() => branches.current);
+		branchId = editing?.branch_id || untrack(() => branch || branches.current);
 		errors = {};
 	});
 

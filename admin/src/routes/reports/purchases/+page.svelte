@@ -2,13 +2,13 @@
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
-	import { api } from '@sa-ecommerce/ui/api.js';
 	import type { SheetTable } from '#lib/export.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
-	import { reportPeriod } from '#lib/report-period.svelte.js';
+	import { reportBranch, reportPeriod } from '#lib/report-period.svelte.js';
 	import { isZero, validPeriod } from '#lib/reports.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
@@ -19,8 +19,8 @@
 
 	const range = $derived({ from: reportPeriod.from, to: reportPeriod.to });
 	const q = createQuery(() => ({
-		queryKey: ['reports', 'purchases', range],
-		queryFn: () => api.admin.reports.purchases(range),
+		queryKey: ['reports', 'purchases', range, reportBranch.id],
+		queryFn: () => reportBranch.api.admin.reports.purchases(range),
 		enabled: validPeriod(range),
 		placeholderData: keepPreviousData
 	}));
@@ -60,6 +60,7 @@
 </script>
 
 <PeriodFilter>
+	<BranchFilter filter={reportBranch} labelled class="max-sm:w-full sm:w-52" />
 	<DownloadMenu
 		title={mb.title}
 		dates={[range.from, range.to]}
@@ -100,7 +101,10 @@
 					<Table.Row>
 						<Table.Cell class="whitespace-normal">
 							{#if s.supplier_id}
-								<a href="/purchases?supplier={s.supplier_id}" class="font-medium hover:underline">
+								<a
+									href="/purchases?supplier={s.supplier_id}{reportBranch.link}"
+									class="font-medium hover:underline"
+								>
 									{s.supplier}
 								</a>
 							{:else}

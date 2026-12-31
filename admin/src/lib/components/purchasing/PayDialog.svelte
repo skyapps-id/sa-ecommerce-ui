@@ -8,7 +8,7 @@
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
 	import { useBranches } from '#lib/branches.svelte.js';
-	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
+	import { api, apiIn, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { clientId, moneyInput } from '#lib/purchasing.js';
 	import { formatDate, nativeSelect, todayJakarta } from '#lib/stock.js';
@@ -21,10 +21,12 @@
 		supplierId?: string;
 		/** Starts with this purchase picked and its remaining debt as the amount. */
 		purchaseId?: string;
+		/** Whose debt and accounts; without it the branch chosen at the top. */
+		branch?: string;
 		onpaid?: (p: SupplierPayment) => void;
 	}
 
-	let { open = $bindable(), supplierId = '', purchaseId = '', onpaid }: Props = $props();
+	let { open = $bindable(), supplierId = '', purchaseId = '', branch, onpaid }: Props = $props();
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -53,15 +55,19 @@
 	}));
 	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts', 'active'],
-		queryFn: () => api.admin.cash.list({ active: true }),
+		queryKey: ['cash', 'accounts', { branch, active: true }],
+		queryFn: () => apiIn(branch).admin.cash.list({ active: true }),
 		enabled: open
 	}));
 	const accounts = $derived((accountsQ.data ?? []).filter((a) => a.is_active));
 	const openQ = createQuery(() => ({
-		queryKey: ['purchasing', 'purchases', { supplierId: supplier, open: true }],
+		queryKey: ['purchasing', 'purchases', { supplierId: supplier, open: true, branch }],
 		queryFn: () =>
-			api.admin.purchasing.purchases.list({ supplier_id: supplier, open: true, limit: 100 }),
+			apiIn(branch).admin.purchasing.purchases.list({
+				supplier_id: supplier,
+				open: true,
+				limit: 100
+			}),
 		enabled: open && !!supplier
 	}));
 	const invoices = $derived(

@@ -5,7 +5,7 @@
 	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import BranchName from '#lib/components/BranchName.svelte';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { apiIn, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import type { StockTarget } from '#lib/products.js';
 	import { expiryState, formatDate, formatQty, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -15,15 +15,17 @@
 		variant: StockTarget | null;
 		/** Days ahead that count as "expiring soon". */
 		warningDays?: number;
+		/** Whose stock; without it the branch chosen at the top. */
+		branch?: string;
 	}
 
-	let { open = $bindable(), variant, warningDays = 90 }: Props = $props();
+	let { open = $bindable(), variant, warningDays = 90, branch }: Props = $props();
 	const m = $derived(t());
 	const mi = $derived(m.inventory);
 
 	const batchesQ = createQuery(() => ({
-		queryKey: ['inventory', 'batches', variant?.id ?? ''],
-		queryFn: () => api.admin.inventory.batches(variant!.id),
+		queryKey: ['inventory', 'batches', variant?.id, { branch }],
+		queryFn: () => apiIn(branch).admin.inventory.batches(variant!.id),
 		enabled: open && !!variant
 	}));
 	const today = todayJakarta();

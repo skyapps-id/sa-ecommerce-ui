@@ -12,8 +12,10 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { docBadge, formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -29,6 +31,7 @@
 	let searchInput = $state('');
 	let search = $state('');
 	let status = $state<DocStatus[]>([]);
+	const branch = new Filter();
 	let page = $state(1);
 	$effect(() => {
 		const v = searchInput.trim();
@@ -42,9 +45,9 @@
 	});
 
 	const listQ = createQuery(() => ({
-		queryKey: ['purchasing', 'returns', { search, status, page }],
+		queryKey: ['purchasing', 'returns', { search, status, branch: branch.id, page }],
 		queryFn: () =>
-			api.admin.purchasing.returns.list({
+			branch.api.admin.purchasing.returns.list({
 				search: search || undefined,
 				status,
 				page,
@@ -64,8 +67,8 @@
 	{/snippet}
 </PageHeader>
 
-<div class="flex flex-wrap items-center gap-3">
-	<div class="relative w-full sm:max-w-xs">
+<div class="grid grid-cols-2 gap-3 sm:flex">
+	<div class="relative max-sm:col-span-full sm:w-72">
 		<label for="pr-search" class="sr-only">{md.searchPlaceholder}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -79,13 +82,14 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter filter={branch} onchange={() => (page = 1)} class="w-full sm:w-44" />
 	<MultiSelect
 		bind:value={status}
 		options={STATUSES.map((value) => ({ value, label: md.status[value] }))}
 		label={md.statusLabel}
 		allLabel={md.allStatuses}
 		onchange={() => (page = 1)}
-		class="w-full sm:w-44"
+		class="w-full min-w-0 sm:w-44"
 	/>
 </div>
 

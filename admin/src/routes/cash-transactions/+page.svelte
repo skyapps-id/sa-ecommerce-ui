@@ -17,11 +17,12 @@
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import ReasonDialog from '#lib/components/finance/ReasonDialog.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
-	import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
 	import { useBranches } from '#lib/branches.svelte.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { api } from '@sa-ecommerce/ui/api.js';
 	import { accountLabel, periodRange, type Period } from '#lib/finance.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
@@ -55,6 +56,7 @@
 	let accountId = $state('');
 	let from = $state('');
 	let to = $state('');
+	const branch = new Filter();
 	let page = $state(1);
 	$effect(() => {
 		const v = searchInput.trim();
@@ -69,19 +71,25 @@
 	const first = () => (page = 1);
 
 	const filterSelect = `${nativeSelect} w-full min-w-0 truncate`;
-	const filtered = $derived(!!(search || type || status.length || accountId || from || to));
+	const filtered = $derived(
+		!!(search || type || status.length || accountId || from || to || branch.param)
+	);
 
 	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
 		// A chosen branch also has what it shares with the others.
-		queryKey: ['cash', 'accounts', branch.id ? 'active' : ''],
-		queryFn: () => api.admin.cash.list({ active: !!branch.id || undefined })
+		queryKey: ['cash', 'accounts', { branch: branch.id, active: !!branch.id }],
+		queryFn: () => branch.api.admin.cash.list({ active: !!branch.id || undefined })
 	}));
 	const accounts = $derived(accountsQ.data ?? []);
 	const listQ = createQuery(() => ({
-		queryKey: ['finance', 'transactions', { search, type, status, accountId, from, to, page }],
+		queryKey: [
+			'finance',
+			'transactions',
+			{ search, type, status, accountId, from, to, branch: branch.id, page }
+		],
 		queryFn: () =>
-			api.admin.finance.transactions.list({
+			branch.api.admin.finance.transactions.list({
 				search: search || undefined,
 				type: type || undefined,
 				status,
@@ -147,9 +155,9 @@
 </PageHeader>
 
 <div
-	class="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))_minmax(0,1.3fr)]"
+	class="grid grid-cols-2 gap-3 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.3fr)] 2xl:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))_minmax(0,1.3fr)]"
 >
-	<div class="relative max-lg:col-span-2">
+	<div class="relative max-2xl:col-span-full">
 		<label for="tx-search" class="sr-only">{mx.search}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -163,6 +171,14 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter
+		filter={branch}
+		onchange={() => {
+			accountId = '';
+			first();
+		}}
+		class="w-full"
+	/>
 	<select aria-label={mx.allTypes} bind:value={type} onchange={first} class={filterSelect}>
 		<option value="">{mx.allTypes}</option>
 		{#each TYPES as k (k)}<option value={k}>{mx.types[k]}</option>{/each}
@@ -179,7 +195,13 @@
 		onchange={first}
 		class="w-full min-w-0"
 	/>
-	<DateRangeFilter bind:from bind:to label={mx.period} onchange={first} />
+	<DateRangeFilter
+		bind:from
+		bind:to
+		label={mx.period}
+		onchange={first}
+		class="max-lg:col-span-full"
+	/>
 </div>
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">

@@ -13,8 +13,10 @@
 	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import ImportButton from '#lib/components/ImportButton.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { docBadge, formatDate, nativeSelect } from '#lib/stock.js';
 	import { useBranches } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -48,6 +50,7 @@
 	let search = $state('');
 	let status = $state<DocStatus[]>([]);
 	let warehouseId = $state('');
+	const branch = new Filter();
 	let page = $state(1);
 
 	$effect(() => {
@@ -63,14 +66,14 @@
 
 	const branches = useBranches();
 	const warehousesQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses'],
-		queryFn: () => api.admin.inventory.warehouses()
+		queryKey: ['inventory', 'warehouses', { branch: branch.id }],
+		queryFn: () => branch.api.admin.inventory.warehouses()
 	}));
 
 	const listQ = createQuery(() => ({
-		queryKey: ['inventory', kind, { search, status, warehouseId, page }],
+		queryKey: ['inventory', kind, { search, status, warehouseId, branch: branch.id, page }],
 		queryFn: () =>
-			api.admin.stockDocs[kind].list({
+			branch.api.admin.stockDocs[kind].list({
 				search: search || undefined,
 				status,
 				warehouse_id: warehouseId || undefined,
@@ -81,7 +84,7 @@
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
-	const filtered = $derived(!!(search || status.length || warehouseId));
+	const filtered = $derived(!!(search || status.length || warehouseId || branch.param));
 	/** A transfer between branches names both. */
 	const branchOf = (d: StockDocSummary) =>
 		d.dest_branch && d.dest_branch !== d.branch
@@ -104,8 +107,8 @@
 	{/snippet}
 </PageHeader>
 
-<div class="flex flex-wrap items-center gap-3">
-	<div class="relative w-full sm:max-w-xs">
+<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:flex">
+	<div class="relative col-span-full xl:flex-1">
 		<label for="doc-search" class="sr-only">{md.searchPlaceholder}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -119,20 +122,28 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter
+		filter={branch}
+		onchange={() => {
+			warehouseId = '';
+			page = 1;
+		}}
+		class="w-full xl:w-44"
+	/>
 	<MultiSelect
 		bind:value={status}
 		options={STATUSES.map((value) => ({ value, label: md.status[value] }))}
 		label={md.statusLabel}
 		allLabel={md.allStatuses}
 		onchange={() => (page = 1)}
-		class="w-full sm:w-44"
+		class="w-full min-w-0 xl:w-44"
 	/>
 	<label for="doc-warehouse" class="sr-only">{md.warehouse}</label>
 	<select
 		id="doc-warehouse"
 		bind:value={warehouseId}
 		onchange={() => (page = 1)}
-		class={cn(nativeSelect, 'max-sm:w-full')}
+		class={cn(nativeSelect, 'w-full min-w-0 truncate max-md:col-span-full xl:w-56')}
 	>
 		<option value="">{m.inventory.allWarehouses}</option>
 		{#each warehousesQ.data ?? [] as w (w.id)}<option value={w.id}>

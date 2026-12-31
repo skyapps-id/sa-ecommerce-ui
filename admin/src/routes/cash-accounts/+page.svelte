@@ -12,10 +12,11 @@
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import BranchSelect from '#lib/components/BranchSelect.svelte';
-	import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
 	import { useBranches } from '#lib/branches.svelte.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { moneyInput } from '#lib/purchasing.js';
@@ -31,9 +32,10 @@
 	const COLS = $derived(branches.known ? 5 : 4);
 	const TYPES: CashAccountType[] = ['cash', 'bank', 'ewallet'];
 
+	const branch = new Filter();
 	const listQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts'],
-		queryFn: () => api.admin.cash.list()
+		queryKey: ['cash', 'accounts', { branch: branch.id }],
+		queryFn: () => branch.api.admin.cash.list()
 	}));
 	const accounts = $derived(listQ.data ?? []);
 	const total = $derived(
@@ -62,7 +64,7 @@
 		accountNumber = a?.account_number ?? '';
 		accountHolder = a?.account_holder ?? '';
 		opening = '';
-		branchId = a ? (a.branch_id ?? '') : forCompany() ? branch.id : branches.current;
+		branchId = a ? (a.branch_id ?? '') : branch.id || (forCompany() ? '' : branches.current);
 		errors = {};
 		open = true;
 	}
@@ -126,6 +128,8 @@
 		{/if}
 	{/snippet}
 </PageHeader>
+
+<BranchFilter filter={branch} class="w-full sm:w-52" />
 
 {#if accounts.length}
 	<div class="rounded-xl border bg-card p-4 shadow-xs">

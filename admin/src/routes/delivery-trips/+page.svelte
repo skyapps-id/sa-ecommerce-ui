@@ -13,10 +13,12 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { isTripStatus, TRIP_STATUSES, tripVariant } from '@sa-ecommerce/ui/delivery.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { useBranches } from '#lib/branches.svelte.js';
@@ -35,6 +37,7 @@
 	let cash = $state(url.get('cash') === '1');
 	let searchInput = $state(url.get('q') ?? '');
 	let search = $state(url.get('q') ?? '');
+	const branch = new Filter(url.get('branch'));
 	let page = $state(1);
 
 	$effect(() => {
@@ -52,6 +55,7 @@
 		if (driver) q.set('driver', driver);
 		if (cash) q.set('cash', '1');
 		if (search) q.set('q', search);
+		if (branch.param) q.set('branch', branch.param);
 		const next = q.size ? `?${q}` : appPage.url.pathname;
 		try {
 			replaceState(next, {});
@@ -61,15 +65,15 @@
 	});
 
 	const driversQ = createQuery(() => ({
-		queryKey: ['drivers'],
-		queryFn: () => api.admin.delivery.drivers.list(),
+		queryKey: ['drivers', { branch: branch.id }],
+		queryFn: () => branch.api.admin.delivery.drivers.list(),
 		enabled: may('delivery.manage')
 	}));
 	const branches = useBranches();
 	const listQ = createQuery(() => ({
-		queryKey: ['trips', 'list', { status, driver, cash, search, page }],
+		queryKey: ['trips', 'list', { status, driver, cash, search, branch: branch.id, page }],
 		queryFn: () =>
-			api.admin.delivery.list({
+			branch.api.admin.delivery.list({
 				status,
 				driver_id: driver || undefined,
 				cash_held: cash,
@@ -81,7 +85,9 @@
 		refetchInterval: 30_000
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
-	const empty = $derived(status.length || driver || cash || search ? md.noMatch : md.none);
+	const empty = $derived(
+		status.length || driver || cash || search || branch.param ? md.noMatch : md.none
+	);
 </script>
 
 <PageHeader title={md.title} description={md.description}>
@@ -92,8 +98,8 @@
 	{/snippet}
 </PageHeader>
 
-<div class="grid gap-3 sm:grid-cols-2 lg:flex">
-	<div class="relative sm:col-span-2 lg:flex-1">
+<div class="grid grid-cols-2 gap-3 xl:flex">
+	<div class="relative col-span-full xl:flex-1">
 		<label for="trip-search" class="sr-only">{md.searchLabel}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -107,20 +113,28 @@
 			class="pl-8"
 		/>
 	</div>
+	<BranchFilter
+		filter={branch}
+		onchange={() => {
+			driver = '';
+			page = 1;
+		}}
+		class="w-full xl:w-40"
+	/>
 	<MultiSelect
 		bind:value={status}
 		options={TRIP_STATUSES.map((value) => ({ value, label: md.status[value] }))}
 		label={md.statusFilter}
 		allLabel={md.allStatuses}
 		onchange={() => (page = 1)}
-		class="w-full lg:w-48"
+		class="w-full min-w-0 xl:w-44"
 	/>
 	{#if may('delivery.manage')}
 		<select
 			bind:value={driver}
 			onchange={() => (page = 1)}
 			aria-label={md.driverFilter}
-			class="{nativeSelect} w-full lg:w-44"
+			class="{nativeSelect} w-full min-w-0 truncate xl:w-44"
 		>
 			<option value="">{md.allDrivers}</option>
 			{#each driversQ.data ?? [] as d (d.id)}<option value={d.id}>{d.name}</option>{/each}
@@ -129,7 +143,10 @@
 	<Button
 		variant="outline"
 		aria-pressed={cash}
-		class={cn('sm:col-span-2', cash && 'border-primary bg-primary/5 text-primary')}
+		class={cn(
+			!may('delivery.manage') && 'max-xl:col-span-full',
+			cash && 'border-primary bg-primary/5 text-primary'
+		)}
 		onclick={() => {
 			cash = !cash;
 			page = 1;

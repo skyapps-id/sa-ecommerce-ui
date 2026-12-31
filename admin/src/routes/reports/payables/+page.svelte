@@ -3,9 +3,10 @@
 	import type { DebtAging } from '@sa-ecommerce/api';
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import TableState from '#lib/components/layout/TableState.svelte';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
-	import { api } from '@sa-ecommerce/ui/api.js';
+	import { reportBranch } from '#lib/report-period.svelte.js';
 	import type { SheetTable } from '#lib/export.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { isZero } from '#lib/reports.js';
@@ -18,8 +19,8 @@
 	const mh = $derived(mr.payables);
 
 	const q = createQuery(() => ({
-		queryKey: ['reports', 'payable-aging'],
-		queryFn: () => api.admin.reports.payableAging()
+		queryKey: ['reports', 'payable-aging', reportBranch.id],
+		queryFn: () => reportBranch.api.admin.reports.payableAging()
 	}));
 	const r = $derived(q.data);
 	const rows = $derived(r?.suppliers ?? []);
@@ -55,7 +56,8 @@
 	const shown = (v: string | undefined) => (q.isError ? '-' : v);
 </script>
 
-<div class="flex">
+<div class="flex flex-wrap items-end gap-3">
+	<BranchFilter filter={reportBranch} labelled class="max-sm:w-full sm:w-52" />
 	<DownloadMenu title={mh.title} dates={[todayJakarta()]} {table} disabled={!rows.length} />
 </div>
 
@@ -87,7 +89,10 @@
 			{#each rows as s (s.supplier_id)}
 				<Table.Row>
 					<Table.Cell class="align-top whitespace-normal">
-						<a href="/purchases?supplier={s.supplier_id}" class="font-medium hover:underline">
+						<a
+							href="/purchases?supplier={s.supplier_id}{reportBranch.link}"
+							class="font-medium hover:underline"
+						>
 							{s.supplier}
 						</a>
 						<p class="text-xs text-muted-foreground">{mr.purchases.invoicesN(s.invoices)}</p>
