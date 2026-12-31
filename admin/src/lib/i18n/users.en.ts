@@ -225,6 +225,7 @@ export const usersEn: typeof usersId = {
 			start: 'Started',
 			finish: 'Finished',
 			pin: 'Marked a stop on the map of',
+			add_order: 'Added an order to',
 			head: 'Headed to a stop on',
 			arrive: 'Delivered an order on',
 			fail: 'Could not deliver on',

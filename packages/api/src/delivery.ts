@@ -59,6 +59,8 @@ export function adminDeliveryApi(request: Request) {
 		/** Only before it starts. */
 		update: (id: string, input: TripInput) =>
 			request<Trip>(trip(id), { method: 'PUT', body: input }),
+		/** One more order at the end; only before it starts, safe to repeat. */
+		addOrder: (id: string, orderNo: string) => post(trip(id, '/orders'), { order_no: orderNo }),
 		cancel: (id: string) => post(trip(id, '/cancel')),
 		/** Its orders become SHIPPED. */
 		start: (id: string) => post(trip(id, '/start')),

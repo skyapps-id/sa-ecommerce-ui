@@ -74,6 +74,15 @@ export const deliveryEn: typeof deliveryId = {
 		saveChanges: 'Save changes',
 		saved: 'Trip saved.'
 	},
+	assign: {
+		title: 'Assign a Driver',
+		text: 'The order becomes Shipped when the trip starts.',
+		join: 'Join a trip that has not started',
+		fresh: 'Make a new trip',
+		stops: (n: number) => `${n} ${n === 1 ? 'stop' : 'stops'}`,
+		joinTo: (no: string) => `Add to ${no}`,
+		done: (name: string, no: string) => `Assigned to ${name}, trip ${no}.`
+	},
 	detail: {
 		edit: 'Edit',
 		cancel: 'Cancel trip',

@@ -3604,6 +3604,73 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/delivery-trips/{id}/orders': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Add an order to a trip that has not started
+		 * @description It becomes the last stop. Safe to repeat.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Trip id */
+					id: string;
+				};
+				cookie?: never;
+			};
+			/** @description Order */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['TripOrderRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['TripResponse'];
+						};
+					};
+				};
+				/** @description TRIP_NOT_FOUND */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description TRIP_INVALID_STATE, ORDER_IN_TRIP, ORDER_NOT_DELIVERABLE, DRIVER_INACTIVE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/delivery-trips/{id}/position': {
 		parameters: {
 			query?: never;
@@ -20483,6 +20550,9 @@ export interface components {
 		TripListResponse: {
 			list?: components['schemas']['TripResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
+		};
+		TripOrderRequest: {
+			order_no: string;
 		};
 		TripOrderResponse: {
 			address?: components['schemas']['OrderAddressResponse'];

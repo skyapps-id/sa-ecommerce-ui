@@ -29,10 +29,8 @@
 	interface Props {
 		/** The trip to change; without one a new trip is made. */
 		trip?: Trip;
-		/** An order chosen beforehand, from its own page. */
-		preselect?: string;
 	}
-	let { trip, preselect = '' }: Props = $props();
+	let { trip }: Props = $props();
 	const m = $derived(t());
 	const md = $derived(m.delivery);
 	const mf = $derived(md.form);
@@ -70,15 +68,6 @@
 	});
 	const picked = $derived(new Set(chosen.map((o) => o.order_no)));
 	const allPicked = $derived(ready.length > 0 && ready.every((o) => picked.has(o.order_no)));
-
-	let preselected = false;
-	$effect(() => {
-		const list = readyQ.data?.list;
-		if (!list || preselected || !preselect) return;
-		preselected = true;
-		const o = list.find((x) => x.order_no === preselect);
-		if (o) untrack(() => toggle(o, true));
-	});
 
 	function toggle(o: TripOrder, on: boolean) {
 		if (on === picked.has(o.order_no)) return;

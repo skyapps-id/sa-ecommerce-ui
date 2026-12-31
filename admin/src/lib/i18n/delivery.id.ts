@@ -72,6 +72,15 @@ export const deliveryId = {
 		saveChanges: 'Simpan perubahan',
 		saved: 'Perjalanan disimpan.'
 	},
+	assign: {
+		title: 'Tugaskan Kurir',
+		text: 'Pesanan menjadi Dikirim saat perjalanan dimulai.',
+		join: 'Gabung ke perjalanan yang belum berangkat',
+		fresh: 'Buat perjalanan baru',
+		stops: (n: number) => `${n} tujuan`,
+		joinTo: (no: string) => `Gabung ke ${no}`,
+		done: (name: string, no: string) => `Ditugaskan ke ${name}, perjalanan ${no}.`
+	},
 	detail: {
 		edit: 'Ubah',
 		cancel: 'Batalkan',

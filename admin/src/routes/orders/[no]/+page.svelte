@@ -27,6 +27,7 @@
 	import CancelOrderDialog from '#lib/components/orders/CancelOrderDialog.svelte';
 	import CancelRequestDialog from '#lib/components/orders/CancelRequestDialog.svelte';
 	import CourierDialog from '#lib/components/orders/CourierDialog.svelte';
+	import AssignDriverDialog from '#lib/components/delivery/AssignDriverDialog.svelte';
 	import OrderTripPanel from '#lib/components/delivery/OrderTripPanel.svelte';
 	import CourierPanel from '#lib/components/orders/CourierPanel.svelte';
 	import RefundPanel from '#lib/components/orders/RefundPanel.svelte';
@@ -70,6 +71,7 @@
 	let confirmOpen = $state(false);
 	let shipOpen = $state(false);
 	let trackOpen = $state(false);
+	let assignOpen = $state(false);
 	let trackingMode = $state<'ship' | 'edit'>('ship');
 	let courierOpen = $state(false);
 	let courierMode = $state<'book' | 'cancel'>('book');
@@ -281,7 +283,7 @@
 					</Button>
 				{/if}
 				{#if order.next_actions.includes('assign_driver') && may('delivery.manage')}
-					<Button class="order-last" href="/delivery-trips/new?order={order.order_no}">
+					<Button class="order-last" onclick={() => (assignOpen = true)}>
 						<BikeIcon aria-hidden="true" />
 						{mo.actions.assign_driver}
 					</Button>
@@ -748,6 +750,11 @@
 		</AlertDialog.Content>
 	</AlertDialog.Root>
 
+	<AssignDriverDialog
+		bind:open={assignOpen}
+		{order}
+		onDone={() => queryClient.invalidateQueries({ queryKey: ['orders'] })}
+	/>
 	<ShipmentStepDialog bind:open={trackOpen} {order} onDone={updated} />
 	<TrackingDialog bind:open={shipOpen} {order} mode={trackingMode} onDone={updated} />
 	<CourierDialog

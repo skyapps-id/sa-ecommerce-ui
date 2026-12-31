@@ -224,6 +224,7 @@ export const usersId = {
 			start: 'Memulai',
 			finish: 'Menyelesaikan',
 			pin: 'Menandai lokasi tujuan di',
+			add_order: 'Menambah pesanan ke',
 			head: 'Menuju tujuan di',
 			arrive: 'Mengantar pesanan di',
 			fail: 'Gagal mengantar di',
