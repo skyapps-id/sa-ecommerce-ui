@@ -10,17 +10,17 @@
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import type { Trip } from '@sa-ecommerce/api';
 	import { page } from '$app/state';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import ConfirmDialog from '#lib/components/delivery/ConfirmDialog.svelte';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import ConfirmDialog from '@sa-ecommerce/ui/components/delivery/ConfirmDialog.svelte';
 	import DepositDialog from '#lib/components/delivery/DepositDialog.svelte';
-	import StopCard from '#lib/components/delivery/StopCard.svelte';
-	import TripProgress from '#lib/components/delivery/TripProgress.svelte';
+	import StopCard from '@sa-ecommerce/ui/components/delivery/StopCard.svelte';
+	import TripProgress from '@sa-ecommerce/ui/components/delivery/TripProgress.svelte';
 	import VehicleIcon from '#lib/components/delivery/VehicleIcon.svelte';
-	import TripMap from '#lib/components/delivery/TripMap.svelte';
+	import TripMap from '@sa-ecommerce/ui/components/delivery/TripMap.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import { api, errorMessage } from '#lib/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import {
 		canFinish,
 		distanceText,
@@ -28,10 +28,10 @@
 		stopsLeft,
 		tripVariant,
 		whatsappLink
-	} from '#lib/delivery.js';
-	import { formatDateTime, formatRupiah } from '#lib/format.js';
+	} from '@sa-ecommerce/ui/delivery.js';
+	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
+	import { tripRouteQuery } from '@sa-ecommerce/ui/trip-route.svelte.js';
 	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());

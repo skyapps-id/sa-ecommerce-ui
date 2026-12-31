@@ -4,9 +4,9 @@
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import XIcon from '@lucide/svelte/icons/x';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { api, errorMessage } from '#lib/api.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const MAX_IMAGES = 10;

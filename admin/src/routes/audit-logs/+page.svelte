@@ -5,20 +5,20 @@
 	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import type { AuditLog } from '@sa-ecommerce/api';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
-	import { api, errorMessage } from '#lib/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { auditAction, auditField, auditHref, auditValue, deviceName } from '#lib/audit.js';
-	import { INTL_LOCALE } from '#lib/i18n/index.js';
+	import { INTL_LOCALE } from '@sa-ecommerce/ui/i18n/index.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { canOpen } from '#lib/session.svelte.js';
 	import { initials } from '#lib/users.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	const m = $derived(t());
 	const ma = $derived(m.audit);

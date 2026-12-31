@@ -2,11 +2,11 @@
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import GlobeIcon from '@lucide/svelte/icons/globe';
 	import { LOCALES, type Locale } from '@sa-ecommerce/api';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import { buttonVariants } from '#lib/components/ui/button/index.js';
-	import { LANGUAGE_NAME } from '#lib/i18n/index.js';
+	import * as DropdownMenu from '@sa-ecommerce/ui/components/ui/dropdown-menu/index.js';
+	import { buttonVariants } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { LANGUAGE_NAME } from '@sa-ecommerce/ui/i18n/index.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	const label = $derived(t().layout.language);
 </script>

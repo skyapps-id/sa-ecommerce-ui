@@ -4,10 +4,10 @@
 	import ListPlusIcon from '@lucide/svelte/icons/list-plus';
 	import type { StockRow } from '@sa-ecommerce/api';
 	import { toast } from 'svelte-sonner';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import ItemBrowser from './ItemBrowser.svelte';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { api, errorMessage } from '#lib/api.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatQty, isBarcode } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 

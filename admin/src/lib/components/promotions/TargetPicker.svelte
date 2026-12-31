@@ -4,8 +4,8 @@
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import XIcon from '@lucide/svelte/icons/x';
 	import type { PromotionTarget } from '@sa-ecommerce/api';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	type Option = PromotionTarget & { note?: string };

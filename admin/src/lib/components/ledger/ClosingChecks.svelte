@@ -3,7 +3,7 @@
 	import CircleIcon from '@lucide/svelte/icons/circle';
 	import InfoIcon from '@lucide/svelte/icons/info';
 	import type { LedgerCloseCheck } from '@sa-ecommerce/api';
-	import { formatRupiah } from '#lib/format.js';
+	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	/** next names the month in line, "" when there is none. */

@@ -21,7 +21,7 @@
 			<AlertDialog.Description>{text}</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
-			<AlertDialog.Cancel>{m.orders.cancelRequest.back}</AlertDialog.Cancel>
+			<AlertDialog.Cancel>{m.common.back}</AlertDialog.Cancel>
 			<AlertDialog.Action disabled={busy} onclick={onConfirm}>
 				{busy ? m.common.saving : action}
 			</AlertDialog.Action>

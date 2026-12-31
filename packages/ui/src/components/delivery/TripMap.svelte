@@ -35,7 +35,7 @@
 	/** The stop being marked: kept while its dialog closes. */
 	let marking = $state.raw<TripStop | null>(null);
 	let pinOpen = $state(false);
-	const pin = $derived(t().shipping);
+	const pin = $derived(t().map);
 	const md = $derived(t().delivery.detail);
 
 	let el = $state<HTMLDivElement | null>(null);

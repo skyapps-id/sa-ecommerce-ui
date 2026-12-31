@@ -7,17 +7,17 @@
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import type { StockLevel, StockRow, StockSort } from '@sa-ecommerce/api';
-	import * as Table from '#lib/components/ui/table/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import BatchesDialog from '#lib/components/stock/BatchesDialog.svelte';
 	import StockAdjustDialog from '#lib/components/products/StockAdjustDialog.svelte';
 	import StockHistoryDialog from '#lib/components/products/StockHistoryDialog.svelte';
-	import { api, errorMessage } from '#lib/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import type { StockTarget } from '#lib/products.js';
 	import {
 		expiryState,
@@ -31,7 +31,7 @@
 		todayJakarta
 	} from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { page as appPage } from '$app/state';
 	import { may } from '#lib/session.svelte.js';
 

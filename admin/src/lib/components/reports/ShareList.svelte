@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { formatRupiah } from '#lib/format.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { percentOf } from '#lib/reports.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {

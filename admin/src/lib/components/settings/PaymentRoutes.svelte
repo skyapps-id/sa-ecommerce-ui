@@ -6,9 +6,9 @@
 	import type { PaymentRoutes } from '@sa-ecommerce/api';
 	import RoutesFooter from './RoutesFooter.svelte';
 	import SettingsCard from './SettingsCard.svelte';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { api, errorMessage } from '#lib/api.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import {
 		choices,

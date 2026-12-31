@@ -6,13 +6,13 @@
 	import { toast } from 'svelte-sonner';
 	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
-	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import * as AlertDialog from '@sa-ecommerce/ui/components/ui/alert-dialog/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import ProductForm from '#lib/components/products/ProductForm.svelte';
-	import { api, errorMessage } from '#lib/api.js';
-	import { formatDateTime } from '#lib/format.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import { storeProductPath } from '#lib/store-url.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { may } from '#lib/session.svelte.js';

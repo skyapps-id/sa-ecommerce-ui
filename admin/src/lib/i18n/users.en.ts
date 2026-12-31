@@ -8,20 +8,7 @@ export const usersEn: typeof usersId = {
 		noRoleText: 'Your account has no role yet. Ask the shop owner to give you one.',
 		home: 'Go to Dashboard',
 		shortcuts: 'Your Menu',
-		shortcutsText: 'The parts of the dashboard you can open.',
-		changePassword: 'Change password',
-		changePasswordHelp: 'You stay signed in here; other devices are signed out.',
-		currentPassword: 'Current password',
-		newPassword: 'New password',
-		repeatPassword: 'Repeat the new password',
-		passwordHint: 'At least 8 characters.',
-		passwordShort: 'Use at least 8 characters.',
-		passwordDiffers: 'The two passwords are not the same.',
-		passwordWrong: 'The current password is wrong.',
-		passwordChanged: 'Password changed.',
-		show: 'Show password',
-		hide: 'Hide password',
-		generate: 'Generate'
+		shortcutsText: 'The parts of the dashboard you can open.'
 	},
 	users: {
 		title: 'Users',

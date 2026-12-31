@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
-	import * as Table from '#lib/components/ui/table/index.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
-	import { api } from '#lib/api.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import type { SheetTable } from '#lib/export.js';
-	import { formatRupiah } from '#lib/format.js';
+	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { providerName } from '#lib/finance.js';
 	import { percentOf, validPeriod } from '#lib/reports.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	const mr = $derived(t().reports);
 	const mg = $derived(mr.gateway);

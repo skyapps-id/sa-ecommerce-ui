@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
 
 	interface Props {
 		id: string;

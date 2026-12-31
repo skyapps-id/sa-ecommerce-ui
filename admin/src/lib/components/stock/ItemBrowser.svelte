@@ -4,14 +4,14 @@
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import type { StockRow } from '@sa-ecommerce/api';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { api, errorMessage } from '#lib/api.js';
-	import { formatRupiah } from '#lib/format.js';
+	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { formatCost, formatQty, nativeSelect, stockName } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	interface Props {
 		open: boolean;

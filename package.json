@@ -5,6 +5,7 @@
 	"scripts": {
 		"dev:front": "pnpm --filter front dev",
 		"dev:admin": "pnpm --filter admin dev",
+		"dev:driver": "pnpm --filter driver dev",
 		"build": "pnpm -r build",
 		"check": "pnpm -r check",
 		"test": "pnpm -r test",

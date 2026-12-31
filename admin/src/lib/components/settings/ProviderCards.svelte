@@ -8,13 +8,13 @@
 	import type { Provider } from '@sa-ecommerce/api';
 	import ProviderDialog from './ProviderDialog.svelte';
 	import SettingsCard from './SettingsCard.svelte';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { api, errorMessage } from '#lib/api.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import type { ProviderKind } from '#lib/integrations.js';
-	import { formatDateTime } from '#lib/format.js';
+	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 
 	let { kind }: { kind: ProviderKind } = $props();
 

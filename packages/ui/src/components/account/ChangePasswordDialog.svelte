@@ -4,7 +4,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { api, errorMessage, fieldErrors } from '#lib/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
-	import { MIN_PASSWORD } from '#lib/users.js';
+	import { MIN_PASSWORD } from '#lib/password.js';
 	import PasswordInput from './PasswordInput.svelte';
 
 	let { open = $bindable() }: { open: boolean } = $props();
@@ -32,7 +32,7 @@
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
 		errors = {
-			current: current ? undefined : m.users.required,
+			current: current ? undefined : ma.required,
 			next: next.length < MIN_PASSWORD ? ma.passwordShort : undefined,
 			repeat: repeat === next ? undefined : ma.passwordDiffers
 		};

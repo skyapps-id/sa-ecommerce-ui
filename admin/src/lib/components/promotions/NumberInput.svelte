@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { ComponentProps } from 'svelte';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { shownAmount, typedAmount } from '#lib/promotions.js';
 
 	/** A whole number: value holds the digits, the input shows thousand separators. */

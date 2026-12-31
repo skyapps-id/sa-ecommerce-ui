@@ -1,6 +1,6 @@
 <script lang="ts">
 	import LockIcon from '@lucide/svelte/icons/lock';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { adminName } from '#lib/brand.svelte.js';
 	import { session } from '#lib/session.svelte.js';

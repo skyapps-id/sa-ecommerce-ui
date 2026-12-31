@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { DEFAULT_THEME_COLOR } from '@sa-ecommerce/api';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {

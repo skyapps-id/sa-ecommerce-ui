@@ -10,16 +10,16 @@
 		type PromotionKind,
 		type PromotionState
 	} from '@sa-ecommerce/api';
-	import * as Table from '#lib/components/ui/table/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
-	import { api } from '#lib/api.js';
-	import { formatDateTime, formatRupiah } from '#lib/format.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
+	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { KINDS, stateBadge, STATES } from '#lib/promotions.js';
 	import { formatQty } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';

@@ -1,0 +1,251 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-svelte/tailwind.css';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/fira-code';
+
+/* Classes used in this package; each app's own files are found by themselves. */
+@source './';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design tokens of the dashboard and the driver app — see design-system/admin.md.
+ * Clean and dense, with the store's indigo as the one accent (same as front).
+ * Light default, dark via mode-watcher. Pages sit on a soft grey; content on white cards.
+ * Every text pair is checked for WCAG AA (4.5:1); --input and --ring for 3:1.
+ */
+:root {
+	--background: #f6f7fb;
+	--foreground: #0f172a;
+	--card: #ffffff;
+	--card-foreground: #0f172a;
+	--popover: #ffffff;
+	--popover-foreground: #0f172a;
+	/* Indigo 700, the store's brand colour. White text 7.9:1. */
+	--primary: #4338ca;
+	--primary-foreground: #ffffff;
+	--secondary: #eef2ff;
+	--secondary-foreground: #312e81;
+	--muted: #f1f5f9;
+	--muted-foreground: #475569;
+	--accent: #eef2ff;
+	--accent-foreground: #312e81;
+	--success: #15803d;
+	--success-foreground: #ffffff;
+	/* Text on a 10% tint of its colour: success alone is only 4.47:1 there. */
+	--success-text: #166534;
+	--warning: #b45309;
+	--warning-foreground: #ffffff;
+	--warning-text: #92400e;
+	--destructive: #b91c1c;
+	--destructive-foreground: #ffffff;
+	--border: #e2e8f0;
+	--input: #8492a6;
+	--ring: #4338ca;
+	--chart-1: #4338ca;
+	--chart-2: #0891b2;
+	--chart-3: #c2410c;
+	--chart-4: #15803d;
+	--chart-5: #a21caf;
+	--sidebar: #ffffff;
+	--sidebar-foreground: #0f172a;
+	--sidebar-accent: #eef2ff;
+	--sidebar-accent-foreground: #3730a3;
+	--sidebar-border: #e2e8f0;
+	--radius: 0.625rem;
+}
+
+.dark {
+	color-scheme: dark;
+	/* Neutral greys (zinc), no blue cast; indigo stays only as the accent. */
+	--background: #09090b;
+	--foreground: #fafafa;
+	--card: #141416;
+	--card-foreground: #fafafa;
+	--popover: #18181b;
+	--popover-foreground: #fafafa;
+	/* Indigo 400: 6.2:1 on cards, dark text on it 5.36:1. */
+	--primary: #818cf8;
+	--primary-foreground: #1e1b4b;
+	--secondary: #27272a;
+	--secondary-foreground: #fafafa;
+	--muted: #27272a;
+	--muted-foreground: #a1a1aa;
+	--accent: #27272a;
+	--accent-foreground: #fafafa;
+	--success: #22c55e;
+	--success-foreground: #09090b;
+	--success-text: #4ade80;
+	--warning: #fbbf24;
+	--warning-foreground: #09090b;
+	--warning-text: #fbbf24;
+	--destructive: #f87171;
+	--destructive-foreground: #09090b;
+	--border: #27272a;
+	--input: #71717a;
+	--ring: #818cf8;
+	/* One step darker than the accents, so the fills stay apart for colour-blind eyes. */
+	--chart-1: #6366f1;
+	--chart-2: #0e9fb8;
+	--chart-3: #ea580c;
+	--chart-4: #16a34a;
+	--chart-5: #c026d3;
+	--sidebar: #0f0f11;
+	--sidebar-foreground: #fafafa;
+	--sidebar-accent: #27272a;
+	--sidebar-accent-foreground: #fafafa;
+	--sidebar-border: #27272a;
+}
+
+@theme inline {
+	/* Tracking and driver screens: a title, the body (text-base) and notes, nothing else. */
+	--text-title: 2rem;
+	--text-title--line-height: 1.15;
+	--text-note: 0.8125rem;
+	--text-note--line-height: 1.45;
+	--font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+	/* For SKUs, slugs and IDs. Prices and counts use tabular-nums instead. */
+	--font-mono: 'Fira Code Variable', ui-monospace, monospace;
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
+	--color-success-text: var(--success-text);
+	--color-warning: var(--warning);
+	--color-warning-foreground: var(--warning-foreground);
+	--color-warning-text: var(--warning-text);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+	html {
+		@apply font-sans antialiased;
+	}
+	body {
+		@apply bg-background text-sm text-foreground;
+	}
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-ring;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			transition-duration: 0.01ms !important;
+		}
+	}
+}
+
+/*
+ * Native selects: our own chevron, inset like the inputs' text, instead of
+ * the browser arrow that hugs the right edge. Unlayered so it wins over the
+ * px-* utilities the selects carry.
+ */
+select:not([multiple]):not([size]) {
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.75rem center;
+	background-size: 1rem;
+	padding-right: 2.25rem;
+	text-overflow: ellipsis;
+}
+
+/* Store map pin (MapLibre marker, server RFC 0007): a teardrop in the brand colour.
+   The wrap is as tall as the turned teardrop, so anchor "bottom" is its tip. */
+.map-pin-wrap {
+	display: block;
+	width: 28px;
+	height: 36px;
+	padding-top: 2px;
+	cursor: grab;
+}
+.map-pin-wrap:active {
+	cursor: grabbing;
+}
+.map-pin {
+	display: block;
+	width: 28px;
+	height: 28px;
+	border-radius: 50% 50% 50% 0;
+	background: var(--primary);
+	border: 3px solid #ffffff;
+	box-shadow: 0 2px 6px rgb(15 23 42 / 0.4);
+	transform: rotate(-45deg);
+	transform-origin: center;
+}
+
+/* Delivery maps: numbered stops and the driver. */
+.trip-stop {
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	border: 2px solid #ffffff;
+	border-radius: 50%;
+	background: #52525b;
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 700;
+	box-shadow: 0 1px 4px rgb(15 23 42 / 0.4);
+}
+.trip-stop-heading {
+	background: var(--primary);
+}
+.trip-stop-delivered {
+	background: #15803d;
+}
+.trip-stop-failed {
+	background: #b91c1c;
+}
+/* Screens that keep to the three sizes: badges are notes, buttons are body. */
+.three-sizes [data-slot='badge'] {
+	font-size: 0.8125rem;
+}
+.three-sizes [data-slot='button'] {
+	font-size: 1rem;
+}
+.driver-mark {
+	z-index: 1;
+}
+.vehicle-turn {
+	display: block;
+	width: 52px;
+	height: 52px;
+	background-size: 600% 400%;
+}

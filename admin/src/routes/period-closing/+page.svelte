@@ -7,17 +7,17 @@
 	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
 	import CircleDotIcon from '@lucide/svelte/icons/circle-dot';
 	import ListChecksIcon from '@lucide/svelte/icons/list-checks';
-	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import * as Table from '#lib/components/ui/table/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import * as AlertDialog from '@sa-ecommerce/ui/components/ui/alert-dialog/index.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import ClosingChecks from '#lib/components/ledger/ClosingChecks.svelte';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import SettingsCard from '#lib/components/settings/SettingsCard.svelte';
-	import { api, errorMessage } from '#lib/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import {
 		closingMonths,
 		fiscalName,
@@ -27,7 +27,7 @@
 		formatMonth,
 		type MonthStatus
 	} from '#lib/ledger.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { may } from '#lib/session.svelte.js';

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { formatRupiah, toRupiah, type SalesDay } from '@sa-ecommerce/api';
 	import { compactNumber, labelEvery, niceMax, ticks } from '#lib/dashboard.js';
-	import { INTL_LOCALE } from '#lib/i18n/index.js';
+	import { INTL_LOCALE } from '@sa-ecommerce/ui/i18n/index.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {

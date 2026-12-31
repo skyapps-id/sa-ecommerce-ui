@@ -1,9 +1,6 @@
 import type { Admin, Permission, Role, UserRole } from '@sa-ecommerce/api';
-import { holds } from './access';
+import { holds } from '@sa-ecommerce/ui/access.js';
 import type { Messages } from './i18n/index';
-
-/** The server takes 8 to 72 characters. */
-export const MIN_PASSWORD = 8;
 
 type Named = Pick<UserRole, 'code' | 'name'>;
 
@@ -54,18 +51,4 @@ export function initials(name: string): string {
 		.slice(0, 2)
 		.map((w) => [...w][0].toUpperCase())
 		.join('');
-}
-
-/** A password to hand over: easy to read out, without look-alikes such as 0 and O. */
-export function randomPassword(length = 12): string {
-	const letters = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
-	// Bytes past the last whole round would favour the first letters.
-	const limit = 256 - (256 % letters.length);
-	let out = '';
-	while (out.length < length) {
-		for (const b of crypto.getRandomValues(new Uint8Array(length))) {
-			if (b < limit && out.length < length) out += letters[b % letters.length];
-		}
-	}
-	return out;
 }

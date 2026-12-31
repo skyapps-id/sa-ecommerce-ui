@@ -5,14 +5,14 @@
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import ShieldCheckIcon from '@lucide/svelte/icons/shield-check';
 	import UsersIcon from '@lucide/svelte/icons/users';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import { api, errorMessage } from '#lib/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { permissionGroups, roleName } from '#lib/users.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	const m = $derived(t());
 	const mr = $derived(m.roles);

@@ -5,7 +5,7 @@ import type {
 	RefundStatus,
 	ShipmentStep
 } from '@sa-ecommerce/api';
-import type { BadgeVariant } from '#lib/components/ui/badge/badge.svelte';
+import type { BadgeVariant } from '@sa-ecommerce/ui/components/ui/badge/badge.svelte';
 
 /** Status filter in workflow order: what needs the admin first. */
 export const STATUS_FILTERS: OrderStatus[] = [

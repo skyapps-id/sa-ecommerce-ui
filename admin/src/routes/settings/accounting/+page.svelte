@@ -5,15 +5,15 @@
 	import ReceiptTextIcon from '@lucide/svelte/icons/receipt-text';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import type { JournalSource, LedgerLink } from '@sa-ecommerce/api';
-	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import * as AlertDialog from '@sa-ecommerce/ui/components/ui/alert-dialog/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import LedgerAccountSelect from '#lib/components/ledger/LedgerAccountSelect.svelte';
 	import SettingsCard from '#lib/components/settings/SettingsCard.svelte';
-	import { api, errorMessage } from '#lib/api.js';
-	import { formatDateTime } from '#lib/format.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import {
 		fiscalName,
 		fiscalStart,
@@ -23,9 +23,9 @@
 		twelveMonths
 	} from '#lib/ledger.js';
 	import { formatDate, nativeSelect, todayJakarta } from '#lib/stock.js';
-	import { INTL_LOCALE } from '#lib/i18n/index.js';
+	import { INTL_LOCALE } from '@sa-ecommerce/ui/i18n/index.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { may } from '#lib/session.svelte.js';
 
 	const queryClient = useQueryClient();

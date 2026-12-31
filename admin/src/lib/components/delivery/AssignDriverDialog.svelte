@@ -2,11 +2,11 @@
 	import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import type { AdminOrder, Driver } from '@sa-ecommerce/api';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { api, errorMessage } from '#lib/api.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {

@@ -8,14 +8,14 @@
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import ZapIcon from '@lucide/svelte/icons/zap';
 	import type { FlashSale, FlashSaleStatus } from '@sa-ecommerce/api';
-	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import * as AlertDialog from '@sa-ecommerce/ui/components/ui/alert-dialog/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import { api, errorMessage } from '#lib/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { soldPercent } from '#lib/flashsales.js';
-	import { formatDateTime } from '#lib/format.js';
+	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { may } from '#lib/session.svelte.js';
 

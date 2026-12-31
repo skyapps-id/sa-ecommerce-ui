@@ -2,10 +2,10 @@
 	import XIcon from '@lucide/svelte/icons/x';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import type { Unit } from '@sa-ecommerce/api';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import type { VariantRow } from '#lib/products.js';
 	import { nativeSelect } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';

@@ -11,7 +11,7 @@
 	} from '@sa-ecommerce/api';
 	import ColorInput from './ColorInput.svelte';
 	import SurfaceField from './SurfaceField.svelte';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { THEME_PRESETS } from '#lib/store.js';
 

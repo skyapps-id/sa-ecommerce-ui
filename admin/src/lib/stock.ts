@@ -1,5 +1,5 @@
 import type { DocStatus, Locale, StockRow } from '@sa-ecommerce/api';
-import { INTL_LOCALE } from './i18n/index';
+import { INTL_LOCALE } from '@sa-ecommerce/ui/i18n/index.js';
 import type { StockTarget } from './products';
 
 // Stock quantities and costs travel as decimal strings (server RFC 0010).

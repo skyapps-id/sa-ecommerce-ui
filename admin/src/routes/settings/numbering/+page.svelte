@@ -2,12 +2,12 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import type { NumberFormat } from '@sa-ecommerce/api';
-	import * as Table from '#lib/components/ui/table/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import NumberFormatDialog from '#lib/components/settings/NumberFormatDialog.svelte';
 	import OrderNumberDialog from '#lib/components/settings/OrderNumberDialog.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
-	import { api } from '#lib/api.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import { renderOrderNumber } from '#lib/numbering.js';
 	import { todayJakarta } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';

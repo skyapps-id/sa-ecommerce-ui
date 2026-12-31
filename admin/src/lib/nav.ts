@@ -5,7 +5,6 @@ import SettingsIcon from '@lucide/svelte/icons/settings';
 import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
 import RouteIcon from '@lucide/svelte/icons/route';
 import BikeIcon from '@lucide/svelte/icons/bike';
-import NavigationIcon from '@lucide/svelte/icons/navigation';
 import UndoDotIcon from '@lucide/svelte/icons/undo-dot';
 import UsersIcon from '@lucide/svelte/icons/users';
 import TagsIcon from '@lucide/svelte/icons/tags';
@@ -82,7 +81,6 @@ export const navGroups: NavGroup[] = [
 			{ href: '/refunds', label: 'refunds', icon: UndoDotIcon },
 			{ href: '/delivery-trips', label: 'deliveries', icon: RouteIcon },
 			{ href: '/drivers', label: 'drivers', icon: BikeIcon },
-			{ href: '/driver', label: 'myDeliveries', icon: NavigationIcon },
 			{ href: '/customers', label: 'customers', icon: UsersIcon }
 		]
 	},

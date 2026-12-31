@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { holds, mayOpen, onlyDrives, pageNeeds, visibleGroups } from './access';
+import { holds } from '@sa-ecommerce/ui/access.js';
+import { mayOpen, onlyDrives, pageNeeds, visibleGroups } from './access';
 import { navGroups } from './nav';
 
 const user = (...permissions: string[]) => ({ permissions });

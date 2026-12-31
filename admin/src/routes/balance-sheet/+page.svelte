@@ -1,24 +1,24 @@
 <script lang="ts">
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import type { StatementGroup } from '@sa-ecommerce/api';
-	import * as Table from '#lib/components/ui/table/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
 	import SheetBars from '#lib/components/ledger/SheetBars.svelte';
 	import StatementRows from '#lib/components/ledger/StatementRows.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
-	import { api } from '#lib/api.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import type { SheetTable } from '#lib/export.js';
 	import { accountName, cents, fromCents } from '#lib/ledger.js';
 	import { isZero } from '#lib/reports.js';
 	import { todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	const ma = $derived(t().accounting);
 	const mb = $derived(ma.sheet);

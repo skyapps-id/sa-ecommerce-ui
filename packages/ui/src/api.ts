@@ -7,7 +7,7 @@ import { session } from './session.svelte';
 
 export { ApiError, fieldErrors } from '@sa-ecommerce/api';
 
-/** User-facing text for an API error, in the admin's language. */
+/** User-facing text for an API error, in the user's language. */
 export function errorMessage(e: unknown): string {
 	return messageIn(e, locale.current);
 }

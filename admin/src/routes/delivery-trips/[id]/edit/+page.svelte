@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
 	import { page } from '$app/state';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import TripEditor from '#lib/components/delivery/TripEditor.svelte';
-	import { api, errorMessage } from '#lib/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 
 	const id = $derived(page.params.id ?? '');
 	const tripQ = createQuery(() => ({

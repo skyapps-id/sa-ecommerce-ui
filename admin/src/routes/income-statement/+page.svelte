@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import type { IncomeStatement, StatementRow } from '@sa-ecommerce/api';
-	import * as Table from '#lib/components/ui/table/index.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
 	import SplitBar from '#lib/components/ledger/SplitBar.svelte';
 	import StatementSummary from '#lib/components/ledger/StatementSummary.svelte';
@@ -10,14 +10,14 @@
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
-	import { api } from '#lib/api.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import type { SheetTable } from '#lib/export.js';
 	import { accountName, cents, formatLedger, fromCents, periodBefore } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { isZero, percentOf, validPeriod } from '#lib/reports.js';
 	import { formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	const m = $derived(t());
 	const ma = $derived(m.accounting);

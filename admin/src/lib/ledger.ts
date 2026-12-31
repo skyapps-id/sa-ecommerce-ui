@@ -5,7 +5,7 @@ import type {
 	LedgerAccountType,
 	Locale
 } from '@sa-ecommerce/api';
-import { INTL_LOCALE } from './i18n/index';
+import { INTL_LOCALE } from '@sa-ecommerce/ui/i18n/index.js';
 
 // Accounting (server RFC 0017). Amounts are decimal strings and may have cents.
 

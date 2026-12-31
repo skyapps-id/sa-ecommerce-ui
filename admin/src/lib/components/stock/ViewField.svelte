@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	interface Props {
 		label: string;

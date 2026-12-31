@@ -2,13 +2,13 @@
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import type { Banner, BannerInput } from '@sa-ecommerce/api';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Switch } from '#lib/components/ui/switch/index.js';
+	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Switch } from '@sa-ecommerce/ui/components/ui/switch/index.js';
 	import BannerImageField from './BannerImageField.svelte';
-	import { api, ApiError, errorMessage } from '#lib/api.js';
+	import { api, ApiError, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { fromLocalInput, toLocalInput } from '#lib/banners.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 

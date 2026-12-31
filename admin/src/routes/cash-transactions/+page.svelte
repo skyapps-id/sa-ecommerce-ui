@@ -6,12 +6,12 @@
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import type { CashTransaction, CashTxType } from '@sa-ecommerce/api';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import * as Table from '#lib/components/ui/table/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import * as DropdownMenu from '@sa-ecommerce/ui/components/ui/dropdown-menu/index.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button, buttonVariants } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import CashTxDialog from '#lib/components/finance/CashTxDialog.svelte';
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
@@ -19,12 +19,12 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
-	import { api } from '#lib/api.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import { accountLabel, periodRange, type Period } from '#lib/finance.js';
-	import { formatRupiah } from '#lib/format.js';
+	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { formatDate, nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { may } from '#lib/session.svelte.js';
 
 	const TYPES: CashTxType[] = [

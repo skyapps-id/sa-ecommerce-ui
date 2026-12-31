@@ -4,9 +4,9 @@
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
 	import ShareList from '#lib/components/reports/ShareList.svelte';
-	import { api, errorMessage } from '#lib/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import type { SheetTable } from '#lib/export.js';
-	import { formatRupiah } from '#lib/format.js';
+	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { formatQty, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 

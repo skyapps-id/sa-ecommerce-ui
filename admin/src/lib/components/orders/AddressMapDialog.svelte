@@ -3,8 +3,8 @@
 	import { PUBLIC_MAP_STYLE_URL } from '$app/env/public';
 	import type { AdminOrder } from '@sa-ecommerce/api';
 	import type * as MapLibre from 'maplibre-gl';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {
@@ -17,7 +17,7 @@
 	let { open = $bindable(), address, latitude, longitude }: Props = $props();
 
 	const m = $derived(t().orders);
-	const pin = $derived(t().shipping);
+	const pin = $derived(t().map);
 
 	let el = $state<HTMLDivElement | null>(null);
 	let loading = $state(true);

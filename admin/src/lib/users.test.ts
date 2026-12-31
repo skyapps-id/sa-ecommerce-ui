@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Admin, Permission } from '@sa-ecommerce/api';
 import { id } from './i18n/id';
 import { en } from './i18n/en';
-import {
-	covers,
-	initials,
-	permissionGroups,
-	randomPassword,
-	roleName,
-	togglePermission
-} from './users';
+import { covers, initials, permissionGroups, roleName, togglePermission } from './users';
 
 const catalog: Permission[] = [
 	{ code: 'order.view', group: 'sales', needs: [] },
@@ -66,12 +59,6 @@ it.each([
 	['admin', 'A'],
 	['  ', '']
 ])('initials of "%s"', (name, want) => expect(initials(name)).toBe(want));
-
-it('makes passwords that differ and have no look-alikes', () => {
-	const a = randomPassword();
-	expect(a).toMatch(/^[a-km-np-zA-HJ-KM-NP-Z2-9]{12}$/);
-	expect(randomPassword()).not.toBe(a);
-});
 
 it('has the same labels in both languages', () => {
 	for (const part of ['permissions', 'groups', 'names', 'about'] as const) {

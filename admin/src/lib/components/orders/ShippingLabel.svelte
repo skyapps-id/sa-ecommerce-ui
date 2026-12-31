@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { AdminOrder, ShippingSettings, StoreProfile } from '@sa-ecommerce/api';
 	import { t } from '#lib/i18n/locale.svelte.js';
-	import { formatRupiah } from '#lib/format.js';
+	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { addressLine, itemCount } from '#lib/orders.js';
 	import Barcode from './Barcode.svelte';
 

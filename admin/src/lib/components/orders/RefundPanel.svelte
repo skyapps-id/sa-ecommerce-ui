@@ -4,8 +4,8 @@
 	import HourglassIcon from '@lucide/svelte/icons/hourglass';
 	import LandmarkIcon from '@lucide/svelte/icons/landmark';
 	import type { AdminOrder } from '@sa-ecommerce/api';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { formatRupiah } from '#lib/format.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import RefundAccountDialog from './RefundAccountDialog.svelte';
 	import RefundDialog from './RefundDialog.svelte';

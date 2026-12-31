@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { OrderTrip } from '@sa-ecommerce/api';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { stopVariant } from '#lib/delivery.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { stopVariant } from '@sa-ecommerce/ui/delivery.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { may } from '#lib/session.svelte.js';
 

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import { errorMessage } from '#lib/api.js';
+	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {

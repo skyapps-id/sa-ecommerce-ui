@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as Table from '#lib/components/ui/table/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { errorMessage } from '#lib/api.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 
 	interface Props {
 		cols: number;

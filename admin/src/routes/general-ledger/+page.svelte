@@ -2,8 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { page as appPage } from '$app/state';
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
-	import * as Table from '#lib/components/ui/table/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import JournalSourceCell from '#lib/components/ledger/JournalSourceCell.svelte';
 	import LedgerAccountSelect from '#lib/components/ledger/LedgerAccountSelect.svelte';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
@@ -13,14 +13,14 @@
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
-	import { api } from '#lib/api.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import { TooManyRowsError, type SheetTable } from '#lib/export.js';
 	import { accountName, debitAdds, formatLedger } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { validPeriod } from '#lib/reports.js';
 	import { formatDate } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	const m = $derived(t());
 	const ma = $derived(m.accounting);

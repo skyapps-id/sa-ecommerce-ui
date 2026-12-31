@@ -2,8 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { api } from '#lib/api.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import { fiscalStart, fiscalYearOf } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
 	import { validPeriod } from '#lib/reports.js';

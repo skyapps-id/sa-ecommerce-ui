@@ -2,17 +2,18 @@
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import type { Driver, VehicleKind } from '@sa-ecommerce/api';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Switch } from '#lib/components/ui/switch/index.js';
-	import PasswordInput from '#lib/components/users/PasswordInput.svelte';
-	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
+	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Switch } from '@sa-ecommerce/ui/components/ui/switch/index.js';
+	import PasswordInput from '@sa-ecommerce/ui/components/account/PasswordInput.svelte';
+	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { may } from '#lib/session.svelte.js';
 	import { nativeSelect } from '#lib/stock.js';
-	import { MIN_PASSWORD } from '#lib/users.js';
+	import { MIN_PASSWORD } from '@sa-ecommerce/ui/password.js';
+	import { PUBLIC_DRIVER_URL } from '$app/env/public';
 	import VehicleIcon from './VehicleIcon.svelte';
 
 	/** editing null adds a driver. */
@@ -123,7 +124,9 @@
 	<Dialog.Content class="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
 		<Dialog.Header>
 			<Dialog.Title>{editing ? md.editTitle : md.add}</Dialog.Title>
-			<Dialog.Description>{editing ? editing.name : md.loginHelp}</Dialog.Description>
+			<Dialog.Description>
+				{editing ? editing.name : md.loginHelp(PUBLIC_DRIVER_URL)}
+			</Dialog.Description>
 		</Dialog.Header>
 		<form class="space-y-4" onsubmit={save} novalidate autocomplete="off">
 			{#if !editing && canCreate}

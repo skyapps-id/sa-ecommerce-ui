@@ -2,16 +2,16 @@
 	import { createInfiniteQuery } from '@tanstack/svelte-query';
 	import ArrowDownIcon from '@lucide/svelte/icons/arrow-down';
 	import ArrowUpIcon from '@lucide/svelte/icons/arrow-up';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { api } from '#lib/api.js';
-	import { formatDateTime } from '#lib/format.js';
+	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
+	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import type { StockTarget } from '#lib/products.js';
 	import { docHref } from '#lib/stockdocs.js';
 	import { formatCost, formatQty, formatSigned } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	interface Props {
 		open: boolean;

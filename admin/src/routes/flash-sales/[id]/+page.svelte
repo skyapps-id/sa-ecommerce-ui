@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import FlashSaleForm from '#lib/components/flashsales/FlashSaleForm.svelte';
-	import { api, errorMessage } from '#lib/api.js';
-	import { formatDateTime } from '#lib/format.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import { soldPercent } from '#lib/flashsales.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 

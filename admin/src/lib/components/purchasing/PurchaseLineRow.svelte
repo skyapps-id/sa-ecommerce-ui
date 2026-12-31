@@ -1,13 +1,13 @@
 <script lang="ts">
 	import XIcon from '@lucide/svelte/icons/x';
 	import type { PurchaseLine } from '@sa-ecommerce/api';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { LINE_GRID, lastPriceIn, type PurchaseLineDraft } from '#lib/purchasing.js';
 	import { formatCost, formatQty, nativeSelect } from '#lib/stock.js';
-	import { formatRupiah } from '#lib/format.js';
+	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	interface Props {
 		line: PurchaseLineDraft;

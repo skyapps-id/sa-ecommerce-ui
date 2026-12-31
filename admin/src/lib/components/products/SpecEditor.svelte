@@ -4,9 +4,9 @@
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import { tick } from 'svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import HighlightToggle from './HighlightToggle.svelte';
 	import { MAX_SPECS, emptySpec, highlightsFull, moveSpec, type SpecRow } from '#lib/specs.js';

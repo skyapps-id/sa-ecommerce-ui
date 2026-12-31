@@ -1,12 +1,14 @@
 # SA E-commerce — UI
 
-pnpm workspace berisi dua aplikasi SvelteKit 3 (Svelte 5, Tailwind 4, shadcn-svelte) dan satu package bersama.
+pnpm workspace berisi tiga aplikasi SvelteKit 3 (Svelte 5, Tailwind 4, shadcn-svelte) dan dua package bersama.
 
 | Folder | Isi | Render | Port dev |
 |---|---|---|---|
 | [front/](front) | Toko untuk pembeli, butuh SEO | SSR (`adapter-node`) | 5173 |
 | [admin/](admin) | Dashboard pengelola toko | SPA statis (`adapter-static`) | 5174 |
-| [packages/api/](packages/api) | API client bertipe + pesan error, dipakai keduanya | — | — |
+| [driver/](driver) | Aplikasi kurir di HP | SPA statis (`adapter-static`) | 5175 |
+| [packages/ui/](packages/ui) | Komponen, tema, peta, dan teks yang dipakai admin **dan** driver | — | — |
+| [packages/api/](packages/api) | API client bertipe + pesan error, dipakai semuanya | — | — |
 | [design-system/](design-system) | Token warna, tipografi, aturan komponen | — | — |
 
 Keputusan stack dan strukturnya ada di [server/docs/rfc/0003-ui-stack-structure.md](../server/docs/rfc/0003-ui-stack-structure.md).
@@ -19,9 +21,11 @@ Prasyarat: Node 22+, pnpm 12, dan server API berjalan di `http://localhost:8080`
 pnpm install
 cp front/.env.example front/.env
 cp admin/.env.example admin/.env
+cp driver/.env.example driver/.env
 
 pnpm dev:front     # http://localhost:5173
-pnpm dev:admin          # http://localhost:5174
+pnpm dev:admin     # http://localhost:5174
+pnpm dev:driver    # http://localhost:5175
 ```
 
 ## Perintah (dari folder ui/)
@@ -40,7 +44,9 @@ pnpm dev:admin          # http://localhost:5174
 |---|---|---|
 | front | `API_BASE_URL` | URL API, hanya dibaca di server (SSR) |
 | front | `PUBLIC_SITE_URL` | Origin publik toko: canonical, Open Graph, sitemap |
-| admin | `PUBLIC_API_BASE_URL` | URL API dari browser, ditanam saat build |
+| admin, driver | `PUBLIC_API_BASE_URL` | URL API dari browser, ditanam saat build |
+| admin | `PUBLIC_DRIVER_URL` | Alamat aplikasi kurir; kurir yang masuk di dashboard diarahkan ke sana |
+| driver | `PUBLIC_DEMO_GPS` | `true` hanya untuk demo: posisi kurir disimulasikan |
 
 Variabel didefinisikan di `src/env.ts` masing-masing app (`defineEnvVars`, SvelteKit 3), lalu diimpor dari `$app/env/private` atau `$app/env/public`.
 
@@ -48,4 +54,4 @@ Variabel didefinisikan di `src/env.ts` masing-masing app (`defineEnvVars`, Svelt
 
 - Alias `$lib` sudah dihapus. Pakai `#lib/...` **lengkap dengan ekstensi**: `#lib/config.js`, `#lib/components/ui/button/index.js`. Untuk `.svelte` tulis nama filenya.
 - `$env/*` diganti `src/env.ts` + `$app/env/public|private`.
-- Komponen shadcn baru: `pnpm dlx shadcn-svelte@latest add <nama> -c front` (atau `-c admin`). Setelah ditambah, cek lagi aturan design system (misalnya tombol front minimal 44px).
+- Komponen shadcn baru: `pnpm dlx shadcn-svelte@latest add <nama> -c front` (atau `-c admin`; komponennya masuk ke `packages/ui`). Setelah ditambah, cek lagi aturan design system (misalnya tombol front minimal 44px).

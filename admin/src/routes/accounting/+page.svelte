@@ -10,7 +10,7 @@
 	import TrendingUpIcon from '@lucide/svelte/icons/trending-up';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import WavesIcon from '@lucide/svelte/icons/waves';
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
 	import CashSteps from '#lib/components/ledger/CashSteps.svelte';
 	import ClosingChecks from '#lib/components/ledger/ClosingChecks.svelte';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
@@ -18,7 +18,7 @@
 	import OverviewCard from '#lib/components/ledger/OverviewCard.svelte';
 	import SheetBars from '#lib/components/ledger/SheetBars.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import { api } from '#lib/api.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import { periodRange } from '#lib/finance.js';
 	import {
 		cents,
@@ -33,7 +33,7 @@
 	import { isZero } from '#lib/reports.js';
 	import { formatDate, todayJakarta } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	const ma = $derived(t().accounting);
 	const mo = $derived(ma.overview);

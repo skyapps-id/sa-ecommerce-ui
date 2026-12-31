@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { StatementRow } from '@sa-ecommerce/api';
-	import * as Table from '#lib/components/ui/table/index.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import { formatLedger, accountName } from '#lib/ledger.js';
 	import { locale } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	/** One amount per column; "" leaves the cell empty. */
 	type Cells = string[];

@@ -2,13 +2,13 @@
 	import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import type { Category, CategoryInput } from '@sa-ecommerce/api';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
 	import HighlightToggle from '#lib/components/products/HighlightToggle.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Switch } from '#lib/components/ui/switch/index.js';
-	import { api, ApiError, errorMessage } from '#lib/api.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Switch } from '@sa-ecommerce/ui/components/ui/switch/index.js';
+	import { api, ApiError, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import {

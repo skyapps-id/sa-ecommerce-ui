@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { adminName } from '#lib/brand.svelte.js';
 
 	interface Props {

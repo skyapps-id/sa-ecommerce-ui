@@ -14,7 +14,7 @@
 	import { visibleGroups } from '#lib/access.js';
 	import { canOpen, session } from '#lib/session.svelte.js';
 	import { sidebar } from '#lib/sidebar.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const m = $derived(t());

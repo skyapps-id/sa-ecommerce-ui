@@ -4,20 +4,20 @@
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import { toast } from 'svelte-sonner';
 	import type { Permission, Role } from '@sa-ecommerce/api';
-	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import * as AlertDialog from '@sa-ecommerce/ui/components/ui/alert-dialog/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import SaveBar from '#lib/components/settings/SaveBar.svelte';
 	import { goto } from '$app/navigation';
-	import { api, ApiError, errorMessage } from '#lib/api.js';
+	import { api, ApiError, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { may, session } from '#lib/session.svelte.js';
 	import { covers, permissionGroups, roleName, togglePermission } from '#lib/users.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	interface Props {
 		/** Empty for a new role. */

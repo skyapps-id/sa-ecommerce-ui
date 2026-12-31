@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import type { User } from '@sa-ecommerce/api';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { api, errorMessage } from '#lib/api.js';
+	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
-	import { MIN_PASSWORD } from '#lib/users.js';
-	import PasswordInput from './PasswordInput.svelte';
+	import { MIN_PASSWORD } from '@sa-ecommerce/ui/password.js';
+	import PasswordInput from '@sa-ecommerce/ui/components/account/PasswordInput.svelte';
 
 	let { user = $bindable() }: { user: User | null } = $props();
 	const m = $derived(t());

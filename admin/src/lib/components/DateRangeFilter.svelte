@@ -4,12 +4,12 @@
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import { Popover, RangeCalendar } from 'bits-ui';
-	import { buttonVariants } from '#lib/components/ui/button/index.js';
+	import { buttonVariants } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { periodRange, type Period } from '#lib/finance.js';
-	import { INTL_LOCALE } from '#lib/i18n/index.js';
+	import { INTL_LOCALE } from '@sa-ecommerce/ui/i18n/index.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { formatDateRange, nativeSelect, todayJakarta } from '#lib/stock.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	type Range = { from: string; to: string };
 	interface Props {

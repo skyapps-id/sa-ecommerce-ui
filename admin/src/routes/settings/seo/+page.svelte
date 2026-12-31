@@ -11,11 +11,11 @@
 	import SaveBar from '#lib/components/settings/SaveBar.svelte';
 	import SettingField from '#lib/components/settings/SettingField.svelte';
 	import SettingsCard from '#lib/components/settings/SettingsCard.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { Switch } from '#lib/components/ui/switch/index.js';
-	import { api, errorMessage, fieldErrors } from '#lib/api.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { Switch } from '@sa-ecommerce/ui/components/ui/switch/index.js';
+	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { searchPreview, seoForm, storeError, type SeoForm } from '#lib/store.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 

@@ -5,7 +5,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
 	// The front owns 5173.
-	server: { port: 5174 },
+	server: { port: 5174, fs: { allow: ['../packages'] } },
 	preview: { port: 4174 },
 	plugins: [
 		tailwindcss(),

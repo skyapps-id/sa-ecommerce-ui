@@ -4,7 +4,7 @@
 	import { cents, formatLedger, fromCents } from '#lib/ledger.js';
 	import { isZero } from '#lib/reports.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	/** wide puts the two sides next to each other. */
 	let { sheet, wide = false }: { sheet: BalanceSheet; wide?: boolean } = $props();

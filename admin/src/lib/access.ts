@@ -1,4 +1,4 @@
-import type { Admin } from '@sa-ecommerce/api';
+import { holds, type Holder } from '@sa-ecommerce/ui/access.js';
 import type { NavGroup } from './nav';
 
 /**
@@ -15,7 +15,6 @@ const PAGES: Record<string, string[]> = {
 	'/delivery-trips': ['delivery.manage', 'delivery.deposit'],
 	'/delivery-trips/new': ['delivery.manage'],
 	'/drivers': ['delivery.manage'],
-	'/driver': ['delivery.drive'],
 	'/customers': ['customer.view'],
 
 	'/banners': ['banner.manage'],
@@ -111,19 +110,12 @@ export function pageNeeds(pathname: string): string[] | undefined {
 	return undefined;
 }
 
-type Holder = Pick<Admin, 'permissions'> | null;
-
-/** True when the user has any of the permissions; the API lists all of them for an owner. */
-export function holds(admin: Holder, ...permissions: string[]): boolean {
-	return permissions.some((p) => admin?.permissions.includes(p));
-}
-
 export function mayOpen(admin: Holder, href: string): boolean {
 	const needs = pageNeeds(href.split(/[?#]/)[0]);
 	return !!admin && !!needs && (needs.length === 0 || holds(admin, ...needs));
 }
 
-/** Someone whose only work is driving: they start at their own trips. */
+/** Someone whose only work is driving: they belong in the driver app. */
 export const onlyDrives = (admin: Holder): boolean =>
 	!!admin && admin.permissions.length > 0 && admin.permissions.every((p) => p === 'delivery.drive');
 

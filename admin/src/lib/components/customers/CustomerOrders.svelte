@@ -2,12 +2,12 @@
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-	import * as Card from '#lib/components/ui/card/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { api, errorMessage } from '#lib/api.js';
-	import { formatDateTime, formatRupiah } from '#lib/format.js';
+	import * as Card from '@sa-ecommerce/ui/components/ui/card/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { itemsSummary, statusVariant } from '#lib/orders.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 

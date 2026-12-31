@@ -6,20 +6,7 @@ export const usersId = {
 		noRoleText: 'Akun Anda belum punya role. Minta Owner toko memberikannya.',
 		home: 'Ke Dashboard',
 		shortcuts: 'Menu Anda',
-		shortcutsText: 'Bagian dashboard yang bisa Anda buka.',
-		changePassword: 'Ganti password',
-		changePasswordHelp: 'Anda tetap masuk di sini, perangkat lain dikeluarkan.',
-		currentPassword: 'Password sekarang',
-		newPassword: 'Password baru',
-		repeatPassword: 'Ulangi password baru',
-		passwordHint: 'Minimal 8 karakter.',
-		passwordShort: 'Password minimal 8 karakter.',
-		passwordDiffers: 'Kedua password tidak sama.',
-		passwordWrong: 'Password sekarang salah.',
-		passwordChanged: 'Password diganti.',
-		show: 'Tampilkan password',
-		hide: 'Sembunyikan password',
-		generate: 'Buat acak'
+		shortcutsText: 'Bagian dashboard yang bisa Anda buka.'
 	},
 	users: {
 		title: 'Pengguna',

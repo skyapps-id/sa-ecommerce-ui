@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { cn } from '#lib/utils.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	interface Props {
 		id: string;

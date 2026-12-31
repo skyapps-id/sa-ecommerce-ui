@@ -2,7 +2,7 @@
 	import MoonIcon from '@lucide/svelte/icons/moon';
 	import SunIcon from '@lucide/svelte/icons/sun';
 	import { mode, toggleMode } from 'mode-watcher';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const label = $derived(mode.current === 'dark' ? t().layout.toLight : t().layout.toDark);

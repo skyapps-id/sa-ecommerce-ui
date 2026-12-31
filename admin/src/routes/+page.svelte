@@ -16,17 +16,17 @@
 	import FinanceCards from '#lib/components/dashboard/FinanceCards.svelte';
 	import SalesChart from '#lib/components/dashboard/SalesChart.svelte';
 	import { percentChange } from '#lib/dashboard.js';
-	import * as Card from '#lib/components/ui/card/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { api } from '#lib/api.js';
+	import * as Card from '@sa-ecommerce/ui/components/ui/card/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { adminName } from '#lib/brand.svelte.js';
 	import { visibleGroups } from '#lib/access.js';
 	import { navGroups } from '#lib/nav.js';
 	import { may, session } from '#lib/session.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	/** At or below this many units a product shows up under "low stock". */
 	const LOW_STOCK = 5;

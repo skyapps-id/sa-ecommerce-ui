@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
 	import type { CashAccountType } from '@sa-ecommerce/api';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { api } from '#lib/api.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import { accountLabel } from '#lib/finance.js';
 	import { nativeSelect } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';

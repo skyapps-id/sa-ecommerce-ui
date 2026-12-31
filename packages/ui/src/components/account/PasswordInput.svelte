@@ -6,7 +6,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
-	import { randomPassword } from '#lib/users.js';
+	import { randomPassword } from '#lib/password.js';
 	import { cn } from '#lib/utils.js';
 
 	interface Props {

@@ -1,0 +1,25 @@
+import { defineEnvVars } from '@sveltejs/kit/env';
+
+export const variables = defineEnvVars({
+	PUBLIC_API_BASE_URL: {
+		public: true,
+		// Inlined at build time: the app is a static SPA without a server.
+		static: true,
+		description: 'Server API base URL, called from the browser.',
+		schema: (v) => (v || 'http://localhost:8080').replace(/\/+$/, '')
+	},
+	PUBLIC_MAP_STYLE_URL: {
+		public: true,
+		static: true,
+		description:
+			'MapLibre style for the maps: OpenStreetMap data from OpenFreeMap, free and without a key.',
+		schema: (v) => v || 'https://tiles.openfreemap.org/styles/liberty'
+	},
+	PUBLIC_DEMO_GPS: {
+		public: true,
+		static: true,
+		description:
+			'true: the driver screen makes up a drive along the route instead of reading the GPS. For demos only.',
+		schema: (v) => v === 'true'
+	}
+});

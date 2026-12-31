@@ -2,12 +2,12 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import { formatRupiah } from '@sa-ecommerce/api';
-	import * as Card from '#lib/components/ui/card/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { api } from '#lib/api.js';
+	import * as Card from '@sa-ecommerce/ui/components/ui/card/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { may } from '#lib/session.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	const m = $derived(t());
 	const md = $derived(m.finance.dash);

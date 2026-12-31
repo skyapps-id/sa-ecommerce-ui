@@ -3,7 +3,7 @@
 	import MenuIcon from '@lucide/svelte/icons/menu';
 	import XIcon from '@lucide/svelte/icons/x';
 	import { afterNavigate } from '$app/navigation';
-	import { buttonVariants } from '#lib/components/ui/button/index.js';
+	import { buttonVariants } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import SidebarBrand from './SidebarBrand.svelte';
 	import SidebarNav from './SidebarNav.svelte';

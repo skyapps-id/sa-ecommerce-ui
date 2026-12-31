@@ -1,54 +1,17 @@
 import { DOKU_METHODS } from '@sa-ecommerce/api';
 import { integrationsId } from './integrations.id';
+import { id as shared } from '@sa-ecommerce/ui/i18n/id.js';
 import { deliveryId } from './delivery.id';
 import { usersId } from './users.id';
 
 /** Indonesian admin text: the source every other language must match. */
 export const id = {
-	common: {
-		save: 'Simpan',
-		saving: 'Menyimpan…',
-		cancel: 'Batal',
-		delete: 'Hapus',
-		deleting: 'Menghapus…',
-		retry: 'Coba lagi',
-		pagination: 'Halaman',
-		page: (n: number) => `Halaman ${n}`,
-		previousPage: 'Halaman sebelumnya',
-		nextPage: 'Halaman berikutnya',
-		active: 'Aktif',
-		inactive: 'Nonaktif',
-		updated: 'Diubah',
-		name: 'Nama',
-		slug: 'Slug',
-		slugAuto: 'otomatis dari nama',
-		actions: 'Aksi',
-		all: 'Semua',
-		status: 'Status',
-		soon: 'Segera',
-		english: 'Bahasa Inggris',
-		englishHelp: 'Opsional. Kolom yang kosong memakai teks Indonesia di toko /en.'
-	},
-	layout: {
-		mainMenu: 'Menu utama',
-		openMenu: 'Buka menu',
-		closeMenu: 'Tutup menu',
-		toLight: 'Ganti ke tema terang',
-		toDark: 'Ganti ke tema gelap',
-		language: 'Bahasa'
-	},
+	...shared,
+	layout: { ...shared.layout, driverApp: 'Aplikasi kurir' },
 	auth: {
+		...shared.auth,
 		title: 'Masuk ke admin',
-		subtitle: 'Gunakan akun admin toko Anda.',
-		email: 'Email',
-		password: 'Password',
-		submit: 'Masuk',
-		submitting: 'Memeriksa…',
-		signOut: 'Keluar',
-		signedOut: 'Anda sudah keluar.',
-		account: 'Akun',
-		checking: 'Memeriksa sesi…',
-		loadFailed: 'Tidak bisa memeriksa sesi.'
+		subtitle: 'Gunakan akun admin toko Anda.'
 	},
 	nav: {
 		reports: 'Laporan',
@@ -70,7 +33,6 @@ export const id = {
 		refunds: 'Refund',
 		deliveries: 'Pengantaran',
 		drivers: 'Kurir Toko',
-		myDeliveries: 'Tampilan Kurir',
 		storefront: 'Tampilan Toko',
 		banners: 'Banner',
 		promotions: 'Promosi',
@@ -1517,17 +1479,6 @@ export const id = {
 		addressLine: 'Alamat lengkap',
 		region: 'Wilayah',
 		postalCode: 'Kode pos',
-		pin: 'Titik lokasi toko',
-		pinHint: 'Wajib setelah wilayah dipilih. Kurir instan menjemput paket di titik ini.',
-		pinAdd: 'Tandai di peta',
-		pinChange: 'Ubah titik di peta',
-		pinDragHint: 'Geser penanda atau klik peta di lokasi toko.',
-		pinSet: 'Lokasi ditandai',
-		pinUseMine: 'Gunakan lokasi saya',
-		pinLocateFailed: 'Lokasi perangkat tidak bisa dibaca.',
-		pinMap: 'Peta titik lokasi toko',
-		pinLoading: 'Memuat peta…',
-		pinLoadFailed: 'Peta gagal dimuat. Periksa koneksi lalu coba lagi.',
 		couriersTitle: 'Kurir Ekspedisi',
 		couriersHelp:
 			'Kurir yang ditawarkan di checkout. Tanpa centang, semua kurir penyedia itu ditawarkan.',
@@ -2967,7 +2918,8 @@ export const id = {
 		saved: 'Pengaturan pajak disimpan.'
 	},
 	...usersId,
-	delivery: deliveryId,
+	access: { ...shared.access, ...usersId.access },
+	delivery: { ...shared.delivery, ...deliveryId },
 	fields: {
 		productTaken: 'Sudah dipakai produk lain.',
 		skuTaken: 'SKU sudah dipakai varian lain.',

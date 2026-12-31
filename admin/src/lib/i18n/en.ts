@@ -1,55 +1,18 @@
 import { DOKU_METHODS } from '@sa-ecommerce/api';
 import type { Messages } from './id';
 import { integrationsEn } from './integrations.en';
+import { en as shared } from '@sa-ecommerce/ui/i18n/en.js';
 import { deliveryEn } from './delivery.en';
 import { usersEn } from './users.en';
 
 /** English admin text; typed by the Indonesian source so no key is missed. */
 export const en: Messages = {
-	common: {
-		save: 'Save',
-		saving: 'Saving…',
-		cancel: 'Cancel',
-		delete: 'Delete',
-		deleting: 'Deleting…',
-		retry: 'Try again',
-		pagination: 'Pages',
-		page: (n: number) => `Page ${n}`,
-		previousPage: 'Previous page',
-		nextPage: 'Next page',
-		active: 'Active',
-		inactive: 'Inactive',
-		updated: 'Updated',
-		name: 'Name',
-		slug: 'Slug',
-		slugAuto: 'generated from the name',
-		actions: 'Actions',
-		all: 'All',
-		status: 'Status',
-		soon: 'Soon',
-		english: 'English',
-		englishHelp: 'Optional. Empty fields show the Indonesian text in the /en store.'
-	},
-	layout: {
-		mainMenu: 'Main menu',
-		openMenu: 'Open menu',
-		closeMenu: 'Close menu',
-		toLight: 'Switch to light theme',
-		toDark: 'Switch to dark theme',
-		language: 'Language'
-	},
+	...shared,
+	layout: { ...shared.layout, driverApp: 'Driver app' },
 	auth: {
+		...shared.auth,
 		title: 'Sign in to the admin',
-		subtitle: 'Use your store admin account.',
-		email: 'Email',
-		password: 'Password',
-		submit: 'Sign in',
-		submitting: 'Checking…',
-		signOut: 'Sign out',
-		signedOut: 'You have signed out.',
-		account: 'Account',
-		checking: 'Checking your session…',
-		loadFailed: 'Could not check your session.'
+		subtitle: 'Use your store admin account.'
 	},
 	nav: {
 		reports: 'Reports',
@@ -71,7 +34,6 @@ export const en: Messages = {
 		refunds: 'Refunds',
 		deliveries: 'Deliveries',
 		drivers: 'Drivers',
-		myDeliveries: 'Driver View',
 		storefront: 'Store Front',
 		banners: 'Banners',
 		promotions: 'Promotions',
@@ -1512,17 +1474,6 @@ export const en: Messages = {
 		addressLine: 'Street address',
 		region: 'Area',
 		postalCode: 'Postal code',
-		pin: 'Store map pin',
-		pinHint: 'Required once a region is chosen. Instant couriers collect parcels here.',
-		pinAdd: 'Pin on the map',
-		pinChange: 'Move the pin',
-		pinDragHint: 'Drag the marker or click the map at the store.',
-		pinSet: 'Location pinned',
-		pinUseMine: 'Use my location',
-		pinLocateFailed: 'Could not read the device location.',
-		pinMap: 'Store location map',
-		pinLoading: 'Loading map…',
-		pinLoadFailed: 'The map did not load. Check the connection and try again.',
 		couriersTitle: 'Carrier Couriers',
 		couriersHelp:
 			"Couriers offered at checkout. With none ticked, all of that provider's couriers are offered.",
@@ -2951,7 +2902,8 @@ export const en: Messages = {
 		saved: 'Tax settings saved.'
 	},
 	...usersEn,
-	delivery: deliveryEn,
+	access: { ...shared.access, ...usersEn.access },
+	delivery: { ...shared.delivery, ...deliveryEn },
 	fields: {
 		productTaken: 'Already used by another product.',
 		skuTaken: 'This SKU is used by another variant.',

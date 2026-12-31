@@ -1,5 +1,5 @@
 import type { AuditLog, Locale } from '@sa-ecommerce/api';
-import { formatDateTime, formatRupiah } from './format';
+import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 import type { Messages } from './i18n/index';
 import { formatDate } from './stock';
 

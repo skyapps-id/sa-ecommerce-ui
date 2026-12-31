@@ -1,6 +1,6 @@
 <script lang="ts">
 	import StoreIcon from '@lucide/svelte/icons/store';
-	import { brand } from '#lib/brand.svelte.js';
+	import { brand } from '@sa-ecommerce/ui/brand.svelte.js';
 </script>
 
 <a href="/" class="flex min-w-0 items-center gap-3 rounded-lg">

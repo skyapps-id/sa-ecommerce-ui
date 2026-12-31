@@ -1,8 +1,8 @@
 <script lang="ts" generics="T extends string">
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import * as DropdownMenu from '@sa-ecommerce/ui/components/ui/dropdown-menu/index.js';
 	import { nativeSelect } from '#lib/stock.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	interface Props {
 		/** Chosen values; none means all. */

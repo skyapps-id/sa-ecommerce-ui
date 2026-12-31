@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { DriverDay } from '@sa-ecommerce/api';
-	import { arrivedRate } from '#lib/delivery.js';
-	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { arrivedRate } from '@sa-ecommerce/ui/delivery.js';
+	import { locale, t } from '@sa-ecommerce/ui/i18n/locale.svelte.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	let { days }: { days: DriverDay[] } = $props();
 	const mv = $derived(t().delivery.drive.stats);

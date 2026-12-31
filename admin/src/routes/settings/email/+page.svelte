@@ -11,13 +11,13 @@
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import SettingField from '#lib/components/settings/SettingField.svelte';
 	import SettingsCard from '#lib/components/settings/SettingsCard.svelte';
-	import * as Table from '#lib/components/ui/table/index.js';
-	import { Badge, type BadgeVariant } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
-	import { formatDateTime } from '#lib/format.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
+	import { Badge, type BadgeVariant } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
+	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { session } from '#lib/session.svelte.js';
 

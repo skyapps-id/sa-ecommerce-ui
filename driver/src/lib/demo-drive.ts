@@ -1,4 +1,4 @@
-import { metres } from './map-glide.js';
+import { metres } from '@sa-ecommerce/ui/map-glide.js';
 
 type Place = [number, number];
 

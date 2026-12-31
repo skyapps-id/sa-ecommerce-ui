@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { page as appPage } from '$app/state';
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
-	import * as Table from '#lib/components/ui/table/index.js';
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
-	import { api } from '#lib/api.js';
-	import { formatDateTime, formatRupiah } from '#lib/format.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
+	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { statusVariant } from '#lib/orders.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 

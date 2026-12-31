@@ -5,9 +5,10 @@ import type {
 	ReportGroup,
 	ReportPeriod
 } from '@sa-ecommerce/api';
-import { INTL_LOCALE, type Messages } from './i18n/index';
+import { INTL_LOCALE } from '@sa-ecommerce/ui/i18n/index.js';
+import type { Messages } from './i18n/index';
 import { providerName } from './finance';
-import { formatDateTime, formatRupiah } from './format';
+import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 import { formatDate, formatQty } from './stock';
 
 /** Each is a page under /reports and a key of the reports messages. */

@@ -5,7 +5,7 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import MapPicker from '#lib/components/settings/MapPicker.svelte';
+	import MapPicker from '#lib/components/map/MapPicker.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 

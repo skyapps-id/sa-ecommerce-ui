@@ -10,7 +10,7 @@ import type {
 	PromotionTarget,
 	PromotionTerms
 } from '@sa-ecommerce/api';
-import type { BadgeVariant } from '#lib/components/ui/badge/badge.svelte';
+import type { BadgeVariant } from '@sa-ecommerce/ui/components/ui/badge/badge.svelte';
 import { fromLocalInput, toLocalInput } from './banners';
 import { digits } from './flashsales';
 import { decimalInput } from './stock';

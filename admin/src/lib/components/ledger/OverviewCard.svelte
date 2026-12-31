@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Component, Snippet } from 'svelte';
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { errorMessage } from '#lib/api.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { errorMessage } from '@sa-ecommerce/ui/api.js';
 
 	interface Props {
 		id: string;

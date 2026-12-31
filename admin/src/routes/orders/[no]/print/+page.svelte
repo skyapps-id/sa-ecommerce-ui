@@ -3,12 +3,12 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import PrinterIcon from '@lucide/svelte/icons/printer';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import SubTabs from '#lib/components/layout/SubTabs.svelte';
 	import InvoiceSheet from '#lib/components/orders/InvoiceSheet.svelte';
 	import ShippingLabel from '#lib/components/orders/ShippingLabel.svelte';
-	import { api, errorMessage } from '#lib/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const m = $derived(t());

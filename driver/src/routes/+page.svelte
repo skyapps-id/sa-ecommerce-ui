@@ -8,18 +8,18 @@
 	import ReceiptIcon from '@lucide/svelte/icons/receipt';
 	import WalletIcon from '@lucide/svelte/icons/wallet';
 	import type { Trip } from '@sa-ecommerce/api';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import AccountMenu from '#lib/components/layout/AccountMenu.svelte';
-	import WeekChart from '#lib/components/delivery/WeekChart.svelte';
-	import { api, errorMessage } from '#lib/api.js';
-	import { adminName } from '#lib/brand.svelte.js';
-	import { distanceText, minutesOf, stopsLeft, tripVariant } from '#lib/delivery.js';
-	import { formatDateTime, formatRupiah } from '#lib/format.js';
-	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { session } from '#lib/session.svelte.js';
-	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import AccountMenu from '#lib/components/AccountMenu.svelte';
+	import WeekChart from '#lib/components/WeekChart.svelte';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { brand } from '@sa-ecommerce/ui/brand.svelte.js';
+	import { distanceText, minutesOf, stopsLeft, tripVariant } from '@sa-ecommerce/ui/delivery.js';
+	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
+	import { locale, t } from '@sa-ecommerce/ui/i18n/locale.svelte.js';
+	import { session } from '@sa-ecommerce/ui/session.svelte.js';
+	import { tripRouteQuery } from '@sa-ecommerce/ui/trip-route.svelte.js';
 
 	const m = $derived(t());
 	const md = $derived(m.delivery);
@@ -98,11 +98,11 @@
 	const done = $derived(doneQ.data?.list ?? []);
 </script>
 
-<svelte:head><title>{mv.title} | {adminName()}</title></svelte:head>
+<svelte:head><title>{mv.title}{brand.name ? ` | ${brand.name}` : ''}</title></svelte:head>
 
 {#snippet card(r: Trip)}
 	<a
-		href="/driver/{r.id}"
+		href="/trips/{r.id}"
 		class="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-xs active:bg-muted/50"
 	>
 		<span class="min-w-0 flex-1">
@@ -145,7 +145,7 @@
 		</p>
 		<h1 class="text-base font-semibold wrap-break-word">{mv.hello(session.admin?.name ?? '')}</h1>
 	</div>
-	<AccountMenu driver />
+	<AccountMenu />
 </div>
 
 {#if openQ.isPending}
@@ -266,7 +266,7 @@
 			{#each done as r (r.id)}
 				<li>
 					<a
-						href="/driver/{r.id}"
+						href="/trips/{r.id}"
 						class="flex items-center gap-3 px-4 py-3 text-note outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring active:bg-muted/50"
 					>
 						<span class="min-w-0 flex-1">
@@ -297,7 +297,7 @@
 	<div
 		class="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur"
 	>
-		<Button href="/driver/{current.id}" class="mx-auto flex h-12 w-full max-w-lg text-base">
+		<Button href="/trips/{current.id}" class="mx-auto flex h-12 w-full max-w-lg text-base">
 			{current.status === 'on_road' ? mv.continue : mv.seeTrip}
 			<ArrowRightIcon aria-hidden="true" />
 		</Button>

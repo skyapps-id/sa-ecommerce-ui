@@ -2,8 +2,8 @@
 	import { toast } from 'svelte-sonner';
 	import ImagePlusIcon from '@lucide/svelte/icons/image-plus';
 	import XIcon from '@lucide/svelte/icons/x';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { api, errorMessage } from '#lib/api.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const MAX_BYTES = 5 * 1024 * 1024;

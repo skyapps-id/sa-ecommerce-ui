@@ -2,14 +2,14 @@
 	import { createMutation } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import { parseRupiahInput, type Trip } from '@sa-ecommerce/api';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
 	import AccountSelect from '#lib/components/finance/AccountSelect.svelte';
-	import { api, errorMessage } from '#lib/api.js';
-	import { formatRupiah } from '#lib/format.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { clientId } from '#lib/purchasing.js';
 

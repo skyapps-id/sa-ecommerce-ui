@@ -1,6 +1,7 @@
 packages:
   - front
   - admin
+  - driver
   - packages/*
 
 allowBuilds:

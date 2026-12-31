@@ -2,7 +2,7 @@
 	import type { LedgerCashFlow } from '@sa-ecommerce/api';
 	import { cents, formatLedger } from '#lib/ledger.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	let { flow }: { flow: LedgerCashFlow } = $props();
 	const ma = $derived(t().accounting);

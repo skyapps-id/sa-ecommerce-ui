@@ -12,22 +12,22 @@
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import TruckIcon from '@lucide/svelte/icons/truck';
 	import type { ShippingSettings } from '@sa-ecommerce/api';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import { Switch } from '#lib/components/ui/switch/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import MapPicker from '#lib/components/settings/MapPicker.svelte';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import { Switch } from '@sa-ecommerce/ui/components/ui/switch/index.js';
+	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
+	import MapPicker from '@sa-ecommerce/ui/components/map/MapPicker.svelte';
 	import SaveBar from '#lib/components/settings/SaveBar.svelte';
 	import ShippingRoutes from '#lib/components/settings/ShippingRoutes.svelte';
 	import ProviderCards from '#lib/components/settings/ProviderCards.svelte';
 	import RegionSelect from '#lib/components/settings/RegionSelect.svelte';
-	import { api, ApiError, errorMessage, fieldErrors } from '#lib/api.js';
+	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { may } from '#lib/session.svelte.js';
 	import { qualified } from '#lib/integrations.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import {
 		errorText,
 		formOf,

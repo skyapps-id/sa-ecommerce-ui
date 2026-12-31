@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { cents, formatLedger } from '#lib/ledger.js';
-	import { cn } from '#lib/utils.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	interface Part {
 		label: string;

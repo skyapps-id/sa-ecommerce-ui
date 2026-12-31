@@ -37,7 +37,7 @@
 		error
 	}: Props = $props();
 
-	const m = $derived(t().shipping);
+	const m = $derived(t().map);
 	const INDONESIA: [number, number] = [-2.5, 118];
 
 	let open = $state(false);

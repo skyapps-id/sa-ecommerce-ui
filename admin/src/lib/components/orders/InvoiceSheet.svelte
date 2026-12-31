@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { addMoney, promotionLine, type AdminOrder, type StoreProfile } from '@sa-ecommerce/api';
-	import { formatDateTime, formatRupiah } from '#lib/format.js';
+	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { addressLine } from '#lib/orders.js';
 

@@ -2,7 +2,7 @@
 
 Dashboard untuk mengelola toko: katalog, stok, pesanan, pelanggan. Prioritasnya informasi padat, cepat dipindai, dan minim gangguan.
 
-Sumber: skill **ui-ux-pro-max** (`--design-system "e-commerce admin dashboard inventory orders" --density 8 --motion 2 --variance 3`), lalu disesuaikan. Token ada di [admin/src/routes/layout.css](../admin/src/routes/layout.css).
+Sumber: skill **ui-ux-pro-max** (`--design-system "e-commerce admin dashboard inventory orders" --density 8 --motion 2 --variance 3`), lalu disesuaikan. Token ada di [packages/ui/src/theme.css](../packages/ui/src/theme.css), dipakai juga oleh aplikasi kurir.
 
 ## Arah
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { JournalSource } from '@sa-ecommerce/api';
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
 	import { docHref } from '#lib/stockdocs.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 

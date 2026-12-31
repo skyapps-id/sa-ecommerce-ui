@@ -11,20 +11,20 @@
 	import type { Trip } from '@sa-ecommerce/api';
 	import { PUBLIC_DEMO_GPS } from '$app/env/public';
 	import { page } from '$app/state';
-	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
-	import ConfirmDialog from '#lib/components/delivery/ConfirmDialog.svelte';
-	import StopCard from '#lib/components/delivery/StopCard.svelte';
-	import TripProgress from '#lib/components/delivery/TripProgress.svelte';
-	import TripMap from '#lib/components/delivery/TripMap.svelte';
-	import { api, errorMessage } from '#lib/api.js';
-	import { canFinish, stopsLeft, tripVariant } from '#lib/delivery.js';
+	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import ConfirmDialog from '@sa-ecommerce/ui/components/delivery/ConfirmDialog.svelte';
+	import StopCard from '@sa-ecommerce/ui/components/delivery/StopCard.svelte';
+	import TripProgress from '@sa-ecommerce/ui/components/delivery/TripProgress.svelte';
+	import TripMap from '@sa-ecommerce/ui/components/delivery/TripMap.svelte';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { canFinish, stopsLeft, tripVariant } from '@sa-ecommerce/ui/delivery.js';
 	import { DriverLocation } from '#lib/driver-location.svelte.js';
-	import { formatRupiah } from '#lib/format.js';
-	import { t } from '#lib/i18n/locale.svelte.js';
-	import { session } from '#lib/session.svelte.js';
-	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
+	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
+	import { t } from '@sa-ecommerce/ui/i18n/locale.svelte.js';
+	import { session } from '@sa-ecommerce/ui/session.svelte.js';
+	import { tripRouteQuery } from '@sa-ecommerce/ui/trip-route.svelte.js';
 
 	const m = $derived(t());
 	const md = $derived(m.delivery);
@@ -112,7 +112,7 @@
 <header>
 	<div class="flex min-h-11 items-center gap-1">
 		<Button
-			href="/driver"
+			href="/"
 			variant="ghost"
 			size="icon"
 			class="-ml-3 size-11 shrink-0"

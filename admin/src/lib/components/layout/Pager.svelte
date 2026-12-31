@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	let { page = $bindable(), hasMore }: { page: number; hasMore: boolean } = $props();
