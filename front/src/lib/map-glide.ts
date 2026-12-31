@@ -36,6 +36,39 @@ export function startOf(line: [number, number][], at: [number, number]): number 
 }
 
 /**
+ * Splits a line at the place nearest to `at`, both parts meeting there. Null when
+ * the line passes nowhere near. Looks no further than `reach` metres down the
+ * line, as a trip may come back along the same street.
+ */
+export function cut(
+	line: [number, number][],
+	at: [number, number],
+	reach = Infinity
+): { before: [number, number][]; after: [number, number][] } | null {
+	let best = 60;
+	let found: { i: number; p: [number, number] } | null = null;
+	let far = 0;
+	for (let i = 1; i < line.length && far <= reach; i++) {
+		const [east, north] = metres(line[i - 1], line[i]);
+		const [x, y] = metres(line[i - 1], at);
+		const long = Math.hypot(east, north);
+		const k = long ? Math.min(1, Math.max(0, (x * east + y * north) / long ** 2)) : 0;
+		const off = Math.hypot(x - east * k, y - north * k);
+		// Past the driver: a road that loops back to them is still ahead.
+		if (found && off > best + 30) break;
+		if (off < best) {
+			best = off;
+			const [a, b] = [line[i - 1], line[i]];
+			found = { i, p: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k] };
+		}
+		far += long;
+	}
+	if (!found) return null;
+	const { i, p } = found;
+	return { before: [...line.slice(0, i), p], after: [p, ...line.slice(i)] };
+}
+
+/**
  * Moves a marker to its next place over ms instead of jumping there, so the
  * driver seems to drive on between two reports. Stops when it is moved again.
  */

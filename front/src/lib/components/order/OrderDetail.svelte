@@ -92,14 +92,26 @@
 	});
 	const watch = new DriverWatch(() => home);
 	const coming = $derived(!!driver?.heading);
+	const brought = $derived(!!driver);
 	$effect(() => {
-		if (coming) return watch.follow(order.order_no);
+		if (brought) return watch.follow(order.order_no);
 	});
-	const position = $derived(coming ? (watch.latest?.position ?? null) : null);
-	/** What the shopper wants to know most while the driver heads here. */
+	const position = $derived(driver ? (watch.latest?.position ?? null) : null);
+	/** What the shopper wants to know most while the driver is on the road. */
 	const near = $derived.by(() => {
-		if (!driver || !coming) return null;
+		if (!driver) return null;
 		const md = m.driver;
+		if (!coming) {
+			const before = watch.latest?.stops_before;
+			if (before == null) return null;
+			return {
+				title: before ? md.before(before) : md.next,
+				text: before ? md.beforeText(driver.name) : md.nextText(driver.name),
+				note: position
+					? md.seenAt(driver.name, formatShortDateTime(position.updated_at, locale))
+					: md.noPosition
+			};
+		}
 		const metres = distanceText(watch.left.distance, locale);
 		switch (watch.stage) {
 			case 'here':
@@ -705,7 +717,13 @@
 					<p class="text-note text-muted-foreground tabular-nums empty:hidden">{near.note}</p>
 				</div>
 			{/if}
-			<DriverMap {position} vehicle={driver.vehicle} {home} line={watch.latest?.way?.line ?? []} />
+			<DriverMap
+				{position}
+				vehicle={driver.vehicle}
+				{home}
+				line={coming ? (watch.latest?.way?.line ?? []) : []}
+				passed={watch.passed}
+			/>
 		</div>
 	{/if}
 {/snippet}

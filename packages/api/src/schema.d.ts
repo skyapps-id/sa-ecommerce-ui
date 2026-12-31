@@ -15384,7 +15384,7 @@ export interface paths {
 		};
 		/**
 		 * Who brings my order
-		 * @description For orders the store's own driver brings. The position and the way from there are only shared while the driver is heading to this address.
+		 * @description For orders the store's own driver brings. The position is shared from the start of the trip until this order is finished; the way only while the driver heads to this address, stops_before only until then.
 		 */
 		get: {
 			parameters: {
@@ -18183,9 +18183,14 @@ export interface components {
 		};
 		OrderDriverStatusResponse: {
 			driver?: components['schemas']['OrderDriverResponse'];
-			/** @description Position is only shared while the driver is heading to this address. */
+			/** @description Position is shared until this stop is finished. */
 			position?: components['schemas']['DriverPositionResponse'];
-			/** @description Way goes from there to this address along the roads; null when it is not known. */
+			/** @description StopsBefore this one, while the order waits for its turn; else null. */
+			stops_before?: number;
+			/**
+			 * @description Way goes from there to this address along the roads, only while the driver
+			 *     heads here; null when it is not known.
+			 */
 			way?: components['schemas']['OrderWayResponse'];
 		};
 		OrderEventResponse: {
@@ -19875,6 +19880,8 @@ export interface components {
 			legs?: components['schemas']['RouteLegResponse'][];
 			/** @description Line is [longitude, latitude] of every bend, for GeoJSON; empty when there is no way to show. */
 			line?: number[][];
+			/** @description Passed is the way already driven, up to the driver; empty before the start. */
+			passed?: number[][];
 			/** @description Store is its [longitude, latitude], also without a line; null when it has no pin. */
 			store?: number[];
 		};

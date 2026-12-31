@@ -7,7 +7,8 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { distanceText, minutesOf, stopsLeft } from '#lib/delivery.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { glide, halt, headingOf, startOf } from '#lib/map-glide.js';
+	import { cut, glide, halt, headingOf, startOf } from '#lib/map-glide.js';
+	import { drawWay } from '#lib/map-way.js';
 	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import PinDialog from './PinDialog.svelte';
@@ -52,6 +53,17 @@
 	let moved = false;
 	/** What the view was last fitted to. */
 	let fitted = '';
+
+	const p = $derived(trip.status === 'on_road' ? trip.position : null);
+	const driverAt = $derived<[number, number] | null>(own ?? (p ? [p.longitude, p.latitude] : null));
+	/** The way ahead and the way already driven; they meet at the driver. */
+	const ways = $derived.by(() => {
+		const ahead = route?.line ?? [];
+		const passed = route?.passed ?? [];
+		// They drove on since the way was asked for.
+		const c = driverAt && !route?.from_store && cut(ahead, driverAt, 1000);
+		return c ? { ahead: c.after, passed: [...passed, ...c.before] } : { ahead, passed };
+	});
 
 	const stops = $derived(
 		trip.stops.filter((s) => s.order.address?.latitude != null && s.order.address.longitude != null)
@@ -121,32 +133,8 @@
 	// The way along the roads, under the markers.
 	$effect(() => {
 		if (!map || !styled) return;
-		const line = {
-			type: 'Feature' as const,
-			properties: {},
-			geometry: { type: 'LineString' as const, coordinates: route?.line ?? [] }
-		};
-		const source = map.getSource<MapLibre.GeoJSONSource>('way');
-		if (source) {
-			source.setData(line);
-			return;
-		}
-		map.addSource('way', { type: 'geojson', data: line });
-		const layout = { 'line-cap': 'round', 'line-join': 'round' } as const;
-		map.addLayer({
-			id: 'way-edge',
-			type: 'line',
-			source: 'way',
-			layout,
-			paint: { 'line-color': '#ffffff', 'line-width': 9 }
-		});
-		map.addLayer({
-			id: 'way',
-			type: 'line',
-			source: 'way',
-			layout,
-			paint: { 'line-color': '#2563eb', 'line-width': 5 }
-		});
+		drawWay(map, 'passed', ways.passed);
+		drawWay(map, 'way', ways.ahead);
 	});
 
 	// Numbered stops, and the driver as a dot; both follow the trip as it changes.
@@ -179,8 +167,7 @@
 			store?.remove();
 			store = null;
 		}
-		const p = trip.status === 'on_road' ? trip.position : null;
-		const at: [number, number] | null = own ?? (p ? [p.longitude, p.latitude] : null);
+		const at = driverAt;
 		if (trip.status === 'on_road' && at && driverDot) {
 			// A driver in another city would zoom the stops away.
 			const b = bounds.isEmpty() ? null : bounds.getCenter();

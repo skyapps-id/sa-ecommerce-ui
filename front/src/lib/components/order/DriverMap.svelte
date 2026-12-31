@@ -4,6 +4,7 @@
 	import { DRIVER_EVERY_MS } from '#lib/driver.js';
 	import { t } from '#lib/i18n/page.js';
 	import { glide, halt, headingOf, startOf } from '#lib/map-glide.js';
+	import { drawWay } from '#lib/map-way.js';
 	import type * as MapLibre from 'maplibre-gl';
 	import VehicleMark from './VehicleMark.svelte';
 
@@ -12,11 +13,13 @@
 		vehicle: OrderDriver['vehicle'];
 		/** The delivery address, as [lng, lat]. */
 		home: [number, number] | null;
-		/** The road from the driver to it. */
+		/** The road from the driver to it; empty while other stops come first. */
 		line: [number, number][];
+		/** The road they came along, as far as this page saw it. */
+		passed: [number, number][];
 	}
 
-	let { position, vehicle, home, line }: Props = $props();
+	let { position, vehicle, home, line, passed }: Props = $props();
 
 	const m = $derived(t().orders.driver);
 	let el = $state<HTMLDivElement | null>(null);
@@ -125,30 +128,8 @@
 
 	$effect(() => {
 		if (!map || !styled) return;
-		const data = {
-			type: 'Feature' as const,
-			properties: {},
-			geometry: { type: 'LineString' as const, coordinates: line }
-		};
-		const source = map.getSource<MapLibre.GeoJSONSource>('way');
-		if (source) {
-			source.setData(data);
-			return;
-		}
-		map.addSource('way', { type: 'geojson', data });
-		const layout = { 'line-cap': 'round', 'line-join': 'round' } as const;
-		for (const [id, color, width] of [
-			['way-edge', '#ffffff', 9],
-			['way', '#2563eb', 5]
-		] as const) {
-			map.addLayer({
-				id,
-				type: 'line',
-				source: 'way',
-				layout,
-				paint: { 'line-color': color, 'line-width': width }
-			});
-		}
+		drawWay(map, 'passed', passed);
+		drawWay(map, 'way', line);
 	});
 </script>
 

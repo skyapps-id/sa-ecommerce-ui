@@ -791,10 +791,15 @@ export type Trip = Omit<
 	'status' | 'driver' | 'stops' | 'position'
 > & { status: TripStatus; driver: Driver; stops: TripStop[]; position: DriverPosition | null };
 /** line is [longitude, latitude] of every bend; empty without a way to show. */
-export type TripRoute = Omit<Strict<Schemas['RouteResponse']>, 'store' | 'line' | 'legs'> & {
+export type TripRoute = Omit<
+	Strict<Schemas['RouteResponse']>,
+	'store' | 'line' | 'passed' | 'legs'
+> & {
 	/** [longitude, latitude] */
 	store: [number, number] | null;
 	line: [number, number][];
+	/** The way already driven. */
+	passed: [number, number][];
 	legs: Strict<Schemas['RouteLegResponse']>[];
 };
 export type DriverDay = Strict<Schemas['DriverDayResponse']>;
@@ -833,6 +838,8 @@ export type OrderDriver = Omit<Strict<Schemas['OrderDriverResponse']>, 'vehicle'
 };
 export interface OrderDriverStatus {
 	driver: OrderDriver | null;
+	/** Stops the driver visits first; null once they head here. */
+	stops_before: number | null;
 	position: DriverPosition | null;
 	/** From the driver to this address; [longitude, latitude] of every bend. */
 	way: { line: [number, number][]; distance: number; duration: number } | null;

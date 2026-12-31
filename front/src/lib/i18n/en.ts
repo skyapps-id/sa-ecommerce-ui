@@ -613,6 +613,10 @@ export const en: Messages = {
 				touch: 'Move the map with two fingers'
 			},
 			otherStops: 'The driver has your order. There are other stops before yours.',
+			before: (n: number) => `${n} ${n === 1 ? 'stop' : 'stops'} before yours`,
+			beforeText: (name: string) => `${name} delivers elsewhere first, then comes to you.`,
+			next: 'You are next',
+			nextText: (name: string) => `${name} heads to your address after this.`,
 			noPosition: "The driver's location is not available yet.",
 			map: "Driver's Position",
 			seenAt: (name: string, time: string) => `Where ${name} was at ${time}.`

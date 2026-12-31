@@ -13,7 +13,7 @@
 	interface Props {
 		order: Order;
 		courier: string;
-		/** Where the driver is now, while they head here. */
+		/** Where the driver is now. */
 		map?: Snippet;
 	}
 

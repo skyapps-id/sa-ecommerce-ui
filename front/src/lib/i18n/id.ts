@@ -609,6 +609,10 @@ export const id = {
 				touch: 'Geser peta dengan dua jari'
 			},
 			otherStops: 'Pesananmu sudah dibawa kurir. Ada tujuan lain sebelum alamatmu.',
+			before: (n: number) => `${n} antaran lagi`,
+			beforeText: (name: string) => `${name} mengantar ke alamat lain dulu, lalu ke alamatmu.`,
+			next: 'Giliranmu berikutnya',
+			nextText: (name: string) => `Setelah ini ${name} menuju alamatmu.`,
 			noPosition: 'Lokasi kurir belum tersedia.',
 			map: 'Posisi Kurir',
 			seenAt: (name: string, time: string) => `Posisi ${name} pada ${time}.`
