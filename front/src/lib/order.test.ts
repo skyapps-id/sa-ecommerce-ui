@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isClosed, orderEvents, orderJourney, payChoices } from './order';
+import { deliveringAt, isClosed, orderEvents, orderJourney, payChoices } from './order';
 
 const base = {
 	status: 'SHIPPED' as const,
@@ -113,5 +113,29 @@ describe('orderEvents', () => {
 		expect(orderEvents({ ...base, history: null })).toEqual([
 			{ status: 'PENDING_PAYMENT', at: base.created_at }
 		]);
+	});
+});
+
+describe('deliveringAt', () => {
+	const event = (status: string, at: string) => ({ status, at, location: '', note: '' });
+	const of = (status: string, heading: boolean | null, ...events: ReturnType<typeof event>[]) =>
+		deliveringAt({
+			status,
+			driver: heading === null ? null : { name: 'Amrul', heading },
+			shipment: { events }
+		} as unknown as Parameters<typeof deliveringAt>[0]);
+	const out = event('out_for_delivery', '2026-12-31T02:00:00Z');
+	const taken = event('picked_up', '2026-12-31T01:00:00Z');
+
+	it('is the time the courier set out', () => {
+		expect(of('SHIPPED', true, out, taken)).toBe(out.at);
+		expect(of('SHIPPED', null, out, taken)).toBe(out.at);
+		expect(of('DELIVERED', null, out, taken)).toBe(out.at);
+	});
+	it('is nothing before, elsewhere first, or after a failed try', () => {
+		expect(of('SHIPPED', false, taken)).toBeNull();
+		expect(of('SHIPPED', false, out, taken)).toBeNull();
+		expect(of('SHIPPED', null, event('delivery_failed', '2026-12-31T03:00:00Z'), out)).toBeNull();
+		expect(of('CANCELLED', null, out)).toBeNull();
 	});
 });

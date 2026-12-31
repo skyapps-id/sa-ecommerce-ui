@@ -782,6 +782,10 @@ export const id = {
 		deliveredText: (date: string) =>
 			`Paket sudah sampai. Tekan "Sudah saya terima", atau pesanan selesai otomatis ${date}.`,
 		completedText: 'Pesanan selesai. Terima kasih sudah berbelanja!',
+		delivering: {
+			title: 'Sedang diantar',
+			text: 'Kurir membawa pesananmu ke alamat tujuan.'
+		},
 		pickupEvents: {
 			PROCESSING: {
 				title: 'Pesanan disiapkan',

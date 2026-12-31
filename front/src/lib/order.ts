@@ -119,3 +119,17 @@ export function orderJourney(o: OrderLike): JourneyStep[] {
 		state: s.status === o.status ? 'current' : RANK[s.status] < rank ? 'done' : 'next'
 	}));
 }
+
+/**
+ * When the courier set out for this door, null while they are not on their way:
+ * driving to another address first, or gone back after a failed try.
+ */
+export function deliveringAt(o: Pick<Order, 'status' | 'shipment' | 'driver'>): string | null {
+	const events = o.shipment?.events ?? [];
+	if (o.status === 'SHIPPED') {
+		if (o.driver && !o.driver.heading) return null;
+		return events[0]?.status === 'out_for_delivery' ? events[0].at : null;
+	}
+	if (o.status !== 'DELIVERED' && o.status !== 'COMPLETED') return null;
+	return events.find((e) => e.status === 'out_for_delivery')?.at ?? null;
+}

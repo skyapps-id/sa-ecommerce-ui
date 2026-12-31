@@ -13,18 +13,24 @@
 	interface Props {
 		order: Order;
 		courier: string;
+		/** The step above already says where the parcel is. */
+		told: boolean;
 		/** Where the driver is now. */
 		map?: Snippet;
 	}
 
-	let { order, courier, map }: Props = $props();
+	let { order, courier, told, map }: Props = $props();
 	let open = $state(false);
 
 	const m = $derived(t().orders);
 	const locale = $derived(currentLocale());
 	const events = $derived(order.shipment?.events ?? []);
 	const live = $derived(order.status === 'SHIPPED');
-	const latest = $derived(events[0]);
+	/** Setting out for this door is old news once the driver goes elsewhere first. */
+	const stale = $derived(
+		!!order.driver && !order.driver.heading && events[0]?.status === 'out_for_delivery'
+	);
+	const latest = $derived(told || stale ? undefined : events[0]);
 </script>
 
 <!-- Where the parcel is now; the whole journey is in the dialog. -->

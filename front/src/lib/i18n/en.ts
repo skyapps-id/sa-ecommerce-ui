@@ -787,6 +787,10 @@ export const en: Messages = {
 		deliveredText: (date: string) =>
 			`Your parcel has arrived. Press "I have received it", or the order completes by itself on ${date}.`,
 		completedText: 'Order completed. Thank you for shopping with us!',
+		delivering: {
+			title: 'Out for delivery',
+			text: 'The courier is taking your order to your address.'
+		},
 		pickupEvents: {
 			PROCESSING: {
 				title: 'Being prepared',

@@ -19,6 +19,7 @@
 	import FileText from '@lucide/svelte/icons/file-text';
 	import Info from '@lucide/svelte/icons/info';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import Navigation from '@lucide/svelte/icons/navigation';
 	import PackageCheck from '@lucide/svelte/icons/package-check';
 	import PencilIcon from '@lucide/svelte/icons/pencil';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
@@ -46,7 +47,7 @@
 	import { distanceText, minutesOf } from '#lib/driver.js';
 	import { DriverWatch } from '#lib/driver-watch.svelte.js';
 	import { watchOrder } from '#lib/order-events.js';
-	import { isClosed, orderJourney } from '#lib/order.js';
+	import { deliveringAt, isClosed, orderJourney } from '#lib/order.js';
 	import { cn } from '#lib/utils.js';
 
 	interface Props {
@@ -142,7 +143,18 @@
 	});
 	const journey = $derived(orderJourney(order));
 	/** What already happened, newest first. */
-	const past = $derived(journey.filter((s) => s.state !== 'next').toReversed());
+	const past = $derived.by(() => {
+		const steps = journey
+			.filter((s) => s.state !== 'next')
+			.map((s) => ({ status: s.status, at: s.at, delivering: false }))
+			.toReversed();
+		const at = deliveringAt(order);
+		const shipped = steps.findIndex((s) => s.status === 'SHIPPED');
+		if (at && shipped >= 0) steps.splice(shipped, 0, { status: 'SHIPPED', at, delivering: true });
+		return steps;
+	});
+	/** The parcel's own box stands with the newest step of the way. */
+	const parcelStep = $derived(past.find((s) => s.status === 'SHIPPED'));
 	/** When a cancelled or expired order was closed. */
 	const closedAt = $derived(closed ? (journey.at(-1)?.at ?? '') : '');
 	const headline = $derived(
@@ -170,7 +182,13 @@
 	/** Only once it arrived: a parcel on its way cannot have been received. */
 	const canReceive = $derived(order.status === 'DELIVERED');
 	/** A pick-up order is prepared and collected, not packed and delivered. */
-	function eventText(status: Order['status']) {
+	function eventText({ status, delivering }: (typeof past)[number]) {
+		if (delivering) {
+			return {
+				title: m.delivering.title,
+				text: driver ? m.driver.comingText(driver.name) : m.delivering.text
+			};
+		}
 		if (order.is_pickup && (status === 'PROCESSING' || status === 'DELIVERED')) {
 			return m.pickupEvents[status];
 		}
@@ -535,7 +553,7 @@
 			<section class="rounded-2xl border bg-card p-5 sm:p-6" aria-labelledby="sec-journey">
 				<h2 id="sec-journey" class="text-lg font-semibold">{m.historyTitle}</h2>
 				<ol class="mt-4">
-					{#each past as step, i (step.status)}
+					{#each past as step, i (step.status + step.delivering)}
 						<li class="relative flex gap-4 pb-5 last:pb-0">
 							{#if i < past.length - 1}
 								<span class="absolute top-10 bottom-0 left-5 w-px bg-border" aria-hidden="true"
@@ -552,20 +570,29 @@
 								)}
 								aria-hidden="true"
 							>
-								<OrderStatusIcon status={step.status} pickup={order.is_pickup} class="size-5" />
+								{#if step.delivering}
+									<Navigation class="size-5" />
+								{:else}
+									<OrderStatusIcon status={step.status} pickup={order.is_pickup} class="size-5" />
+								{/if}
 							</span>
 							<div class="min-w-0 flex-1 text-sm">
 								<div class="flex flex-wrap items-baseline justify-between gap-x-4">
-									<p class={i === 0 ? 'font-semibold' : ''}>{eventText(step.status).title}</p>
+									<p class={i === 0 ? 'font-semibold' : ''}>{eventText(step).title}</p>
 									{#if step.at}
 										<time datetime={step.at} class="text-muted-foreground tabular-nums">
 											{formatShortDateTime(step.at, locale)}
 										</time>
 									{/if}
 								</div>
-								<p class="text-muted-foreground">{eventText(step.status).text}</p>
-								{#if step.status === 'SHIPPED' && shipmentEvents.length > 0}
-									<ParcelTracking {order} {courier} map={position ? driverMap : undefined} />
+								<p class="text-muted-foreground">{eventText(step).text}</p>
+								{#if step === parcelStep && shipmentEvents.length > 0}
+									<ParcelTracking
+										{order}
+										{courier}
+										told={step.delivering}
+										map={position ? driverMap : undefined}
+									/>
 								{/if}
 							</div>
 						</li>
