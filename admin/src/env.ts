@@ -20,5 +20,12 @@ export const variables = defineEnvVars({
 		description:
 			'MapLibre style for the store pin: OpenStreetMap data from OpenFreeMap, free and without a key.',
 		schema: (v) => v || 'https://tiles.openfreemap.org/styles/liberty'
+	},
+	PUBLIC_DEMO_GPS: {
+		public: true,
+		static: true,
+		description:
+			'true: the driver screen makes up a drive along the route instead of reading the GPS. For demos only.',
+		schema: (v) => v === 'true'
 	}
 });

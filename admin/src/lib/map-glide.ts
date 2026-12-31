@@ -6,7 +6,7 @@ const running = new WeakMap<Marker, number>();
 const JUMP = 0.01;
 
 /** Metres east and north from one place to another, near enough within a city. */
-const metres = (from: [number, number], to: [number, number]) => [
+export const metres = (from: [number, number], to: [number, number]) => [
 	(to[0] - from[0]) * 111_320 * Math.cos((from[1] * Math.PI) / 180),
 	(to[1] - from[1]) * 111_320
 ];

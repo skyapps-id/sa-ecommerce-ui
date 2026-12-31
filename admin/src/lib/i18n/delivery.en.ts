@@ -242,6 +242,7 @@ export const deliveryEn: typeof deliveryId = {
 			denied: 'Location was denied. Allow it in the browser settings so shoppers can follow you.',
 			unavailable: 'Location is not available. You can still deliver.',
 			offline: 'Location not sent yet. Trying again automatically.',
+			demo: 'Demo mode: the position is made up along the route, not from this phone’s GPS.',
 			keepOpen: 'Keep this page open while you deliver.'
 		},
 		arrive: {

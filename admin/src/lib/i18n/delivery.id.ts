@@ -236,6 +236,7 @@ export const deliveryId = {
 			denied: 'Izin lokasi ditolak. Aktifkan di pengaturan browser agar pembeli bisa memantau.',
 			unavailable: 'Lokasi tidak tersedia. Pengantaran tetap bisa dilanjutkan.',
 			offline: 'Lokasi belum terkirim. Dicoba lagi otomatis.',
+			demo: 'Mode demo: posisi kurir disimulasikan mengikuti rute, bukan dari GPS HP ini.',
 			keepOpen: 'Biarkan halaman ini terbuka selama mengantar.'
 		},
 		arrive: {

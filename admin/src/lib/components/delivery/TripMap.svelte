@@ -167,11 +167,11 @@
 			const at: [number, number] = [home[0], home[1]];
 			bounds.extend(at);
 			if (!store) {
-				const shop = new Image(72, 72);
+				const shop = new Image(44, 44);
 				shop.src = storePicture;
 				shop.alt = md.store;
 				// Lower than its foot: the building stands on the place itself.
-				store = new lib.Marker({ element: shop, anchor: 'bottom', offset: [0, 14] })
+				store = new lib.Marker({ element: shop, anchor: 'bottom', offset: [0, 9] })
 					.setLngLat(at)
 					.addTo(map);
 			} else store.setLngLat(at);
@@ -210,7 +210,7 @@
 		if (fitted !== shown && !bounds.isEmpty()) {
 			fitted = shown;
 			map.fitBounds(bounds, {
-				padding: { top: 68, bottom: 48, left: 48, right: 48 },
+				padding: 48,
 				maxZoom: 15,
 				duration: 0
 			});

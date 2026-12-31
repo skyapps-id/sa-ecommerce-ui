@@ -3,11 +3,13 @@
 	import { onDestroy } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
+	import FlaskConicalIcon from '@lucide/svelte/icons/flask-conical';
 	import FlagIcon from '@lucide/svelte/icons/flag';
 	import LocateFixedIcon from '@lucide/svelte/icons/locate-fixed';
 	import LocateOffIcon from '@lucide/svelte/icons/locate-off';
 	import NavigationIcon from '@lucide/svelte/icons/navigation';
 	import type { Trip } from '@sa-ecommerce/api';
+	import { PUBLIC_DEMO_GPS } from '$app/env/public';
 	import { page } from '$app/state';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -66,11 +68,21 @@
 
 	/** The minutes on screen count from the last report: from another day until the first of now. */
 	let reported = false;
-	const gps = new DriverLocation(async (p) => {
-		await api.admin.delivery.position(id, p);
-		if (!reported) void routeQ.refetch();
-		reported = true;
-	});
+	const gps = new DriverLocation(
+		async (p) => {
+			await api.admin.delivery.position(id, p);
+			if (!reported) void routeQ.refetch();
+			reported = true;
+		},
+		PUBLIC_DEMO_GPS ? demoLeg : undefined
+	);
+	/** The road to the stop they head to, once the way is known from there. */
+	function demoLeg() {
+		const way = routeQ.data;
+		const first = way?.legs[0];
+		if (!first || first.stop_id !== left[0]?.id) return null;
+		return { stopId: first.stop_id, line: way.line, distance: first.distance };
+	}
 	const sharing = $derived(trip?.status === 'on_road' && trip.driver.id === session.admin?.id);
 	$effect(() => {
 		if (sharing) gps.start();
@@ -133,7 +145,12 @@
 		</section>
 	{/if}
 
-	{#if sharing && gps.state !== 'off'}
+	{#if sharing && PUBLIC_DEMO_GPS}
+		<p class="flex items-start gap-2 rounded-lg bg-warning/10 p-3 text-note text-warning-text">
+			<FlaskConicalIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+			<span>{mv.gps.demo}</span>
+		</p>
+	{:else if sharing && gps.state !== 'off'}
 		<p
 			class="flex items-start gap-2 text-note {gps.state === 'on' || gps.state === 'waiting'
 				? 'text-success-text'
