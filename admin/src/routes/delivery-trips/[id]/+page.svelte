@@ -195,10 +195,18 @@
 		</section>
 	{/snippet}
 
-	<div class="three-sizes grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+	<!-- With a map both columns end at the same line: it fills what its side has left, and
+	     a long list of stops scrolls within a screen. -->
+	<div
+		class="three-sizes grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] {showMap ? '' : 'items-start'}"
+	>
 		<!-- What to know first; on a phone above the map. -->
-		<div class="space-y-4 lg:order-2">
-			<section class="rounded-xl border bg-card shadow-xs" aria-labelledby="trip-now">
+		<div
+			class="flex min-w-0 flex-col gap-4 lg:order-2 {showMap
+				? 'lg:max-h-[max(46rem,calc(100dvh-11.5rem))]'
+				: ''}"
+		>
+			<section class="shrink-0 rounded-xl border bg-card shadow-xs" aria-labelledby="trip-now">
 				<div class="p-4">
 					<div class="flex items-center justify-between gap-4">
 						<p class="text-note text-muted-foreground">
@@ -270,15 +278,24 @@
 					</dl>
 				{/if}
 			</section>
-			{#if showMap}<div class="max-lg:hidden">{@render stops()}</div>{/if}
+			{#if showMap}
+				<div
+					class="-mx-1 -mt-1 -mb-px min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pt-1 pb-px max-lg:hidden"
+				>
+					{@render stops()}
+				</div>
+			{/if}
 		</div>
 
-		<div class="min-w-0 space-y-4 lg:sticky lg:top-20 lg:order-1">
+		<div class="flex min-w-0 flex-col gap-4 lg:order-1">
 			{#if showMap}
-				<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mt.map}>
+				<section
+					class="flex flex-col rounded-xl border bg-card p-4 shadow-xs lg:flex-1"
+					aria-label={mt.map}
+				>
 					<TripMap
 						{trip}
-						class="h-80 lg:h-128"
+						class="h-80 lg:grid lg:h-auto lg:min-h-80 lg:flex-1"
 						onDone={manage ? updated : undefined}
 						total={left.length > 1}
 					/>
