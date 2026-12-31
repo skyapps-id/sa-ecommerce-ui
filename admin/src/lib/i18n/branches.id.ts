@@ -68,5 +68,5 @@ export const branchesId = {
 
 	profitTitle: 'Laba Rugi per Cabang',
 	profitHelp:
-		'Perusahaan berisi biaya bersama yang tidak milik satu cabang, seperti biaya payment gateway. Jumlah semua baris sama dengan angka gabungan.'
+		'Biaya payment gateway dibagi sesuai nilai pesanan tiap cabang. Jumlah semua baris sama dengan angka gabungan.'
 };

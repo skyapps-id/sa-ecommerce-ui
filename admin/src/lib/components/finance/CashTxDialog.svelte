@@ -12,7 +12,6 @@
 	import LedgerAccountSelect from '#lib/components/ledger/LedgerAccountSelect.svelte';
 	import BranchSelect from '#lib/components/BranchSelect.svelte';
 	import { useBranches } from '#lib/branches.svelte.js';
-	import { forCompany } from '#lib/session.svelte.js';
 	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { signedMoneyInput } from '#lib/finance.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
@@ -123,7 +122,7 @@
 			if (isTransfer) input.to_cash_account_id = toId;
 			if (kind === 'expense') input.expense_category_id = categoryId;
 			if (toLedger) input.ledger_account_id = ledgerId;
-			// Money of a shared account is for this branch; without one, for the company itself.
+			// Money of a shared account is for this branch.
 			if (branchId) input.branch_id = branchId;
 			if (hasPayee) input.payee = payee.trim();
 			await api.admin.finance.transactions.create(input);
@@ -148,11 +147,7 @@
 		</Dialog.Header>
 		<form class="space-y-4" onsubmit={submit}>
 			<div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-				<BranchSelect
-					id="tx-branch"
-					bind:value={branchId}
-					company={forCompany() ? m.branches.company : undefined}
-				/>
+				<BranchSelect id="tx-branch" bind:value={branchId} />
 				<div class="space-y-1.5">
 					<Label for="tx-date">{mf.date}</Label>
 					<Input
@@ -168,9 +163,8 @@
 					id="tx-account"
 					label={isAdjustment ? mf.account : moneyIn ? mx.toAccount : mx.fromAccount}
 					bind:value={accountId}
-					prefer={branchId ? 'cash' : 'bank'}
+					prefer="cash"
 					branch={branchId}
-					shared={!branchId}
 					invalid={!!errors.cash_account_id}
 				/>
 				{#if isTransfer}

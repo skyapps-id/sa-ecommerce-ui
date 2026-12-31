@@ -67,6 +67,13 @@
 		!!stateQ.data?.started_at && balanced && !!description.trim() && journalLines(lines).length >= 2
 	);
 
+	// Every line is a branch's; a new one follows the line above it.
+	$effect(() => {
+		for (const [i, l] of lines.entries()) {
+			if (!l.branchId) l.branchId = lines[i - 1]?.branchId || branches.current;
+		}
+	});
+
 	async function addLine() {
 		lines.push(newJournalLine());
 		await tick();
@@ -162,7 +169,6 @@
 										bind:value={lines[i].branchId}
 										class="{nativeSelect} w-full"
 									>
-										<option value="">{m.branches.company}</option>
 										{#each branches.list as b (b.id)}
 											<option value={b.id}>{b.name}</option>
 										{/each}

@@ -20,8 +20,6 @@
 		prefer?: CashAccountType;
 		/** Only what this branch may use: its own accounts and the company's. */
 		branch?: string;
-		/** Only the accounts no branch owns. */
-		shared?: boolean;
 		required?: boolean;
 		invalid?: boolean;
 	}
@@ -34,7 +32,6 @@
 		exclude = '',
 		prefer,
 		branch,
-		shared = false,
 		required = true,
 		invalid = false
 	}: Props = $props();
@@ -52,8 +49,7 @@
 				a.is_active &&
 				a.id !== exclude &&
 				!(noCash && a.type === 'cash') &&
-				(!branch || !a.branch_id || a.branch_id === branch) &&
-				!(shared && a.branch_id)
+				(!branch || !a.branch_id || a.branch_id === branch)
 		)
 	);
 

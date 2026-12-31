@@ -70,5 +70,5 @@ export const branchesEn: typeof branchesId = {
 
 	profitTitle: 'Profit per Branch',
 	profitHelp:
-		'Company holds shared costs that belong to no single branch, such as payment gateway fees. All rows add up to the combined figures.'
+		"Payment gateway fees are split by the value of each branch's orders. All rows add up to the combined figures."
 };
