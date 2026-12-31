@@ -23,10 +23,12 @@
 	import DocSummary from '#lib/components/stock/DocSummary.svelte';
 	import VariantPicker from '#lib/components/stock/VariantPicker.svelte';
 	import ViewCell from '#lib/components/stock/ViewCell.svelte';
+	import BranchSelect from '#lib/components/BranchSelect.svelte';
+	import WarehouseSelect from '#lib/components/WarehouseSelect.svelte';
 	import ViewField from '#lib/components/stock/ViewField.svelte';
 	import ReturnBatchSelect from './ReturnBatchSelect.svelte';
-	import { useBranches, useWarehouseNames } from '#lib/branches.svelte.js';
-	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
+	import { useWarehouseBranch, useWarehouseChoice } from '#lib/branches.svelte.js';
+	import { api, ApiError, apiIn, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import {
 		newReturnLine,
@@ -66,22 +68,11 @@
 	const mp = $derived(m.purchasing);
 	const SETTLEMENTS: ReturnSettlement[] = ['reduce_debt', 'cash_refund', 'replacement'];
 
-	const warehousesQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses'],
-		queryFn: () => api.admin.inventory.warehouses()
-	}));
-	const warehouses = $derived((warehousesQ.data ?? []).filter((w) => w.is_active));
 	const suppliersQ = createQuery(() => ({
 		queryKey: ['purchasing', 'suppliers', 'active'],
 		queryFn: () => api.admin.purchasing.suppliers.list({ active: true, limit: 100 })
 	}));
-	const branches = useBranches();
-	const warehouseName = useWarehouseNames();
-	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts', 'active'],
-		queryFn: () => api.admin.cash.list({ active: true })
-	}));
-	const accounts = $derived((accountsQ.data ?? []).filter((a) => a.is_active));
+	const branchOf = useWarehouseBranch();
 
 	const docQ = createQuery(() => ({
 		queryKey: ['purchasing', 'return', id],
@@ -103,10 +94,25 @@
 	let filledFrom = '';
 	let busy = $state(false);
 
+	const from = useWarehouseChoice({
+		get: () => warehouseId,
+		set: (v) => (warehouseId = v),
+		fill: () => !id && !fromPurchase
+	});
+	const accountsQ = createQuery(() => ({
+		queryKey: ['cash', 'accounts', { branch: '', active: true }],
+		queryFn: () => apiIn('').admin.cash.list({ active: true })
+	}));
+	/** What the document's branch pays from: its own accounts and the shared ones. */
+	const accounts = $derived(
+		(accountsQ.data ?? []).filter(
+			(a) => a.is_active && (!a.branch_id || a.branch_id === from.branchId)
+		)
+	);
 	const purchasesQ = createQuery(() => ({
-		queryKey: ['purchasing', 'purchases', { supplierId, status: 'posted' }],
+		queryKey: ['purchasing', 'purchases', { supplierId, status: 'posted', branch: from.branchId }],
 		queryFn: () =>
-			api.admin.purchasing.purchases.list({
+			apiIn(from.branchId).admin.purchasing.purchases.list({
 				supplier_id: supplierId,
 				status: ['posted'],
 				limit: 50
@@ -130,13 +136,13 @@
 		return p;
 	}
 
+	function pickBranch(v: string) {
+		from.branchId = v;
+		// It was a purchase of the other branch.
+		purchaseId = '';
+	}
 	$effect(() => {
-		if (!id && !warehouseId && warehouses.length) {
-			warehouseId = (warehouses.find((w) => w.is_online) ?? warehouses[0]).id;
-		}
-	});
-	$effect(() => {
-		if (!refundAccountId && accounts.length) {
+		if (accounts.length && !accounts.some((a) => a.id === refundAccountId)) {
 			refundAccountId = (accounts.find((a) => a.type === 'bank') ?? accounts[0]).id;
 		}
 	});
@@ -358,6 +364,8 @@
 				</div>
 			{/if}
 			<div class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+				<BranchSelect id="ret-branch" bind:value={() => from.branchId, pickBranch} />
+				<WarehouseSelect id="ret-warehouse" bind:value={warehouseId} {from} label={mp.warehouse} />
 				<div class="space-y-1.5">
 					<Label for="ret-supplier">{mp.supplier}</Label>
 					<select
@@ -412,13 +420,6 @@
 					<Input id="ret-date" type="date" bind:value={date} max={todayJakarta()} />
 				</div>
 				<div class="space-y-1.5">
-					<Label for="ret-warehouse">{mp.warehouse}</Label>
-					<select id="ret-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full">
-						{#each warehouses as w (w.id)}<option value={w.id}>{branches.place(w)}</option>{/each}
-					</select>
-				</div>
-
-				<div class="space-y-1.5">
 					<Label for="ret-settlement">{mr.settlement}</Label>
 					<select
 						id="ret-settlement"
@@ -442,9 +443,7 @@
 							aria-invalid={!!errors.refund_cash_account_id}
 						>
 							{#each accounts as a (a.id)}
-								<option value={a.id}>
-									{a.name}{branches.known && a.branch ? ` · ${a.branch}` : ''}
-								</option>
+								<option value={a.id}>{a.name}</option>
 							{/each}
 						</select>
 						{#if errors.refund_cash_account_id}
@@ -454,7 +453,7 @@
 						<Input id="ret-account" value="" placeholder="-" disabled />
 					{/if}
 				</div>
-				<div class="space-y-1.5 sm:col-span-2">
+				<div class="space-y-1.5">
 					<Label for="ret-notes">{mp.notes}</Label>
 					<Input
 						id="ret-notes"
@@ -642,6 +641,8 @@
 		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mp.supplier}>
 			<div class="mb-3"><Badge variant={docBadge[d.status]}>{md.status[d.status]}</Badge></div>
 			<dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+				<ViewField label={m.branches.branch} value={branchOf(d.warehouse_id)} />
+				<ViewField label={mp.warehouse} value={d.warehouse} />
 				<ViewField label={mp.supplier} value={d.supplier} />
 				<ViewField
 					label={mr.purchase}
@@ -649,10 +650,9 @@
 					href={d.purchase_id ? `/purchases/${d.purchase_id}` : undefined}
 				/>
 				<ViewField label={mp.date} value={formatDate(d.business_date, locale.current)} />
-				<ViewField label={mp.warehouse} value={warehouseName(d.warehouse_id, d.warehouse)} />
 				<ViewField label={mr.settlement} value={mr.settlements[d.settlement]} />
 				<ViewField label={mr.refundAccount} value={d.refund_cash_account} />
-				<ViewField label={mp.notes} value={d.notes} wrapClass="sm:col-span-2" />
+				<ViewField label={mp.notes} value={d.notes} />
 			</dl>
 			<p class="mt-3 text-xs text-muted-foreground">
 				{md.createdBy}: {d.created_name}{d.posted_at

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import type { SupplierPayment, SupplierPaymentInput } from '@sa-ecommerce/api';
@@ -7,6 +8,7 @@
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
+	import BranchSelect from '#lib/components/BranchSelect.svelte';
 	import { useBranches } from '#lib/branches.svelte.js';
 	import { api, apiIn, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
@@ -21,7 +23,7 @@
 		supplierId?: string;
 		/** Starts with this purchase picked and its remaining debt as the amount. */
 		purchaseId?: string;
-		/** Whose debt and accounts; without it the branch chosen at the top. */
+		/** Where the branch starts; without it the one chosen at the top. A given purchase keeps it. */
 		branch?: string;
 		onpaid?: (p: SupplierPayment) => void;
 	}
@@ -34,6 +36,7 @@
 	const mpu = $derived(m.purchasing);
 
 	let supplier = $state('');
+	let branchId = $state('');
 	let amount = $state('');
 	let accountId = $state('');
 	let method = $state<SupplierPaymentInput['method']>('transfer');
@@ -48,27 +51,31 @@
 	let requestId = '';
 	let prefilled = '';
 
+	// Who this branch owes.
 	const suppliersQ = createQuery(() => ({
-		queryKey: ['purchasing', 'suppliers', 'all'],
-		queryFn: () => api.admin.purchasing.suppliers.list({ limit: 100 }),
+		queryKey: ['purchasing', 'payables', { branch: branchId }],
+		queryFn: () => apiIn(branchId).admin.purchasing.payables(),
 		enabled: open && !supplierId
 	}));
 	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts', { branch, active: true }],
-		queryFn: () => apiIn(branch).admin.cash.list({ active: true }),
+		queryKey: ['cash', 'accounts', { branch: '', active: true }],
+		queryFn: () => apiIn('').admin.cash.list({ active: true }),
 		enabled: open
 	}));
-	const accounts = $derived((accountsQ.data ?? []).filter((a) => a.is_active));
+	/** The branch's own accounts and the shared ones. */
+	const accounts = $derived(
+		(accountsQ.data ?? []).filter((a) => a.is_active && (!a.branch_id || a.branch_id === branchId))
+	);
 	const openQ = createQuery(() => ({
-		queryKey: ['purchasing', 'purchases', { supplierId: supplier, open: true, branch }],
+		queryKey: ['purchasing', 'purchases', { supplierId: supplier, open: true, branch: branchId }],
 		queryFn: () =>
-			apiIn(branch).admin.purchasing.purchases.list({
+			apiIn(branchId).admin.purchasing.purchases.list({
 				supplier_id: supplier,
 				open: true,
 				limit: 100
 			}),
-		enabled: open && !!supplier
+		enabled: open && !!supplier && !!branchId
 	}));
 	const invoices = $derived(
 		(openQ.data?.list ?? []).map((p) => ({
@@ -93,6 +100,7 @@
 		prefilled = 'yes';
 		requestId = clientId();
 		supplier = supplierId;
+		branchId = untrack(() => branch || branches.current);
 		amount = '';
 		reference = '';
 		notes = '';
@@ -103,7 +111,7 @@
 	});
 
 	$effect(() => {
-		if (open && !accountId && accounts.length) {
+		if (open && accounts.length && !accounts.some((a) => a.id === accountId)) {
 			accountId = (accounts.find((a) => a.type === 'bank') ?? accounts[0]).id;
 		}
 	});
@@ -123,6 +131,14 @@
 		if (a) method = a.type === 'cash' ? 'cash' : 'transfer';
 	});
 
+	function pickBranch(v: string) {
+		branchId = v;
+		// What was owed is another branch's now.
+		if (!supplierId) supplier = '';
+		amount = '';
+		alloc = {};
+	}
+
 	function payAll() {
 		amount = String(debt);
 		if (manual) alloc = Object.fromEntries(invoices.map((p) => [p.id, String(p.remaining)]));
@@ -140,6 +156,7 @@
 			const input: SupplierPaymentInput = {
 				client_id: requestId,
 				supplier_id: supplier,
+				branch_id: branchId,
 				cash_account_id: accountId,
 				amount: moneyInput(amount) || '0',
 				method,
@@ -176,6 +193,11 @@
 			<Dialog.Title>{mp.newTitle}</Dialog.Title>
 		</Dialog.Header>
 		<form class="space-y-4" onsubmit={submit}>
+			<BranchSelect
+				id="pay-branch"
+				bind:value={() => branchId, pickBranch}
+				disabled={!!purchaseId}
+			/>
 			{#if !supplierId}
 				<div class="space-y-1.5">
 					<Label for="pay-supplier">{mp.supplier}</Label>
@@ -187,8 +209,8 @@
 						onchange={() => (alloc = {})}
 					>
 						<option value="" disabled>{mpu.pickSupplier}</option>
-						{#each (suppliersQ.data?.list ?? []).filter((s) => Number(s.debt) > 0) as s (s.id)}
-							<option value={s.id}>{s.name} · {formatRupiah(s.debt)}</option>
+						{#each suppliersQ.data?.list ?? [] as s (s.supplier_id)}
+							<option value={s.supplier_id}>{s.supplier} · {formatRupiah(s.debt)}</option>
 						{/each}
 					</select>
 				</div>
@@ -236,9 +258,7 @@
 					>
 						{#each accounts as a (a.id)}
 							<option value={a.id}>
-								{a.name}{branches.known && a.branch ? ` · ${a.branch}` : ''} · {formatRupiah(
-									a.balance
-								)}
+								{a.name} · {formatRupiah(a.balance)}
 							</option>
 						{/each}
 					</select>

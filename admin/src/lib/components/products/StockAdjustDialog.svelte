@@ -9,13 +9,16 @@
 	import { api, apiIn, ApiError, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import type { StockTarget } from '#lib/products.js';
 	import { decimalInput, formatDate, formatQty, nativeSelect } from '#lib/stock.js';
-	import { useBranches } from '#lib/branches.svelte.js';
+	import BranchSelect from '#lib/components/BranchSelect.svelte';
+	import WarehouseSelect from '#lib/components/WarehouseSelect.svelte';
+	import { branch as top } from '@sa-ecommerce/ui/branch.svelte.js';
+	import { useWarehouseChoice } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {
 		open: boolean;
 		variant: StockTarget | null;
-		/** Whose stock; without it the branch chosen at the top. */
+		/** Whose stock `variant` counts; without it the branch chosen at the top. */
 		branch?: string;
 	}
 
@@ -43,33 +46,33 @@
 		reason = 'found';
 		qty = cost = batchId = batchCode = expiry = note = costError = '';
 		warehouseId = '';
+		from.reset();
 	});
 
-	const branches = useBranches();
-	const warehousesQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses', { branch }],
-		queryFn: () => apiIn(branch).admin.inventory.warehouses(),
-		enabled: open
-	}));
-	const warehouses = $derived((warehousesQ.data ?? []).filter((w) => w.is_active));
-	const online = $derived(warehouses.find((w) => w.is_online));
-	$effect(() => {
-		if (open && !warehouseId && online) warehouseId = online.id;
+	const from = useWarehouseChoice({
+		get: () => warehouseId,
+		set: (v) => (warehouseId = v),
+		fill: () => open,
+		start: () => branch,
+		enabled: () => open
 	});
+	const online = $derived(from.list.find((w) => w.is_online));
+	/** The numbers of `variant` are those of the chosen branch. */
+	const counted = $derived((branch ?? top.id) === from.branchId);
 
 	const adds = $derived(ADD.includes(reason));
 	const lot = $derived(!!variant?.lotTracked);
 
 	const batchesQ = createQuery(() => ({
-		queryKey: ['inventory', 'batches', variant?.id, { branch }],
-		queryFn: () => apiIn(branch).admin.inventory.batches(variant!.id),
+		queryKey: ['inventory', 'batches', variant?.id, { branch: '' }],
+		queryFn: () => apiIn('').admin.inventory.batches(variant!.id),
 		enabled: open && lot && !!variant
 	}));
 	const batches = $derived((batchesQ.data ?? []).filter((b) => b.warehouse_id === warehouseId));
 
 	const amount = $derived(decimalInput(qty));
 	const n = $derived(Number(amount) || 0);
-	const onOnline = $derived(!!online && warehouseId === online.id);
+	const onOnline = $derived(counted && !!online && warehouseId === online.id);
 	const available = $derived((variant?.stockOnHand ?? 0) - (variant?.stockReserved ?? 0));
 	const after = $derived((variant?.stockOnHand ?? 0) + (adds ? n : -n));
 	const tooLow = $derived(onOnline && !adds && !lot && n > available);
@@ -135,6 +138,8 @@
 			{/if}
 
 			<div class="grid gap-4 sm:grid-cols-2">
+				<BranchSelect id="adj-branch" bind:value={from.branchId} />
+				<WarehouseSelect id="adj-warehouse" bind:value={warehouseId} {from} />
 				<div class="space-y-1.5">
 					<Label for="adj-reason">{ms.reason}</Label>
 					<select id="adj-reason" bind:value={reason} class="{nativeSelect} w-full">
@@ -146,19 +151,6 @@
 						</optgroup>
 					</select>
 				</div>
-				<div class="space-y-1.5">
-					<Label for="adj-warehouse">{ms.warehouse}</Label>
-					<select id="adj-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full">
-						{#each warehouses as w (w.id)}
-							<option value={w.id}>
-								{branches.place(w)}{w.is_online ? ` (${ms.online})` : ''}
-							</option>
-						{/each}
-					</select>
-				</div>
-			</div>
-
-			<div class="grid gap-4 sm:grid-cols-2">
 				<div class="space-y-1.5">
 					<Label for="adj-qty">
 						{ms.qty}{variant?.unitCode ? ` (${variant.unitCode})` : ''}

@@ -26,11 +26,13 @@
 	import VariantPicker from '#lib/components/stock/VariantPicker.svelte';
 	import ViewCell from '#lib/components/stock/ViewCell.svelte';
 	import ViewField from '#lib/components/stock/ViewField.svelte';
+	import BranchSelect from '#lib/components/BranchSelect.svelte';
+	import WarehouseSelect from '#lib/components/WarehouseSelect.svelte';
 	import PurchaseLineRow from './PurchaseLineRow.svelte';
 	import PayDialog from './PayDialog.svelte';
 	import SupplierDialog from './SupplierDialog.svelte';
-	import { useBranches, useWarehouseNames } from '#lib/branches.svelte.js';
-	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
+	import { useWarehouseBranch, useWarehouseChoice } from '#lib/branches.svelte.js';
+	import { api, ApiError, apiIn, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import {
 		LINE_GRID,
@@ -69,23 +71,12 @@
 	const PAYMENT_TYPES: PaymentType[] = ['cash', 'credit'];
 	const DISCOUNT_KINDS: DiscountKind[] = ['amount', 'percent'];
 
-	const warehousesQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses'],
-		queryFn: () => api.admin.inventory.warehouses()
-	}));
-	const warehouses = $derived((warehousesQ.data ?? []).filter((w) => w.is_active));
 	const suppliersQ = createQuery(() => ({
 		queryKey: ['purchasing', 'suppliers', 'active'],
 		queryFn: () => api.admin.purchasing.suppliers.list({ active: true, limit: 100 })
 	}));
 	const suppliers = $derived(suppliersQ.data?.list ?? []);
-	const branches = useBranches();
-	const warehouseName = useWarehouseNames();
-	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts', 'active'],
-		queryFn: () => api.admin.cash.list({ active: true })
-	}));
-	const accounts = $derived((accountsQ.data ?? []).filter((a) => a.is_active));
+	const branchOf = useWarehouseBranch();
 	const taxQ = createQuery(() => ({
 		queryKey: ['purchasing', 'tax'],
 		queryFn: () => api.admin.purchasing.tax()
@@ -129,18 +120,29 @@
 		return p;
 	}
 
-	$effect(() => {
-		if (!id && !f.warehouseId && warehouses.length) {
-			f.warehouseId = (warehouses.find((w) => w.is_online) ?? warehouses[0]).id;
-		}
+	const from = useWarehouseChoice({
+		get: () => f.warehouseId,
+		set: (v) => (f.warehouseId = v),
+		fill: () => !id
 	});
-	// The warehouse's branch pays from its own cash, until somebody picks another.
+	const accountsQ = createQuery(() => ({
+		queryKey: ['cash', 'accounts', { branch: '', active: true }],
+		queryFn: () => apiIn('').admin.cash.list({ active: true })
+	}));
+	/** What the document's branch pays from: its own accounts and the shared ones. */
+	const accounts = $derived(
+		(accountsQ.data ?? []).filter(
+			(a) => a.is_active && (!a.branch_id || a.branch_id === from.branchId)
+		)
+	);
+	// The branch pays from its own cash, until somebody picks another.
 	let suggested = '';
 	$effect(() => {
-		const home = warehouses.find((w) => w.id === f.warehouseId)?.branch_id;
-		if (!home || !accounts.length || (f.cashAccountId && f.cashAccountId !== suggested)) return;
+		if (!accounts.length) return;
+		const kept = f.cashAccountId && f.cashAccountId !== suggested;
+		if (kept && accounts.some((a) => a.id === f.cashAccountId)) return;
 		const own = accounts.filter((a) => a.is_system);
-		suggested = (own.find((a) => a.branch_id === home) ?? own[0] ?? accounts[0]).id;
+		suggested = (own.find((a) => a.branch_id === from.branchId) ?? own[0] ?? accounts[0]).id;
 		f.cashAccountId = suggested;
 	});
 
@@ -389,6 +391,13 @@
 				</div>
 			{/if}
 			<div class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+				<BranchSelect id="pur-branch" bind:value={from.branchId} />
+				<WarehouseSelect
+					id="pur-warehouse"
+					bind:value={f.warehouseId}
+					{from}
+					label={mp.warehouseTo}
+				/>
 				<div class="space-y-1.5">
 					<Label for="pur-supplier">{mp.supplier}</Label>
 					<div class="flex gap-2">
@@ -424,13 +433,6 @@
 					<Label for="pur-date">{mp.date}</Label>
 					<Input id="pur-date" type="date" bind:value={f.date} max={today} />
 				</div>
-				<div class="space-y-1.5">
-					<Label for="pur-warehouse">{mp.warehouseTo}</Label>
-					<select id="pur-warehouse" bind:value={f.warehouseId} class={cn(nativeSelect, 'w-full')}>
-						{#each warehouses as w (w.id)}<option value={w.id}>{branches.place(w)}</option>{/each}
-					</select>
-				</div>
-
 				<div class="space-y-1.5">
 					<Label for="pur-payment">{mp.paymentType}</Label>
 					<select id="pur-payment" bind:value={f.paymentType} class={cn(nativeSelect, 'w-full')}>
@@ -524,7 +526,7 @@
 						</select>
 					</div>
 				</div>
-				<div class="space-y-1.5 sm:col-span-2">
+				<div class="space-y-1.5">
 					<Label for="pur-notes">{mp.notes}</Label>
 					<Input id="pur-notes" bind:value={f.notes} maxlength={500} />
 				</div>
@@ -740,6 +742,8 @@
 				{/if}
 			</div>
 			<dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+				<ViewField label={m.branches.branch} value={branchOf(d.warehouse_id)} />
+				<ViewField label={mp.warehouseTo} value={d.warehouse} />
 				<ViewField
 					label={mp.supplier}
 					value={d.supplier_id ? d.supplier : mp.noSupplier}
@@ -747,7 +751,6 @@
 				/>
 				<ViewField label={mp.invoiceNo} value={d.supplier_invoice_no} />
 				<ViewField label={mp.date} value={formatDate(d.business_date, locale.current)} />
-				<ViewField label={mp.warehouseTo} value={warehouseName(d.warehouse_id, d.warehouse)} />
 				<ViewField
 					label={mp.paymentType}
 					value={`${mp.paymentTypes[d.payment_type]}${d.cash_account ? ` · ${d.cash_account}` : ''}`}
@@ -772,7 +775,7 @@
 					value={discountText(d.discount_kind, d.discount_value)}
 					class="justify-end tabular-nums"
 				/>
-				<ViewField label={mp.notes} value={d.notes} wrapClass="sm:col-span-2" />
+				<ViewField label={mp.notes} value={d.notes} />
 			</dl>
 			<p class="mt-3 text-xs text-muted-foreground">
 				{mp.createdBy}: {d.created_name}{d.posted_at
@@ -913,6 +916,7 @@
 			bind:open={payOpen}
 			supplierId={d.supplier_id}
 			purchaseId={d.id}
+			branch={d.branch_id}
 			onpaid={() => void docQ.refetch()}
 		/>
 	{/if}
@@ -984,7 +988,7 @@
 				>
 					{#each accounts as a (a.id)}
 						<option value={a.id}>
-							{a.name}{branches.known && a.branch ? ` · ${a.branch}` : ''}
+							{a.name}
 						</option>
 					{/each}
 				</select>

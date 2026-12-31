@@ -7,7 +7,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import ItemBrowser from './ItemBrowser.svelte';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { apiIn, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatQty, isBarcode } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
@@ -21,6 +21,8 @@
 
 	let { warehouseId = '', onpick, disabled = false }: Props = $props();
 	const md = $derived(t().stockDocs);
+	// The warehouse may be of another branch than the one at the top.
+	const at = $derived(apiIn(warehouseId ? '' : undefined));
 
 	let input = $state('');
 	let search = $state('');
@@ -36,7 +38,7 @@
 	const resultsQ = createQuery(() => ({
 		queryKey: ['inventory', 'picker', { search, warehouseId }],
 		queryFn: () =>
-			api.admin.inventory.stock({
+			at.admin.inventory.stock({
 				search: search || undefined,
 				warehouse_id: warehouseId || undefined,
 				limit: 20
@@ -66,7 +68,7 @@
 		search = '';
 		open = false;
 		try {
-			const { list: rows } = await api.admin.inventory.stock({
+			const { list: rows } = await at.admin.inventory.stock({
 				search: code,
 				warehouse_id: warehouseId || undefined,
 				limit: 20

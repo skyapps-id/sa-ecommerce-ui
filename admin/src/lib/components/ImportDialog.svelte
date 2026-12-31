@@ -1,4 +1,6 @@
 <script lang="ts">
+	import BranchSelect from './BranchSelect.svelte';
+	import WarehouseSelect from './WarehouseSelect.svelte';
 	import { goto } from '$app/navigation';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
@@ -22,8 +24,8 @@
 		rowValues,
 		templateCsv
 	} from '#lib/imports.js';
-	import { formatQty, nativeSelect, todayJakarta } from '#lib/stock.js';
-	import { useBranches } from '#lib/branches.svelte.js';
+	import { formatQty, todayJakarta } from '#lib/stock.js';
+	import { useWarehouseChoice } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {
@@ -47,17 +49,11 @@
 	let warehouseId = $state('');
 	let date = $state(todayJakarta());
 	let notes = $state('');
-	const branches = useBranches();
-	const warehousesQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses'],
-		queryFn: () => api.admin.inventory.warehouses(),
-		enabled: open && asks
-	}));
-	const warehouses = $derived((warehousesQ.data ?? []).filter((w) => w.is_active));
-	$effect(() => {
-		if (open && !warehouseId && warehouses.length) {
-			warehouseId = (warehouses.find((w) => w.is_online) ?? warehouses[0]).id;
-		}
+	const from = useWarehouseChoice({
+		get: () => warehouseId,
+		set: (v) => (warehouseId = v),
+		fill: () => open,
+		enabled: () => open && asks
 	});
 	const fields = $derived<ImportFields>(
 		asks ? { warehouse_id: warehouseId, business_date: date, notes: notes.trim() } : {}
@@ -221,21 +217,13 @@
 			<div class="min-w-0 space-y-5">
 				{#if asks}
 					<div class="grid gap-4 sm:grid-cols-2">
-						<div class="space-y-1.5">
-							<Label for="import-warehouse">{m.stockDocs.warehouse}</Label>
-							<select
-								id="import-warehouse"
-								bind:value={warehouseId}
-								disabled={!!busy}
-								class="{nativeSelect} w-full"
-							>
-								{#each warehouses as w (w.id)}
-									<option value={w.id}>
-										{branches.place(w)}{w.is_online ? ` (${m.stock.online})` : ''}
-									</option>
-								{/each}
-							</select>
-						</div>
+						<BranchSelect id="import-branch" bind:value={from.branchId} disabled={!!busy} />
+						<WarehouseSelect
+							id="import-warehouse"
+							bind:value={warehouseId}
+							{from}
+							disabled={!!busy}
+						/>
 						<div class="space-y-1.5">
 							<Label for="import-date">{m.stockDocs.date}</Label>
 							<Input
@@ -246,7 +234,7 @@
 								disabled={!!busy}
 							/>
 						</div>
-						<div class="space-y-1.5 sm:col-span-2">
+						<div class="space-y-1.5">
 							<Label for="import-notes">{m.stockDocs.notes}</Label>
 							<Input
 								id="import-notes"

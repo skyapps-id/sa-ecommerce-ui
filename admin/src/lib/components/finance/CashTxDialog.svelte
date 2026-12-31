@@ -11,10 +11,9 @@
 	import AccountSelect from './AccountSelect.svelte';
 	import LedgerAccountSelect from '#lib/components/ledger/LedgerAccountSelect.svelte';
 	import BranchSelect from '#lib/components/BranchSelect.svelte';
-	import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
 	import { useBranches } from '#lib/branches.svelte.js';
 	import { forCompany } from '#lib/session.svelte.js';
-	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
+	import { api, apiIn, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { signedMoneyInput } from '#lib/finance.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { clientId, moneyInput } from '#lib/purchasing.js';
@@ -54,7 +53,7 @@
 		toId = '';
 		categoryId = '';
 		ledgerId = '';
-		branchId = untrack(() => (forCompany() ? branch.id : branches.current));
+		branchId = untrack(() => branches.current);
 		amount = '';
 		counted = '';
 		payee = '';
@@ -74,8 +73,8 @@
 	}));
 	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts', 'active'],
-		queryFn: () => api.admin.cash.list({ active: true }),
+		queryKey: ['cash', 'accounts', { branch: '', active: true }],
+		queryFn: () => apiIn('').admin.cash.list({ active: true }),
 		enabled: !!type
 	}));
 	const account = $derived(accountsQ.data?.find((a) => a.id === accountId));
@@ -85,8 +84,6 @@
 	);
 
 	const isTransfer = $derived(kind === 'transfer');
-	/** Money of a shared account is for a branch, or for the company itself. */
-	const askBranch = $derived(branches.known && !!account && !account.branch_id && !isTransfer);
 	const isAdjustment = $derived(kind === 'adjustment');
 	const toLedger = $derived(kind === 'account_out' || kind === 'account_in');
 	const moneyIn = $derived(
@@ -121,7 +118,8 @@
 			if (isTransfer) input.to_cash_account_id = toId;
 			if (kind === 'expense') input.expense_category_id = categoryId;
 			if (toLedger) input.ledger_account_id = ledgerId;
-			if (askBranch && branchId) input.branch_id = branchId;
+			// Money of a shared account is for this branch; without one, for the company itself.
+			if (branchId) input.branch_id = branchId;
 			if (hasPayee) input.payee = payee.trim();
 			await api.admin.finance.transactions.create(input);
 			toast.success(mx.posted);
@@ -145,6 +143,11 @@
 		</Dialog.Header>
 		<form class="space-y-4" onsubmit={submit}>
 			<div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+				<BranchSelect
+					id="tx-branch"
+					bind:value={branchId}
+					company={forCompany() ? m.branches.company : undefined}
+				/>
 				<div class="space-y-1.5">
 					<Label for="tx-date">{mf.date}</Label>
 					<Input
@@ -160,7 +163,9 @@
 					id="tx-account"
 					label={isAdjustment ? mf.account : moneyIn ? mx.toAccount : mx.fromAccount}
 					bind:value={accountId}
-					prefer="cash"
+					prefer={branchId ? 'cash' : 'bank'}
+					branch={branchId}
+					shared={!branchId}
 					invalid={!!errors.cash_account_id}
 				/>
 				{#if isTransfer}
@@ -169,6 +174,7 @@
 						label={mx.toAccount}
 						bind:value={toId}
 						exclude={accountId}
+						every
 						invalid={!!errors.to_cash_account_id}
 					/>
 				{/if}
@@ -238,16 +244,6 @@
 							aria-invalid={!!errors.amount || (!!amount.trim() && !moneyInput(amount))}
 						/>
 					</div>
-				{/if}
-				{#if askBranch}
-					<BranchSelect
-						id="tx-branch"
-						bind:value={branchId}
-						label={m.branches.txFor}
-						company={forCompany() ? m.branches.company : undefined}
-						help={m.branches.txForHelp}
-						class="sm:col-span-2"
-					/>
 				{/if}
 				{#if hasPayee}
 					<div class="space-y-1.5 sm:col-span-2">

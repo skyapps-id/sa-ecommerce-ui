@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { useBranches } from '#lib/branches.svelte.js';
+	import { session } from '#lib/session.svelte.js';
 	import { nativeSelect } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
@@ -29,16 +30,17 @@
 	}: Props = $props();
 	const mb = $derived(t().branches);
 	const branches = useBranches();
+	// Whose document it is always shows, also to someone with nothing to choose.
+	const only = $derived(company === undefined && branches.list.length === 1 && !!session.admin);
 </script>
 
-<!-- Nothing to choose with one branch. -->
 {#if branches.known}
 	<div class={cn('min-w-0 space-y-1.5', className)}>
 		<Label for={id} class={quiet ? 'sr-only' : undefined}>{label ?? mb.branch}</Label>
 		<select
 			{id}
 			bind:value
-			{disabled}
+			disabled={disabled || only}
 			class="{nativeSelect} w-full"
 			aria-describedby={help ? `${id}-help` : undefined}
 		>

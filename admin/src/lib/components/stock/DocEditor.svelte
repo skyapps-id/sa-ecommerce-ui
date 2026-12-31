@@ -16,15 +16,17 @@
 	import DocSummary from './DocSummary.svelte';
 	import ViewCell from './ViewCell.svelte';
 	import ViewField from './ViewField.svelte';
+	import BranchSelect from '#lib/components/BranchSelect.svelte';
+	import WarehouseSelect from '#lib/components/WarehouseSelect.svelte';
 	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import {
 		docBadge,
+		nativeSelect,
 		formatCost,
 		formatDate,
 		formatQty,
 		formatSigned,
-		nativeSelect,
 		todayJakarta
 	} from '#lib/stock.js';
 	import {
@@ -36,7 +38,7 @@
 		unitsOf,
 		type DocLine
 	} from '#lib/stockdocs.js';
-	import { useBranches, useWarehouseNames } from '#lib/branches.svelte.js';
+	import { useWarehouseBranch, useWarehouseChoice } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { may } from '#lib/session.svelte.js';
@@ -60,20 +62,7 @@
 		kind === 'adjustment' ? api.admin.stockDocs.adjustments : api.admin.stockDocs.transfers
 	);
 
-	const warehousesQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses'],
-		queryFn: () => api.admin.inventory.warehouses()
-	}));
-	// Stock may go to another branch than the chosen one.
-	const branches = useBranches();
-	const warehouseName = useWarehouseNames();
-	const everyQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses', 'all'],
-		queryFn: () => api.admin.inventory.warehouses({ all: true }),
-		enabled: kind === 'transfer'
-	}));
-	const targets = $derived((everyQ.data ?? []).filter((w) => w.is_active));
-	const warehouses = $derived((warehousesQ.data ?? []).filter((w) => w.is_active));
+	const branchOf = useWarehouseBranch();
 
 	const docQ = createQuery(() => ({
 		queryKey: ['inventory', kind, 'one', id],
@@ -107,11 +96,34 @@
 		return p;
 	}
 
-	$effect(() => {
-		if (!id && !warehouseId && warehouses.length) {
-			warehouseId = (warehouses.find((w) => w.is_online) ?? warehouses[0]).id;
-		}
+	const from = useWarehouseChoice({
+		get: () => warehouseId,
+		set: (v) => (warehouseId = v),
+		fill: () => !id
 	});
+	// Stock may go to a branch the user does not work in.
+	const everyQ = createQuery(() => ({
+		queryKey: ['inventory', 'warehouses', 'all'],
+		queryFn: () => api.admin.inventory.warehouses({ all: true }),
+		enabled: kind === 'transfer'
+	}));
+	const targets = $derived(
+		(everyQ.data ?? []).filter((w) => (w.is_active || w.id === destId) && w.id !== warehouseId)
+	);
+	const targetBranches = $derived([
+		...new Map(targets.map((w) => [w.branch_id, w.branch])).entries()
+	]);
+	let destBranch = $state('');
+	const toBranch = $derived(targets.find((w) => w.id === destId)?.branch_id || destBranch);
+	$effect(() => {
+		// The source took the chosen destination.
+		if (destId && destId === warehouseId) destId = '';
+	});
+	function pickDest(branch: string) {
+		destBranch = branch;
+		const own = targets.filter((w) => w.branch_id === branch);
+		destId = (own.find((w) => w.is_online) ?? own[0])?.id ?? '';
+	}
 
 	$effect(() => {
 		const d = doc;
@@ -267,7 +279,7 @@
 	const notFound = $derived(
 		docQ.isError && docQ.error instanceof ApiError && docQ.error.status === 404
 	);
-	const ready = $derived(lines.length > 0 && (kind !== 'transfer' || !!destId));
+	const ready = $derived(lines.length > 0 && !!warehouseId && (kind !== 'transfer' || !!destId));
 	let picker = $state<ReturnType<typeof VariantPicker>>();
 	const VIEW_GRID = {
 		adjustment: 'md:grid md:grid-cols-[minmax(0,1fr)_11rem_6rem_6rem_9rem] md:gap-2',
@@ -290,25 +302,42 @@
 				</div>
 			{/if}
 			<div class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-				<div class="space-y-1.5">
-					<Label for="doc-warehouse">
-						{kind === 'transfer' ? m.transfers.source : md.warehouse}
-					</Label>
-					<select id="doc-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full">
-						{#each warehouses as w (w.id)}
-							<option value={w.id}>
-								{branches.place(w)}{w.is_online ? ` (${m.stock.online})` : ''}
-							</option>
-						{/each}
-					</select>
-				</div>
+				<BranchSelect
+					id="doc-branch"
+					bind:value={from.branchId}
+					label={kind === 'transfer' ? m.branches.source : undefined}
+				/>
+				<WarehouseSelect
+					id="doc-warehouse"
+					bind:value={warehouseId}
+					{from}
+					label={kind === 'transfer' ? m.transfers.source : undefined}
+				/>
 				{#if kind === 'transfer'}
 					<div class="space-y-1.5">
+						<Label for="doc-dest-branch">{m.branches.dest}</Label>
+						<select
+							id="doc-dest-branch"
+							bind:value={() => toBranch, pickDest}
+							class="{nativeSelect} w-full"
+						>
+							<option value="" disabled>{m.branches.pick}</option>
+							{#each targetBranches as [value, name] (value)}
+								<option {value}>{name}</option>
+							{/each}
+						</select>
+					</div>
+					<div class="space-y-1.5">
 						<Label for="doc-dest">{m.transfers.dest}</Label>
-						<select id="doc-dest" bind:value={destId} class="{nativeSelect} w-full">
+						<select
+							id="doc-dest"
+							bind:value={destId}
+							disabled={!toBranch}
+							class="{nativeSelect} w-full"
+						>
 							<option value="" disabled>{md.pickWarehouse}</option>
-							{#each targets.filter((w) => w.id !== warehouseId) as w (w.id)}
-								<option value={w.id}>{branches.place(w)}</option>
+							{#each targets.filter((w) => w.branch_id === toBranch) as w (w.id)}
+								<option value={w.id}>{w.name}{w.is_online ? ` (${m.stock.online})` : ''}</option>
 							{/each}
 						</select>
 					</div>
@@ -317,7 +346,7 @@
 					<Label for="doc-date">{md.date}</Label>
 					<Input id="doc-date" type="date" bind:value={date} max={todayJakarta()} />
 				</div>
-				<div class={cn('space-y-1.5', kind === 'adjustment' && 'sm:col-span-2')}>
+				<div class={cn('space-y-1.5', kind === 'transfer' && 'lg:col-span-3')}>
 					<Label for="doc-notes">{md.notes}</Label>
 					<Input
 						id="doc-notes"
@@ -393,22 +422,19 @@
 			<div class="mb-3"><Badge variant={docBadge[d.status]}>{md.status[d.status]}</Badge></div>
 			<dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
 				{#if 'warehouse' in d}
-					<ViewField label={md.warehouse} value={warehouseName(d.warehouse_id, d.warehouse)} />
+					<ViewField label={m.branches.branch} value={branchOf(d.warehouse_id)} />
+					<ViewField label={md.warehouse} value={d.warehouse} />
 				{:else}
-					<ViewField
-						label={m.transfers.source}
-						value={warehouseName(d.source_warehouse_id, d.source_warehouse)}
-					/>
-					<ViewField
-						label={m.transfers.dest}
-						value={warehouseName(d.dest_warehouse_id, d.dest_warehouse)}
-					/>
+					<ViewField label={m.branches.source} value={branchOf(d.source_warehouse_id)} />
+					<ViewField label={m.transfers.source} value={d.source_warehouse} />
+					<ViewField label={m.branches.dest} value={branchOf(d.dest_warehouse_id)} />
+					<ViewField label={m.transfers.dest} value={d.dest_warehouse} />
 				{/if}
 				<ViewField label={md.date} value={formatDate(d.business_date, locale.current)} />
 				<ViewField
 					label={md.notes}
 					value={d.notes}
-					wrapClass={kind === 'adjustment' ? 'sm:col-span-2' : ''}
+					wrapClass={kind === 'transfer' ? 'lg:col-span-3' : ''}
 				/>
 			</dl>
 			<p class="mt-3 text-xs text-muted-foreground">

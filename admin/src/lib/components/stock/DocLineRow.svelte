@@ -3,7 +3,7 @@
 	import XIcon from '@lucide/svelte/icons/x';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
-	import { api } from '@sa-ecommerce/ui/api.js';
+	import { apiIn } from '@sa-ecommerce/ui/api.js';
 	import { ADD_REASONS, adds, DOC_GRID, REMOVE_REASONS, type DocLine } from '#lib/stockdocs.js';
 	import { formatDate, formatQty, nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -31,8 +31,8 @@
 	const pickBatch = $derived(line.lotTracked && !incoming);
 
 	const batchesQ = createQuery(() => ({
-		queryKey: ['inventory', 'batches', line.variantId],
-		queryFn: () => api.admin.inventory.batches(line.variantId),
+		queryKey: ['inventory', 'batches', line.variantId, { branch: '' }],
+		queryFn: () => apiIn('').admin.inventory.batches(line.variantId),
 		enabled: pickBatch
 	}));
 	const batches = $derived((batchesQ.data ?? []).filter((b) => b.warehouse_id === warehouseId));

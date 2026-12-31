@@ -8,11 +8,13 @@
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
+	import BranchSelect from '#lib/components/BranchSelect.svelte';
+	import WarehouseSelect from '#lib/components/WarehouseSelect.svelte';
 	import DocList from '#lib/components/stock/DocList.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { categoryOptions } from '#lib/categories.js';
 	import { nativeSelect, todayJakarta } from '#lib/stock.js';
-	import { useBranches } from '#lib/branches.svelte.js';
+	import { useWarehouseChoice } from '#lib/branches.svelte.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
 	const queryClient = useQueryClient();
@@ -28,25 +30,18 @@
 	let notes = $state('');
 	let busy = $state(false);
 
-	const branches = useBranches();
-	const warehousesQ = createQuery(() => ({
-		queryKey: ['inventory', 'warehouses'],
-		queryFn: () => api.admin.inventory.warehouses(),
-		enabled: open
-	}));
-	const warehouses = $derived((warehousesQ.data ?? []).filter((w) => w.is_active));
+	const from = useWarehouseChoice({
+		get: () => warehouseId,
+		set: (v) => (warehouseId = v),
+		fill: () => open,
+		enabled: () => open
+	});
 	const categoriesQ = createQuery(() => ({
 		queryKey: ['categories', 'all'],
 		queryFn: () => api.admin.categories.list({ limit: 100 }),
 		enabled: open && scope === 'category'
 	}));
 	const categories = $derived(categoryOptions(categoriesQ.data?.list ?? []));
-
-	$effect(() => {
-		if (open && !warehouseId && warehouses.length) {
-			warehouseId = (warehouses.find((w) => w.is_online) ?? warehouses[0]).id;
-		}
-	});
 
 	async function start(e: SubmitEvent) {
 		e.preventDefault();
@@ -76,7 +71,12 @@
 	title={mo.title}
 	description={mo.description}
 	addLabel={mo.add}
-	onadd={() => (open = true)}
+	onadd={() => {
+		// Starts at the branch at the top again.
+		warehouseId = '';
+		from.reset();
+		open = true;
+	}}
 />
 
 <Dialog.Root bind:open>
@@ -86,15 +86,9 @@
 			<Dialog.Description>{mo.systemHint}</Dialog.Description>
 		</Dialog.Header>
 		<form class="space-y-4" onsubmit={start}>
-			<div class="space-y-1.5">
-				<Label for="op-warehouse">{m.stockDocs.warehouse}</Label>
-				<select id="op-warehouse" bind:value={warehouseId} class="{nativeSelect} w-full" required>
-					{#each warehouses as w (w.id)}
-						<option value={w.id}>
-							{branches.place(w)}{w.is_online ? ` (${m.stock.online})` : ''}
-						</option>
-					{/each}
-				</select>
+			<div class="grid gap-4 sm:grid-cols-2">
+				<BranchSelect id="op-branch" bind:value={from.branchId} />
+				<WarehouseSelect id="op-warehouse" bind:value={warehouseId} {from} />
 			</div>
 			<fieldset class="space-y-1.5">
 				<legend class="text-sm font-medium">{mo.scope}</legend>

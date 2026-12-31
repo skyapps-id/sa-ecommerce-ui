@@ -20,10 +20,11 @@
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { api, apiIn, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { move, sumOf } from '@sa-ecommerce/ui/delivery.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import BranchSelect from '#lib/components/BranchSelect.svelte';
 	import { useBranches } from '#lib/branches.svelte.js';
 	import { may } from '#lib/session.svelte.js';
 
@@ -40,6 +41,15 @@
 
 	let driverId = $state(untrack(() => trip?.driver.id ?? ''));
 	let notes = $state(untrack(() => trip?.notes ?? ''));
+	let picked = $state('');
+	/** A trip carries the orders and has a driver of one branch only. */
+	const from = $derived(trip?.branch_id || picked || branches.current);
+	function pickBranch(v: string) {
+		if (v === from) return;
+		picked = v;
+		driverId = '';
+		chosen = [];
+	}
 	let chosen = $state<TripOrder[]>(untrack(() => trip?.stops.map((s) => s.order) ?? []));
 
 	let searchInput = $state('');
@@ -51,27 +61,18 @@
 	});
 
 	const driversQ = createQuery(() => ({
-		queryKey: ['drivers'],
-		queryFn: () => api.admin.delivery.drivers.list()
+		queryKey: ['drivers', { branch: '' }],
+		queryFn: () => apiIn('').admin.delivery.drivers.list()
 	}));
 	const drivers = $derived(
 		(driversQ.data ?? []).filter(
-			(d) => (d.is_active || d.id === trip?.driver.id) && (!trip || d.branch_id === trip.branch_id)
+			(d) => (d.is_active || d.id === trip?.driver.id) && d.branch_id === from
 		)
 	);
-	/** A trip carries the orders of its driver's branch only. */
-	const from = $derived(
-		branches.known ? (drivers.find((d) => d.id === driverId)?.branch_id ?? '') : ''
-	);
-	let chosenFrom = untrack(() => trip?.branch_id ?? '');
-	$effect(() => {
-		if (!from || from === chosenFrom) return;
-		chosen = [];
-		chosenFrom = from;
-	});
 	const readyQ = createQuery(() => ({
 		queryKey: ['trips', 'ready', search, from],
 		queryFn: () => api.admin.delivery.readyOrders(search, from),
+		enabled: !!from,
 		placeholderData: keepPreviousData
 	}));
 	// What is on this trip already stays in the list, so it can be put back.
@@ -80,17 +81,17 @@
 		const own = search ? [] : (trip?.stops.map((s) => s.order) ?? []);
 		return [...own, ...list.filter((o) => !own.some((x) => x.order_no === o.order_no))];
 	});
-	const picked = $derived(new Set(chosen.map((o) => o.order_no)));
-	const allPicked = $derived(ready.length > 0 && ready.every((o) => picked.has(o.order_no)));
+	const pickedNos = $derived(new Set(chosen.map((o) => o.order_no)));
+	const allPicked = $derived(ready.length > 0 && ready.every((o) => pickedNos.has(o.order_no)));
 
 	function toggle(o: TripOrder, on: boolean) {
-		if (on === picked.has(o.order_no)) return;
+		if (on === pickedNos.has(o.order_no)) return;
 		chosen = on ? [...chosen, o] : chosen.filter((x) => x.order_no !== o.order_no);
 	}
 	function toggleAll(on: boolean) {
 		const seen = new Set(ready.map((o) => o.order_no));
 		chosen = on
-			? [...chosen, ...ready.filter((o) => !picked.has(o.order_no))]
+			? [...chosen, ...ready.filter((o) => !pickedNos.has(o.order_no))]
 			: chosen.filter((o) => !seen.has(o.order_no));
 	}
 
@@ -166,6 +167,12 @@
 >
 	<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-labelledby="driver-title">
 		{@render step(1, 'driver-title', mf.stepDriver, mf.stepDriverHelp, !!driverId)}
+		<BranchSelect
+			id="trip-branch"
+			bind:value={() => from, pickBranch}
+			disabled={!!trip}
+			class="sm:max-w-xs"
+		/>
 		{#if driversQ.isPending}
 			<Skeleton class="h-16 w-full" />
 		{:else if driversQ.isError}
@@ -195,9 +202,7 @@
 						<span class="min-w-0 flex-1">
 							<span class="block truncate text-sm font-medium">{d.name}</span>
 							<span class="block truncate text-xs text-muted-foreground">
-								{[md.drivers.vehicles[d.vehicle], d.plate_no, branches.known && d.branch_name]
-									.filter(Boolean)
-									.join(' · ')}
+								{[md.drivers.vehicles[d.vehicle], d.plate_no].filter(Boolean).join(' · ')}
 							</span>
 						</span>
 						<Badge variant={d.open_trips ? 'warning' : 'success'}>
@@ -261,7 +266,7 @@
 								<input
 									type="checkbox"
 									class="mt-1 size-4 shrink-0 accent-primary"
-									checked={picked.has(o.order_no)}
+									checked={pickedNos.has(o.order_no)}
 									onchange={(e) => toggle(o, e.currentTarget.checked)}
 								/>
 								<span class="min-w-0 flex-1">

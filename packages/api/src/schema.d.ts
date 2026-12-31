@@ -21709,6 +21709,7 @@ export interface components {
 			warehouse_id: string;
 		};
 		PurchaseResponse: {
+			branch_id?: string;
 			business_date?: string;
 			cash_account?: string;
 			cash_account_id?: string;
@@ -22642,6 +22643,8 @@ export interface components {
 			allocations?: components['schemas']['PaymentAllocationRequest'][];
 			/** @example 500000 */
 			amount: string;
+			/** @description BranchID pays only what this branch owes; empty is every branch the user reaches. */
+			branch_id?: string;
 			/** @example 2026-12-29 */
 			business_date?: string;
 			cash_account_id: string;

@@ -1,5 +1,5 @@
 import { createQuery } from '@tanstack/svelte-query';
-import { api } from '@sa-ecommerce/ui/api.js';
+import { api, apiIn } from '@sa-ecommerce/ui/api.js';
 import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
 import { session } from '#lib/session.svelte.js';
 
@@ -37,16 +37,74 @@ export function useBranches() {
 	};
 }
 
-/** Names the warehouse of a document with its branch, also one of another branch. */
-export function useWarehouseNames() {
+/**
+ * The branch and the warehouse of a form. The branch narrows the warehouses,
+ * whatever the dashboard shows at the top, and starts at that choice; the
+ * document then belongs to the branch of its warehouse. Call it while a
+ * component is set up.
+ */
+export function useWarehouseChoice(form: {
+	get: () => string;
+	set: (id: string) => void;
+	/** Fills in the usual warehouse; false while a saved document is loaded. */
+	fill?: () => boolean;
+	/** Where to start; undefined is the branch at the top. */
+	start?: () => string | undefined;
+	enabled?: () => boolean;
+}) {
+	const branches = useBranches();
+	const q = createQuery(() => ({
+		queryKey: ['inventory', 'warehouses', { branch: '' }],
+		queryFn: () => apiIn('').admin.inventory.warehouses(),
+		enabled: form.enabled?.() ?? true
+	}));
+	const all = $derived((q.data ?? []).filter((w) => w.is_active || w.id === form.get()));
+	// Only counts while no warehouse is chosen: a branch may have none yet.
+	let picked = $state('');
+	const branchId = $derived(
+		all.find((w) => w.id === form.get())?.branch_id || picked || form.start?.() || branches.current
+	);
+	const list = $derived(all.filter((w) => w.branch_id === branchId));
+	const usual = (id: string) => {
+		const own = all.filter((w) => w.branch_id === id && w.is_active);
+		return (own.find((w) => w.is_online) ?? own[0])?.id ?? '';
+	};
+	$effect(() => {
+		if (q.data && branches.known && !form.get() && (form.fill?.() ?? true)) {
+			const id = usual(branchId);
+			if (id) form.set(id);
+		}
+	});
+	return {
+		get branchId() {
+			return branchId;
+		},
+		set branchId(id: string) {
+			picked = id;
+			form.set(usual(id));
+		},
+		/** Forgets the branch picked before; empty the warehouse too. */
+		reset() {
+			picked = '';
+		},
+		/** The warehouses of the branch. */
+		get list() {
+			return list;
+		},
+		/** The branch has no warehouse to choose. */
+		get none() {
+			return !!q.data && branches.known && !list.length;
+		}
+	};
+}
+
+/** Names the branch of a document's warehouse, also one of another branch. */
+export function useWarehouseBranch() {
 	const q = createQuery(() => ({
 		queryKey: ['inventory', 'warehouses', 'all'],
 		queryFn: () => api.admin.inventory.warehouses({ all: true }),
 		enabled: !!session.admin,
 		staleTime: 60_000
 	}));
-	return (id: string, name: string) => {
-		const branch = q.data?.find((w) => w.id === id)?.branch;
-		return branch ? `${name} · ${branch}` : name;
-	};
+	return (id: string) => q.data?.find((w) => w.id === id)?.branch ?? '';
 }
