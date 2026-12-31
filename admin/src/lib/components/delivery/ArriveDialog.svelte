@@ -5,6 +5,8 @@
 	import BanknoteIcon from '@lucide/svelte/icons/banknote';
 	import CameraIcon from '@lucide/svelte/icons/camera';
 	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
+	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
+	import FlaskConicalIcon from '@lucide/svelte/icons/flask-conical';
 	import QrCodeIcon from '@lucide/svelte/icons/qr-code';
 	import { parseRupiahInput, type DoorPayment, type Trip, type TripStop } from '@sa-ecommerce/api';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -241,6 +243,26 @@
 								<p>{code.kind === 'link' ? ma.scanLink : ma.scan}</p>
 								<p class="mt-1 animate-pulse text-muted-foreground" role="status">{ma.waiting}</p>
 							</div>
+							{#if code.simulator_url}
+								<div class="space-y-2 rounded-lg border border-dashed bg-muted/50 p-3 text-sm">
+									<p class="flex items-start gap-2">
+										<FlaskConicalIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+										<span><strong class="font-semibold">{ma.testMode}</strong> {ma.testText}</span>
+									</p>
+									<Button
+										href={code.simulator_url}
+										target="_blank"
+										rel="noopener"
+										variant="outline"
+										class="h-11 w-full bg-card"
+									>
+										<ExternalLinkIcon aria-hidden="true" />{ma.openSimulator}
+									</Button>
+								</div>
+							{/if}
+							<Button variant="ghost" class="h-11 w-full" onclick={loadCode}>
+								{ma.reloadCode}
+							</Button>
 						{:else}
 							<p class="text-sm text-destructive" role="alert">{codeError || ma.expired}</p>
 							<Button variant="outline" class="h-11 w-full" onclick={loadCode}>{ma.newCode}</Button>

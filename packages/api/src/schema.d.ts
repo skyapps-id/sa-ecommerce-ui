@@ -17466,6 +17466,8 @@ export interface components {
 			 *     gateway's payment page (kind link).
 			 */
 			qr?: string;
+			/** @description SimulatorURL is where this test code is paid; empty in production. */
+			simulator_url?: string;
 		};
 		DriverCandidateResponse: {
 			email?: string;
