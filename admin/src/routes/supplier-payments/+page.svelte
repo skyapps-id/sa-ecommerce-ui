@@ -15,6 +15,7 @@
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import { Textarea } from '@sa-ecommerce/ui/components/ui/textarea/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import PayDialog from '#lib/components/purchasing/PayDialog.svelte';
@@ -30,7 +31,7 @@
 	const ms = $derived(m.supplierPayments);
 	const mp = $derived(m.purchasing);
 	const LIMIT = 20;
-	const COLS = 5;
+	const COLS = 6;
 	const STATUSES: SupplierPayment['status'][] = ['posted', 'voided'];
 	const focus = $derived(appPage.url.searchParams.get('focus') ?? '');
 
@@ -157,6 +158,7 @@
 			<Table.Row>
 				<Table.Head>{ms.number}</Table.Head>
 				<Table.Head class="hidden md:table-cell">{ms.supplier}</Table.Head>
+				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head class="hidden lg:table-cell">{ms.allocations}</Table.Head>
 				<Table.Head class="text-right">{ms.amount}</Table.Head>
 				<Table.Head class="w-0"><span class="sr-only">{m.common.actions}</span></Table.Head>
@@ -202,11 +204,15 @@
 							{#if p.reference}
 								<p class="text-xs text-muted-foreground">{ms.reference}: {p.reference}</p>
 							{/if}
+							<BranchName name={p.branch || m.branches.several} class="xl:hidden" />
 							<p class="text-xs md:hidden">{p.supplier}</p>
 							{#if p.void_reason}<p class="text-xs text-destructive">{p.void_reason}</p>{/if}
 						</Table.Cell>
 						<Table.Cell class="hidden align-top whitespace-normal md:table-cell">
 							{p.supplier}
+						</Table.Cell>
+						<Table.Cell class="hidden align-top whitespace-normal xl:table-cell">
+							{p.branch || m.branches.several}
 						</Table.Cell>
 						<Table.Cell class="hidden align-top whitespace-normal lg:table-cell">
 							<ul class="space-y-0.5 text-xs">

@@ -40,7 +40,7 @@
 	const mi = $derived(m.inventory);
 
 	const LIMIT = 20;
-	const COLS = 8;
+	const COLS = 9;
 
 	let searchInput = $state('');
 	let search = $state('');
@@ -178,6 +178,7 @@
 			<Table.Row>
 				<Table.Head class="w-14"><span class="sr-only">{m.products.image}</span></Table.Head>
 				<Table.Head>{mi.product}</Table.Head>
+				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head class="hidden text-right md:table-cell">{mi.onHand}</Table.Head>
 				<Table.Head class="hidden text-right md:table-cell" title={mi.reservedHint}>
 					{mi.reserved}
@@ -275,8 +276,18 @@
 					<Badge variant="muted">{mi.variantOff}</Badge>
 				{/if}
 			</p>
+			{#if s.branches.length}
+				<div class="mt-1.5 xl:hidden">{@render places(s)}</div>
+			{/if}
 			<!-- Narrow screens: the actions column is hidden, so they sit here. -->
 			<div class="mt-2 flex items-center gap-1 sm:hidden">{@render actions(s)}</div>
+		</Table.Cell>
+		<Table.Cell class="hidden xl:table-cell">
+			{#if s.branches.length}
+				{@render places(s)}
+			{:else}
+				<span class="text-muted-foreground">–</span>
+			{/if}
 		</Table.Cell>
 		<Table.Cell class="hidden text-right tabular-nums md:table-cell">
 			{formatQty(s.on_hand, locale.current)}
@@ -318,6 +329,23 @@
 			<div class="flex items-center justify-end gap-1">{@render actions(s)}</div>
 		</Table.Cell>
 	</Table.Row>
+{/snippet}
+
+<!-- Where it is; with one branch its number is the one of the row. -->
+{#snippet places(s: StockRow)}
+	<ul class="w-fit space-y-0.5 text-xs">
+		{#each s.branches as b (b.branch_id)}
+			<li class="flex items-baseline justify-between gap-3">
+				<span class="max-w-36 truncate" title={b.branch}>{b.branch}</span>
+				{#if s.branches.length > 1}
+					<span class="font-medium tabular-nums">
+						<span class="sr-only">{mi.available}</span>
+						{formatQty(b.available, locale.current)}
+					</span>
+				{/if}
+			</li>
+		{/each}
+	</ul>
 {/snippet}
 
 {#snippet expiry(date: string)}

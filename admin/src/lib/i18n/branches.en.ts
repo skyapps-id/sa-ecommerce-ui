@@ -8,6 +8,7 @@ export const branchesEn: typeof branchesId = {
 	all: 'All branches',
 	pick: 'Choose a branch',
 	pickHelp: 'Lists and reports follow this choice.',
+	several: 'Several branches',
 	company: 'Company',
 	shared: 'All branches (company owned)',
 

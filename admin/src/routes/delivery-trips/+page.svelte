@@ -11,6 +11,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
@@ -175,6 +176,7 @@
 						<span class="min-w-0">
 							<span class="block truncate font-semibold">{r.driver.name}</span>
 							<span class="block font-mono text-xs text-muted-foreground">{r.number}</span>
+							<span class="block text-xs text-muted-foreground">{r.branch_name}</span>
 						</span>
 						<Badge variant={tripVariant(r.status)}>{md.status[r.status]}</Badge>
 					</span>
@@ -197,6 +199,7 @@
 			<Table.Row>
 				<Table.Head>{md.trip}</Table.Head>
 				<Table.Head>{md.driver}</Table.Head>
+				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head>{md.progress}</Table.Head>
 				<Table.Head class="text-right">{md.cashHeld}</Table.Head>
 				<Table.Head>{m.common.status}</Table.Head>
@@ -204,7 +207,7 @@
 		</Table.Header>
 		<Table.Body>
 			{#if listQ.isPending || listQ.isError || rows.length === 0}
-				<TableState cols={5} pending={listQ.isPending} error={listQ.error} {empty} />
+				<TableState cols={6} pending={listQ.isPending} error={listQ.error} {empty} />
 			{:else}
 				{#each rows as r (r.id)}
 					<Table.Row class="cursor-pointer" onclick={() => goto(`/delivery-trips/${r.id}`)}>
@@ -215,13 +218,15 @@
 							<p class="text-xs text-muted-foreground">
 								{formatDateTime(r.created_at, locale.current)}
 							</p>
+							<BranchName name={r.branch_name} class="xl:hidden" />
 						</Table.Cell>
 						<Table.Cell>
 							<p class="font-medium">{r.driver.name}</p>
 							<p class="text-xs text-muted-foreground">
-								{[r.driver.plate_no, branches.mixed && r.branch_name].filter(Boolean).join(' · ')}
+								{r.driver.plate_no}
 							</p>
 						</Table.Cell>
+						<Table.Cell class="hidden whitespace-normal xl:table-cell">{r.branch_name}</Table.Cell>
 						<Table.Cell>{@render progress(r)}</Table.Cell>
 						<Table.Cell class="text-right tabular-nums">
 							{#if Number(r.cash_held) > 0}

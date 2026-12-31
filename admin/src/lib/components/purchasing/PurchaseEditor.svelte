@@ -29,7 +29,7 @@
 	import PurchaseLineRow from './PurchaseLineRow.svelte';
 	import PayDialog from './PayDialog.svelte';
 	import SupplierDialog from './SupplierDialog.svelte';
-	import { useBranches } from '#lib/branches.svelte.js';
+	import { useBranches, useWarehouseNames } from '#lib/branches.svelte.js';
 	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import {
@@ -80,6 +80,7 @@
 	}));
 	const suppliers = $derived(suppliersQ.data?.list ?? []);
 	const branches = useBranches();
+	const warehouseName = useWarehouseNames();
 	const accountsQ = createQuery(() => ({
 		queryKey: ['cash', 'accounts', 'active'],
 		queryFn: () => api.admin.cash.list({ active: true })
@@ -742,7 +743,7 @@
 				/>
 				<ViewField label={mp.invoiceNo} value={d.supplier_invoice_no} />
 				<ViewField label={mp.date} value={formatDate(d.business_date, locale.current)} />
-				<ViewField label={mp.warehouseTo} value={d.warehouse} />
+				<ViewField label={mp.warehouseTo} value={warehouseName(d.warehouse_id, d.warehouse)} />
 				<ViewField
 					label={mp.paymentType}
 					value={`${mp.paymentTypes[d.payment_type]}${d.cash_account ? ` · ${d.cash_account}` : ''}`}
@@ -979,7 +980,7 @@
 				>
 					{#each accounts as a (a.id)}
 						<option value={a.id}>
-							{a.name}{branches.mixed && a.branch ? ` · ${a.branch}` : ''}
+							{a.name}{branches.known && a.branch ? ` · ${a.branch}` : ''}
 						</option>
 					{/each}
 				</select>

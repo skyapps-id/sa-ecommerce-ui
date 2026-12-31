@@ -123,7 +123,7 @@
 </script>
 
 <PageHeader
-	title={branch && branches.many ? mb.shippingOf(branch.name) : mb.shippingTitle}
+	title={branch ? mb.shippingOf(branch.name) : mb.shippingTitle}
 	description={mb.shippingHelp}
 	back={{ href: '/branches', label: mb.title }}
 />

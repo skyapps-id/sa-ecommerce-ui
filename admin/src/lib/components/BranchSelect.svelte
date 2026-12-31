@@ -32,7 +32,7 @@
 </script>
 
 <!-- Nothing to choose with one branch. -->
-{#if branches.many}
+{#if branches.known}
 	<div class={cn('min-w-0 space-y-1.5', className)}>
 		<Label for={id} class={quiet ? 'sr-only' : undefined}>{label ?? mb.branch}</Label>
 		<select

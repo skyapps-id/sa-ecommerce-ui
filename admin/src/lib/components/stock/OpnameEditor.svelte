@@ -27,6 +27,7 @@
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import { docBadge, formatDate, formatQty, formatSigned, stockName } from '#lib/stock.js';
+	import { useWarehouseNames } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { may } from '#lib/session.svelte.js';
@@ -34,6 +35,7 @@
 	let { id }: { id: string } = $props();
 
 	const queryClient = useQueryClient();
+	const warehouseName = useWarehouseNames();
 	const m = $derived(t());
 	const md = $derived(m.stockDocs);
 	const mo = $derived(m.opnames);
@@ -174,7 +176,7 @@
 	<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={md.warehouse}>
 		<div class="mb-3"><Badge variant={docBadge[doc.status]}>{md.status[doc.status]}</Badge></div>
 		<dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-			<ViewField label={md.warehouse} value={doc.warehouse} />
+			<ViewField label={md.warehouse} value={warehouseName(doc.warehouse_id, doc.warehouse)} />
 			<ViewField label={md.date} value={formatDate(doc.business_date, locale.current)} />
 			<ViewField
 				label={mo.scope}

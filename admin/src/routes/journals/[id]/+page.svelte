@@ -134,9 +134,9 @@
 									locale.current
 								)}
 							</a>
-							{#if l.memo || (branches.many && l.branch_name)}
+							{#if l.memo || (branches.known && l.branch_name)}
 								<p class="text-xs text-muted-foreground">
-									{[branches.many && l.branch_name, l.memo].filter(Boolean).join(' · ')}
+									{[branches.known && l.branch_name, l.memo].filter(Boolean).join(' · ')}
 								</p>
 							{/if}
 							<div class="mt-1 text-xs sm:hidden">{@render effect(adds(l))}</div>

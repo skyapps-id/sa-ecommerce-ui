@@ -4,6 +4,7 @@
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import JournalSourceCell from '#lib/components/ledger/JournalSourceCell.svelte';
 	import LedgerAccountSelect from '#lib/components/ledger/LedgerAccountSelect.svelte';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
@@ -154,6 +155,7 @@
 				<Table.Row>
 					<Table.Head class="pl-5">{ma.journals.title}</Table.Head>
 					<Table.Head class="hidden md:table-cell">{ma.journals.source}</Table.Head>
+					<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 					<Table.Head class="hidden xl:table-cell">{ma.journals.about}</Table.Head>
 					<Table.Head class="pr-5 text-right sm:hidden">{m.finance.amount}</Table.Head>
 					<Table.Head class="hidden text-right sm:table-cell">{ma.debit}</Table.Head>
@@ -164,7 +166,7 @@
 			<Table.Body>
 				{#if !data?.entries.length}
 					<TableState
-						cols={7}
+						cols={8}
 						pending={ledgerQ.isPending && !accountsQ.isError}
 						error={ledgerQ.error ?? accountsQ.error}
 						empty={ma.noMovement}
@@ -179,6 +181,7 @@
 							<p class="text-xs text-muted-foreground">
 								{formatDate(e.entry_date, locale.current)}
 							</p>
+							<BranchName name={e.branch} class="xl:hidden" />
 							<div class="mt-1 text-xs md:hidden">
 								<JournalSourceCell
 									source={e.source}
@@ -195,6 +198,9 @@
 								number={e.source_number}
 								isVoid={e.is_void}
 							/>
+						</Table.Cell>
+						<Table.Cell class="hidden align-top whitespace-normal xl:table-cell">
+							{e.branch || m.branches.company}
 						</Table.Cell>
 						<Table.Cell
 							class="hidden align-top whitespace-normal text-muted-foreground xl:table-cell"

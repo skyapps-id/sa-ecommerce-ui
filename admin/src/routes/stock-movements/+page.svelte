@@ -8,6 +8,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
@@ -23,7 +24,7 @@
 	const mh = $derived(m.stockHistory);
 
 	const LIMIT = 30;
-	const COLS = 6;
+	const COLS = 7;
 	const TYPES: MovementType[] = [
 		'receipt',
 		'issue',
@@ -138,6 +139,7 @@
 			<Table.Row>
 				<Table.Head class="hidden md:table-cell">{mi.time}</Table.Head>
 				<Table.Head>{mi.product}</Table.Head>
+				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{mi.document}</Table.Head>
 				<Table.Head class="text-right">{mi.qty}</Table.Head>
 				<Table.Head class="hidden text-right lg:table-cell">{mi.cost}</Table.Head>
@@ -232,7 +234,9 @@
 			<p class="mt-0.5 text-xs text-muted-foreground md:hidden">
 				{formatDateTime(r.occurred_at, locale.current)} · {r.warehouse_name}
 			</p>
+			<BranchName name={r.branch} class="mt-0.5 xl:hidden" />
 		</Table.Cell>
+		<Table.Cell class="hidden whitespace-normal xl:table-cell">{r.branch}</Table.Cell>
 		<Table.Cell class="hidden text-sm sm:table-cell">
 			<p>{mh.types[r.movement_type]}</p>
 			<p class="text-xs text-muted-foreground">

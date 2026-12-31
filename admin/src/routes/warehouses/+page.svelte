@@ -17,6 +17,7 @@
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import BranchSelect from '#lib/components/BranchSelect.svelte';
 	import { useBranches } from '#lib/branches.svelte.js';
 	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
@@ -27,7 +28,7 @@
 	const m = $derived(t());
 	const mw = $derived(m.warehouses);
 	const branches = useBranches();
-	const COLS = $derived(branches.mixed ? 5 : 4);
+	const COLS = $derived(branches.known ? 5 : 4);
 
 	const listQ = createQuery(() => ({
 		queryKey: ['inventory', 'warehouses'],
@@ -147,7 +148,9 @@
 		<Table.Header>
 			<Table.Row>
 				<Table.Head>{mw.name}</Table.Head>
-				{#if branches.mixed}<Table.Head>{m.branches.branch}</Table.Head>{/if}
+				{#if branches.known}
+					<Table.Head class="hidden sm:table-cell">{m.branches.branch}</Table.Head>
+				{/if}
 				<Table.Head class="hidden md:table-cell">{mw.address}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{m.stockDocs.statusLabel}</Table.Head>
 				<Table.Head class="w-0"><span class="sr-only">{m.common.actions}</span></Table.Head>
@@ -178,9 +181,12 @@
 						<Table.Cell class="whitespace-normal">
 							<span class="font-medium">{w.name}</span>
 							<span class="ml-1 font-mono text-xs text-muted-foreground">{w.code}</span>
+							<BranchName name={w.branch} class="sm:hidden" />
 							<p class="mt-1 flex flex-wrap gap-1 sm:hidden">{@render badges(w)}</p>
 						</Table.Cell>
-						{#if branches.mixed}<Table.Cell>{w.branch}</Table.Cell>{/if}
+						{#if branches.known}
+							<Table.Cell class="hidden sm:table-cell">{w.branch}</Table.Cell>
+						{/if}
 						<Table.Cell class="hidden max-w-72 truncate text-muted-foreground md:table-cell">
 							{w.address || '-'}
 						</Table.Cell>
@@ -194,6 +200,8 @@
 										variant="ghost"
 										size="sm"
 										disabled={busy}
+										aria-label={mw.setOnline}
+										title={mw.setOnline}
 										onclick={() => act(w, 'online')}
 									>
 										<GlobeIcon aria-hidden="true" /><span class="hidden lg:inline">

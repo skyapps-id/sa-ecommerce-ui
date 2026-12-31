@@ -36,7 +36,7 @@
 		unitsOf,
 		type DocLine
 	} from '#lib/stockdocs.js';
-	import { useBranches } from '#lib/branches.svelte.js';
+	import { useBranches, useWarehouseNames } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { may } from '#lib/session.svelte.js';
@@ -66,6 +66,7 @@
 	}));
 	// Stock may go to another branch than the chosen one.
 	const branches = useBranches();
+	const warehouseName = useWarehouseNames();
 	const everyQ = createQuery(() => ({
 		queryKey: ['inventory', 'warehouses', 'all'],
 		queryFn: () => api.admin.inventory.warehouses({ all: true }),
@@ -307,7 +308,7 @@
 						<select id="doc-dest" bind:value={destId} class="{nativeSelect} w-full">
 							<option value="" disabled>{md.pickWarehouse}</option>
 							{#each targets.filter((w) => w.id !== warehouseId) as w (w.id)}
-								<option value={w.id}>{branches.place(w, true)}</option>
+								<option value={w.id}>{branches.place(w)}</option>
 							{/each}
 						</select>
 					</div>
@@ -392,10 +393,16 @@
 			<div class="mb-3"><Badge variant={docBadge[d.status]}>{md.status[d.status]}</Badge></div>
 			<dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
 				{#if 'warehouse' in d}
-					<ViewField label={md.warehouse} value={d.warehouse} />
+					<ViewField label={md.warehouse} value={warehouseName(d.warehouse_id, d.warehouse)} />
 				{:else}
-					<ViewField label={m.transfers.source} value={d.source_warehouse} />
-					<ViewField label={m.transfers.dest} value={d.dest_warehouse} />
+					<ViewField
+						label={m.transfers.source}
+						value={warehouseName(d.source_warehouse_id, d.source_warehouse)}
+					/>
+					<ViewField
+						label={m.transfers.dest}
+						value={warehouseName(d.dest_warehouse_id, d.dest_warehouse)}
+					/>
 				{/if}
 				<ViewField label={md.date} value={formatDate(d.business_date, locale.current)} />
 				<ViewField

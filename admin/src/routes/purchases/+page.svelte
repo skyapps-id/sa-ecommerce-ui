@@ -11,6 +11,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
@@ -24,7 +25,7 @@
 	const m = $derived(t());
 	const mp = $derived(m.purchasing);
 	const LIMIT = 20;
-	const COLS = 5;
+	const COLS = 6;
 	const STATUSES: PurchaseStatus[] = ['draft', 'posted', 'cancelled', 'voided'];
 	const PAY: PayStatus[] = ['unpaid', 'partial', 'paid'];
 	const today = todayJakarta();
@@ -128,6 +129,7 @@
 				<Table.Head>{mp.number}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{mp.date}</Table.Head>
 				<Table.Head class="hidden md:table-cell">{mp.supplier}</Table.Head>
+				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head class="text-right">{mp.total}</Table.Head>
 				<Table.Head class="hidden lg:table-cell">{mp.paymentType}</Table.Head>
 			</Table.Row>
@@ -221,6 +223,7 @@
 			<p class="mt-0.5 text-xs text-muted-foreground md:hidden">
 				{[p.supplier, formatDate(p.business_date, locale.current)].filter(Boolean).join(' · ')}
 			</p>
+			<BranchName name={p.branch} class="mt-0.5 xl:hidden" />
 			<p class="mt-1 lg:hidden">{@render payCell(p)}</p>
 		</Table.Cell>
 		<Table.Cell class="hidden whitespace-nowrap sm:table-cell">
@@ -230,6 +233,7 @@
 			{p.supplier || '-'}
 			<p class="text-xs text-muted-foreground">{p.warehouse} · {mp.linesN(p.lines)}</p>
 		</Table.Cell>
+		<Table.Cell class="hidden whitespace-normal xl:table-cell">{p.branch}</Table.Cell>
 		<Table.Cell class="text-right whitespace-nowrap tabular-nums">
 			<span class="font-medium">{formatRupiah(p.total_amount)}</span>
 			{#if p.status === 'posted' && p.pay_status === 'partial'}

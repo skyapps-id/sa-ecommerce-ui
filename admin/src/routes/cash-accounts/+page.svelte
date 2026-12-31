@@ -28,7 +28,7 @@
 	const m = $derived(t());
 	const mc = $derived(m.cash);
 	const branches = useBranches();
-	const COLS = $derived(branches.mixed ? 5 : 4);
+	const COLS = $derived(branches.known ? 5 : 4);
 	const TYPES: CashAccountType[] = ['cash', 'bank', 'ewallet'];
 
 	const listQ = createQuery(() => ({
@@ -140,7 +140,7 @@
 			<Table.Row>
 				<Table.Head>{mc.name}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{mc.type}</Table.Head>
-				{#if branches.mixed}
+				{#if branches.known}
 					<Table.Head class="hidden sm:table-cell">{m.branches.branch}</Table.Head>
 				{/if}
 				<Table.Head class="text-right">{mc.balance}</Table.Head>
@@ -180,19 +180,25 @@
 								</p>
 							{/if}
 							<p class="text-xs text-muted-foreground sm:hidden">
-								{mc.types[a.type]}{branches.mixed ? ` · ${a.branch || m.branches.all}` : ''}
+								{mc.types[a.type]}{branches.known ? ` · ${a.branch || m.branches.all}` : ''}
 							</p>
 						</Table.Cell>
 						<Table.Cell class="hidden sm:table-cell">{mc.types[a.type]}</Table.Cell>
-						{#if branches.mixed}
+						{#if branches.known}
 							<Table.Cell class="hidden sm:table-cell">{a.branch || m.branches.all}</Table.Cell>
 						{/if}
 						<Table.Cell class="text-right font-medium tabular-nums">
 							{formatRupiah(a.balance)}
 						</Table.Cell>
 						<Table.Cell>
-							<div class="flex items-center justify-end gap-1">
-								<Button variant="ghost" size="sm" href="/cash-accounts/{a.id}">
+							<div class="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:justify-end">
+								<Button
+									variant="ghost"
+									size="sm"
+									href="/cash-accounts/{a.id}"
+									aria-label={mc.book}
+									class="hidden sm:inline-flex"
+								>
 									<BookOpenIcon aria-hidden="true" /><span class="hidden lg:inline">{mc.book}</span>
 								</Button>
 								{#if !a.is_system}

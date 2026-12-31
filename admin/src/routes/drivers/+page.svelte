@@ -64,7 +64,7 @@
 						<p class="text-sm text-muted-foreground">
 							{md.vehicles[d.vehicle]}{d.plate_no ? ` · ${d.plate_no}` : ''}
 						</p>
-						{#if branches.mixed}
+						{#if branches.known}
 							<p class="truncate text-sm text-muted-foreground">{d.branch_name}</p>
 						{/if}
 						<p class="truncate text-sm">

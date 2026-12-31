@@ -4,6 +4,7 @@
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import type { StockTarget } from '#lib/products.js';
 	import { expiryState, formatDate, formatQty, todayJakarta } from '#lib/stock.js';
@@ -55,7 +56,7 @@
 						{#each batchesQ.data as b (b.id)}
 							<Table.Row>
 								<Table.Cell class="font-mono">{b.batch_code}</Table.Cell>
-								<Table.Cell>{b.warehouse_name}</Table.Cell>
+								<Table.Cell>{b.warehouse_name}<BranchName name={b.branch} /></Table.Cell>
 								<Table.Cell>
 									<span class="flex flex-wrap items-center gap-2">
 										{formatDate(b.expiry_date, locale.current)}

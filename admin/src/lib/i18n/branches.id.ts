@@ -7,6 +7,7 @@ export const branchesId = {
 	all: 'Semua cabang',
 	pick: 'Pilih cabang',
 	pickHelp: 'Daftar dan laporan mengikuti pilihan ini.',
+	several: 'Beberapa cabang',
 	company: 'Perusahaan',
 	shared: 'Semua cabang (milik perusahaan)',
 

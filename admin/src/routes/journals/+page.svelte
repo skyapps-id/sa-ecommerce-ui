@@ -7,6 +7,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import JournalSourceCell from '#lib/components/ledger/JournalSourceCell.svelte';
 	import LedgerNotice from '#lib/components/ledger/LedgerNotice.svelte';
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
@@ -96,6 +97,7 @@
 			<Table.Row>
 				<Table.Head class="pl-5">{mj.number}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{mj.source}</Table.Head>
+				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head class="hidden lg:table-cell">{mj.about}</Table.Head>
 				<Table.Head class="pr-5 text-right">{ma.total}</Table.Head>
 			</Table.Row>
@@ -103,7 +105,7 @@
 		<Table.Body>
 			{#if rows.length === 0}
 				<TableState
-					cols={4}
+					cols={5}
 					pending={listQ.isPending}
 					error={listQ.error}
 					empty={search || source.length || from || to ? mj.noMatch : mj.empty}
@@ -114,10 +116,14 @@
 					<Table.Cell class="pl-5 align-top whitespace-normal">
 						<a href="/journals/{j.id}" class="font-mono font-medium hover:underline">{j.number}</a>
 						<p class="text-xs text-muted-foreground">{formatDate(j.entry_date, locale.current)}</p>
+						<BranchName name={j.branch} class="xl:hidden" />
 						<div class="mt-1 text-xs sm:hidden">{@render sourceOf(j)}</div>
 					</Table.Cell>
 					<Table.Cell class="hidden align-top whitespace-normal sm:table-cell">
 						{@render sourceOf(j)}
+					</Table.Cell>
+					<Table.Cell class="hidden align-top whitespace-normal xl:table-cell">
+						{j.branch || m.branches.company}
 					</Table.Cell>
 					<Table.Cell
 						class="hidden align-top whitespace-normal text-muted-foreground lg:table-cell"

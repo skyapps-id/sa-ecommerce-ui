@@ -18422,7 +18422,7 @@ export interface components {
 			admin_history?: components['schemas']['AdminOrderHistoryResponse'][];
 			/** @description Bill is null when the checkout made this order only, and in lists. */
 			bill?: components['schemas']['OrderBillResponse'];
-			/** @description Branch it ships from; null when the store has only one. */
+			/** @description Branch it ships from; null to a shopper while the store has only one. */
 			branch?: components['schemas']['OrderBranchResponse'];
 			/**
 			 * @description CanReview: the shopper may write or change reviews of the items. Only on
@@ -18822,6 +18822,8 @@ export interface components {
 		};
 		BatchRowResponse: {
 			batch_code?: string;
+			/** @example Jakarta */
+			branch?: string;
 			expired?: boolean;
 			/** @example 2027-06-30 */
 			expiry_date?: string;
@@ -19877,6 +19879,11 @@ export interface components {
 			lines: components['schemas']['JournalLineRequest'][];
 		};
 		JournalResponse: {
+			/**
+			 * @description Branch names the branches of its lines, joined; empty is the company itself.
+			 * @example Jakarta
+			 */
+			branch?: string;
 			created_at?: string;
 			created_by_name?: string;
 			description?: string;
@@ -20001,6 +20008,11 @@ export interface components {
 		LedgerEntryResponse: {
 			/** @description Balance after the line, on the account's normal side. */
 			balance?: string;
+			/**
+			 * @description Branch is empty for the company itself.
+			 * @example Jakarta
+			 */
+			branch?: string;
 			credit?: string;
 			debit?: string;
 			description?: string;
@@ -20056,6 +20068,8 @@ export interface components {
 			 */
 			balance_after?: string;
 			batch_code?: string;
+			/** @example Jakarta */
+			branch?: string;
 			/** @example 2026-12-29 */
 			business_date?: string;
 			id?: string;
@@ -20446,7 +20460,7 @@ export interface components {
 			address?: components['schemas']['OrderAddressResponse'];
 			/** @description Bill is null when the checkout made this order only, and in lists. */
 			bill?: components['schemas']['OrderBillResponse'];
-			/** @description Branch it ships from; null when the store has only one. */
+			/** @description Branch it ships from; null to a shopper while the store has only one. */
 			branch?: components['schemas']['OrderBranchResponse'];
 			/**
 			 * @description CanReview: the shopper may write or change reviews of the items. Only on
@@ -20630,6 +20644,11 @@ export interface components {
 			total?: components['schemas']['DebtAgingResponse'];
 		};
 		PayableResponse: {
+			/**
+			 * @description Branch names the branches that owe, joined.
+			 * @example Jakarta
+			 */
+			branch?: string;
 			debt?: string;
 			due_soon?: string;
 			invoices?: number;
@@ -21808,6 +21827,8 @@ export interface components {
 			warehouse_id?: string;
 		};
 		PurchaseReturnSummaryResponse: {
+			/** @example Jakarta */
+			branch?: string;
 			business_date?: string;
 			created_at?: string;
 			id?: string;
@@ -21822,6 +21843,8 @@ export interface components {
 			warehouse?: string;
 		};
 		PurchaseSummaryResponse: {
+			/** @example Jakarta */
+			branch?: string;
 			business_date?: string;
 			created_at?: string;
 			due_date?: string;
@@ -21985,6 +22008,8 @@ export interface components {
 			/** @description At is when the refund came up, or when it was made. */
 			at?: string;
 			bank_name?: string;
+			/** @example Jakarta */
+			branch?: string;
 			cash_account?: string;
 			contact_name?: string;
 			customer_id?: string;
@@ -22348,15 +22373,30 @@ export interface components {
 			name?: string;
 			name_en?: string;
 		};
+		StockAtBranchResponse: {
+			/** @example 10 */
+			available?: string;
+			/** @example Jakarta */
+			branch?: string;
+			branch_id?: string;
+			/** @example 12 */
+			on_hand?: string;
+			/** @example 2 */
+			reserved?: string;
+		};
 		StockDocListResponse: {
 			list?: components['schemas']['StockDocSummaryResponse'][];
 			pagination?: components['schemas']['HasMorePaginationMeta'];
 		};
 		StockDocSummaryResponse: {
+			/** @example Jakarta */
+			branch?: string;
 			business_date?: string;
 			created_at?: string;
 			created_name?: string;
 			dest?: string;
+			/** @description DestBranch is the destination's, of a transfer. */
+			dest_branch?: string;
 			id?: string;
 			lines?: number;
 			notes?: string;
@@ -22409,6 +22449,8 @@ export interface components {
 			avg_cost?: string;
 			/** @description Barcode is empty without one. */
 			barcode?: string;
+			/** @description Branches say where the stock is; one without any is left out. */
+			branches?: components['schemas']['StockAtBranchResponse'][];
 			/** @enum {string} */
 			cost_method?: 'average' | 'fifo';
 			image_url?: string;
@@ -22614,6 +22656,11 @@ export interface components {
 		SupplierPaymentResponse: {
 			allocations?: components['schemas']['PaymentAllocationResponse'][];
 			amount?: string;
+			/**
+			 * @description Branch is empty when a shared account paid several branches at once.
+			 * @example Jakarta
+			 */
+			branch?: string;
 			business_date?: string;
 			cash_account?: string;
 			cash_account_id?: string;

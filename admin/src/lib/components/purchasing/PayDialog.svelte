@@ -230,7 +230,7 @@
 					>
 						{#each accounts as a (a.id)}
 							<option value={a.id}>
-								{a.name}{branches.mixed && a.branch ? ` · ${a.branch}` : ''} · {formatRupiah(
+								{a.name}{branches.known && a.branch ? ` · ${a.branch}` : ''} · {formatRupiah(
 									a.balance
 								)}
 							</option>

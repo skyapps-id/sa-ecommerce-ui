@@ -4,9 +4,8 @@ import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
 import { session } from '#lib/session.svelte.js';
 
 /**
- * The branches the user reaches, the head office first. With one, nothing
- * about branches shows outside the Branches page. Call it while a component
- * is set up.
+ * The branches the user reaches, the head office first. Call it while a
+ * component is set up.
  */
 export function useBranches() {
 	const q = createQuery(() => ({
@@ -23,22 +22,31 @@ export function useBranches() {
 		get list() {
 			return list;
 		},
-		get many() {
-			return list.length > 1;
+		/** They are loaded; the dashboard names the branch even while there is only one. */
+		get known() {
+			return list.length > 0;
 		},
-		/** Lists mix branches: say which one each row belongs to. */
-		get mixed() {
-			return list.length > 1 && !branch.id;
-		},
-		/** A warehouse, with its branch where several are listed. */
-		place(w: { name: string; branch: string }, always = false) {
-			return w.branch && list.length > 1 && (always || !branch.id)
-				? `${w.name} · ${w.branch}`
-				: w.name;
+		/** A warehouse with its branch. */
+		place(w: { name: string; branch: string }) {
+			return w.branch ? `${w.name} · ${w.branch}` : w.name;
 		},
 		/** Where new work goes when nobody says otherwise; the server's own rule. */
 		get current() {
 			return branch.id || list[0]?.id || '';
 		}
+	};
+}
+
+/** Names the warehouse of a document with its branch, also one of another branch. */
+export function useWarehouseNames() {
+	const q = createQuery(() => ({
+		queryKey: ['inventory', 'warehouses', 'all'],
+		queryFn: () => api.admin.inventory.warehouses({ all: true }),
+		enabled: !!session.admin,
+		staleTime: 60_000
+	}));
+	return (id: string, name: string) => {
+		const branch = q.data?.find((w) => w.id === id)?.branch;
+		return branch ? `${name} · ${branch}` : name;
 	};
 }

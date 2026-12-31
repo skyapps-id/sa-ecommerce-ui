@@ -12,6 +12,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import RefundDialog from '#lib/components/orders/RefundDialog.svelte';
@@ -172,6 +173,7 @@
 						</a>
 						<p class="truncate">{r.contact_name}</p>
 						<p class="text-xs text-muted-foreground">{formatDateTime(r.at, locale.current)}</p>
+						<BranchName name={r.branch} />
 					</div>
 					<div class="flex flex-col items-end gap-1 text-right">{@render state(r)}</div>
 				</div>
@@ -227,6 +229,7 @@
 								{r.order_no}
 							</a>
 							<p class="text-xs text-muted-foreground">{formatDateTime(r.at, locale.current)}</p>
+							<BranchName name={r.branch} />
 						</Table.Cell>
 						<Table.Cell>
 							<p class="max-w-44 truncate font-medium">{r.contact_name}</p>

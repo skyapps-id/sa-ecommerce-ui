@@ -22,6 +22,7 @@
 	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import AddressMapDialog from '#lib/components/orders/AddressMapDialog.svelte';
 	import BillCard from '#lib/components/orders/BillCard.svelte';
@@ -310,7 +311,7 @@
 		{#if order.needs_refund}
 			<Badge variant="destructive">{mo.needsRefund}</Badge>
 		{/if}
-		{#if order.branch}<Badge variant="outline">{order.branch.name}</Badge>{/if}
+		{#if order.branch}<BranchName name={order.branch.name} class="text-sm" />{/if}
 		{#if nextStep}
 			<span class="text-sm text-muted-foreground">{nextStep}</span>
 		{/if}

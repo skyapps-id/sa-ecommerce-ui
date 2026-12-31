@@ -86,7 +86,7 @@
 
 	const isTransfer = $derived(kind === 'transfer');
 	/** Money of a shared account is for a branch, or for the company itself. */
-	const askBranch = $derived(branches.many && !!account && !account.branch_id && !isTransfer);
+	const askBranch = $derived(branches.known && !!account && !account.branch_id && !isTransfer);
 	const isAdjustment = $derived(kind === 'adjustment');
 	const toLedger = $derived(kind === 'account_out' || kind === 'account_in');
 	const moneyIn = $derived(

@@ -10,6 +10,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
@@ -22,7 +23,7 @@
 	const mr = $derived(m.purchaseReturns);
 	const md = $derived(m.stockDocs);
 	const LIMIT = 20;
-	const COLS = 4;
+	const COLS = 5;
 	const STATUSES: DocStatus[] = ['draft', 'posted', 'cancelled'];
 
 	let searchInput = $state('');
@@ -94,6 +95,7 @@
 			<Table.Row>
 				<Table.Head>{md.number}</Table.Head>
 				<Table.Head class="hidden md:table-cell">{m.purchasing.supplier}</Table.Head>
+				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{mr.settlement}</Table.Head>
 				<Table.Head class="text-right">{mr.total}</Table.Head>
 			</Table.Row>
@@ -133,10 +135,12 @@
 							<p class="mt-0.5 text-xs text-muted-foreground">
 								{formatDate(r.business_date, locale.current)} · {r.warehouse} · {md.linesN(r.lines)}
 							</p>
+							<BranchName name={r.branch} class="xl:hidden" />
 							<p class="text-xs md:hidden">{r.supplier}</p>
 							<p class="text-xs text-muted-foreground sm:hidden">{mr.settlements[r.settlement]}</p>
 						</Table.Cell>
 						<Table.Cell class="hidden whitespace-normal md:table-cell">{r.supplier}</Table.Cell>
+						<Table.Cell class="hidden whitespace-normal xl:table-cell">{r.branch}</Table.Cell>
 						<Table.Cell class="hidden sm:table-cell">{mr.settlements[r.settlement]}</Table.Cell>
 						<Table.Cell class="text-right font-medium whitespace-nowrap tabular-nums">
 							{formatRupiah(r.total_amount)}

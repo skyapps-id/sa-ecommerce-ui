@@ -26,7 +26,7 @@
 		queryFn: () => api.admin.settings.store()
 	}));
 	const branches = useBranches();
-	/** The branch it ships from; the order names none when there is only one. */
+	/** The branch it ships from. */
 	const from = $derived(orderQ.data && (orderQ.data.branch?.id || branches.list[0]?.id));
 	const shippingQ = createQuery(() => ({
 		queryKey: ['branches', from, 'shipping'],

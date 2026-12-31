@@ -3,6 +3,7 @@
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import PayDialog from '#lib/components/purchasing/PayDialog.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
@@ -14,7 +15,7 @@
 
 	const m = $derived(t());
 	const mh = $derived(m.payables);
-	const COLS = 5;
+	const COLS = 6;
 	const today = todayJakarta();
 
 	const q = createQuery(() => ({
@@ -44,6 +45,7 @@
 		<Table.Header>
 			<Table.Row>
 				<Table.Head>{m.purchasing.supplier}</Table.Head>
+				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head class="hidden text-right sm:table-cell">{mh.invoices}</Table.Head>
 				<Table.Head class="hidden md:table-cell">{mh.nextDue}</Table.Head>
 				<Table.Head class="text-right">{mh.debt}</Table.Head>
@@ -86,7 +88,9 @@
 									? ` · ${formatDate(r.next_due, locale.current)}`
 									: ''}
 							</p>
+							<BranchName name={r.branch} class="xl:hidden" />
 						</Table.Cell>
+						<Table.Cell class="hidden whitespace-normal xl:table-cell">{r.branch}</Table.Cell>
 						<Table.Cell class="hidden text-right tabular-nums sm:table-cell">
 							{r.invoices}
 						</Table.Cell>
@@ -101,9 +105,13 @@
 						<Table.Cell class="text-right whitespace-nowrap tabular-nums">
 							<span class="font-medium">{formatRupiah(r.debt)}</span>
 							{#if Number(r.overdue)}
-								<p class="text-xs text-destructive">{mh.overdue} {formatRupiah(r.overdue)}</p>
+								<p class="text-xs text-destructive">
+									{mh.overdue} <span class="block sm:inline">{formatRupiah(r.overdue)}</span>
+								</p>
 							{:else if Number(r.due_soon)}
-								<p class="text-xs text-warning-text">{mh.dueSoon} {formatRupiah(r.due_soon)}</p>
+								<p class="text-xs text-warning-text">
+									{mh.dueSoon} <span class="block sm:inline">{formatRupiah(r.due_soon)}</span>
+								</p>
 							{/if}
 						</Table.Cell>
 						<Table.Cell>

@@ -189,7 +189,7 @@
 					generate
 				/>
 			{/if}
-			{#if branches.many && !owner}
+			{#if branches.known && !owner}
 				<fieldset
 					class="min-w-0 space-y-2"
 					disabled={own}

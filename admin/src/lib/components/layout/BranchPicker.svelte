@@ -33,7 +33,14 @@
 	}
 </script>
 
-{#if branches.many}
+{#if branches.list.length === 1}
+	<!-- Nothing to choose; a phone keeps the room for the store's name. -->
+	<p class="flex min-w-0 items-center gap-1.5 px-2.5 text-sm font-medium max-sm:hidden">
+		<Building2Icon class="size-4 text-muted-foreground" aria-hidden="true" />
+		<span class="sr-only">{mb.branch}:</span>
+		<span class="max-w-48 truncate">{branches.list[0].name}</span>
+	</p>
+{:else if branches.known}
 	<DropdownMenu.Root>
 		<DropdownMenu.Trigger
 			class={cn(buttonVariants({ variant: 'outline' }), 'min-w-0 gap-1.5 px-2.5')}

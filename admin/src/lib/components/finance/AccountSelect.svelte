@@ -58,7 +58,7 @@
 	<select {id} bind:value {required} class="{nativeSelect} w-full" aria-invalid={invalid}>
 		<option value="" disabled={required}>{mf.choose}</option>
 		{#each options as a (a.id)}<option value={a.id}>
-				{accountLabel(a, all)}{branches.mixed && a.branch ? ` · ${a.branch}` : ''}
+				{accountLabel(a, all)}{branches.known && a.branch ? ` · ${a.branch}` : ''}
 			</option>{/each}
 	</select>
 	{#if accountsQ.data && !options.length}

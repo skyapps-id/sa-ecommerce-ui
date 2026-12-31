@@ -135,8 +135,13 @@ export type StockLevel = 'in' | 'low' | 'out';
 export type StockSort = 'name' | 'available' | 'value';
 export type StockRow = Omit<
 	Strict<Schemas['StockRowResponse'], 'image_url' | 'nearest_expiry' | 'last_purchase_cost'>,
-	'product_status' | 'cost_method'
-> & { product_status: ProductStatus; cost_method: CostMethod };
+	'product_status' | 'cost_method' | 'branches'
+> & {
+	product_status: ProductStatus;
+	cost_method: CostMethod;
+	/** Where the stock is; a branch without any is left out. */
+	branches: Strict<Schemas['StockAtBranchResponse']>[];
+};
 export interface StockList extends ListResult<StockRow> {
 	/** All stock in the chosen warehouses, whatever else is filtered. */
 	expiry_warning_days: number;

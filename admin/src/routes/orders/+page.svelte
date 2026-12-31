@@ -13,6 +13,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
@@ -224,12 +225,10 @@
 						</div>
 					</div>
 					<p class="mt-2 truncate text-sm">{itemsSummary(o, mo.more)}</p>
+					{#if o.branch}<BranchName name={o.branch.name} class="mt-1" />{/if}
 					<div class="mt-1 flex items-end justify-between gap-3 text-sm">
 						<p class="min-w-0 truncate text-muted-foreground">
-							{o.contact_name} · {o.is_pickup ? mo.pickup : o.courier_name}{branches.mixed &&
-							o.branch
-								? ` · ${o.branch.name}`
-								: ''}
+							{o.contact_name} · {o.is_pickup ? mo.pickup : o.courier_name}
 						</p>
 						<p class="font-semibold whitespace-nowrap tabular-nums">{formatRupiah(o.total)}</p>
 					</div>
@@ -299,10 +298,9 @@
 						<Table.Cell class="hidden md:table-cell">
 							<p class="max-w-40 truncate">{itemsSummary(o, mo.more)}</p>
 							<p class="text-xs text-muted-foreground">
-								{mo.itemCount(itemCount(o))}{branches.mixed && o.branch
-									? ` · ${o.branch.name}`
-									: ''}
+								{mo.itemCount(itemCount(o))}
 							</p>
+							{#if o.branch}<BranchName name={o.branch.name} />{/if}
 						</Table.Cell>
 						<Table.Cell class="text-right font-medium whitespace-nowrap tabular-nums">
 							{formatRupiah(o.total)}

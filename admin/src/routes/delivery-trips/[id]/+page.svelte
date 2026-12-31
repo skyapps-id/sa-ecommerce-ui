@@ -235,7 +235,7 @@
 					<div class="min-w-0 flex-1">
 						<p class="truncate text-base font-semibold">{trip.driver.name}</p>
 						<p class="text-note text-muted-foreground">
-							{[md.drivers.vehicles[trip.driver.vehicle], trip.driver.plate_no]
+							{[md.drivers.vehicles[trip.driver.vehicle], trip.driver.plate_no, trip.branch_name]
 								.filter(Boolean)
 								.join(' · ')}
 						</p>

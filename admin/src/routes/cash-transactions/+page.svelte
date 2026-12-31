@@ -12,6 +12,7 @@
 	import { Button, buttonVariants } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import CashTxDialog from '#lib/components/finance/CashTxDialog.svelte';
 	import DateRangeFilter from '#lib/components/DateRangeFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
@@ -43,7 +44,7 @@
 	const m = $derived(t());
 	const mf = $derived(m.finance);
 	const mx = $derived(mf.tx);
-	const COLS = 5;
+	const COLS = 6;
 	const STATUSES: CashTransaction['status'][] = ['posted', 'voided'];
 	const focus = $derived(appPage.url.searchParams.get('focus') ?? '');
 
@@ -188,6 +189,7 @@
 				<Table.Head>{mx.number}</Table.Head>
 				<Table.Head class="hidden md:table-cell">{mx.detail}</Table.Head>
 				<Table.Head class="hidden md:table-cell">{mf.account}</Table.Head>
+				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head class="text-right">{mf.amount}</Table.Head>
 				<Table.Head class="hidden w-0 sm:table-cell">
 					<span class="sr-only">{m.common.actions}</span>
@@ -235,6 +237,9 @@
 					<Table.Cell class="hidden align-top whitespace-normal md:table-cell">
 						{@render accountsOf(x)}
 					</Table.Cell>
+					<Table.Cell class="hidden align-top whitespace-normal xl:table-cell">
+						{x.branch || m.branches.company}
+					</Table.Cell>
 					<Table.Cell class="text-right align-top font-medium whitespace-nowrap tabular-nums">
 						<span class={cn(x.status === 'voided' && 'line-through')}>{signed(x)}</span>
 						<div class="mt-1 -mr-2 sm:hidden">{@render voidButton(x)}</div>
@@ -259,9 +264,7 @@
 
 {#snippet accountsOf(x: CashTransaction)}
 	<p>{x.cash_account}{x.to_cash_account ? ` → ${x.to_cash_account}` : ''}</p>
-	{#if branches.mixed}
-		<p class="text-muted-foreground">{x.branch || m.branches.company}</p>
-	{/if}
+	<BranchName name={x.branch} class="xl:hidden" />
 {/snippet}
 
 {#snippet details(x: CashTransaction)}

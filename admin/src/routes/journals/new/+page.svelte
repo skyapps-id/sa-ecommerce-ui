@@ -32,7 +32,7 @@
 	const GRID = $derived(
 		cn(
 			'md:grid md:items-start md:gap-2',
-			branches.many
+			branches.known
 				? 'md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,1fr)_8.5rem_8.5rem_2rem]'
 				: 'md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_9.5rem_9.5rem_2rem]'
 		)
@@ -132,7 +132,7 @@
 				aria-hidden="true"
 			>
 				<span>{ma.account}</span>
-				{#if branches.many}<span>{m.branches.branch}</span>{/if}
+				{#if branches.known}<span>{m.branches.branch}</span>{/if}
 				<span>{mj.memo}</span>
 				<span class="text-right">{ma.debit}</span>
 				<span class="text-right">{ma.credit}</span>
@@ -154,7 +154,7 @@
 									invalid={checked && lineProblem(line) === 'account'}
 								/>
 							</div>
-							{#if branches.many}
+							{#if branches.known}
 								<div class="col-span-2 space-y-1 md:col-span-1 md:space-y-0">
 									<label for="jl-{line.key}-branch" class={label}>{m.branches.branch}</label>
 									<select

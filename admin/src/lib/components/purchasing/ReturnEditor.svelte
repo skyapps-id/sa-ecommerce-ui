@@ -25,7 +25,7 @@
 	import ViewCell from '#lib/components/stock/ViewCell.svelte';
 	import ViewField from '#lib/components/stock/ViewField.svelte';
 	import ReturnBatchSelect from './ReturnBatchSelect.svelte';
-	import { useBranches } from '#lib/branches.svelte.js';
+	import { useBranches, useWarehouseNames } from '#lib/branches.svelte.js';
 	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import {
@@ -76,6 +76,7 @@
 		queryFn: () => api.admin.purchasing.suppliers.list({ active: true, limit: 100 })
 	}));
 	const branches = useBranches();
+	const warehouseName = useWarehouseNames();
 	const accountsQ = createQuery(() => ({
 		queryKey: ['cash', 'accounts', 'active'],
 		queryFn: () => api.admin.cash.list({ active: true })
@@ -442,7 +443,7 @@
 						>
 							{#each accounts as a (a.id)}
 								<option value={a.id}>
-									{a.name}{branches.mixed && a.branch ? ` · ${a.branch}` : ''}
+									{a.name}{branches.known && a.branch ? ` · ${a.branch}` : ''}
 								</option>
 							{/each}
 						</select>
@@ -648,7 +649,7 @@
 					href={d.purchase_id ? `/purchases/${d.purchase_id}` : undefined}
 				/>
 				<ViewField label={mp.date} value={formatDate(d.business_date, locale.current)} />
-				<ViewField label={mp.warehouse} value={d.warehouse} />
+				<ViewField label={mp.warehouse} value={warehouseName(d.warehouse_id, d.warehouse)} />
 				<ViewField label={mr.settlement} value={mr.settlements[d.settlement]} />
 				<ViewField label={mr.refundAccount} value={d.refund_cash_account} />
 				<ViewField label={mp.notes} value={d.notes} wrapClass="sm:col-span-2" />

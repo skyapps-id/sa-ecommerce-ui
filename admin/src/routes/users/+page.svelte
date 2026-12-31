@@ -64,7 +64,7 @@
 	const rows = $derived(listQ.data?.list ?? []);
 
 	const branches = useBranches();
-	const cols = $derived(branches.many ? 6 : 5);
+	const cols = $derived(branches.known ? 6 : 5);
 	/** Which branches a user reaches, in words. */
 	const reach = (u: User) =>
 		u.all_branches
@@ -138,7 +138,7 @@
 			<Table.Row>
 				<Table.Head>{mu.user}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{mu.role}</Table.Head>
-				{#if branches.many}
+				{#if branches.known}
 					<Table.Head class="hidden md:table-cell">{m.branches.branch}</Table.Head>
 				{/if}
 				<Table.Head class="hidden lg:table-cell">{mu.lastLogin}</Table.Head>
@@ -192,7 +192,7 @@
 							{#if u.role}{roleName(u.role, m.roles)}
 							{:else}<span class="text-warning-text">{mu.noRole}</span>{/if}
 						</Table.Cell>
-						{#if branches.many}
+						{#if branches.known}
 							<Table.Cell class="hidden max-w-56 truncate md:table-cell">{reach(u)}</Table.Cell>
 						{/if}
 						<Table.Cell class="hidden text-muted-foreground lg:table-cell">

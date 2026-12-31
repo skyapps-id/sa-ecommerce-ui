@@ -61,7 +61,7 @@
 	);
 	/** A trip carries the orders of its driver's branch only. */
 	const from = $derived(
-		branches.mixed ? (drivers.find((d) => d.id === driverId)?.branch_id ?? '') : ''
+		branches.known ? (drivers.find((d) => d.id === driverId)?.branch_id ?? '') : ''
 	);
 	let chosenFrom = untrack(() => trip?.branch_id ?? '');
 	$effect(() => {
@@ -195,7 +195,7 @@
 						<span class="min-w-0 flex-1">
 							<span class="block truncate text-sm font-medium">{d.name}</span>
 							<span class="block truncate text-xs text-muted-foreground">
-								{[md.drivers.vehicles[d.vehicle], d.plate_no, branches.mixed && d.branch_name]
+								{[md.drivers.vehicles[d.vehicle], d.plate_no, branches.known && d.branch_name]
 									.filter(Boolean)
 									.join(' · ')}
 							</span>

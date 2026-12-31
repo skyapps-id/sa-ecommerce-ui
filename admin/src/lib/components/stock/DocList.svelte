@@ -10,6 +10,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import ImportButton from '#lib/components/ImportButton.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
@@ -40,7 +41,7 @@
 	};
 
 	const LIMIT = 20;
-	const COLS = 5;
+	const COLS = 6;
 	const STATUSES: DocStatus[] = ['draft', 'posted', 'cancelled'];
 
 	let searchInput = $state('');
@@ -81,6 +82,11 @@
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
 	const filtered = $derived(!!(search || status.length || warehouseId));
+	/** A transfer between branches names both. */
+	const branchOf = (d: StockDocSummary) =>
+		d.dest_branch && d.dest_branch !== d.branch
+			? m.transfers.route(d.branch, d.dest_branch)
+			: d.branch;
 </script>
 
 <PageHeader {title} {description}>
@@ -142,6 +148,7 @@
 				<Table.Head>{md.number}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{md.date}</Table.Head>
 				<Table.Head>{md.warehouse}</Table.Head>
+				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head class="hidden text-right md:table-cell">{md.lines}</Table.Head>
 				<Table.Head class="hidden lg:table-cell">{md.createdBy}</Table.Head>
 			</Table.Row>
@@ -210,7 +217,7 @@
 			</a>
 			<span class="ml-2"><Badge variant={docBadge[d.status]}>{md.status[d.status]}</Badge></span>
 			{#if d.notes}
-				<p class="mt-0.5 max-w-64 truncate text-xs text-muted-foreground">{d.notes}</p>
+				<p class="mt-0.5 max-w-52 truncate text-xs text-muted-foreground sm:max-w-64">{d.notes}</p>
 			{/if}
 			<p class="mt-0.5 text-xs text-muted-foreground sm:hidden">
 				{formatDate(d.business_date, locale.current)} · {md.linesN(d.lines)}
@@ -221,7 +228,9 @@
 		</Table.Cell>
 		<Table.Cell class="whitespace-normal">
 			{d.dest ? m.transfers.route(d.warehouse, d.dest) : d.warehouse}
+			<BranchName name={branchOf(d)} class="mt-0.5 xl:hidden" />
 		</Table.Cell>
+		<Table.Cell class="hidden whitespace-normal xl:table-cell">{branchOf(d)}</Table.Cell>
 		<Table.Cell class="hidden text-right tabular-nums md:table-cell">{d.lines}</Table.Cell>
 		<Table.Cell class="hidden text-muted-foreground lg:table-cell">{d.created_name}</Table.Cell>
 	</Table.Row>

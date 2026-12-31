@@ -92,8 +92,8 @@
 						role_id: role.id,
 						is_active: true,
 						// With one branch there is nothing to tell apart.
-						all_branches: !branches.many,
-						branch_ids: branches.many ? [branchId] : []
+						all_branches: branches.list.length < 2,
+						branch_ids: branches.list.length > 1 ? [branchId] : []
 					});
 					void queryClient.invalidateQueries({ queryKey: ['users'] });
 					// The account exists now: a second try only adds the driver to it.

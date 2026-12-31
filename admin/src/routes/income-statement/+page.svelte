@@ -154,7 +154,7 @@
 <PageHeader title={mi.title} description={mi.description} />
 <LedgerNotice followed />
 <PeriodFilter>
-	{#if branches.many}
+	{#if branches.known}
 		<div class="space-y-1.5 max-sm:w-full sm:w-52">
 			<Label for="income-branch">{m.branches.profitOf}</Label>
 			<select id="income-branch" bind:value={of} class="{nativeSelect} w-full">
