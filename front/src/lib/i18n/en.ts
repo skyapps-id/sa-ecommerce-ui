@@ -620,6 +620,7 @@ export const en: Messages = {
 			next: 'You are next',
 			noPosition: "The driver's location is not available yet.",
 			map: "Driver's Position",
+			store: 'Store',
 			seenAt: (name: string, time: string) => `Where ${name} was at ${time}.`
 		},
 		cancelTitle: 'Cancel this order?',

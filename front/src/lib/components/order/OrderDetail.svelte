@@ -724,7 +724,9 @@
 				vehicle={driver.vehicle}
 				{home}
 				line={watch.latest?.way?.line ?? []}
-				passed={watch.passed}
+				passed={watch.latest?.passed ?? []}
+				store={watch.latest?.store ?? null}
+				waiting={!coming}
 				number={watch.latest?.turn?.number}
 				stops={watch.latest?.stops ?? []}
 			/>

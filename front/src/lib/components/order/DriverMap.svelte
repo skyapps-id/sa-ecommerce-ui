@@ -6,6 +6,7 @@
 	import { glide, halt, headingOf, startOf } from '#lib/map-glide.js';
 	import { drawWay } from '#lib/map-way.js';
 	import type * as MapLibre from 'maplibre-gl';
+	import storePicture from '#lib/assets/store.webp';
 	import VehicleMark from './VehicleMark.svelte';
 
 	interface Props {
@@ -15,15 +16,18 @@
 		home: [number, number] | null;
 		/** The road from the driver to it, past the stops before. */
 		line: [number, number][];
-		/** The road they came along, as far as this page saw it. */
+		/** The road they came along, from the store on. */
 		passed: [number, number][];
+		store: [number, number] | null;
+		/** Other stops come first: show the whole trip, not only what is left. */
+		waiting: boolean;
 		/** This address's place in the trip. */
 		number?: number;
 		/** The driver's other stops. */
 		stops: OrderDriverStatus['stops'];
 	}
 
-	let { position, vehicle, home, line, passed, number, stops }: Props = $props();
+	let { position, vehicle, home, line, passed, store, waiting, number, stops }: Props = $props();
 
 	const m = $derived(t().orders.driver);
 	let el = $state<HTMLDivElement | null>(null);
@@ -34,6 +38,7 @@
 	let lib: typeof MapLibre | null = null;
 	let pin = $state.raw<HTMLElement | null>(null);
 	let others: MapLibre.Marker[] = [];
+	let shop: MapLibre.Marker | null = null;
 	let driver: MapLibre.Marker | null = null;
 	/** The shopper moved the map: leave it where they look. */
 	let looking = false;
@@ -114,6 +119,7 @@
 			styled = false;
 			driver = null;
 			others = [];
+			shop = null;
 			looking = false;
 		};
 	});
@@ -131,6 +137,7 @@
 		const bounds = new lib.LngLatBounds(at, at);
 		if (home) bounds.extend(home);
 		for (const p of line) bounds.extend(p);
+		if (waiting) for (const p of passed) bounds.extend(p);
 		map.fitBounds(bounds, { padding: 56, maxZoom: 16, duration: first ? 0 : 900 });
 	});
 
@@ -147,6 +154,19 @@
 			dot.textContent = String(s.number);
 			return new lib!.Marker({ element: dot }).setLngLat(s.at).addTo(map!);
 		});
+	});
+
+	$effect(() => {
+		if (!map || !lib || !store) return;
+		if (!shop) {
+			const picture = new Image(44, 44);
+			picture.src = storePicture;
+			picture.alt = m.store;
+			// Lower than its foot: the building stands on the place itself.
+			shop = new lib.Marker({ element: picture, anchor: 'bottom', offset: [0, 9] })
+				.setLngLat(store)
+				.addTo(map);
+		} else shop.setLngLat(store);
 	});
 
 	$effect(() => {

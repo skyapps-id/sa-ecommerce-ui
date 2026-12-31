@@ -18183,10 +18183,14 @@ export interface components {
 		};
 		OrderDriverStatusResponse: {
 			driver?: components['schemas']['OrderDriverResponse'];
+			/** @description Passed is the way already driven, from the store on. */
+			passed?: number[][];
 			/** @description Position is shared until this stop is finished. */
 			position?: components['schemas']['DriverPositionResponse'];
 			/** @description Stops are the other ones on the map. */
 			stops?: components['schemas']['OrderStopResponse'][];
+			/** @description Store is its [longitude, latitude]; null when it is not known. */
+			store?: number[];
 			/** @description Turn is this order's place in the trip; null once it is finished. */
 			turn?: components['schemas']['OrderTurnResponse'];
 			/**

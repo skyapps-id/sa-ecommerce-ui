@@ -616,6 +616,7 @@ export const id = {
 			next: 'Giliranmu berikutnya',
 			noPosition: 'Lokasi kurir belum tersedia.',
 			map: 'Posisi Kurir',
+			store: 'Toko',
 			seenAt: (name: string, time: string) => `Posisi ${name} pada ${time}.`
 		},
 		cancelTitle: 'Batalkan pesanan ini?',

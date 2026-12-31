@@ -842,6 +842,10 @@ export interface OrderDriverStatus {
 	turn: { number: number; total: number; before: number } | null;
 	/** The other stops on the map. */
 	stops: { number: number; done: boolean; at: [number, number] }[];
+	/** The way already driven, from the store on. */
+	passed: [number, number][];
+	/** [longitude, latitude] */
+	store: [number, number] | null;
 	position: DriverPosition | null;
 	/** From the driver past the stops before to this address; [longitude, latitude] of every bend. */
 	way: { line: [number, number][]; distance: number; duration: number } | null;

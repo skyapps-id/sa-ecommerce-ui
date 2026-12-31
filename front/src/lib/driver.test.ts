@@ -14,6 +14,8 @@ function seen(
 		driver: { name: 'Amrul', phone: '0812', vehicle: 'motorcycle', plate_no: '', heading: true },
 		turn: { number: 1, total: 1, before: 0 },
 		stops: [],
+		passed: [],
+		store: null,
 		position: {
 			latitude: home[1] + metresNorth / 111_195,
 			longitude: home[0],
