@@ -53,7 +53,7 @@
 		!!form && !!seoQ.data && JSON.stringify(form) !== JSON.stringify(seoForm(seoQ.data))
 	);
 
-	// Switching tabs is one click, so ask before dropping edits.
+	// Ask before dropping edits.
 	beforeNavigate(({ cancel, type }) => {
 		if (dirty && !busy && (type === 'leave' || !confirm(m.settings.leave))) cancel();
 	});

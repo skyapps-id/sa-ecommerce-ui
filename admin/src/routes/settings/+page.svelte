@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import LinkCards from '#lib/components/layout/LinkCards.svelte';
+	import { t } from '#lib/i18n/locale.svelte.js';
 	import { canOpen } from '#lib/session.svelte.js';
+	import { settingsGroups } from '#lib/settings.js';
 
-	// The menu opens Settings on the first tab the user may see.
-	const TABS = [
-		'/settings/general',
-		'/settings/shipping',
-		'/settings/payments',
-		'/settings/accounting'
-	];
-	$effect(() => {
-		const first = TABS.find(canOpen);
-		if (first) void goto(first, { replace: true });
-	});
+	const groups = $derived(
+		settingsGroups(t())
+			.map((g) => ({ ...g, pages: g.pages.filter((p) => canOpen(p.href)) }))
+			.filter((g) => g.pages.length > 0)
+	);
 </script>
+
+{#each groups as g (g.key)}
+	<LinkCards id="group-{g.key}" title={t().settings.groups[g.key]} cards={g.pages} />
+{/each}

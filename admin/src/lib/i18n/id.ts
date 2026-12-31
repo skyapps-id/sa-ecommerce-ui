@@ -447,7 +447,9 @@ export const id = {
 	},
 	settings: {
 		title: 'Pengaturan',
-		tabs: 'Bagian pengaturan',
+		description: 'Atur toko, penjualan, keuangan, dan sistem.',
+		back: 'Kembali ke Pengaturan',
+		groups: { store: 'Toko', sales: 'Penjualan', finance: 'Keuangan', system: 'Sistem' },
 		general: 'Umum',
 		seo: 'SEO',
 		seoHelp: 'Tampilan toko di hasil pencarian dan saat link dibagikan.',
@@ -466,7 +468,7 @@ export const id = {
 	mail: {
 		description: 'Email otomatis ke pelanggan tentang pesanan dan akun mereka.',
 		senderTitle: 'Pengirim Email',
-		senderHelp: 'Nama dan alamat balasan mengikuti profil toko di tab Umum.',
+		senderHelp: 'Nama dan alamat balasan mengikuti profil toko di Pengaturan → Umum.',
 		active: (via: string) => `Aktif lewat ${via}`,
 		activeHelp: 'Email dikirim ke pelanggan.',
 		sandbox: 'Mode sandbox',
@@ -476,7 +478,7 @@ export const id = {
 		fromName: 'Nama pengirim',
 		fromEmail: 'Alamat pengirim',
 		replyTo: 'Balasan masuk ke',
-		noReplyTo: 'Belum diisi. Tambahkan email toko di tab Umum.',
+		noReplyTo: 'Belum diisi. Tambahkan email toko di Pengaturan → Umum.',
 		testTo: 'Kirim email uji ke',
 		testSend: 'Kirim',
 		testSending: 'Mengirim…',

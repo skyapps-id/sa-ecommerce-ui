@@ -70,7 +70,7 @@ export const homeLink: NavLink = { href: '/', label: 'dashboard', icon: LayoutDa
 /** Below the groups. One page; it links to each report. */
 export const reportsLink: NavLink = { href: '/reports', label: 'reports', icon: ChartIcon };
 
-/** At the foot of the sidebar. One page; its sections are tabs. */
+/** At the foot of the sidebar. One page; it links to each setting. */
 export const settingsLink: NavLink = { href: '/settings', label: 'settings', icon: SettingsIcon };
 
 /** Groups open and close; the daily work comes first. */

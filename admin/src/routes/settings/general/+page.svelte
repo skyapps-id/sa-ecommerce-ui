@@ -93,7 +93,7 @@
 	const reviewsDirty = $derived(!!reviewsQ.data && showReviews !== reviewsQ.data.enabled);
 	const dirty = $derived(storeDirty || taxDirty || reviewsDirty);
 
-	// Switching tabs is one click, so ask before dropping edits.
+	// Ask before dropping edits.
 	beforeNavigate(({ cancel, type }) => {
 		if (dirty && !busy && (type === 'leave' || !confirm(m.settings.leave))) cancel();
 	});

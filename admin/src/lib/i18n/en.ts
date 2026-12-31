@@ -442,7 +442,9 @@ export const en: Messages = {
 	},
 	settings: {
 		title: 'Settings',
-		tabs: 'Settings sections',
+		description: 'Set up the store, sales, finance and the system.',
+		back: 'Back to Settings',
+		groups: { store: 'Store', sales: 'Sales', finance: 'Finance', system: 'System' },
 		general: 'General',
 		seo: 'SEO',
 		seoHelp: 'How the store looks in search results and shared links.',
@@ -461,7 +463,7 @@ export const en: Messages = {
 	mail: {
 		description: 'Automatic emails to customers about their orders and account.',
 		senderTitle: 'Email Sender',
-		senderHelp: 'The name and reply address come from the store profile in the General tab.',
+		senderHelp: 'The name and reply address come from the store profile in Settings → General.',
 		active: (via: string) => `Active through ${via}`,
 		activeHelp: 'Emails are sent to customers.',
 		sandbox: 'Sandbox mode',
@@ -471,7 +473,7 @@ export const en: Messages = {
 		fromName: 'Sender name',
 		fromEmail: 'Sender address',
 		replyTo: 'Replies go to',
-		noReplyTo: 'Not set. Add the store email in the General tab.',
+		noReplyTo: 'Not set. Add the store email in Settings → General.',
 		testTo: 'Send a test email to',
 		testSend: 'Send',
 		testSending: 'Sending…',
