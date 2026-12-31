@@ -72,7 +72,7 @@
 
 	const filterSelect = `${nativeSelect} w-full min-w-0 truncate`;
 	const filtered = $derived(
-		!!(search || type || status.length || accountId || from || to || branch.param)
+		!!(search || type || status.length || accountId || from || to || branch.id)
 	);
 
 	const branches = useBranches();
@@ -275,7 +275,7 @@
 
 <Pager bind:page hasMore={listQ.data?.pagination.has_more ?? false} />
 
-<CashTxDialog bind:type={recording} />
+<CashTxDialog bind:type={recording} branch={branch.id} />
 <ReasonDialog
 	bind:open={voidOpen}
 	title={mx.voidTitle(voiding?.number ?? '')}

@@ -5,22 +5,24 @@
 	import * as Card from '@sa-ecommerce/ui/components/ui/card/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import { api } from '@sa-ecommerce/ui/api.js';
+	import type { BranchFilter } from '#lib/branch-filter.svelte.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { forCompany, may } from '#lib/session.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 
+	let { branch }: { branch: BranchFilter } = $props();
 	const m = $derived(t());
 	const md = $derived(m.finance.dash);
 
 	const cash = $derived(may('cash.view'));
-	/** Money still at the gateway is the company's. */
-	const gateway = $derived(cash && forCompany());
+	/** Money still at the gateway is the company's, not a branch's. */
+	const gateway = $derived(cash && forCompany() && !branch.id);
 	const purchases = $derived(may('purchase.view'));
 
 	const accountsQ = createQuery(() => ({
 		enabled: cash,
-		queryKey: ['cash', 'accounts'],
-		queryFn: () => api.admin.cash.list()
+		queryKey: ['cash', 'accounts', { branch: branch.id }],
+		queryFn: () => branch.api.admin.cash.list()
 	}));
 	const outstandingQ = createQuery(() => ({
 		enabled: gateway,
@@ -29,8 +31,8 @@
 	}));
 	const payablesQ = createQuery(() => ({
 		enabled: purchases,
-		queryKey: ['purchasing', 'payables'],
-		queryFn: () => api.admin.purchasing.payables()
+		queryKey: ['purchasing', 'payables', { branch: branch.id }],
+		queryFn: () => branch.api.admin.purchasing.payables()
 	}));
 
 	const sum = (values: string[]) => String(values.reduce((s, v) => s + Number(v), 0));
@@ -43,7 +45,7 @@
 				loading: accountsQ.isPending,
 				value: accountsQ.data ? sum(accountsQ.data.map((a) => a.balance)) : null,
 				warning: '',
-				href: '/cash-accounts',
+				href: `/cash-accounts${branch.query}`,
 				link: m.nav.cashAccounts
 			},
 			{
@@ -64,7 +66,7 @@
 					Number(payablesQ.data?.overdue ?? 0) > 0
 						? md.overdue(formatRupiah(payablesQ.data?.overdue ?? '0'))
 						: '',
-				href: '/payables',
+				href: `/payables${branch.query}`,
 				link: m.nav.payables
 			}
 		].filter((c) => c.shown)

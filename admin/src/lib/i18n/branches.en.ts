@@ -7,7 +7,6 @@ export const branchesEn: typeof branchesId = {
 	branch: 'Branch',
 	all: 'All branches',
 	pick: 'Choose a branch',
-	pickHelp: 'Lists and reports follow this choice; new forms start at it.',
 	source: 'From branch',
 	dest: 'To branch',
 	several: 'Several branches',
@@ -69,8 +68,7 @@ export const branchesEn: typeof branchesId = {
 	cancelKeeps: (nos: string) =>
 		`Order ${nos} from the same checkout goes on, and keeps its promotion discount.`,
 
-	reportWide: 'This page always covers the whole company, whichever branch is chosen.',
-	profitOf: 'Branch',
 	profitTitle: 'Profit per Branch',
-	profitHelp: 'All rows add up to the combined figures.'
+	profitHelp:
+		'Company holds shared costs that belong to no single branch, such as payment gateway fees. All rows add up to the combined figures.'
 };

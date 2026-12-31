@@ -53,7 +53,7 @@
 		const q = new URLSearchParams();
 		if (status.length) q.set('status', status.join(','));
 		if (search) q.set('q', search);
-		if (branch.param) q.set('branch', branch.param);
+		if (branch.id) q.set('branch', branch.id);
 		const next = q.size ? `?${q}` : appPage.url.pathname;
 		try {
 			replaceState(next, {});
@@ -65,12 +65,11 @@
 	const listQ = createQuery(() => ({
 		queryKey: ['refunds', { status, search, branch: branch.id, page }],
 		queryFn: () => branch.api.admin.orders.refunds({ status, q: search, page, limit: LIMIT }),
-		placeholderData: keepPreviousData,
-		refetchInterval: branch.refetchInterval
+		placeholderData: keepPreviousData
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
-	const filtered = $derived(!!(status.length || search || branch.param));
+	const filtered = $derived(!!(status.length || search || branch.id));
 
 	// Marking one sent needs the order: what it received, and how it can go back.
 	let paying = $state<AdminOrder | null>(null);

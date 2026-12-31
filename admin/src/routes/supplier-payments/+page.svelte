@@ -85,7 +85,7 @@
 			!search &&
 			!status.length &&
 			!supplierId &&
-			!branch.param
+			!branch.id
 			? [focusQ.data, ...rows]
 			: rows
 	);

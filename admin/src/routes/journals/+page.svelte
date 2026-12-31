@@ -67,7 +67,7 @@
 	{/snippet}
 </PageHeader>
 
-<LedgerNotice followed />
+<LedgerNotice />
 
 <div class="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_11rem_14rem_17rem]">
 	<div class="relative max-xl:col-span-full">

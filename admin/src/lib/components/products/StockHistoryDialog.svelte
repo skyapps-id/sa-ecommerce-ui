@@ -16,7 +16,7 @@
 	interface Props {
 		open: boolean;
 		variant: StockTarget | null;
-		/** Whose stock; without it the branch chosen at the top. */
+		/** Whose stock; without it all branches together. */
 		branch?: string;
 	}
 

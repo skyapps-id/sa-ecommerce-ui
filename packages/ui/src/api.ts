@@ -1,7 +1,6 @@
 import { goto } from '$app/navigation';
 import { PUBLIC_API_BASE_URL } from '$app/env/public';
 import { createApi, errorMessage as messageIn, type Api } from '@sa-ecommerce/api';
-import { branch } from './branch.svelte';
 import { locale } from './i18n/locale.svelte';
 import { loginHref } from './redirect';
 import { session } from './session.svelte';
@@ -21,26 +20,23 @@ function signedOut() {
 }
 
 // The session cookie is httpOnly and scoped to /v1/admin on the API origin.
-const client = (branchId: () => string): Api =>
+const client = (branchId = ''): Api =>
 	createApi({
 		baseUrl: PUBLIC_API_BASE_URL,
 		credentials: 'include',
-		getHeaders: (): Record<string, string> => {
-			const id = branchId();
-			return id ? { 'X-Branch-ID': id } : {};
-		},
+		getHeaders: (): Record<string, string> => (branchId ? { 'X-Branch-ID': branchId } : {}),
 		onUnauthorized: signedOut
 	});
 
-/** Answers for the branch chosen at the top of the dashboard. */
-export const api = client(() => branch.id);
+/** Answers for every branch the user reaches (server RFC 0027 §6). */
+export const api = client();
 
 const clients = new Map<string, Api>();
 
-/** Answers for another branch, '' for all of them; undefined is `api`. */
-export function apiIn(id: string | undefined): Api {
-	if (id === undefined) return api;
+/** Answers for one branch; without one it is `api`. */
+export function apiIn(id?: string): Api {
+	if (!id) return api;
 	let c = clients.get(id);
-	if (!c) clients.set(id, (c = client(() => id)));
+	if (!c) clients.set(id, (c = client(id)));
 	return c;
 }

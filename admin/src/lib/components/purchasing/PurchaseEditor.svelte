@@ -32,7 +32,7 @@
 	import PayDialog from './PayDialog.svelte';
 	import SupplierDialog from './SupplierDialog.svelte';
 	import { useWarehouseBranch, useWarehouseChoice } from '#lib/branches.svelte.js';
-	import { api, ApiError, apiIn, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
+	import { api, ApiError, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import {
 		LINE_GRID,
@@ -127,7 +127,7 @@
 	});
 	const accountsQ = createQuery(() => ({
 		queryKey: ['cash', 'accounts', { branch: '', active: true }],
-		queryFn: () => apiIn('').admin.cash.list({ active: true })
+		queryFn: () => api.admin.cash.list({ active: true })
 	}));
 	/** What the document's branch pays from: its own accounts and the shared ones. */
 	const accounts = $derived(

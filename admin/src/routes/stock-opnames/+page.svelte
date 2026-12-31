@@ -30,10 +30,13 @@
 	let notes = $state('');
 	let busy = $state(false);
 
+	/** The branch the list was filtered on. */
+	let startAt = $state('');
 	const from = useWarehouseChoice({
 		get: () => warehouseId,
 		set: (v) => (warehouseId = v),
 		fill: () => open,
+		start: () => startAt,
 		enabled: () => open
 	});
 	const categoriesQ = createQuery(() => ({
@@ -71,8 +74,8 @@
 	title={mo.title}
 	description={mo.description}
 	addLabel={mo.add}
-	onadd={() => {
-		// Starts at the branch at the top again.
+	onadd={(branch) => {
+		startAt = branch;
 		warehouseId = '';
 		from.reset();
 		open = true;

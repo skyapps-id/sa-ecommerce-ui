@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { createQuery } from '@tanstack/svelte-query';
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
@@ -20,7 +21,7 @@
 	const COLS = 6;
 	const today = todayJakarta();
 
-	const branch = new Filter();
+	const branch = new Filter(page.url.searchParams.get('branch'));
 	const q = createQuery(() => ({
 		queryKey: ['purchasing', 'payables', { branch: branch.id }],
 		queryFn: () => branch.api.admin.purchasing.payables()

@@ -6,7 +6,6 @@ export const branchesId = {
 	branch: 'Cabang',
 	all: 'Semua cabang',
 	pick: 'Pilih cabang',
-	pickHelp: 'Daftar dan laporan mengikuti pilihan ini, juga cabang awal di form baru.',
 	source: 'Cabang asal',
 	dest: 'Cabang tujuan',
 	several: 'Beberapa cabang',
@@ -67,9 +66,7 @@ export const branchesId = {
 	cancelKeeps: (nos: string) =>
 		`Pesanan ${nos} dari checkout yang sama tetap berjalan, termasuk potongan promonya.`,
 
-	reportWide:
-		'Data di halaman ini selalu untuk seluruh perusahaan, tidak mengikuti cabang yang dipilih.',
-	profitOf: 'Cabang',
 	profitTitle: 'Laba Rugi per Cabang',
-	profitHelp: 'Jumlah semua baris sama dengan angka gabungan.'
+	profitHelp:
+		'Perusahaan berisi biaya bersama yang tidak milik satu cabang, seperti biaya payment gateway. Jumlah semua baris sama dengan angka gabungan.'
 };

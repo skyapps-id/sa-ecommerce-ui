@@ -7,7 +7,7 @@
 	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
-	import { api, apiIn, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { formatCost, formatQty, nativeSelect, stockName } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -59,7 +59,7 @@
 	const listQ = createQuery(() => ({
 		queryKey: ['inventory', 'browser', { search, categoryId, warehouseId, page }],
 		queryFn: () =>
-			apiIn(warehouseId ? '' : undefined).admin.inventory.stock({
+			api.admin.inventory.stock({
 				search: search || undefined,
 				category_id: categoryId || undefined,
 				warehouse_id: warehouseId || undefined,

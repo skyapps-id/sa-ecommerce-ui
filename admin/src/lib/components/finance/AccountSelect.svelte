@@ -2,7 +2,7 @@
 	import { createQuery } from '@tanstack/svelte-query';
 	import type { CashAccountType } from '@sa-ecommerce/api';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
-	import { apiIn } from '@sa-ecommerce/ui/api.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import { accountLabel } from '#lib/finance.js';
 	import { useBranches } from '#lib/branches.svelte.js';
 	import { nativeSelect } from '#lib/stock.js';
@@ -22,8 +22,6 @@
 		branch?: string;
 		/** Only the accounts no branch owns. */
 		shared?: boolean;
-		/** Also accounts of other branches than the one at the top. */
-		every?: boolean;
 		required?: boolean;
 		invalid?: boolean;
 	}
@@ -37,18 +35,15 @@
 		prefer,
 		branch,
 		shared = false,
-		every = false,
 		required = true,
 		invalid = false
 	}: Props = $props();
 	const mf = $derived(t().finance);
 
 	const branches = useBranches();
-	// Who names a branch means that one, whatever the top of the dashboard shows.
-	const scope = $derived(branch || shared || every ? '' : undefined);
 	const accountsQ = createQuery(() => ({
-		queryKey: ['cash', 'accounts', { branch: scope, active: true }],
-		queryFn: () => apiIn(scope).admin.cash.list({ active: true })
+		queryKey: ['cash', 'accounts', { branch: '', active: true }],
+		queryFn: () => api.admin.cash.list({ active: true })
 	}));
 	const all = $derived(accountsQ.data ?? []);
 	const options = $derived(

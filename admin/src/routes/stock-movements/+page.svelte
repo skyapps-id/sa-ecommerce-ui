@@ -84,7 +84,7 @@
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
-	const filtered = $derived(!!(search || type || warehouseId || from || to || branch.param));
+	const filtered = $derived(!!(search || type || warehouseId || from || to || branch.id));
 	const reset = () => (page = 1);
 </script>
 

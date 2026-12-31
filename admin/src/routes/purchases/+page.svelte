@@ -76,14 +76,14 @@
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
 	const filtered = $derived(
-		!!(search || status.length || payStatus.length || supplierId || branch.param)
+		!!(search || status.length || payStatus.length || supplierId || branch.id)
 	);
 </script>
 
 <PageHeader title={mp.title} description={mp.description}>
 	{#snippet actions()}
 		{#if may('purchase.manage')}
-			<Button href="/purchases/new"><PlusIcon aria-hidden="true" />{mp.add}</Button>
+			<Button href="/purchases/new{branch.query}"><PlusIcon aria-hidden="true" />{mp.add}</Button>
 		{/if}
 	{/snippet}
 </PageHeader>

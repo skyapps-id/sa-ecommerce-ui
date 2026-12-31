@@ -13,15 +13,20 @@
 	import BranchSelect from '#lib/components/BranchSelect.svelte';
 	import { useBranches } from '#lib/branches.svelte.js';
 	import { forCompany } from '#lib/session.svelte.js';
-	import { api, apiIn, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
+	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { signedMoneyInput } from '#lib/finance.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { clientId, moneyInput } from '#lib/purchasing.js';
 	import { nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 
-	/** Null keeps the dialog closed. */
-	let { type = $bindable() }: { type: CashTxType | null } = $props();
+	interface Props {
+		/** Null keeps the dialog closed. */
+		type: CashTxType | null;
+		/** Where the branch starts; without it the first. */
+		branch?: string;
+	}
+	let { type = $bindable(), branch }: Props = $props();
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -53,7 +58,7 @@
 		toId = '';
 		categoryId = '';
 		ledgerId = '';
-		branchId = untrack(() => branches.current);
+		branchId = untrack(() => branch || branches.current);
 		amount = '';
 		counted = '';
 		payee = '';
@@ -74,7 +79,7 @@
 	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
 		queryKey: ['cash', 'accounts', { branch: '', active: true }],
-		queryFn: () => apiIn('').admin.cash.list({ active: true }),
+		queryFn: () => api.admin.cash.list({ active: true }),
 		enabled: !!type
 	}));
 	const account = $derived(accountsQ.data?.find((a) => a.id === accountId));
@@ -174,7 +179,6 @@
 						label={mx.toAccount}
 						bind:value={toId}
 						exclude={accountId}
-						every
 						invalid={!!errors.to_cash_account_id}
 					/>
 				{/if}

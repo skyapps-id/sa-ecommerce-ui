@@ -13,8 +13,10 @@
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import WalletIcon from '@lucide/svelte/icons/wallet';
 	import { formatRupiah, type SalesReportDays } from '@sa-ecommerce/api';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import FinanceCards from '#lib/components/dashboard/FinanceCards.svelte';
 	import SalesChart from '#lib/components/dashboard/SalesChart.svelte';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { percentChange } from '#lib/dashboard.js';
 	import * as Card from '@sa-ecommerce/ui/components/ui/card/index.js';
 	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
@@ -40,12 +42,13 @@
 	const products = $derived(may('product.view'));
 	const orders = $derived(may('order.view'));
 	const sales = $derived(may('report.sales'));
+	const branch = new Filter();
 	const shortcuts = $derived(sales ? [] : visibleGroups(session.admin, navGroups));
 
 	const activeQ = createQuery(() => ({
 		enabled: products,
-		queryKey: ['products', 'list', { status: 'active', page: 1, limit: PAGE }],
-		queryFn: () => api.admin.products.list({ status: ['active'], page: 1, limit: PAGE })
+		queryKey: ['products', 'list', { status: 'active', page: 1, limit: PAGE, branch: branch.id }],
+		queryFn: () => branch.api.admin.products.list({ status: ['active'], page: 1, limit: PAGE })
 	}));
 	const anyProductQ = createQuery(() => ({
 		enabled: products,
@@ -61,16 +64,16 @@
 	// Only the counts are needed: one row is enough.
 	const ordersQ = createQuery(() => ({
 		enabled: orders,
-		queryKey: ['orders', 'list', { counts: true }],
-		queryFn: () => api.admin.orders.list({ limit: 1 })
+		queryKey: ['orders', 'list', { counts: true, branch: branch.id }],
+		queryFn: () => branch.api.admin.orders.list({ limit: 1 })
 	}));
 
 	let days = $state<SalesReportDays>(7);
 	let view = $state<'chart' | 'table'>('chart');
 	const salesQ = createQuery(() => ({
 		enabled: sales,
-		queryKey: ['reports', 'sales', days],
-		queryFn: () => api.admin.reports.sales(days),
+		queryKey: ['reports', 'sales', days, branch.id],
+		queryFn: () => branch.api.admin.reports.sales(days),
 		placeholderData: (prev) => prev,
 		refetchInterval: 60_000
 	}));
@@ -162,7 +165,7 @@
 				: null,
 			loading: ordersQ.isPending,
 			note: md.newOrdersNote,
-			href: '/orders?status=PAID,CONFIRMED'
+			href: `/orders?status=PAID,CONFIRMED${branch.link}`
 		},
 		{
 			label: md.toShip,
@@ -172,7 +175,7 @@
 			value: ordersQ.data ? String(ordersQ.data.counts.PROCESSING ?? 0) : null,
 			loading: ordersQ.isPending,
 			note: md.toShipNote,
-			href: '/orders?status=PROCESSING'
+			href: `/orders?status=PROCESSING${branch.link}`
 		},
 		{
 			label: md.activeProducts,
@@ -243,7 +246,10 @@
 		</h1>
 		<p class="mt-1 text-muted-foreground">{md.description}</p>
 	</div>
-	<div class="flex gap-2">
+	<div class="flex flex-wrap gap-2 max-sm:w-full">
+		{#if metrics.length}
+			<BranchFilter filter={branch} class="w-full sm:w-52" />
+		{/if}
 		{#if products}
 			<Button variant="outline" href="/categories">
 				<FolderTreeIcon aria-hidden="true" />
@@ -316,7 +322,7 @@
 	</div>
 {/if}
 
-<FinanceCards />
+<FinanceCards {branch} />
 
 {#if sales}
 	<div class="grid gap-4 lg:grid-cols-5">

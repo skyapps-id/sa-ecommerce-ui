@@ -29,7 +29,7 @@
 		description: string;
 		addLabel: string;
 		/** Opens a create dialog; without it the add button goes to `${base}/new`. */
-		onadd?: () => void;
+		onadd?: (branch: string) => void;
 	}
 
 	let { kind, title, description, addLabel, onadd }: Props = $props();
@@ -84,7 +84,7 @@
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
-	const filtered = $derived(!!(search || status.length || warehouseId || branch.param));
+	const filtered = $derived(!!(search || status.length || warehouseId || branch.id));
 	/** A transfer between branches names both. */
 	const branchOf = (d: StockDocSummary) =>
 		d.dest_branch && d.dest_branch !== d.branch
@@ -99,9 +99,9 @@
 		{:else}
 			{#if kind !== 'transfers'}<ImportButton kind="stock-{kind}" />{/if}
 			{#if onadd}
-				<Button onclick={onadd}><PlusIcon aria-hidden="true" />{addLabel}</Button>
+				<Button onclick={() => onadd(branch.id)}><PlusIcon aria-hidden="true" />{addLabel}</Button>
 			{:else}
-				<Button href="{base}/new"><PlusIcon aria-hidden="true" />{addLabel}</Button>
+				<Button href="{base}/new{branch.query}"><PlusIcon aria-hidden="true" />{addLabel}</Button>
 			{/if}
 		{/if}
 	{/snippet}

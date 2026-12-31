@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
 	import PlusIcon from '@lucide/svelte/icons/plus';
@@ -32,7 +33,7 @@
 	const COLS = $derived(branches.known ? 5 : 4);
 	const TYPES: CashAccountType[] = ['cash', 'bank', 'ewallet'];
 
-	const branch = new Filter();
+	const branch = new Filter(page.url.searchParams.get('branch'));
 	const listQ = createQuery(() => ({
 		queryKey: ['cash', 'accounts', { branch: branch.id }],
 		queryFn: () => branch.api.admin.cash.list()

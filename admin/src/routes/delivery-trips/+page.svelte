@@ -55,7 +55,7 @@
 		if (driver) q.set('driver', driver);
 		if (cash) q.set('cash', '1');
 		if (search) q.set('q', search);
-		if (branch.param) q.set('branch', branch.param);
+		if (branch.id) q.set('branch', branch.id);
 		const next = q.size ? `?${q}` : appPage.url.pathname;
 		try {
 			replaceState(next, {});
@@ -86,14 +86,16 @@
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const empty = $derived(
-		status.length || driver || cash || search || branch.param ? md.noMatch : md.none
+		status.length || driver || cash || search || branch.id ? md.noMatch : md.none
 	);
 </script>
 
 <PageHeader title={md.title} description={md.description}>
 	{#snippet actions()}
 		{#if may('delivery.manage')}
-			<Button href="/delivery-trips/new"><PlusIcon aria-hidden="true" />{md.add}</Button>
+			<Button href="/delivery-trips/new{branch.query}">
+				<PlusIcon aria-hidden="true" />{md.add}
+			</Button>
 		{/if}
 	{/snippet}
 </PageHeader>

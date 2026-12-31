@@ -8,8 +8,8 @@
 	interface Props {
 		rows: BranchProfit[];
 		total: Pick<BranchProfit, 'net_sales' | 'gross_profit' | 'operating_profit' | 'net_profit'>;
-		/** Opens the statement of a branch; 'company' for what belongs to none. */
-		onpick: (of: string) => void;
+		/** Opens the statement of a branch. */
+		onpick: (branch: string) => void;
 	}
 	let { rows, total, onpick }: Props = $props();
 	const m = $derived(t());
@@ -46,13 +46,17 @@
 			{#each rows as r (r.branch_id)}
 				<Table.Row>
 					<Table.Cell class="pl-5 font-medium whitespace-normal">
-						<button
-							type="button"
-							class="cursor-pointer text-left text-primary hover:underline"
-							onclick={() => onpick(r.branch_id || 'company')}
-						>
-							{r.branch_name || mb.company}
-						</button>
+						{#if r.branch_id}
+							<button
+								type="button"
+								class="cursor-pointer text-left text-primary hover:underline"
+								onclick={() => onpick(r.branch_id)}
+							>
+								{r.branch_name}
+							</button>
+						{:else}
+							{mb.company}
+						{/if}
 					</Table.Cell>
 					{#each COLUMNS as c (c.key)}
 						{@render amount(r[c.key], c.small)}

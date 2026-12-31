@@ -62,7 +62,9 @@
 <PageHeader title={mr.title} description={mr.description}>
 	{#snippet actions()}
 		{#if may('purchase.manage')}
-			<Button href="/purchase-returns/new"><PlusIcon aria-hidden="true" />{mr.add}</Button>
+			<Button href="/purchase-returns/new{branch.query}">
+				<PlusIcon aria-hidden="true" />{mr.add}
+			</Button>
 		{/if}
 	{/snippet}
 </PageHeader>

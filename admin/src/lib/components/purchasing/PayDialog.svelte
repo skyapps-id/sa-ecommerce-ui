@@ -23,7 +23,7 @@
 		supplierId?: string;
 		/** Starts with this purchase picked and its remaining debt as the amount. */
 		purchaseId?: string;
-		/** Where the branch starts; without it the one chosen at the top. A given purchase keeps it. */
+		/** Where the branch starts; without it the first. A given purchase keeps it. */
 		branch?: string;
 		onpaid?: (p: SupplierPayment) => void;
 	}
@@ -60,7 +60,7 @@
 	const branches = useBranches();
 	const accountsQ = createQuery(() => ({
 		queryKey: ['cash', 'accounts', { branch: '', active: true }],
-		queryFn: () => apiIn('').admin.cash.list({ active: true }),
+		queryFn: () => api.admin.cash.list({ active: true }),
 		enabled: open
 	}));
 	/** The branch's own accounts and the shared ones. */

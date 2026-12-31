@@ -6,19 +6,18 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
-	import { api, apiIn, ApiError, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { api, ApiError, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import type { StockTarget } from '#lib/products.js';
 	import { decimalInput, formatDate, formatQty, nativeSelect } from '#lib/stock.js';
 	import BranchSelect from '#lib/components/BranchSelect.svelte';
 	import WarehouseSelect from '#lib/components/WarehouseSelect.svelte';
-	import { branch as top } from '@sa-ecommerce/ui/branch.svelte.js';
-	import { useWarehouseChoice } from '#lib/branches.svelte.js';
+	import { useBranches, useWarehouseChoice } from '#lib/branches.svelte.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
 	interface Props {
 		open: boolean;
 		variant: StockTarget | null;
-		/** Whose stock `variant` counts; without it the branch chosen at the top. */
+		/** Whose stock `variant` counts; without it all branches together. */
 		branch?: string;
 	}
 
@@ -49,6 +48,7 @@
 		from.reset();
 	});
 
+	const branches = useBranches();
 	const from = useWarehouseChoice({
 		get: () => warehouseId,
 		set: (v) => (warehouseId = v),
@@ -58,14 +58,14 @@
 	});
 	const online = $derived(from.list.find((w) => w.is_online));
 	/** The numbers of `variant` are those of the chosen branch. */
-	const counted = $derived((branch ?? top.id) === from.branchId);
+	const counted = $derived(branch ? branch === from.branchId : branches.list.length === 1);
 
 	const adds = $derived(ADD.includes(reason));
 	const lot = $derived(!!variant?.lotTracked);
 
 	const batchesQ = createQuery(() => ({
 		queryKey: ['inventory', 'batches', variant?.id, { branch: '' }],
-		queryFn: () => apiIn('').admin.inventory.batches(variant!.id),
+		queryFn: () => api.admin.inventory.batches(variant!.id),
 		enabled: open && lot && !!variant
 	}));
 	const batches = $derived((batchesQ.data ?? []).filter((b) => b.warehouse_id === warehouseId));

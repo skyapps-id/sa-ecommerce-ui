@@ -11,7 +11,6 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
-	import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
 	import { api } from '@sa-ecommerce/ui/api.js';
 	import { accountLabel } from '#lib/finance.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
@@ -30,9 +29,8 @@
 	let startOpen = $state(false);
 
 	const accountsQ = createQuery(() => ({
-		// A chosen branch also has what it shares with the others.
-		queryKey: ['cash', 'accounts', branch.id ? 'active' : ''],
-		queryFn: () => api.admin.cash.list({ active: !!branch.id || undefined })
+		queryKey: ['cash', 'accounts', { branch: '' }],
+		queryFn: () => api.admin.cash.list()
 	}));
 	const accounts = $derived((accountsQ.data ?? []).filter((a) => a.type !== 'cash'));
 	const listQ = createQuery(() => ({

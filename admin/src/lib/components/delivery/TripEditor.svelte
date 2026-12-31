@@ -20,7 +20,7 @@
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import { api, apiIn, errorMessage } from '@sa-ecommerce/ui/api.js';
+	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { move, sumOf } from '@sa-ecommerce/ui/delivery.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -62,7 +62,7 @@
 
 	const driversQ = createQuery(() => ({
 		queryKey: ['drivers', { branch: '' }],
-		queryFn: () => apiIn('').admin.delivery.drivers.list()
+		queryFn: () => api.admin.delivery.drivers.list()
 	}));
 	const drivers = $derived(
 		(driversQ.data ?? []).filter(

@@ -1,6 +1,6 @@
 import { createQuery } from '@tanstack/svelte-query';
-import { api, apiIn } from '@sa-ecommerce/ui/api.js';
-import { branch } from '@sa-ecommerce/ui/branch.svelte.js';
+import { page } from '$app/state';
+import { api } from '@sa-ecommerce/ui/api.js';
 import { session } from '#lib/session.svelte.js';
 
 /**
@@ -30,17 +30,17 @@ export function useBranches() {
 		place(w: { name: string; branch: string }) {
 			return w.branch ? `${w.name} · ${w.branch}` : w.name;
 		},
-		/** Where new work goes when nobody says otherwise; the server's own rule. */
+		/** Where new work starts: the branch the address names, else the first. */
 		get current() {
-			return branch.id || list[0]?.id || '';
+			const asked = page.url.searchParams.get('branch');
+			return (list.find((b) => b.id === asked) ?? list[0])?.id ?? '';
 		}
 	};
 }
 
 /**
- * The branch and the warehouse of a form. The branch narrows the warehouses,
- * whatever the dashboard shows at the top, and starts at that choice; the
- * document then belongs to the branch of its warehouse. Call it while a
+ * The branch and the warehouse of a form. The branch narrows the warehouses;
+ * the document then belongs to the branch of its warehouse. Call it while a
  * component is set up.
  */
 export function useWarehouseChoice(form: {
@@ -48,14 +48,14 @@ export function useWarehouseChoice(form: {
 	set: (id: string) => void;
 	/** Fills in the usual warehouse; false while a saved document is loaded. */
 	fill?: () => boolean;
-	/** Where to start; undefined is the branch at the top. */
+	/** Where to start; without it `branches.current`. */
 	start?: () => string | undefined;
 	enabled?: () => boolean;
 }) {
 	const branches = useBranches();
 	const q = createQuery(() => ({
 		queryKey: ['inventory', 'warehouses', { branch: '' }],
-		queryFn: () => apiIn('').admin.inventory.warehouses(),
+		queryFn: () => api.admin.inventory.warehouses(),
 		enabled: form.enabled?.() ?? true
 	}));
 	const all = $derived((q.data ?? []).filter((w) => w.is_active || w.id === form.get()));

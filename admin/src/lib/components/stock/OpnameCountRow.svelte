@@ -4,7 +4,7 @@
 	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
-	import { apiIn } from '@sa-ecommerce/ui/api.js';
+	import { api } from '@sa-ecommerce/ui/api.js';
 	import { decimalInput, formatDate, formatQty, nativeSelect, stockName } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
@@ -28,7 +28,7 @@
 
 	const batchesQ = createQuery(() => ({
 		queryKey: ['inventory', 'batches', item.variant_id, { branch: '' }],
-		queryFn: () => apiIn('').admin.inventory.batches(item.variant_id),
+		queryFn: () => api.admin.inventory.batches(item.variant_id),
 		enabled: item.lot_tracked
 	}));
 	const batches = $derived((batchesQ.data ?? []).filter((b) => b.warehouse_id === warehouseId));

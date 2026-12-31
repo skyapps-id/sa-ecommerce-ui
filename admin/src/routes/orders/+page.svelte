@@ -69,7 +69,7 @@
 		if (search) q.set('q', search);
 		if (from) q.set('from', from);
 		if (to) q.set('to', to);
-		if (branch.param) q.set('branch', branch.param);
+		if (branch.id) q.set('branch', branch.id);
 		const next = q.size ? `?${q}` : appPage.url.pathname;
 		try {
 			replaceState(next, {});
@@ -96,8 +96,7 @@
 				page,
 				limit: LIMIT
 			}),
-		placeholderData: keepPreviousData,
-		refetchInterval: branch.refetchInterval
+		placeholderData: keepPreviousData
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
@@ -107,7 +106,7 @@
 	const showRefund = $derived(refundCount > 0 || refundOnly);
 	const showCancel = $derived(cancelCount > 0 || cancelOnly);
 	const filtered = $derived(
-		!!(status.length || refundOnly || cancelOnly || search || from || to || branch.param)
+		!!(status.length || refundOnly || cancelOnly || search || from || to || branch.id)
 	);
 
 	const statusText = (o: Pick<AdminOrder, 'status' | 'is_pickup'>) =>

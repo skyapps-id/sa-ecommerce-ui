@@ -101,7 +101,7 @@
 	});
 	const accountsQ = createQuery(() => ({
 		queryKey: ['cash', 'accounts', { branch: '', active: true }],
-		queryFn: () => apiIn('').admin.cash.list({ active: true })
+		queryFn: () => api.admin.cash.list({ active: true })
 	}));
 	/** What the document's branch pays from: its own accounts and the shared ones. */
 	const accounts = $derived(

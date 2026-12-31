@@ -15,7 +15,7 @@
 		variant: StockTarget | null;
 		/** Days ahead that count as "expiring soon". */
 		warningDays?: number;
-		/** Whose stock; without it the branch chosen at the top. */
+		/** Whose stock; without it all branches together. */
 		branch?: string;
 	}
 

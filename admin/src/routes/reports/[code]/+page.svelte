@@ -10,7 +10,6 @@
 	import Pager from '#lib/components/layout/Pager.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import BranchFilter from '#lib/components/BranchFilter.svelte';
-	import CompanyWide from '#lib/components/reports/CompanyWide.svelte';
 	import DownloadMenu from '#lib/components/reports/DownloadMenu.svelte';
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
@@ -100,8 +99,6 @@
 		disabled={rows.length === 0 || q.isPlaceholderData}
 	/>
 {/snippet}
-
-{#if r && !r.branched}<CompanyWide />{/if}
 
 {#if snapshot}
 	<p class="text-sm text-muted-foreground">{mr.snapshot}</p>
