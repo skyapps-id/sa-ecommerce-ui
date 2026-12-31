@@ -11,6 +11,7 @@
 	import { Toaster } from '@sa-ecommerce/ui/components/ui/sonner/index.js';
 	import { locale } from '@sa-ecommerce/ui/i18n/locale.svelte.js';
 	import { may } from '@sa-ecommerce/ui/session.svelte.js';
+	import Vehicle from '#lib/components/Vehicle.svelte';
 	import { own } from '#lib/i18n/locale.svelte.js';
 	import { signOut } from '#lib/sign-out.js';
 	import type { LayoutProps } from './$types';
@@ -46,24 +47,19 @@
 
 <QueryClientProvider client={queryClient}>
 	<SessionGate>
-		{#snippet login()}
-			<main class="flex min-h-svh items-center justify-center p-4">{@render children()}</main>
-		{/snippet}
+		{#snippet login()}{@render children()}{/snippet}
 		{#if may('delivery.drive')}
-			<main
-				class="three-sizes mx-auto w-full max-w-lg space-y-4 p-4 pt-[max(1rem,env(safe-area-inset-top))]"
-			>
-				{@render children()}
-			</main>
+			{@render children()}
 		{:else}
 			<main
-				class="three-sizes flex min-h-svh flex-col items-center justify-center gap-4 p-4 text-center"
+				class="three-sizes mx-auto flex min-h-svh max-w-sm flex-col items-center justify-center gap-6 p-6 text-center"
 			>
-				<h1 class="text-base font-semibold">{m.notDriver}</h1>
-				<p class="max-w-sm text-note text-muted-foreground">{m.notDriverText}</p>
-				<Button variant="outline" class="h-12" onclick={() => signOut(queryClient)}>
-					{m.otherAccount}
-				</Button>
+				<Vehicle />
+				<div>
+					<h1 class="text-base font-bold">{m.notDriver}</h1>
+					<p class="mt-1 text-base text-muted-foreground">{m.notDriverText}</p>
+				</div>
+				<Button class="h-12 w-full" onclick={() => signOut(queryClient)}>{m.otherAccount}</Button>
 			</main>
 		{/if}
 	</SessionGate>

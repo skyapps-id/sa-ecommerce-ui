@@ -18,6 +18,9 @@
 		autocomplete?: 'current-password' | 'new-password';
 		/** Offers a random password, shown so it can be passed on. */
 		generate?: boolean;
+		/** On the field itself, such as its height. */
+		inputClass?: string;
+		required?: boolean;
 	}
 
 	let {
@@ -27,7 +30,9 @@
 		hint,
 		error,
 		autocomplete = 'new-password',
-		generate = false
+		generate = false,
+		inputClass,
+		required = false
 	}: Props = $props();
 	const m = $derived(t().access);
 	let shown = $state(false);
@@ -43,13 +48,14 @@
 				bind:value
 				{autocomplete}
 				maxlength={72}
-				class={cn('pr-10', shown && value && 'font-mono')}
+				{required}
+				class={cn('pr-11', shown && value && 'font-mono', inputClass)}
 				aria-invalid={!!error}
 				aria-describedby={error || hint ? `${id}-note` : undefined}
 			/>
 			<button
 				type="button"
-				class="absolute inset-y-0 right-0 grid w-9 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+				class="absolute inset-y-0 right-0 grid w-11 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
 				aria-label={shown ? m.hide : m.show}
 				title={shown ? m.hide : m.show}
 				onclick={() => (shown = !shown)}

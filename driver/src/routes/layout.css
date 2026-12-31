@@ -1,1 +1,58 @@
 @import '@sa-ecommerce/ui/theme.css';
+
+/* A bigger vehicle than on the map. */
+.vehicle-big .vehicle-turn {
+	width: 96px;
+	height: 96px;
+}
+
+/* The map's credit stays readable above the panel that covers its foot. */
+.under-panel .maplibregl-ctrl-bottom-right {
+	bottom: 1.5rem;
+}
+@media (width >= 64rem) {
+	.under-panel .maplibregl-ctrl-bottom-right {
+		bottom: 0;
+	}
+}
+
+/* On a phone every dialog is a sheet at the thumb, with fields and buttons to match. */
+@media (width < 40rem) {
+	[data-slot='dialog-content'],
+	[data-slot='alert-dialog-content'] {
+		--tw-enter-translate-y: 100%;
+		--tw-exit-translate-y: 100%;
+		--tw-enter-scale: 1;
+		--tw-exit-scale: 1;
+		--tw-enter-opacity: 1;
+		--tw-exit-opacity: 1;
+		inset: auto 0 0;
+		max-width: none;
+		translate: none;
+		border-radius: 1.5rem 1.5rem 0 0;
+		padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+		animation-duration: 220ms;
+		/* The same three sizes as the pages. */
+		--text-sm: 1rem;
+		--text-sm--line-height: 1.5;
+		--text-xs: 0.8125rem;
+	}
+	/* Its foot already keeps clear of the phone's own bar. */
+	[data-slot='dialog-content']:has(.sheet-foot) {
+		padding-bottom: 1.5rem;
+	}
+	[data-slot='dialog-title'],
+	[data-slot='alert-dialog-title'] {
+		font-size: 1rem;
+		font-weight: 700;
+	}
+	[data-slot='dialog-content'] [data-slot='input'],
+	[data-slot='dialog-footer'] [data-slot='button'],
+	[data-slot='alert-dialog-footer'] button {
+		height: 3rem;
+		font-size: 1rem;
+	}
+	[data-slot='dialog-content'] [data-slot='textarea'] {
+		font-size: 1rem;
+	}
+}

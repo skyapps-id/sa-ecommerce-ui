@@ -23,7 +23,7 @@
 		date === today ? mv.today : show(date, { weekday: 'long', day: 'numeric', month: 'short' });
 </script>
 
-<section class="rounded-xl border bg-card p-4 shadow-xs" aria-labelledby="week-title">
+<section class="rounded-2xl border bg-card p-4 shadow-sm" aria-labelledby="week-title">
 	<div class="flex items-start justify-between gap-3">
 		<div>
 			<h2 id="week-title" class="text-base font-semibold">{mv.week}</h2>
@@ -33,7 +33,7 @@
 		</div>
 		{#if rate !== null}
 			<p class="text-right">
-				<span class="block text-base font-bold tabular-nums">{rate}%</span>
+				<span class="block text-title font-bold tracking-tight tabular-nums">{rate}%</span>
 				<span class="text-note text-muted-foreground">{mv.rate}</span>
 			</p>
 		{/if}
@@ -44,20 +44,20 @@
 			{#each days as d (d.date)}
 				<button
 					type="button"
-					class="group flex h-28 flex-col items-center justify-end gap-0.5 rounded-t-md outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+					class="group flex h-36 flex-col items-center justify-end gap-0.5 rounded-t-md outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
 					aria-pressed={d.date === day?.date}
 					aria-label="{long(d.date)}: {mv.dayText(d.delivered, d.failed)}"
 					onclick={() => (picked = d.date)}
 				>
 					{#if d.failed}
 						<span
-							class="w-5 shrink-0 rounded-t bg-destructive"
+							class="w-7 shrink-0 rounded-t-md bg-destructive"
 							style:height="{(d.failed / top) * 80}%"
 						></span>
 					{/if}
 					{#if d.delivered}
 						<span
-							class={cn('w-5 shrink-0 bg-success', !d.failed && 'rounded-t')}
+							class={cn('w-7 shrink-0 bg-success', !d.failed && 'rounded-t-md')}
 							style:height="{(d.delivered / top) * 80}%"
 						></span>
 					{/if}

@@ -162,15 +162,9 @@ export const id = {
 			visited: 'Sudah Dikunjungi',
 			route: 'Rute Perjalanan',
 			stats: {
-				arrivedToday: 'Sampai hari ini',
-				noneFailed: 'Tidak ada yang gagal',
-				remaining: 'Sisa antaran',
-				remainingHelp: 'Belum dikunjungi',
 				toCollect: 'Akan ditagih',
-				toCollectHelp: 'COD di sisa antaran',
 				held: 'Uang di tangan',
 				heldHelp: 'Setorkan ke toko',
-				heldNone: 'Tidak ada yang perlu disetor',
 				week: '7 Hari Terakhir',
 				weekNone: 'Grafiknya muncul setelah antaran pertama.',
 				weekTotal: (n: number) => `${n} pesanan sampai`,
@@ -182,9 +176,6 @@ export const id = {
 			},
 			empty: 'Belum ada tugas',
 			emptyHelp: 'Perjalanan baru muncul di sini begitu toko menugaskan Anda.',
-			history: 'Selesai',
-			open: 'Buka',
-			dashboard: 'Dashboard',
 			back: 'Semua perjalanan',
 			stopsN: (n: number) => `${n} pesanan`,
 			minutes: (n: number) => `${n} menit lagi`,
@@ -210,7 +201,6 @@ export const id = {
 				denied: 'Izin lokasi ditolak. Aktifkan di pengaturan browser agar pembeli bisa memantau.',
 				unavailable: 'Lokasi tidak tersedia. Pengantaran tetap bisa dilanjutkan.',
 				offline: 'Lokasi belum terkirim. Dicoba lagi otomatis.',
-				demo: 'Mode demo: posisi kurir disimulasikan mengikuti rute, bukan dari GPS HP ini.',
 				keepOpen: 'Biarkan halaman ini terbuka selama mengantar.'
 			},
 			arrive: {

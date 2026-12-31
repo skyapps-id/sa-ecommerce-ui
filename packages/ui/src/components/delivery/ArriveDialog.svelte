@@ -16,7 +16,7 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { api, errorMessage } from '#lib/api.js';
-	import { changeFor } from '#lib/delivery.js';
+	import { changeFor, likelyCash } from '#lib/delivery.js';
 	import { formatRupiah } from '#lib/format.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { shrinkPhoto } from '#lib/photo.js';
@@ -104,6 +104,7 @@
 	const cash = $derived(owes && method === 'cash');
 	const amount = $derived(parseRupiahInput(received) ?? '');
 	const change = $derived(changeFor(due, amount));
+	const notes = $derived([Number(due), ...likelyCash(Number(due))]);
 	const blocked = $derived((owes && method === 'qris') || (cash && !!amount && change < 0));
 	const noReceiver = $derived(!receiver.trim());
 
@@ -170,7 +171,7 @@
 				<section class="space-y-3 rounded-xl border p-3" aria-label={ma.payment}>
 					<div class="flex items-baseline justify-between gap-3">
 						<p class="text-sm text-muted-foreground">{ma.amountDue}</p>
-						<p class="text-2xl font-bold tabular-nums">{formatRupiah(due)}</p>
+						<p class="text-title font-bold tracking-tight tabular-nums">{formatRupiah(due)}</p>
 					</div>
 					{#if paid}
 						<p
@@ -199,23 +200,27 @@
 						{#if method === 'cash'}
 							<div class="space-y-1.5">
 								<Label for="door-received">{ma.received}</Label>
+								<Input
+									id="door-received"
+									bind:value={received}
+									inputmode="numeric"
+									placeholder={formatRupiah(due)}
+									class="h-12 text-right text-base font-semibold tabular-nums"
+									aria-invalid={!!amount && change < 0}
+									aria-describedby="door-change"
+								/>
+								<!-- What people usually hand over, so nothing has to be typed. -->
 								<div class="flex gap-2">
-									<Input
-										id="door-received"
-										bind:value={received}
-										inputmode="numeric"
-										placeholder={formatRupiah(due)}
-										class="h-11 flex-1 text-right text-base tabular-nums"
-										aria-invalid={!!amount && change < 0}
-										aria-describedby="door-change"
-									/>
-									<Button
-										variant="outline"
-										class="h-11"
-										onclick={() => (received = String(Number(due)))}
-									>
-										{ma.exact}
-									</Button>
+									{#each notes as n (n)}
+										<Button
+											variant="outline"
+											class="h-11 min-w-0 flex-1 px-1 text-note! tabular-nums aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:text-primary"
+											aria-pressed={amount === String(n)}
+											onclick={() => (received = String(n))}
+										>
+											{n === Number(due) ? ma.exact : formatRupiah(String(n))}
+										</Button>
+									{/each}
 								</div>
 								<p
 									id="door-change"
@@ -318,13 +323,18 @@
 				<Textarea id="door-note" bind:value={note} rows={2} maxlength={300} />
 			</div>
 
-			<Button
-				type="submit"
-				class="h-12 w-full text-base"
-				disabled={save.isPending || blocked || uploading}
+			<!-- Stays in reach while the form scrolls. -->
+			<div
+				class="sheet-foot sticky -bottom-6 -mx-6 -mb-6 border-t bg-popover px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
 			>
-				{save.isPending ? m.common.saving : cash ? ma.confirmCash(formatRupiah(due)) : ma.confirm}
-			</Button>
+				<Button
+					type="submit"
+					class="h-12 w-full text-base"
+					disabled={save.isPending || blocked || uploading}
+				>
+					{save.isPending ? m.common.saving : cash ? ma.confirmCash(formatRupiah(due)) : ma.confirm}
+				</Button>
+			</div>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>

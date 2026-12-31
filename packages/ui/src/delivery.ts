@@ -49,6 +49,12 @@ export const sumOf = (orders: TripOrder[], key: 'cod_due' | 'total_weight_gram')
 export const changeFor = (due: string, received: string): number =>
 	Number(received || '0') - Number(due);
 
+/** Round amounts above what is due that shoppers are likely to hand over, two at most. */
+export function likelyCash(due: number): number[] {
+	const up = (step: number) => Math.ceil((due + 1) / step) * step;
+	return [...new Set([up(10_000), up(50_000), up(100_000)])].slice(0, 2);
+}
+
 /** A phone number as wa.me wants it: 0812… is 62812…. */
 export function whatsappLink(phone: string, text: string): string {
 	const digits = phone.replace(/\D/g, '').replace(/^0/, '62');

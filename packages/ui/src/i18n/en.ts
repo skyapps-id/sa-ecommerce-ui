@@ -167,15 +167,9 @@ export const en: Messages = {
 			visited: 'Visited',
 			route: 'Trip Route',
 			stats: {
-				arrivedToday: 'Delivered today',
-				noneFailed: 'None failed',
-				remaining: 'Stops left',
-				remainingHelp: 'Not visited yet',
 				toCollect: 'To collect',
-				toCollectHelp: 'COD at the stops left',
 				held: 'Cash in hand',
 				heldHelp: 'Hand it to the store',
-				heldNone: 'Nothing to hand over',
 				week: 'Last 7 Days',
 				weekNone: 'The chart appears after your first delivery.',
 				weekTotal: (n: number) => `${n} ${n === 1 ? 'order' : 'orders'} delivered`,
@@ -187,9 +181,6 @@ export const en: Messages = {
 			},
 			empty: 'Nothing to deliver',
 			emptyHelp: 'A new trip appears here as soon as the store assigns you.',
-			history: 'Finished',
-			open: 'Open',
-			dashboard: 'Dashboard',
 			back: 'All trips',
 			stopsN: (n: number) => `${n} ${n === 1 ? 'order' : 'orders'}`,
 			minutes: (n: number) => `${n} ${n === 1 ? 'minute' : 'minutes'} away`,
@@ -215,7 +206,6 @@ export const en: Messages = {
 				denied: 'Location was denied. Allow it in the browser settings so shoppers can follow you.',
 				unavailable: 'Location is not available. You can still deliver.',
 				offline: 'Location not sent yet. Trying again automatically.',
-				demo: 'Demo mode: the position is made up along the route, not from this phone’s GPS.',
 				keepOpen: 'Keep this page open while you deliver.'
 			},
 			arrive: {

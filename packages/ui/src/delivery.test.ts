@@ -4,6 +4,7 @@ import {
 	arrivedRate,
 	canFinish,
 	changeFor,
+	likelyCash,
 	directionsLink,
 	distanceText,
 	minutesOf,
@@ -70,4 +71,10 @@ it('writes distances and minutes', () => {
 	expect(distanceText(2440, 'id')).toBe('2,4 km');
 	expect(minutesOf(10)).toBe(1);
 	expect(minutesOf(400)).toBe(7);
+});
+
+it('offers the round amounts shoppers hand over', () => {
+	expect(likelyCash(207_000)).toEqual([210_000, 250_000]);
+	expect(likelyCash(200_000)).toEqual([210_000, 250_000]);
+	expect(likelyCash(95_000)).toEqual([100_000]);
 });

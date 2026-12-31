@@ -23,8 +23,17 @@
 		at?: [number, number] | null;
 		/** The whole way under the map; off where it is said elsewhere. */
 		total?: boolean;
+		/** Only the map, edge to edge; what is under it is said elsewhere. */
+		bare?: boolean;
 	}
-	let { trip, class: className = 'h-72', onDone, at: own = null, total = true }: Props = $props();
+	let {
+		trip,
+		class: className = 'h-72',
+		onDone,
+		at: own = null,
+		total = true,
+		bare = false
+	}: Props = $props();
 	const routeQ = tripRouteQuery(() => trip);
 	const open = $derived(trip.status === 'assigned' || trip.status === 'on_road');
 	const route = $derived(open ? routeQ.data : undefined);
@@ -197,7 +206,7 @@
 		if (fitted !== shown && !bounds.isEmpty()) {
 			fitted = shown;
 			map.fitBounds(bounds, {
-				padding: 48,
+				padding: bare ? { top: 56, bottom: 72, left: 48, right: 56 } : 48,
 				maxZoom: 15,
 				duration: 0
 			});
@@ -215,7 +224,13 @@
 {#if failed}
 	<p class="p-4 text-sm text-destructive" role="alert">{pin.pinLoadFailed}</p>
 {:else}
-	<div class={cn('relative isolate w-full overflow-hidden rounded-lg border bg-muted', className)}>
+	<div
+		class={cn(
+			'relative isolate w-full overflow-hidden bg-muted',
+			!bare && 'rounded-lg border',
+			className
+		)}
+	>
 		<div bind:this={el} class="size-full" role="application" aria-label={md.map}></div>
 		{#if noPins.length && onDone}
 			<div
@@ -236,19 +251,21 @@
 			</div>
 		{/if}
 	</div>
-	{#if total && route?.line.length}
-		<p class="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 text-base">
-			<span class="font-semibold tabular-nums">
-				{md.way(distanceText(route.distance, locale.current), minutesOf(route.duration))}
-			</span>
-			<span class="text-note text-muted-foreground">{md.wayHelp}</span>
-		</p>
-	{/if}
-	{#if route?.line.length && route.from_store && trip.status === 'on_road'}
-		<p class="mt-2 text-note text-warning-text">{md.fromStore}</p>
-	{/if}
-	{#if noPins.length > (onDone ? 1 : 0)}
-		<p class="mt-2 text-note text-warning-text">{md.noPinN(noPins.length)}</p>
+	{#if !bare}
+		{#if total && route?.line.length}
+			<p class="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 text-base">
+				<span class="font-semibold tabular-nums">
+					{md.way(distanceText(route.distance, locale.current), minutesOf(route.duration))}
+				</span>
+				<span class="text-note text-muted-foreground">{md.wayHelp}</span>
+			</p>
+		{/if}
+		{#if route?.line.length && route.from_store && trip.status === 'on_road'}
+			<p class="mt-2 text-note text-warning-text">{md.fromStore}</p>
+		{/if}
+		{#if noPins.length > (onDone ? 1 : 0)}
+			<p class="mt-2 text-note text-warning-text">{md.noPinN(noPins.length)}</p>
+		{/if}
 	{/if}
 {/if}
 
