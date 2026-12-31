@@ -96,9 +96,28 @@
 
 <svelte:head><title>{trip?.number ?? mv.title}</title></svelte:head>
 
-<Button href="/driver" variant="ghost" class="-ml-3 h-11 w-fit">
-	<ArrowLeftIcon aria-hidden="true" />{mv.back}
-</Button>
+<header>
+	<div class="flex min-h-11 items-center gap-1">
+		<Button
+			href="/driver"
+			variant="ghost"
+			size="icon"
+			class="-ml-3 size-11 shrink-0"
+			aria-label={mv.back}
+		>
+			<ArrowLeftIcon class="size-5" aria-hidden="true" />
+		</Button>
+		{#if trip}
+			<h1 class="min-w-0 flex-1 text-base font-semibold tabular-nums">
+				{trip.status === 'assigned'
+					? mv.stopsN(trip.stop_count)
+					: md.delivered(trip.delivered_count, trip.stop_count)}
+			</h1>
+			<Badge variant={tripVariant(trip.status)}>{md.status[trip.status]}</Badge>
+		{/if}
+	</div>
+	{#if trip}<TripProgress stops={trip.stops} class="mt-2" />{/if}
+</header>
 
 {#if tripQ.isPending}
 	<Skeleton class="h-16 w-full rounded-xl" />
@@ -108,18 +127,6 @@
 		{errorMessage(tripQ.error)}
 	</p>
 {:else}
-	<header>
-		<div class="flex items-center justify-between gap-3">
-			<h1 class="text-base font-semibold tabular-nums">
-				{trip.status === 'assigned'
-					? mv.stopsN(trip.stop_count)
-					: md.delivered(trip.delivered_count, trip.stop_count)}
-			</h1>
-			<Badge variant={tripVariant(trip.status)}>{md.status[trip.status]}</Badge>
-		</div>
-		<TripProgress stops={trip.stops} class="mt-2" />
-	</header>
-
 	{#if left.length}
 		<section aria-label={mv.route}>
 			<TripMap {trip} class="h-80" onDone={updated} at={gps.at} total={left.length > 1} />

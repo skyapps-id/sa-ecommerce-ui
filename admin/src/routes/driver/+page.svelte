@@ -11,6 +11,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import AccountMenu from '#lib/components/layout/AccountMenu.svelte';
 	import WeekChart from '#lib/components/delivery/WeekChart.svelte';
 	import { api, errorMessage } from '#lib/api.js';
 	import { adminName } from '#lib/brand.svelte.js';
@@ -132,16 +133,19 @@
 	</a>
 {/snippet}
 
-<div>
-	<p class="text-note text-muted-foreground">
-		{new Intl.DateTimeFormat(locale.current === 'en' ? 'en-GB' : 'id-ID', {
-			weekday: 'long',
-			day: 'numeric',
-			month: 'long',
-			timeZone: 'Asia/Jakarta'
-		}).format(new Date())}
-	</p>
-	<h1 class="text-base font-semibold">{mv.hello(session.admin?.name ?? '')}</h1>
+<div class="flex items-center justify-between gap-3">
+	<div class="min-w-0">
+		<p class="text-note text-muted-foreground">
+			{new Intl.DateTimeFormat(locale.current === 'en' ? 'en-GB' : 'id-ID', {
+				weekday: 'long',
+				day: 'numeric',
+				month: 'long',
+				timeZone: 'Asia/Jakarta'
+			}).format(new Date())}
+		</p>
+		<h1 class="text-base font-semibold wrap-break-word">{mv.hello(session.admin?.name ?? '')}</h1>
+	</div>
+	<AccountMenu driver />
 </div>
 
 {#if openQ.isPending}
