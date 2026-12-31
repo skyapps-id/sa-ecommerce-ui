@@ -76,12 +76,13 @@
 		},
 		PUBLIC_DEMO_GPS ? demoLeg : undefined
 	);
-	/** The road to the stop they head to, once the way is known from there. */
+	/** The road to the next stop, once known; they drive it only after "head here". */
 	function demoLeg() {
+		const going = left[0]?.status === 'heading';
 		const way = routeQ.data;
 		const first = way?.legs[0];
-		if (!first || first.stop_id !== left[0]?.id) return null;
-		return { stopId: first.stop_id, line: way.line, distance: first.distance };
+		if (!first || first.stop_id !== left[0]?.id) return { leg: null, going };
+		return { leg: { stopId: first.stop_id, line: way.line, distance: first.distance }, going };
 	}
 	const sharing = $derived(trip?.status === 'on_road' && trip.driver.id === session.admin?.id);
 	$effect(() => {

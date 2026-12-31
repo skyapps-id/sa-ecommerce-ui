@@ -28,22 +28,30 @@ export function pointAlong(line: Place[], distance: number): Place {
 }
 
 /**
- * A made-up drive for demos (PUBLIC_DEMO_GPS): along the road to the next
- * destination, where it waits until the driver says the order arrived.
+ * A made-up drive for demos (PUBLIC_DEMO_GPS): along the road to the stop the
+ * driver heads to, where it waits. It stands still until they say where they go.
  */
 export class DemoDrive {
 	#leg: Leg | null = null;
 	#since = 0;
+	#at: Place | null = null;
 
-	/** Where the driver is at `now` (ms); null until there is a way to drive. */
-	at(next: Leg | null, now: number): Place | null {
+	/**
+	 * Where the driver is at `now` (ms); null until there is a way to drive.
+	 * `going`: they head to the next stop.
+	 */
+	at(next: Leg | null, now: number, going: boolean): Place | null {
+		if (!going) {
+			this.#leg = null;
+			return (this.#at ??= next?.line[0] ?? null);
+		}
 		// The way is asked again as they drive; the one they are on is kept.
 		if (next?.line.length && next.stopId !== this.#leg?.stopId) {
 			this.#leg = next;
 			this.#since = now;
 		}
-		if (!this.#leg) return null;
+		if (!this.#leg) return this.#at;
 		const driven = ((now - this.#since) / 1000) * SPEED;
-		return pointAlong(this.#leg.line, Math.min(driven, this.#leg.distance));
+		return (this.#at = pointAlong(this.#leg.line, Math.min(driven, this.#leg.distance)));
 	}
 }

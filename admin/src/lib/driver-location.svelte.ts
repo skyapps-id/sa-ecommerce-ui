@@ -5,6 +5,9 @@ export type GpsState = 'off' | 'waiting' | 'on' | 'denied' | 'unavailable' | 'of
 
 const SEND_EVERY_MS = 10_000;
 
+/** The way to the next stop, and whether the driver heads there already. */
+type Demo = () => { leg: Leg | null; going: boolean };
+
 /**
  * Shares where the driver is while a trip is on the road (server RFC 0023 §4),
  * and keeps the screen on: a browser stops both when the page is hidden.
@@ -17,7 +20,7 @@ export class DriverLocation {
 	/** Where this phone is now, [lng, lat]. */
 	at = $state.raw<[number, number] | null>(null);
 	#send: (p: PositionInput) => Promise<unknown>;
-	#demo: (() => Leg | null) | undefined;
+	#demo: Demo | undefined;
 	/** Takes the source of places away again; null while not sharing. */
 	#unwatch: (() => void) | null = null;
 	#timer: ReturnType<typeof setInterval> | undefined;
@@ -25,8 +28,8 @@ export class DriverLocation {
 	#sending = false;
 	#lock: WakeLockSentinel | null = null;
 
-	/** `demo`: the way to the next stop, to make up a drive instead of using the GPS. */
-	constructor(send: (p: PositionInput) => Promise<unknown>, demo?: () => Leg | null) {
+	/** `demo` makes up a drive instead of using the GPS. */
+	constructor(send: (p: PositionInput) => Promise<unknown>, demo?: Demo) {
 		this.#send = send;
 		this.#demo = demo;
 	}
@@ -51,10 +54,11 @@ export class DriverLocation {
 		if (first) void this.#flush();
 	}
 
-	#pretend(leg: () => Leg | null) {
+	#pretend(demo: Demo) {
 		const drive = new DemoDrive();
 		const timer = setInterval(() => {
-			const at = drive.at(leg(), performance.now());
+			const { leg, going } = demo();
+			const at = drive.at(leg, performance.now(), going);
 			if (at) this.#moved(at[0], at[1], 5);
 		}, 1000);
 		return () => clearInterval(timer);
