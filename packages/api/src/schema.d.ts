@@ -19921,6 +19921,7 @@ export interface components {
 				| 'cash_opening'
 				| 'stock_adjustment'
 				| 'stock_opname'
+				| 'stock_transfer'
 				| 'year_closing';
 			/** @description SourceID and SourceNumber are the document's. */
 			source_id?: string;

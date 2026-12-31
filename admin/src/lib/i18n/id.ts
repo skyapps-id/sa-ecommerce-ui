@@ -2438,6 +2438,7 @@ export const id = {
 			cash_opening: 'Akun Kas Baru',
 			stock_adjustment: 'Penyesuaian Stok',
 			stock_opname: 'Stok Opname',
+			stock_transfer: 'Transfer Stok Antar Cabang',
 			year_closing: 'Tutup Tahun'
 		},
 		void: 'Pembatalan',

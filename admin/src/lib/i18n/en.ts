@@ -2428,6 +2428,7 @@ export const en: Messages = {
 			cash_opening: 'New Cash Account',
 			stock_adjustment: 'Stock Adjustment',
 			stock_opname: 'Stock Opname',
+			stock_transfer: 'Branch Stock Transfer',
 			year_closing: 'Year Closing'
 		},
 		void: 'Reversal',

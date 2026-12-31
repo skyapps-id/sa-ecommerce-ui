@@ -59,6 +59,7 @@ export const JOURNAL_SOURCES: JournalSource[] = [
 	'cash_opening',
 	'stock_adjustment',
 	'stock_opname',
+	'stock_transfer',
 	'year_closing'
 ];
 
