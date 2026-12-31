@@ -2,7 +2,7 @@
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import Seo from '#lib/components/Seo.svelte';
 	import ProductGrid from '#lib/components/product/ProductGrid.svelte';
-	import SortForm from '#lib/components/product/SortForm.svelte';
+	import ListingForm from '#lib/components/product/ListingForm.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { t } from '#lib/i18n/page.js';
@@ -17,7 +17,8 @@
 <Seo title={data.q ? m.titleFor(data.q) : m.all} noindex />
 
 <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-	<form method="get" role="search" class="flex max-w-xl gap-2">
+	<!-- From md up the header has the search box. -->
+	<form method="get" role="search" class="mb-3 flex gap-2 md:hidden">
 		<label for="search-q" class="sr-only">{m.label}</label>
 		<div class="relative flex-1">
 			<SearchIcon
@@ -33,20 +34,24 @@
 				class="h-11 pl-10 md:h-10"
 			/>
 		</div>
+		{#if data.place}<input type="hidden" name="place" value={data.place} />{/if}
+		<input type="hidden" name="sort" value={data.sort} />
 		<Button type="submit">{m.submit}</Button>
 	</form>
 
-	<div class="mt-6 flex flex-wrap items-end justify-between gap-4">
+	<!-- On a phone the filters stay with the search box above them. -->
+	<div class="flex flex-col-reverse gap-6 md:flex-row md:items-center md:justify-between">
 		<h1 class="text-2xl font-bold">
 			{data.q ? m.headingFor(data.q) : m.all}
 		</h1>
-		<SortForm sort={data.sort} />
+		<ListingForm sort={data.sort} place={data.place} />
 	</div>
 
-	<div class="mt-6">
+	<div class="mt-4">
 		<ProductGrid
 			products={data.products.list}
 			pageNumber={data.page}
+			place={data.place}
 			hasMore={data.products.pagination.has_more}
 			empty={data.q ? m.emptyFor(data.q) : undefined}
 		/>

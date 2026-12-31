@@ -17689,6 +17689,8 @@ export interface paths {
 					q?: string;
 					/** @description Only products with a struck-through price */
 					on_sale?: boolean;
+					/** @description Only products in stock in this place, one of the store's places */
+					place?: string;
 					/** @description newest (default), price_asc, price_desc or discount */
 					sort?: string;
 					/** @description Page (default 1) */
@@ -18055,7 +18057,7 @@ export interface paths {
 		};
 		/**
 		 * Store identity
-		 * @description Name, logo, contact, social links and SEO defaults in one language.
+		 * @description Name, logo, contact, social links, SEO defaults in one language, and the places products ship from.
 		 */
 		get: {
 			parameters: {
@@ -21569,6 +21571,8 @@ export interface components {
 			logo_url?: string;
 			name?: string;
 			phone?: string;
+			/** @description Places are the cities to filter products by; empty while there is only one. */
+			places?: string[];
 			seo?: components['schemas']['PublicStoreSEO'];
 			show_name?: boolean;
 			tagline?: string;

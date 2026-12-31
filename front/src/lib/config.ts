@@ -36,6 +36,7 @@ export function fallbackStore(locale: Locale): PublicStore {
 		facebook: '',
 		tiktok: '',
 		youtube: '',
-		seo: { title: '', description: '', image_url: '', google_verification: '', hidden: false }
+		seo: { title: '', description: '', image_url: '', google_verification: '', hidden: false },
+		places: []
 	};
 }

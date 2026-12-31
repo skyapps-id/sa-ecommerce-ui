@@ -4,7 +4,7 @@
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import type { PublicProductSummary } from '@sa-ecommerce/api';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { pageHref } from '#lib/listing.js';
+	import { pageHref, paramHref } from '#lib/listing.js';
 	import { cn } from '#lib/utils.js';
 	import { t } from '#lib/i18n/page.js';
 	import ProductCard from './ProductCard.svelte';
@@ -15,16 +15,25 @@
 		pageNumber?: number;
 		hasMore?: boolean;
 		empty?: string;
+		/** The city the products were filtered by, to say so when there are none. */
+		place?: string;
 		/** Smaller cards, five in a row on desktop; meant for ten products. */
 		dense?: boolean;
 	}
 
-	let { products, pageNumber, hasMore = false, empty, dense = false }: Props = $props();
+	let { products, pageNumber, hasMore = false, empty, place, dense = false }: Props = $props();
 
 	const m = $derived(t().listing);
 </script>
 
-{#if products.length === 0}
+{#if products.length === 0 && place}
+	<div class="rounded-lg border border-dashed p-6 text-muted-foreground">
+		<p>{m.emptyIn(place)}</p>
+		<Button href={paramHref(page.url, 'place', '')} variant="outline" class="mt-3">
+			{m.clearPlace}
+		</Button>
+	</div>
+{:else if products.length === 0}
 	<p class="rounded-lg border border-dashed p-6 text-muted-foreground">{empty ?? m.empty}</p>
 {:else}
 	<ul

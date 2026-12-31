@@ -10,14 +10,21 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async (event) => {
 	const { fetch, params, url, setHeaders } = event;
 	const locale = localeFromParam(params.lang);
-	const { page, sort } = parseListParams(url, 'discount');
+	const { page, sort, place } = parseListParams(url, 'discount');
 	try {
 		const [products, promotions] = await Promise.all([
-			catalogApi(event).products.list({ on_sale: true, sort, page, limit: PAGE_SIZE, locale }),
+			catalogApi(event).products.list({
+				on_sale: true,
+				place,
+				sort,
+				page,
+				limit: PAGE_SIZE,
+				locale
+			}),
 			page === 1 ? storePromotions(fetch, locale) : []
 		]);
 		setHeaders({ 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
-		return { products, promotions, page, sort };
+		return { products, promotions, page, sort, place };
 	} catch (e) {
 		if (e instanceof ApiError) error(503, 'The store is unavailable');
 		throw e;

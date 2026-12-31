@@ -331,6 +331,10 @@ export const id = {
 	},
 	listing: {
 		sortLabel: 'Urutkan',
+		placeLabel: 'Lokasi',
+		allPlaces: 'Semua lokasi',
+		emptyIn: (place: string) => `Belum ada produk dengan stok di ${place}.`,
+		clearPlace: 'Lihat semua lokasi',
 		apply: 'Terapkan',
 		newest: 'Terbaru',
 		priceAsc: 'Harga terendah',

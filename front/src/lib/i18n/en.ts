@@ -335,6 +335,10 @@ export const en: Messages = {
 	},
 	listing: {
 		sortLabel: 'Sort by',
+		placeLabel: 'Location',
+		allPlaces: 'All locations',
+		emptyIn: (place: string) => `No products in stock in ${place} yet.`,
+		clearPlace: 'See all locations',
 		apply: 'Apply',
 		newest: 'Newest',
 		priceAsc: 'Price: low to high',

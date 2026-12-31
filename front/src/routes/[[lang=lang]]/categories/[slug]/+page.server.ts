@@ -9,7 +9,7 @@ export const load: PageServerLoad = async (event) => {
 	const { params, url, setHeaders } = event;
 	const api = catalogApi(event);
 	const locale = localeFromParam(params.lang);
-	const { page, sort } = parseListParams(url);
+	const { page, sort, place } = parseListParams(url);
 
 	let category: PublicCategory;
 	try {
@@ -26,10 +26,10 @@ export const load: PageServerLoad = async (event) => {
 	try {
 		const [children, products] = await Promise.all([
 			api.categories.list({ parent_id: category.id, limit: 50, locale }),
-			api.products.list({ category: category.slug, sort, page, limit: PAGE_SIZE, locale })
+			api.products.list({ category: category.slug, place, sort, page, limit: PAGE_SIZE, locale })
 		]);
 		setHeaders({ 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
-		return { category, children: children.list, products, page, sort, alternates };
+		return { category, children: children.list, products, page, sort, place, alternates };
 	} catch (e) {
 		if (e instanceof ApiError) error(503, 'The store is unavailable');
 		throw e;

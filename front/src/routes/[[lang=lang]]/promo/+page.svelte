@@ -2,7 +2,7 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import PromoTicket from '#lib/components/promo/PromoTicket.svelte';
 	import ProductGrid from '#lib/components/product/ProductGrid.svelte';
-	import SortForm from '#lib/components/product/SortForm.svelte';
+	import ListingForm from '#lib/components/product/ListingForm.svelte';
 	import { href, t } from '#lib/i18n/page.js';
 	import type { PageProps } from './$types';
 
@@ -43,13 +43,14 @@
 
 	<div class="mt-8 flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-xl font-semibold">{promo.products}</h2>
-		<SortForm sort={data.sort} />
+		<ListingForm sort={data.sort} place={data.place} />
 	</div>
 
 	<div class="mt-4">
 		<ProductGrid
 			products={data.products.list}
 			pageNumber={data.page}
+			place={data.place}
 			hasMore={data.products.pagination.has_more}
 			empty={promo.empty}
 		/>

@@ -2,7 +2,7 @@
 	import { PUBLIC_SITE_URL } from '$app/env/public';
 	import Seo from '#lib/components/Seo.svelte';
 	import ProductGrid from '#lib/components/product/ProductGrid.svelte';
-	import SortForm from '#lib/components/product/SortForm.svelte';
+	import ListingForm from '#lib/components/product/ListingForm.svelte';
 	import { href, t } from '#lib/i18n/page.js';
 	import type { PageProps } from './$types';
 
@@ -47,7 +47,7 @@
 
 	<div class="mt-4 flex flex-wrap items-end justify-between gap-4">
 		<h1 class="text-3xl font-bold">{c.name}</h1>
-		<SortForm sort={data.sort} />
+		<ListingForm sort={data.sort} place={data.place} />
 	</div>
 
 	{#if data.children.length > 0}
@@ -69,6 +69,7 @@
 		<ProductGrid
 			products={data.products.list}
 			pageNumber={data.page}
+			place={data.place}
 			hasMore={data.products.pagination.has_more}
 			empty={m.category.empty}
 		/>

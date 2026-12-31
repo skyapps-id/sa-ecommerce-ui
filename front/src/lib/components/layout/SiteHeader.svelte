@@ -17,6 +17,13 @@
 	const data = $derived(page.data as { customer?: { name: string } | null; cartCount?: number });
 	const customer = $derived(data.customer ?? null);
 	const cartCount = $derived(data.cartCount ?? 0);
+	// On the search page this is the search box: it shows the words, and a new
+	// search keeps the chosen place and order.
+	const searching = $derived(page.url.pathname === href('/search'));
+	const query = $derived(searching ? (page.url.searchParams.get('q') ?? '') : '');
+	const kept = $derived(
+		searching ? [...page.url.searchParams].filter(([k]) => k === 'place' || k === 'sort') : []
+	);
 </script>
 
 <header
@@ -59,11 +66,13 @@
 				id="site-search"
 				name="q"
 				type="search"
+				value={query}
 				placeholder={m.searchPlaceholder}
 				class="h-11 pl-10 md:h-10 {surface
 					? 'border-transparent bg-white text-slate-900 placeholder:text-slate-600'
 					: ''}"
 			/>
+			{#each kept as [name, value] (name)}<input type="hidden" {name} {value} />{/each}
 		</form>
 
 		<nav aria-label={m.accountAndCart} class="ml-auto flex items-center gap-1">

@@ -9,16 +9,17 @@ export const load: PageServerLoad = async (event) => {
 	const { params, url } = event;
 	const locale = localeFromParam(params.lang);
 	const q = (url.searchParams.get('q') ?? '').trim().slice(0, 100);
-	const { page, sort } = parseListParams(url);
+	const { page, sort, place } = parseListParams(url);
 	try {
 		const products = await catalogApi(event).products.list({
 			q,
+			place,
 			sort,
 			page,
 			limit: PAGE_SIZE,
 			locale
 		});
-		return { q, products, page, sort };
+		return { q, products, page, sort, place };
 	} catch (e) {
 		if (e instanceof ApiError) error(503, 'Search is unavailable');
 		throw e;

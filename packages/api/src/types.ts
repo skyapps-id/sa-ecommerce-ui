@@ -523,6 +523,8 @@ export interface PublicProductListQuery {
 	q?: string;
 	/** Only products with a struck-through price. */
 	on_sale?: boolean;
+	/** Only products in stock in this place, one of the store's places. */
+	place?: string;
 	sort?: ProductSort;
 	page?: number;
 	limit?: number;
