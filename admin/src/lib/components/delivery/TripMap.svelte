@@ -3,6 +3,7 @@
 	import type { Trip, TripStop } from '@sa-ecommerce/api';
 	import type * as MapLibre from 'maplibre-gl';
 	import MapPinPlusIcon from '@lucide/svelte/icons/map-pin-plus';
+	import storePicture from '#lib/assets/store.webp';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { distanceText, minutesOf, stopsLeft } from '#lib/delivery.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -166,10 +167,13 @@
 			const at: [number, number] = [home[0], home[1]];
 			bounds.extend(at);
 			if (!store) {
-				const dot = document.createElement('span');
-				dot.className = 'store-dot';
-				dot.textContent = md.store;
-				store = new lib.Marker({ element: dot, anchor: 'bottom' }).setLngLat(at).addTo(map);
+				const shop = new Image(72, 72);
+				shop.src = storePicture;
+				shop.alt = md.store;
+				// Lower than its foot: the building stands on the place itself.
+				store = new lib.Marker({ element: shop, anchor: 'bottom', offset: [0, 14] })
+					.setLngLat(at)
+					.addTo(map);
 			} else store.setLngLat(at);
 		} else {
 			store?.remove();
@@ -205,7 +209,11 @@
 		const shown = `${stops.length} ${!!home} ${!!line.length}`;
 		if (fitted !== shown && !bounds.isEmpty()) {
 			fitted = shown;
-			map.fitBounds(bounds, { padding: 48, maxZoom: 15, duration: 0 });
+			map.fitBounds(bounds, {
+				padding: { top: 68, bottom: 48, left: 48, right: 48 },
+				maxZoom: 15,
+				duration: 0
+			});
 		}
 	});
 </script>

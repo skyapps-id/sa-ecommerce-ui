@@ -237,16 +237,6 @@ select:not([multiple]):not([size]) {
 .three-sizes [data-slot='button'] {
 	font-size: 1rem;
 }
-.store-dot {
-	padding: 2px 8px;
-	border: 2px solid #ffffff;
-	border-radius: 999px;
-	background: #18181b;
-	color: #ffffff;
-	font-size: 12px;
-	font-weight: 600;
-	box-shadow: 0 1px 4px rgb(15 23 42 / 0.4);
-}
 .driver-mark {
 	z-index: 1;
 }
