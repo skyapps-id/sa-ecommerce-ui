@@ -5997,6 +5997,8 @@ export interface paths {
 					from?: string;
 					/** @description To date (yyyy-mm-dd), default today */
 					to?: string;
+					/** @description Only the lines of this branch */
+					branch?: string;
 					/** @description Page (default 1) */
 					page?: number;
 					/** @description Rows per page (max 100) */
@@ -18240,6 +18242,8 @@ export interface components {
 			opening?: string;
 			page?: number;
 			period?: components['schemas']['PeriodResponse'];
+			/** @description Shared is true when the chosen branch leaves out lines of no branch. */
+			shared?: boolean;
 		};
 		ActiveRequest: {
 			is_active?: boolean;

@@ -24,6 +24,7 @@
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { formatDate } from '#lib/stock.js';
+	import DocLinks from '#lib/components/DocLinks.svelte';
 	import { docHref } from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
@@ -353,7 +354,7 @@
 	<p class="text-xs text-muted-foreground">
 		{m.cash.refs[type] ?? type}
 		{#if refId && docHref(type, refId, number)}
-			<a href={docHref(type, refId, number)} class="font-mono hover:underline">{number}</a>
+			<DocLinks {type} id={refId} {number} />
 		{:else}
 			<span class="font-mono">{number}</span>
 		{/if}

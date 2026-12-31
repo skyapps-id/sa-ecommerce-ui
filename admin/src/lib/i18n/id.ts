@@ -2510,7 +2510,9 @@ export const id = {
 		},
 		ledger: {
 			title: 'Buku Besar',
-			description: 'Pilih akun untuk melihat semua perubahannya dan saldo setelahnya.'
+			description: 'Pilih akun untuk melihat semua perubahannya dan saldo setelahnya.',
+			shared: (branch: string) =>
+				`Yang tampil hanya catatan cabang ${branch}. Akun ini juga berisi catatan bersama yang tidak milik satu cabang, jadi saldonya bukan seluruh uang ${branch}.`
 		},
 		trial: {
 			title: 'Neraca Saldo',

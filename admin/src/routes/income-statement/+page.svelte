@@ -213,11 +213,12 @@
 						empty={ma.sheet.none}
 						total={{ label: s.total, cells: sum(s.of) }}
 						extra={EXTRA}
+						link={reportBranch.link}
 					/>
 				{/each}
 				{#each other as o (o.title)}
 					{#if o.rows.length}
-						<StatementRows title={o.title} rows={o.rows} extra={EXTRA} />
+						<StatementRows title={o.title} rows={o.rows} extra={EXTRA} link={reportBranch.link} />
 					{/if}
 				{/each}
 				<StatementRows

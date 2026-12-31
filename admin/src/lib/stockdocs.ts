@@ -34,6 +34,16 @@ export function docHref(type: string, id: string, number: string): string | null
 	return null;
 }
 
+/** The documents a reference names: one payment can be for several orders. */
+export function docLinks(
+	type: string,
+	id: string | null,
+	number: string
+): { number: string; href: string | null }[] {
+	const numbers = type === 'order_payment' ? number.split(', ') : [number];
+	return numbers.map((n) => ({ number: n, href: id && docHref(type, id, n) }));
+}
+
 export interface UnitChoice {
 	id: string;
 	code: string;

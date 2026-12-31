@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	interface Props {
@@ -10,9 +11,11 @@
 		class?: string;
 		/** Extra classes for the whole field, e.g. a column span. */
 		wrapClass?: string;
+		/** Shown in place of the value, e.g. several links. */
+		children?: Snippet;
 	}
 
-	let { label, value, href, class: className, wrapClass }: Props = $props();
+	let { label, value, href, class: className, wrapClass, children }: Props = $props();
 </script>
 
 <!-- A form field that can only be read: same place and size as the input it replaces. -->
@@ -21,11 +24,13 @@
 	<dd
 		class={cn(
 			'flex min-h-9 items-center rounded-md border bg-muted/40 px-3 py-1.5 text-sm wrap-anywhere',
-			!value && 'text-muted-foreground',
+			!value && !children && 'text-muted-foreground',
 			className
 		)}
 	>
-		{#if href && value}
+		{#if children}
+			{@render children()}
+		{:else if href && value}
 			<a {href} class="hover:underline">{value}</a>
 		{:else}{value || '-'}{/if}
 	</dd>

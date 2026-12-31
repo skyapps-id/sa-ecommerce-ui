@@ -10,6 +10,8 @@
 	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
+	import DocLinks from '#lib/components/DocLinks.svelte';
+	import BranchName from '#lib/components/BranchName.svelte';
 	import ReasonDialog from '#lib/components/finance/ReasonDialog.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import ViewField from '#lib/components/stock/ViewField.svelte';
@@ -18,7 +20,6 @@
 	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
 	import { accountName, debitAdds, formatLedger } from '#lib/ledger.js';
 	import { formatDate } from '#lib/stock.js';
-	import { docHref } from '#lib/stockdocs.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { may } from '#lib/session.svelte.js';
@@ -93,11 +94,9 @@
 					href="/journals/{j.reversed_by_id}"
 				/>
 			{:else if j.source_number}
-				<ViewField
-					label={mj.document}
-					value={j.source_number}
-					href={(j.source_id && docHref(j.source, j.source_id, j.source_number)) || undefined}
-				/>
+				<ViewField label={mj.document}>
+					<DocLinks type={j.source} id={j.source_id} number={j.source_number} class="" />
+				</ViewField>
 			{/if}
 			<ViewField label={mj.about} value={j.description} wrapClass="sm:col-span-full" />
 		</dl>
@@ -112,6 +111,9 @@
 			<Table.Header>
 				<Table.Row>
 					<Table.Head class="pl-5">{ma.account}</Table.Head>
+					{#if branches.known}
+						<Table.Head class="hidden md:table-cell">{m.branches.branch}</Table.Head>
+					{/if}
 					<Table.Head class="hidden sm:table-cell">{mj.effect}</Table.Head>
 					<Table.Head class="pr-5 text-right sm:hidden">{m.finance.amount}</Table.Head>
 					<Table.Head class="hidden text-right sm:table-cell">{ma.debit}</Table.Head>
@@ -134,13 +136,15 @@
 									locale.current
 								)}
 							</a>
-							{#if l.memo || (branches.known && l.branch_name)}
-								<p class="text-xs text-muted-foreground">
-									{[branches.known && l.branch_name, l.memo].filter(Boolean).join(' · ')}
-								</p>
-							{/if}
+							{#if l.memo}<p class="text-xs text-muted-foreground">{l.memo}</p>{/if}
+							{#if branches.known}<BranchName name={l.branch_name} class="md:hidden" />{/if}
 							<div class="mt-1 text-xs sm:hidden">{@render effect(adds(l))}</div>
 						</Table.Cell>
+						{#if branches.known}
+							<Table.Cell class="hidden align-top whitespace-normal md:table-cell">
+								{l.branch_name || m.branches.company}
+							</Table.Cell>
+						{/if}
 						<Table.Cell class="hidden align-top sm:table-cell">
 							{@render effect(adds(l))}
 						</Table.Cell>
@@ -160,6 +164,7 @@
 				{/each}
 				<Table.Row class="bg-muted/60 font-semibold hover:bg-muted/60">
 					<Table.Cell class="pl-5">{ma.total}</Table.Cell>
+					{#if branches.known}<Table.Cell class="hidden md:table-cell"></Table.Cell>{/if}
 					<Table.Cell class="hidden sm:table-cell"></Table.Cell>
 					<Table.Cell class="hidden text-right tabular-nums sm:table-cell">
 						{formatLedger(j.total)}

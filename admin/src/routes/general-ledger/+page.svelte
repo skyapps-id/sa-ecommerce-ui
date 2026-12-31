@@ -4,6 +4,7 @@
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
+	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import BranchName from '#lib/components/BranchName.svelte';
 	import JournalSourceCell from '#lib/components/ledger/JournalSourceCell.svelte';
 	import LedgerAccountSelect from '#lib/components/ledger/LedgerAccountSelect.svelte';
@@ -15,6 +16,8 @@
 	import PeriodFilter from '#lib/components/reports/PeriodFilter.svelte';
 	import ReportStat from '#lib/components/reports/ReportStat.svelte';
 	import { api } from '@sa-ecommerce/ui/api.js';
+	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
+	import { useBranches } from '#lib/branches.svelte.js';
 	import { TooManyRowsError, type SheetTable } from '#lib/export.js';
 	import { accountName, debitAdds, formatLedger } from '#lib/ledger.js';
 	import { reportPeriod } from '#lib/report-period.svelte.js';
@@ -37,15 +40,18 @@
 			(accounts.find((a) => a.type === 'cash_bank') ?? accounts[0])?.id ||
 			''
 	);
+	const branch = new Filter(appPage.url.searchParams.get('branch'));
+	const branches = useBranches();
+	const branchName = $derived(branches.list.find((b) => b.id === branch.id)?.name ?? '');
 	const range = $derived({ from: reportPeriod.from, to: reportPeriod.to });
-	// Another account or period starts at its first page.
-	const view = $derived(`${id}|${range.from}|${range.to}`);
+	// Another account, branch or period starts at its first page.
+	const view = $derived(`${id}|${branch.id}|${range.from}|${range.to}`);
 	let paging = $state({ view: '', page: 1 });
 	const page = $derived(paging.view === view ? paging.page : 1);
 
 	const ledgerQ = createQuery(() => ({
-		queryKey: ['ledger', 'entries', id, range, page],
-		queryFn: () => api.admin.ledger.accounts.entries(id, { ...range, page, limit: 50 }),
+		queryKey: ['ledger', 'entries', id, branch.id, range, page],
+		queryFn: () => branch.api.admin.ledger.accounts.entries(id, { ...range, page, limit: 50 }),
 		enabled: !!id && validPeriod(range),
 		placeholderData: keepPreviousData
 	}));
@@ -58,7 +64,7 @@
 	async function table(): Promise<SheetTable> {
 		const MAX_PAGES = 100;
 		const read = (page: number) =>
-			api.admin.ledger.accounts.entries(id, { ...range, page, limit: 100 });
+			branch.api.admin.ledger.accounts.entries(id, { ...range, page, limit: 100 });
 		let part = await read(1);
 		const entries = [...part.entries];
 		for (let page = 2; part.has_more; page++) {
@@ -114,13 +120,14 @@
 			id="gl-account"
 			value={id}
 			{accounts}
-			onchange={(next) => goto(`?account=${next}`, { replace: true, reset: false })}
+			onchange={(next) => goto(`?account=${next}${branch.link}`, { replace: true, reset: false })}
 		/>
 	</div>
 	<div class="min-w-0 space-y-3">
 		<PeriodFilter>
+			<BranchFilter filter={branch} labelled class="max-sm:w-full sm:w-44" />
 			<DownloadMenu
-				scope=""
+				scope={branchName}
 				title={accountTitle}
 				dates={[range.from, range.to]}
 				{table}
@@ -134,6 +141,11 @@
 	class={cn('space-y-6 transition-opacity', ledgerQ.isPlaceholderData && 'opacity-50')}
 	aria-busy={ledgerQ.isFetching}
 >
+	{#if data?.shared && branchName}
+		<p role="note" class="rounded-lg border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+			{ma.ledger.shared(branchName)}
+		</p>
+	{/if}
 	<div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
 		<ReportStat label={ma.opening} value={stat(data?.opening)} tone={SMALL}>
 			{formatDate(range.from, locale.current)}

@@ -17,8 +17,10 @@
 		total?: { label: string; cells: Cells; strong?: boolean };
 		/** Classes of the columns after the first amount, e.g. hidden on phones. */
 		extra?: string;
+		/** Ends the links to the general ledger, e.g. the branch shown. */
+		link?: string;
 	}
-	let { title, help, rows, empty, total, extra = '' }: Props = $props();
+	let { title, help, rows, empty, total, extra = '', link = '' }: Props = $props();
 
 	const show = (v: string) => (/^-?\d/.test(v) && !v.endsWith('%') ? formatLedger(v) : v);
 	const cell = (i: number) =>
@@ -48,7 +50,7 @@
 	<Table.Row class="border-b-0">
 		<Table.Cell class={cn('py-1.5 pl-5 whitespace-normal', r === rows.length - 1 && 'pb-3')}>
 			{#if row.account_id}
-				<a href="/general-ledger?account={row.account_id}" class="hover:underline">
+				<a href="/general-ledger?account={row.account_id}{link}" class="hover:underline">
 					<span class="mr-2 font-mono text-xs text-muted-foreground max-sm:hidden">
 						{row.code}
 					</span>{accountName(row, locale.current)}

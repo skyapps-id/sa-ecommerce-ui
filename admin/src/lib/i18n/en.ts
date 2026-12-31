@@ -2499,7 +2499,9 @@ export const en: Messages = {
 		},
 		ledger: {
 			title: 'General Ledger',
-			description: 'Choose an account to see every change and the balance after it.'
+			description: 'Choose an account to see every change and the balance after it.',
+			shared: (branch: string) =>
+				`Only entries of ${branch} are shown. This account also holds entries that belong to no single branch, so the balance is not all of ${branch}'s money.`
 		},
 		trial: {
 			title: 'Trial Balance',

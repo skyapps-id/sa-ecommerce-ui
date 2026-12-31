@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StockRow } from '@sa-ecommerce/api';
-import { bumpLine, docHref, newLine, toLineInput } from './stockdocs';
+import { bumpLine, docHref, docLinks, newLine, toLineInput } from './stockdocs';
 
 const row = {
 	variant_id: 'v1',
@@ -21,6 +21,15 @@ describe('stock document lines', () => {
 		expect(docHref('purchase', 'p', 'P')).toBe('/purchases/p');
 		expect(docHref('purchase_return', 'r', 'RB')).toBe('/purchase-returns/r');
 		expect(docHref('cash_account', 'c', 'K')).toBeNull();
+	});
+
+	it('links each order of a payment on its own', () => {
+		expect(docLinks('order_payment', 'p', 'SA-1, SA-2')).toEqual([
+			{ number: 'SA-1', href: '/orders/SA-1' },
+			{ number: 'SA-2', href: '/orders/SA-2' }
+		]);
+		expect(docLinks('purchase', 'p', 'P, 1')).toEqual([{ number: 'P, 1', href: '/purchases/p' }]);
+		expect(docLinks('cash_opening', null, 'Kas')).toEqual([{ number: 'Kas', href: null }]);
 	});
 
 	it('sends a new batch with cost for incoming adjustment lines', () => {
