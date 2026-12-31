@@ -29,7 +29,7 @@
 	/** The branch it ships from; the order names none when there is only one. */
 	const from = $derived(orderQ.data && (orderQ.data.branch?.id || branches.list[0]?.id));
 	const shippingQ = createQuery(() => ({
-		queryKey: ['settings', 'shipping', from],
+		queryKey: ['branches', from, 'shipping'],
 		queryFn: () => api.admin.branches.shipping(from ?? ''),
 		enabled: !!from
 	}));

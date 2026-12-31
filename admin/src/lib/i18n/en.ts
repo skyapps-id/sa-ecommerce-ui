@@ -1476,7 +1476,7 @@ export const en: Messages = {
 	storage: storageEn,
 	branches: branchesEn,
 	shipping: {
-		description: 'Set where orders ship from and which delivery options checkout offers.',
+		description: 'The carrier couriers checkout offers, for every branch.',
 		saved: 'Shipping settings saved.',
 		failed: 'Please check the highlighted fields.',
 		originTitle: 'Ship-from Address',

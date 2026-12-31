@@ -54,8 +54,11 @@ export const branchesEn: typeof branchesId = {
 	cashHelp: 'Cash belongs to one branch. Bank accounts can be shared.',
 	txFor: 'For branch',
 	txForHelp: 'Decides which branch’s income statement it goes to.',
-	shippingFor: 'Shipping of branch',
-	couriersShared: 'This choice of couriers applies to every branch.',
+	shippingTitle: 'Branch Shipping',
+	shippingOf: (name: string) => `Shipping of ${name}`,
+	shippingHelp: 'The shipping address, store courier and store pick-up.',
+	perBranch: 'The shipping address, store courier and store pick-up are set for each branch.',
+	openBranches: 'Open Branches',
 
 	bill: 'Paid Together',
 	billHelp: 'One checkout, one payment, shipped from different branches.',

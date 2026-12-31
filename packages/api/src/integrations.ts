@@ -1,5 +1,6 @@
 import type { Request } from './client';
 import type {
+	CourierSettings,
 	PaymentRoutes,
 	PaymentRoutesInput,
 	ProviderInput,
@@ -26,6 +27,9 @@ export function adminIntegrationsApi(request: Request) {
 			request<PaymentRoutes>(`${base}/payment-routes`, { method: 'PUT', body: input }),
 		shippingRoutes: () => request<ShippingRoutes>(`${base}/shipping-routes`),
 		saveShippingRoutes: (input: ShippingRoutes) =>
-			request<ShippingRoutes>(`${base}/shipping-routes`, { method: 'PUT', body: input })
+			request<ShippingRoutes>(`${base}/shipping-routes`, { method: 'PUT', body: input }),
+		couriers: () => request<CourierSettings>(`${base}/couriers`),
+		saveCouriers: (enabled_couriers: string[]) =>
+			request<CourierSettings>(`${base}/couriers`, { method: 'PUT', body: { enabled_couriers } })
 	};
 }

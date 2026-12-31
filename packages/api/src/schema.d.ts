@@ -2230,7 +2230,7 @@ export interface paths {
 		};
 		/**
 		 * How a branch ships
-		 * @description Origin, provider couriers offered, the store's own courier and pick-up; also the couriers of every provider in use.
+		 * @description Origin, the store's own courier and pick-up.
 		 */
 		get: {
 			parameters: {
@@ -2268,7 +2268,7 @@ export interface paths {
 		};
 		/**
 		 * Save how a branch ships
-		 * @description enabled_couriers is saved for every branch. Region names are filled from the codes. Errors are keyed like store_courier.zones[0].price.
+		 * @description Region names are filled from the codes. Errors are keyed like store_courier.zones[0].price.
 		 */
 		put: {
 			parameters: {
@@ -11156,6 +11156,101 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/settings/couriers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Provider couriers offered at checkout
+		 * @description The same in every branch; also lists the couriers of every provider in use.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CourierSettingsResponse'];
+						};
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/** Choose the provider couriers offered */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Couriers */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['CourierSettingsRequest'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['CourierSettingsResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Unauthorized */
+				401: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/settings/email': {
 		parameters: {
 			query?: never;
@@ -19322,6 +19417,15 @@ export interface components {
 			 */
 			provider?: string;
 		};
+		CourierSettingsRequest: {
+			/** @description EnabledCouriers are "provider:code" to offer; a provider with none offers all of its couriers. */
+			enabled_couriers?: string[];
+		};
+		CourierSettingsResponse: {
+			/** @description Couriers are those of the providers in use. */
+			couriers?: components['schemas']['CourierResponse'][];
+			enabled_couriers?: string[];
+		};
 		CreateDriverRequest: {
 			/** @description BranchID must be one the user reaches; empty takes the branch chosen in the dashboard. */
 			branch_id?: string;
@@ -22199,16 +22303,11 @@ export interface components {
 			};
 		};
 		ShippingSettingsRequest: {
-			/** @description EnabledCouriers are "provider:code" to offer; a provider with none offers all of its couriers. */
-			enabled_couriers?: string[];
 			origin?: components['schemas']['ShippingOriginRequest'];
 			pickup?: components['schemas']['StorePickupRequest'];
 			store_courier?: components['schemas']['StoreCourierRequest'];
 		};
 		ShippingSettingsResponse: {
-			/** @description Couriers are those of the providers in use. */
-			couriers?: components['schemas']['CourierResponse'][];
-			enabled_couriers?: string[];
 			origin?: components['schemas']['ShippingOriginResponse'];
 			pickup?: components['schemas']['StorePickupResponse'];
 			store_courier?: components['schemas']['StoreCourierResponse'];

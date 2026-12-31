@@ -52,8 +52,11 @@ export const branchesId = {
 	cashHelp: 'Kas tunai milik satu cabang. Rekening bank bisa dipakai bersama.',
 	txFor: 'Untuk cabang',
 	txForHelp: 'Menentukan masuk ke laba rugi cabang mana.',
-	shippingFor: 'Pengiriman cabang',
-	couriersShared: 'Pilihan kurir ini berlaku untuk semua cabang.',
+	shippingTitle: 'Pengiriman Cabang',
+	shippingOf: (name: string) => `Pengiriman ${name}`,
+	shippingHelp: 'Alamat pengirim, kurir toko, dan ambil di toko.',
+	perBranch: 'Alamat pengirim, kurir toko, dan ambil di toko diatur di masing-masing cabang.',
+	openBranches: 'Buka Cabang',
 
 	bill: 'Dibayar Bersama',
 	billHelp: 'Satu checkout, satu pembayaran, dikirim dari cabang berbeda.',

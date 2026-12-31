@@ -284,6 +284,7 @@ export const usersEn: typeof usersId = {
 			disconnect_provider: 'Disconnected a provider in',
 			test_provider: 'Tested a provider in',
 			update_payment_routes: 'Changed payment methods in',
+			update_couriers: 'Changed the couriers in',
 			update_shipping_routes: 'Changed shipping routes in',
 			retry: 'Resent'
 		},

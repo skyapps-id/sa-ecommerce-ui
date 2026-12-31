@@ -31,7 +31,8 @@ const PAGES: Record<string, string[]> = {
 	'/products': ['product.view'],
 	'/products/new': ['product.manage'],
 	'/units': ['product.view'],
-	'/branches': ['branch.manage'],
+	// Its address and store courier are settings too.
+	'/branches': ['branch.manage', 'settings.manage'],
 	'/warehouses': ['warehouse.manage'],
 	'/suppliers': ['supplier.manage', 'purchase.view'],
 	'/expense-categories': ['cash.view'],
@@ -79,10 +80,10 @@ const PAGES: Record<string, string[]> = {
 	'/reports/purchases': ['report.purchase'],
 	'/reports/payables': ['report.purchase'],
 
-	'/settings': ['settings.manage', 'branch.manage', 'ledger.view', 'cash.view'],
+	'/settings': ['settings.manage', 'ledger.view', 'cash.view'],
 	'/settings/general': ['settings.manage'],
 	'/settings/seo': ['settings.manage'],
-	'/settings/shipping': ['settings.manage', 'branch.manage'],
+	'/settings/shipping': ['settings.manage'],
 	'/settings/payments': ['settings.manage', 'cash.view'],
 	'/settings/email': ['settings.manage'],
 	'/settings/loyalty': ['settings.manage'],

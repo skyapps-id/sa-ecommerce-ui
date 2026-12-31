@@ -19,7 +19,6 @@ export interface ZoneRow {
 /** The settings as the form edits them: numbers and money as typed text. */
 export interface ShippingForm {
 	origin: ShippingSettingsInput['origin'] & { postal_code: string };
-	enabled_couriers: string[];
 	store: {
 		enabled: boolean;
 		name: string;
@@ -45,7 +44,6 @@ export function formOf(s: ShippingSettings): ShippingForm {
 			latitude: o.latitude,
 			longitude: o.longitude
 		},
-		enabled_couriers: [...s.enabled_couriers],
 		store: {
 			enabled: s.store_courier.enabled,
 			name: s.store_courier.name,
@@ -69,7 +67,6 @@ export function inputOf(f: ShippingForm): ShippingSettingsInput {
 	const weight = Number(f.store.max_weight_gram.replace(/\./g, '').trim() || '0');
 	return {
 		origin: { ...f.origin, postal_code: f.origin.postal_code.trim() },
-		enabled_couriers: f.enabled_couriers,
 		store_courier: {
 			enabled: f.store.enabled,
 			name: f.store.name.trim(),

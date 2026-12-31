@@ -1117,7 +1117,7 @@ export type Courier = Strict<Schemas['CourierResponse']>;
 export type StoreCourierZone = Strict<Schemas['StoreCourierZoneResponse']>;
 export type ShippingSettings = Omit<
 	Strict<Schemas['ShippingSettingsResponse']>,
-	'origin' | 'store_courier' | 'pickup' | 'couriers'
+	'origin' | 'store_courier' | 'pickup'
 > & {
 	origin: Strict<Schemas['ShippingOriginResponse'], 'latitude' | 'longitude'>;
 	store_courier: Omit<Strict<Schemas['StoreCourierResponse']>, 'zones' | 'cod'> & {
@@ -1125,8 +1125,12 @@ export type ShippingSettings = Omit<
 		cod: Strict<Schemas['CODSettingsResponse']>;
 	};
 	pickup: Strict<Schemas['StorePickupResponse']>;
-	couriers: Courier[];
 };
+/** Provider couriers offered at checkout, "provider:code"; the same in every branch. */
+export interface CourierSettings {
+	enabled_couriers: string[];
+	couriers: Courier[];
+}
 export interface ShippingSettingsInput {
 	origin: {
 		contact_name: string;
@@ -1137,7 +1141,6 @@ export interface ShippingSettingsInput {
 		latitude?: number | null;
 		longitude?: number | null;
 	};
-	enabled_couriers: string[];
 	store_courier: {
 		enabled: boolean;
 		name: string;

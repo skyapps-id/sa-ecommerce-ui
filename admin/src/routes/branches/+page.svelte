@@ -17,7 +17,7 @@
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { useBranches } from '#lib/branches.svelte.js';
-	import { canOpen } from '#lib/session.svelte.js';
+	import { canOpen, may } from '#lib/session.svelte.js';
 	import { t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 
@@ -25,6 +25,7 @@
 	const mb = $derived(m.branches);
 	const queryClient = useQueryClient();
 	const branches = useBranches();
+	const manage = $derived(may('branch.manage'));
 
 	let open = $state(false);
 	let editing = $state<Branch | null>(null);
@@ -57,7 +58,9 @@
 
 <PageHeader title={mb.title} description={mb.description}>
 	{#snippet actions()}
-		<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mb.add}</Button>
+		{#if manage}
+			<Button onclick={() => edit(null)}><PlusIcon aria-hidden="true" />{mb.add}</Button>
+		{/if}
 	{/snippet}
 </PageHeader>
 
@@ -103,7 +106,7 @@
 						mb.address,
 						b.address && b.has_pin ? b.address : '',
 						b.address ? mb.noPin : mb.noAddress,
-						canOpen('/settings/shipping') ? `/settings/shipping?branch=${b.id}` : '',
+						`/branches/${b.id}`,
 						mb.setAddress
 					)}
 					{@render fact(
@@ -121,7 +124,7 @@
 					{#if !b.is_active && !ready(b)}
 						<p class="mr-auto text-xs text-muted-foreground">{mb.notReady}</p>
 					{/if}
-					{#if !b.is_hq}
+					{#if manage && !b.is_hq}
 						{#if b.is_active}
 							<Button
 								variant="ghost"
@@ -140,14 +143,21 @@
 							</Button>
 						{/if}
 					{/if}
-					{#if canOpen('/settings/shipping') && b.address}
-						<Button variant="outline" size="sm" href="/settings/shipping?branch={b.id}">
+					{#if b.address}
+						<Button variant="outline" size="sm" href="/branches/{b.id}">
 							<TruckIcon aria-hidden="true" />{mb.shipping}
 						</Button>
 					{/if}
-					<Button variant="outline" size="sm" aria-label={mb.edit(b.name)} onclick={() => edit(b)}>
-						<PencilIcon aria-hidden="true" />{m.delivery.detail.edit}
-					</Button>
+					{#if manage}
+						<Button
+							variant="outline"
+							size="sm"
+							aria-label={mb.edit(b.name)}
+							onclick={() => edit(b)}
+						>
+							<PencilIcon aria-hidden="true" />{m.delivery.detail.edit}
+						</Button>
+					{/if}
 				</div>
 			</li>
 		{/each}

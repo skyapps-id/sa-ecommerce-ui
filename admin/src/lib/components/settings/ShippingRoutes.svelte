@@ -58,7 +58,7 @@
 		onSuccess: (data) => {
 			queryClient.setQueryData(key, data);
 			void queryClient.invalidateQueries({ queryKey: ['settings', 'providers'] });
-			void queryClient.invalidateQueries({ queryKey: ['settings', 'shipping'] });
+			void queryClient.invalidateQueries({ queryKey: ['settings', 'couriers'] });
 			toast.success(mi.routesSaved);
 		},
 		onError: (e) => toast.error(errorMessage(e))

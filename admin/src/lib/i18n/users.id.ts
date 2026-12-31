@@ -283,6 +283,7 @@ export const usersId = {
 			disconnect_provider: 'Memutus penyedia di',
 			test_provider: 'Mengetes penyedia di',
 			update_payment_routes: 'Mengubah metode pembayaran di',
+			update_couriers: 'Mengubah kurir ekspedisi di',
 			update_shipping_routes: 'Mengubah pembagian pengiriman di',
 			retry: 'Mengirim ulang'
 		} as Record<string, string>,

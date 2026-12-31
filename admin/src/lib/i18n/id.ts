@@ -1481,10 +1481,10 @@ export const id = {
 	storage: storageId,
 	branches: branchesId,
 	shipping: {
-		description: 'Atur dari mana pesanan dikirim dan pilihan kurir di checkout.',
+		description: 'Layanan kurir ekspedisi yang ditawarkan di checkout, untuk semua cabang.',
 		saved: 'Pengaturan pengiriman disimpan.',
 		failed: 'Periksa lagi isian yang ditandai.',
-		originTitle: 'Alamat Asal',
+		originTitle: 'Alamat Pengirim',
 		originHelp: 'Dipakai kurir ekspedisi untuk menghitung ongkir dan menjemput paket.',
 		contactName: 'Nama kontak',
 		phone: 'Nomor HP',
