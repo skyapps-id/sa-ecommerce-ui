@@ -301,16 +301,6 @@
 		)}
 		aria-labelledby="order-headline"
 	>
-		{#if driver && position}
-			<div class="mb-6">
-				<DriverMap
-					{position}
-					vehicle={driver.vehicle}
-					{home}
-					line={watch.latest?.way?.line ?? []}
-				/>
-			</div>
-		{/if}
 		<div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
 			<div class="min-w-0 flex-1 basis-72" aria-live="polite">
 				<h1
@@ -561,7 +551,7 @@
 								</div>
 								<p class="text-muted-foreground">{eventText(step.status).text}</p>
 								{#if step.status === 'SHIPPED' && shipmentEvents.length > 0}
-									<ParcelTracking {order} {courier} />
+									<ParcelTracking {order} {courier} map={position ? driverMap : undefined} />
 								{/if}
 							</div>
 						</li>
@@ -705,6 +695,20 @@
 
 {#if driver}<!-- Room for the bar at the foot of a phone. -->
 	<div class="h-20 lg:hidden"></div>{/if}
+
+{#snippet driverMap()}
+	{#if driver && position}
+		<div class="space-y-3">
+			{#if near}
+				<div>
+					<p class="text-base font-semibold tabular-nums">{near.title}</p>
+					<p class="text-note text-muted-foreground tabular-nums empty:hidden">{near.note}</p>
+				</div>
+			{/if}
+			<DriverMap {position} vehicle={driver.vehicle} {home} line={watch.latest?.way?.line ?? []} />
+		</div>
+	{/if}
+{/snippet}
 
 {#snippet payLabel(text: string)}
 	{#if paying}

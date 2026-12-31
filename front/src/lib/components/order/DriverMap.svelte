@@ -164,7 +164,7 @@
 {:else}
 	<div
 		bind:this={el}
-		class="relative isolate z-0 h-72 w-full overflow-hidden rounded-xl bg-muted sm:h-96"
+		class="relative isolate z-0 h-72 w-full overflow-hidden rounded-xl bg-muted"
 		role="application"
 		aria-label={m.map}
 	></div>

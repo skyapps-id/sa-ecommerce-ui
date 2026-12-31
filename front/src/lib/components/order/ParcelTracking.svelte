@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { Order } from '@sa-ecommerce/api';
 	import MapPin from '@lucide/svelte/icons/map-pin';
 	import Truck from '@lucide/svelte/icons/truck';
@@ -12,16 +13,18 @@
 	interface Props {
 		order: Order;
 		courier: string;
+		/** Where the driver is now, while they head here. */
+		map?: Snippet;
 	}
 
-	let { order, courier }: Props = $props();
+	let { order, courier, map }: Props = $props();
+	let open = $state(false);
 
 	const m = $derived(t().orders);
 	const locale = $derived(currentLocale());
 	const events = $derived(order.shipment?.events ?? []);
 	const live = $derived(order.status === 'SHIPPED');
 	const latest = $derived(events[0]);
-	let open = $state(false);
 </script>
 
 <!-- Where the parcel is now; the whole journey is in the dialog. -->
@@ -50,7 +53,9 @@
 
 <Dialog.Root bind:open>
 	<Dialog.Content
-		class="max-h-[85dvh] grid-rows-[auto_auto_minmax(0,1fr)] sm:max-w-lg"
+		class="max-h-[85dvh] sm:max-w-lg {map && !order.shipment?.tracking_no
+			? 'grid-rows-[auto_minmax(0,1fr)]'
+			: 'grid-rows-[auto_auto_minmax(0,1fr)]'}"
 		closeLabel={t().addresses.close}
 	>
 		<Dialog.Header>
@@ -69,10 +74,11 @@
 				</div>
 				<CopyButton value={order.shipment.tracking_no} label={m.copy} />
 			</div>
-		{:else}
+		{:else if !map}
 			<p class="text-muted-foreground">{m.storeCourierNoTracking}</p>
 		{/if}
-		<div class="-mx-2 overflow-y-auto px-2 py-1">
+		<div class="-mx-2 space-y-5 overflow-y-auto px-2 py-1">
+			{@render map?.()}
 			<ShipmentEvents {events} {live} arrivedAt={order.delivered_at} />
 		</div>
 	</Dialog.Content>
