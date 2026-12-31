@@ -5,8 +5,35 @@ const running = new WeakMap<Marker, number>();
 /** Further than this between two reports is a lost signal, not a drive. */
 const JUMP = 0.01;
 
-/** Degrees east or west, some 5 m: less is the GPS trembling, not a turn. */
-export const TURNS = 0.00005;
+/** Metres east and north from one place to another, near enough within a city. */
+const metres = (from: [number, number], to: [number, number]) => [
+	(to[0] - from[0]) * 111_320 * Math.cos((from[1] * Math.PI) / 180),
+	(to[1] - from[1]) * 111_320
+];
+
+/**
+ * The direction of a move in degrees clockwise from north, or null when it is so
+ * short that it is the GPS trembling.
+ */
+export function headingOf(
+	from: [number, number],
+	to: [number, number],
+	shortest = 5
+): number | null {
+	const [east, north] = metres(from, to);
+	if (Math.hypot(east, north) < shortest) return null;
+	return ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+}
+
+/** The direction a road starts in; null when it does not start at this place. */
+export function startOf(line: [number, number][], at: [number, number]): number | null {
+	if (!line.length || Math.hypot(...metres(at, line[0])) > 100) return null;
+	for (const p of line) {
+		const way = headingOf(line[0], p, 20);
+		if (way != null) return way;
+	}
+	return null;
+}
 
 /**
  * Moves a marker to its next place over ms instead of jumping there, so the

@@ -248,42 +248,11 @@ select:not([multiple]):not([size]) {
 	box-shadow: 0 1px 4px rgb(15 23 42 / 0.4);
 }
 .driver-mark {
-	display: grid;
 	z-index: 1;
-	place-items: center;
-	width: 60px;
-	height: 60px;
-	border: 3px solid #2563eb;
-	border-radius: 50%;
-	background: #ffffff;
-	box-shadow: 0 2px 8px rgb(15 23 42 / 0.35);
 }
-.driver-mark::before {
-	position: absolute;
-	inset: -3px;
-	z-index: -1;
-	border-radius: 50%;
-	background: #2563eb;
-	content: '';
-	animation: driver-pulse 2s ease-out infinite;
-}
-.driver-mark img {
-	width: 48px;
-	height: 48px;
-}
-@keyframes driver-pulse {
-	from {
-		opacity: 0.45;
-		transform: scale(1);
-	}
-	to {
-		opacity: 0;
-		transform: scale(2);
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.driver-mark::before {
-		animation: none;
-		opacity: 0;
-	}
+.vehicle-turn {
+	display: block;
+	width: 80px;
+	height: 80px;
+	background-size: 600% 400%;
 }

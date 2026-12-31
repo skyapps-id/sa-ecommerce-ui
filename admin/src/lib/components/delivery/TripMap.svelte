@@ -6,11 +6,11 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { distanceText, minutesOf, stopsLeft } from '#lib/delivery.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
-	import { glide, halt, TURNS } from '#lib/map-glide.js';
+	import { glide, halt, headingOf, startOf } from '#lib/map-glide.js';
 	import { tripRouteQuery } from '#lib/trip-route.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import PinDialog from './PinDialog.svelte';
-	import VehicleIcon from './VehicleIcon.svelte';
+	import VehicleMark from './VehicleMark.svelte';
 
 	interface Props {
 		trip: Trip;
@@ -46,8 +46,9 @@
 	let driver: MapLibre.Marker | null = null;
 	let store: MapLibre.Marker | null = null;
 	let driverDot = $state<HTMLSpanElement | null>(null);
-	/** The vehicle looks the way it drives: the picture faces right. */
-	let west = $state(false);
+	/** Where the vehicle points, in degrees from north. */
+	let heading = $state(90);
+	let moved = false;
 	/** What the view was last fitted to. */
 	let fitted = '';
 
@@ -182,9 +183,13 @@
 			if (!b || (Math.abs(b.lat - at[1]) < 0.5 && Math.abs(b.lng - at[0]) < 0.5)) bounds.extend(at);
 			if (!driver) {
 				driver = new lib.Marker({ element: driverDot }).setLngLat(at).addTo(map);
+				moved = false;
 			} else {
-				const toward = at[0] - driver.getLngLat().lng;
-				if (Math.abs(toward) > TURNS) west = toward < 0;
+				const turned = headingOf(driver.getLngLat().toArray(), at);
+				if (turned != null) {
+					heading = turned;
+					moved = true;
+				}
 				glide(driver, at, own ? 1000 : 10_000);
 			}
 		} else {
@@ -193,6 +198,8 @@
 			driver = null;
 		}
 		const line = route?.line ?? [];
+		// Until they move, they point down the road ahead.
+		if (at && !moved) heading = startOf(line, at) ?? heading;
 		for (const at of line) bounds.extend(at);
 		// Only when there is something new: the admin may be looking somewhere else.
 		const shown = `${stops.length} ${!!home} ${!!line.length}`;
@@ -206,7 +213,7 @@
 <!-- The map takes the inner element as its marker; out here it stays up to date. -->
 <div hidden>
 	<span bind:this={driverDot} class="driver-mark">
-		<VehicleIcon vehicle={trip.driver.vehicle} class={west ? '-scale-x-100' : ''} />
+		<VehicleMark vehicle={trip.driver.vehicle} {heading} />
 	</span>
 </div>
 

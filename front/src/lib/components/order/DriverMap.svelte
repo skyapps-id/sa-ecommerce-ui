@@ -3,9 +3,9 @@
 	import { PUBLIC_MAP_STYLE_URL } from '$app/env/public';
 	import { DRIVER_EVERY_MS } from '#lib/driver.js';
 	import { t } from '#lib/i18n/page.js';
-	import { glide, halt, TURNS } from '#lib/map-glide.js';
+	import { glide, halt, headingOf, startOf } from '#lib/map-glide.js';
 	import type * as MapLibre from 'maplibre-gl';
-	import VehicleIcon from './VehicleIcon.svelte';
+	import VehicleMark from './VehicleMark.svelte';
 
 	interface Props {
 		position: DriverPosition;
@@ -29,8 +29,8 @@
 	/** The shopper moved the map: leave it where they look. */
 	let looking = false;
 	let dot = $state<HTMLSpanElement | null>(null);
-	/** The vehicle looks the way it drives: the picture faces right. */
-	let west = $state(false);
+	/** Where the vehicle points, in degrees from north. */
+	let heading = $state(90);
 
 	function mark(className: string, inner: string): HTMLElement {
 		const e = document.createElement('span');
@@ -112,8 +112,8 @@
 		const at: [number, number] = [position.longitude, position.latitude];
 		if (!map || !lib || !dot) return;
 		const first = !driver;
-		const toward = driver ? at[0] - driver.getLngLat().lng : home ? home[0] - at[0] : 0;
-		if (Math.abs(toward) > TURNS) west = toward < 0;
+		const turned = driver ? headingOf(driver.getLngLat().toArray(), at) : startOf(line, at);
+		if (turned != null) heading = turned;
 		if (driver) glide(driver, at, DRIVER_EVERY_MS / 2);
 		else driver = new lib.Marker({ element: dot }).setLngLat(at).addTo(map);
 		if (looking) return;
@@ -155,7 +155,7 @@
 <!-- The map takes the inner element as its marker; out here it stays up to date. -->
 <div hidden>
 	<span bind:this={dot} class="driver-mark">
-		<VehicleIcon {vehicle} class={west ? '-scale-x-100' : ''} />
+		<VehicleMark {vehicle} {heading} />
 	</span>
 </div>
 

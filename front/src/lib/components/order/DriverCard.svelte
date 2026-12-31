@@ -33,12 +33,7 @@
 
 <div class="flex min-w-0 flex-col gap-4 rounded-xl bg-card p-4">
 	<div class="flex items-center gap-4">
-		<span
-			class="grid size-14 shrink-0 place-items-center rounded-xl bg-secondary"
-			aria-hidden="true"
-		>
-			<VehicleIcon vehicle={driver.vehicle} class="size-12" />
-		</span>
+		<VehicleIcon vehicle={driver.vehicle} class="size-16 shrink-0" />
 		<div class="min-w-0 flex-1">
 			<p class="text-base font-semibold wrap-break-word">{driver.name}</p>
 			<p class="text-note text-muted-foreground">

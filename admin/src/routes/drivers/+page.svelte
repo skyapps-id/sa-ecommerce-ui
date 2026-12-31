@@ -51,12 +51,7 @@
 		{#each driversQ.data as d (d.id)}
 			<li class="flex flex-col rounded-xl border bg-card p-4 shadow-xs">
 				<div class="flex items-start gap-3">
-					<span
-						class="grid size-16 shrink-0 place-items-center rounded-lg bg-secondary"
-						aria-hidden="true"
-					>
-						<VehicleIcon vehicle={d.vehicle} class="size-14" />
-					</span>
+					<VehicleIcon vehicle={d.vehicle} class="size-18 shrink-0" />
 					<div class="min-w-0 flex-1">
 						<div class="flex items-center justify-between gap-2">
 							<h2 class="truncate font-semibold">{d.name}</h2>

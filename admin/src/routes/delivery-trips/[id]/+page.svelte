@@ -223,12 +223,7 @@
 					</div>
 				</div>
 				<div class="flex items-center gap-3 border-t p-4">
-					<span
-						class="grid size-14 shrink-0 place-items-center rounded-full bg-secondary"
-						aria-hidden="true"
-					>
-						<VehicleIcon vehicle={trip.driver.vehicle} class="size-11" />
-					</span>
+					<VehicleIcon vehicle={trip.driver.vehicle} class="size-16 shrink-0" />
 					<div class="min-w-0 flex-1">
 						<p class="truncate text-base font-semibold">{trip.driver.name}</p>
 						<p class="text-note text-muted-foreground">
