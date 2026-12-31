@@ -2643,7 +2643,10 @@ export const en: Messages = {
 			linksHelp: 'The account each expense category posts to. Changes apply to new transactions.',
 			linkSaved: 'Category account saved.',
 			failuresTitle: 'Could Not Be Posted',
-			failuresHelp: 'These documents have no journal yet. The system keeps trying by itself.'
+			failuresHelp: 'These documents have no journal yet. The system keeps trying by itself.',
+			missingTitle: 'Without a Journal',
+			missingHelp:
+				'These documents were saved but never sent to the books, so the reports leave them out. Tell your developer.'
 		}
 	},
 	dateRange: {

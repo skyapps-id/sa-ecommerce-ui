@@ -1431,8 +1431,8 @@ export type LedgerLink = Strict<Schemas['LedgerLinkResponse']>;
 export type LedgerFailure = Strict<Schemas['LedgerFailureResponse']>;
 export type LedgerState = Omit<
 	Strict<Schemas['LedgerStateResponse'], 'start_date' | 'started_at' | 'closed_through'>,
-	'failures'
-> & { failures: LedgerFailure[] };
+	'failures' | 'missing'
+> & { failures: LedgerFailure[]; missing: LedgerFailure[] };
 export type LedgerYear = Strict<Schemas['LedgerYearResponse'], 'closed_at' | 'journal_id'>;
 /** What one month earned and cost; month is yyyy-mm. */
 export type LedgerMonth = Strict<Schemas['LedgerMonthResponse']>;

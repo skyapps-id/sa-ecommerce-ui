@@ -114,7 +114,7 @@
 <PageHeader title={mo.title} description={mo.description} />
 <LedgerNotice />
 
-{#if books?.failures.length}
+{#snippet unbooked(title: string, help: string, count: number)}
 	<a
 		href="/settings/accounting"
 		class="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 hover:bg-destructive/10"
@@ -122,11 +122,17 @@
 		<TriangleAlertIcon class="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
 		<span>
 			<span class="block font-medium text-destructive">
-				{ma.settings.failuresTitle}: {books.failures.length}
+				{title}: {count}
 			</span>
-			<span class="text-sm">{ma.settings.failuresHelp}</span>
+			<span class="text-sm">{help}</span>
 		</span>
 	</a>
+{/snippet}
+{#if books?.failures.length}
+	{@render unbooked(ma.settings.failuresTitle, ma.settings.failuresHelp, books.failures.length)}
+{/if}
+{#if books?.missing.length}
+	{@render unbooked(ma.settings.missingTitle, ma.settings.missingHelp, books.missing.length)}
 {/if}
 
 <div class="grid gap-6 lg:grid-cols-2">

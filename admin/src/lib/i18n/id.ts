@@ -2657,7 +2657,10 @@ export const id = {
 				'Ke akun mana tiap kategori biaya dijurnal. Perubahan berlaku untuk transaksi baru.',
 			linkSaved: 'Akun kategori disimpan.',
 			failuresTitle: 'Belum Bisa Dijurnal',
-			failuresHelp: 'Dokumen ini gagal dijurnal. Sistem terus mencoba lagi secara otomatis.'
+			failuresHelp: 'Dokumen ini gagal dijurnal. Sistem terus mencoba lagi secara otomatis.',
+			missingTitle: 'Tidak Punya Jurnal',
+			missingHelp:
+				'Dokumen ini tersimpan tetapi tidak pernah dikirim ke pembukuan, jadi belum masuk laporan. Hubungi developer Anda.'
 		}
 	},
 	dateRange: {

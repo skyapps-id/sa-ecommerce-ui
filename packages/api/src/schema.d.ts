@@ -20134,6 +20134,8 @@ export interface components {
 			failures?: components['schemas']['LedgerFailureResponse'][];
 			/** @description FiscalStartMonth (1-12) is the month the books' year starts in. */
 			fiscal_start_month?: number;
+			/** @description Missing are documents that never asked for their journal: a bug in the server, or a change made by SQL. */
+			missing?: components['schemas']['LedgerFailureResponse'][];
 			start_date?: string;
 			started_at?: string;
 		};

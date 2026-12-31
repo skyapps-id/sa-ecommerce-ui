@@ -4,7 +4,7 @@
 	import CalendarClockIcon from '@lucide/svelte/icons/calendar-clock';
 	import ReceiptTextIcon from '@lucide/svelte/icons/receipt-text';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
-	import type { JournalSource, LedgerLink } from '@sa-ecommerce/api';
+	import type { JournalSource, LedgerFailure, LedgerLink } from '@sa-ecommerce/api';
 	import * as AlertDialog from '@sa-ecommerce/ui/components/ui/alert-dialog/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
@@ -119,31 +119,38 @@
 		(accountsQ.data ?? []).filter((a) => a.id === l.account_id || accounts.includes(a));
 </script>
 
-{#if stateQ.isPending}
-	<Skeleton class="h-64 w-full" />
-{:else if stateQ.isError}
-	<p class="text-destructive">{errorMessage(stateQ.error)}</p>
-{:else if state_}
-	{#if state_.failures.length}
+{#snippet unbooked(id: string, title: string, help: string, documents: LedgerFailure[])}
+	{#if documents.length}
 		<section
 			class="rounded-xl border border-destructive/30 bg-destructive/5 p-5"
-			aria-labelledby="acc-failures"
+			aria-labelledby={id}
 		>
-			<h2 id="acc-failures" class="flex items-center gap-2 font-semibold text-destructive">
-				<TriangleAlertIcon class="size-4" aria-hidden="true" />{ms.failuresTitle}
+			<h2 {id} class="flex items-center gap-2 font-semibold text-destructive">
+				<TriangleAlertIcon class="size-4" aria-hidden="true" />{title}
 			</h2>
-			<p class="mt-1 text-sm">{ms.failuresHelp}</p>
+			<p class="mt-1 text-sm">{help}</p>
 			<ul class="mt-3 space-y-2 text-sm">
-				{#each state_.failures as f (`${f.source}:${f.source_id}`)}
+				{#each documents as d, i (i)}
 					<li>
-						<span class="font-medium">{ma.sources[f.source as JournalSource] ?? f.source}</span>
-						<span class="text-muted-foreground">· {formatDateTime(f.since, locale.current)}</span>
-						<p class="font-mono text-xs wrap-anywhere text-muted-foreground">{f.error}</p>
+						<span class="font-medium">{ma.sources[d.source as JournalSource] ?? d.source}</span>
+						<span class="text-muted-foreground">· {formatDateTime(d.since, locale.current)}</span>
+						<p class="font-mono text-xs wrap-anywhere text-muted-foreground">
+							{d.error || d.source_id}
+						</p>
 					</li>
 				{/each}
 			</ul>
 		</section>
 	{/if}
+{/snippet}
+
+{#if stateQ.isPending}
+	<Skeleton class="h-64 w-full" />
+{:else if stateQ.isError}
+	<p class="text-destructive">{errorMessage(stateQ.error)}</p>
+{:else if state_}
+	{@render unbooked('acc-failures', ms.failuresTitle, ms.failuresHelp, state_.failures)}
+	{@render unbooked('acc-missing', ms.missingTitle, ms.missingHelp, state_.missing)}
 
 	<SettingsCard id="acc-start" icon={CalendarClockIcon} title={ms.startTitle} help={ms.startHelp}>
 		<div class="grid items-start gap-x-6 gap-y-5 lg:grid-cols-2">
