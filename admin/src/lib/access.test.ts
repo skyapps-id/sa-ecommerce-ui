@@ -52,6 +52,8 @@ it('leaves the data page to the Owner', () => {
 	});
 	expect(mayOpen(role('owner'), '/settings/data')).toBe(true);
 	expect(mayOpen(role('manager'), '/settings/data')).toBe(false);
+	expect(mayOpen(role('owner'), '/settings/storage')).toBe(true);
+	expect(mayOpen(user('settings.manage', 'settings.integration'), '/settings/storage')).toBe(false);
 	expect(mayOpen(user('settings.manage'), '/settings/data')).toBe(false);
 });
 

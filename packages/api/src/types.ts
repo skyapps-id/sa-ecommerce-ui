@@ -1118,6 +1118,8 @@ export interface ProviderInput {
 	values: Record<string, string>;
 	secrets: Record<string, string>;
 }
+/** The account that holds each; empty is the store's server alone (server RFC 0026). */
+export type StorageRoutes = Strict<Schemas['StorageRoutes']>;
 export type ProviderTest = Strict<Schemas['ProviderTestResponse']>;
 export interface PaymentRoutesInput {
 	/** The provider whose own page asks how to pay, or empty. */
@@ -1483,10 +1485,18 @@ export type ImportResult = Omit<Strict<Schemas['ImportResponse']>, 'rows'> & { r
 export type Backup = Strict<Schemas['BackupResponse']>;
 export type DataJob = Omit<
 	Strict<Schemas['DataJobResponse'], 'finished_at'>,
-	'scope' | 'backup' | 'error'
+	'scope' | 'backup' | 'error' | 'images'
 > &
-	Pick<Schemas['DataJobResponse'], 'scope' | 'backup' | 'error'>;
-export type BackupList = { list: Backup[]; keep_daily: number; job: DataJob | null };
+	Pick<Schemas['DataJobResponse'], 'scope' | 'backup' | 'error'> & {
+		images?: Strict<Schemas['ImageMoveResponse']>;
+	};
+export type BackupList = {
+	list: Backup[];
+	keep_daily: number;
+	job: DataJob | null;
+	/** The copies in object storage, null when none are kept. */
+	copies: Strict<Schemas['BackupCopiesResponse'], 'at'> | null;
+};
 export type PurgeInput = Required<Schemas['PurgeRequest']>;
 export type PurgeScope = PurgeInput['scope'];
 export type PurgeCount = Strict<Schemas['PurgeCountResponse']>;

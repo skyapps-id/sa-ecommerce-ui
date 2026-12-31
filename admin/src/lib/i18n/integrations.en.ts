@@ -26,6 +26,14 @@ export const integrationsEn: typeof integrationsId = {
 	dialogTitle: (name: string) => `Set Up ${name}`,
 	dialogHelp: 'Keys are stored encrypted and never shown again.',
 	fields: {
+		region: 'Region',
+		account_id: 'Account ID',
+		endpoint: 'Endpoint',
+		access_key_id: 'Access key ID',
+		secret_access_key: 'Secret access key',
+		image_bucket: 'Image bucket',
+		image_url: 'Public image address',
+		backup_bucket: 'Backup bucket',
 		mode: 'Mode',
 		client_id: 'Client ID',
 		secret_key: 'Secret key',
@@ -45,6 +53,12 @@ export const integrationsEn: typeof integrationsId = {
 		cash: 'Cash to the courier'
 	},
 	hints: {
+		region: 'The region of the bucket, such as ap-southeast-3.',
+		endpoint: 'The S3 API address without a bucket, such as https://s3.example.com.',
+		image_bucket: 'For product images, banners and the logo.',
+		image_url:
+			'Such as https://img.yourstore.com. Leave empty for a private bucket: the store’s server then passes images on.',
+		backup_bucket: 'Must be private, and not the image bucket.',
 		pin: 'Only if your account uses a PIN.',
 		webhook_header: 'The same as "signature key" in the Biteship dashboard.',
 		webhook_secret: 'The same as "signature secret" in the Biteship dashboard.',
@@ -76,7 +90,15 @@ export const integrationsEn: typeof integrationsId = {
 	errors: {
 		required: 'Required.',
 		chars: 'No spaces or special characters.',
-		tooLong: 'Too long.'
+		tooLong: 'Too long.',
+		reasons: {
+			'must be a https url': 'Must be a full address starting with https://.',
+			'not in the right form': 'This is not in the right format.',
+			'not a bucket name': 'Not a valid bucket name.',
+			'fill in a bucket': 'Fill in at least one bucket.',
+			'must be another bucket': 'Must not be the image bucket: anyone can read that one.',
+			'in use': 'Still in use. Change where files go first.'
+		}
 	},
 
 	off: 'Not offered',

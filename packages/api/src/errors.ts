@@ -105,6 +105,8 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		LINK_INVALID: 'Tautan ini sudah dipakai atau kedaluwarsa.',
 		MAIL_FAILED: 'Email gagal dikirim.',
 		SETTINGS_SECRET_MISSING: 'Isi SETTINGS_SECRET di server dulu, baru kunci bisa disimpan.',
+		STORAGE_REFUSED: 'Akun penyimpanan belum bisa dipakai. Buka pengaturannya, lalu tes koneksi.',
+		STORAGE_FAILED: 'Penyimpanan file tidak merespons. Coba lagi sebentar lagi.',
 		PROVIDER_IN_USE: 'Penyedia ini masih dipakai. Alihkan dulu pembagiannya ke penyedia lain.',
 		EMAIL_NOT_FAILED: 'Hanya email yang gagal yang bisa dikirim ulang.',
 		ADDRESS_NOT_FOUND: 'Alamat tidak ditemukan.',
@@ -278,6 +280,9 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		LINK_INVALID: 'This link was already used or has expired.',
 		MAIL_FAILED: 'The email could not be sent.',
 		SETTINGS_SECRET_MISSING: 'Set SETTINGS_SECRET on the server before saving keys.',
+		STORAGE_REFUSED:
+			'The storage account does not work yet. Open its settings and test the connection.',
+		STORAGE_FAILED: 'File storage is not responding. Try again shortly.',
 		PROVIDER_IN_USE: 'This provider is still in use. Route its services to another one first.',
 		EMAIL_NOT_FAILED: 'Only a failed email can be sent again.',
 		ADDRESS_NOT_FOUND: 'Address not found.',

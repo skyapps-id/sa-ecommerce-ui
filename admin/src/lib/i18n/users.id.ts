@@ -206,10 +206,13 @@ export const usersId = {
 			books: 'Pembukuan',
 			settings: 'Pengaturan',
 			email: 'Email',
+			storage: 'Penyimpanan file',
 			data: 'Data toko'
 		} as Record<string, string>,
 		verbs: {
 			backup: 'Mem-backup',
+			move_images: 'Memindahkan gambar di',
+			update_routes: 'Mengubah tujuan file di',
 			download_backup: 'Mengunduh backup',
 			delete_backup: 'Menghapus backup',
 			purge: 'Mereset',

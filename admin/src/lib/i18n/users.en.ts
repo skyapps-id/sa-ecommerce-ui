@@ -207,10 +207,13 @@ export const usersEn: typeof usersId = {
 			books: 'Books',
 			settings: 'Settings',
 			email: 'Email',
+			storage: 'File storage',
 			data: 'Store data'
 		},
 		verbs: {
 			backup: 'Backed up',
+			move_images: 'Moved the images of',
+			update_routes: 'Changed where files go in',
 			download_backup: 'Downloaded a backup of',
 			delete_backup: 'Deleted a backup of',
 			purge: 'Reset',

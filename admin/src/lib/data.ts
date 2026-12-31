@@ -1,5 +1,14 @@
 import type { Locale, PurgeCount, PurgeScope } from '@sa-ecommerce/api';
 
+/** Object storage by the server's ID for it. */
+export const STORAGE_NAMES: Record<string, string> = {
+	s3: 'Amazon S3',
+	gcs: 'Google Cloud Storage',
+	wasabi: 'Wasabi',
+	r2: 'Cloudflare R2',
+	s3compatible: 'S3-compatible'
+};
+
 /** "12,4 MB"; the sizes of backups, so never less than KB. */
 export function formatBytes(bytes: number, locale: Locale): string {
 	const units = ['KB', 'MB', 'GB', 'TB'];

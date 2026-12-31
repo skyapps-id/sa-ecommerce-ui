@@ -3433,7 +3433,7 @@ export interface paths {
 		post?: never;
 		/**
 		 * Delete a backup
-		 * @description Owner only.
+		 * @description Owner only. Its copy in object storage goes too.
 		 */
 		delete: {
 			parameters: {
@@ -3537,6 +3537,65 @@ export interface paths {
 		};
 		put?: never;
 		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/data/images/move': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Move images to where new ones go
+		 * @description Owner only. Goes on after the answer; the progress is in job.images of the list of backups. The old files stay.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description Accepted */
+				202: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['DataJobResponse'];
+						};
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description DATA_BUSY */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -13681,6 +13740,342 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/storage/providers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Object storage accounts
+		 * @description Owner only. What each needs, whether it is connected and what it holds. Secrets are never returned, only a hint of them.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProviderListResponse'];
+						};
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/storage/providers/{provider}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Connect an object storage account or change it
+		 * @description Owner only. The account is checked first, with a small file in each bucket. details.connection of STORAGE_REFUSED says what was wrong; empty when there was no answer.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Provider */
+					provider: 's3' | 'gcs' | 'wasabi' | 'r2' | 's3compatible';
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['ProviderRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProviderListResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description SETTINGS_SECRET_MISSING */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description STORAGE_REFUSED */
+				422: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		/**
+		 * Disconnect an object storage account
+		 * @description Owner only. Forgets its keys; the files stay there. Refused while it is in use.
+		 */
+		delete: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Provider */
+					provider: string;
+				};
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProviderListResponse'];
+						};
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description PROVIDER_IN_USE */
+				409: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/storage/providers/{provider}/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Test an object storage account
+		 * @description Owner only. Writes, reads and deletes a small file in each bucket. Saves nothing.
+		 */
+		post: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path: {
+					/** @description Provider */
+					provider: string;
+				};
+				cookie?: never;
+			};
+			requestBody: components['requestBodies']['ProviderRequest'];
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['ProviderTestResponse'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description Not Found */
+				404: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/storage/routes': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Where images and copies of backups go
+		 * @description Owner only.
+		 */
+		get: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			requestBody?: never;
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['StorageRoutes'];
+						};
+					};
+				};
+				/** @description FORBIDDEN */
+				403: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		/**
+		 * Choose where images and copies of backups go
+		 * @description Owner only. Applies to new images at once; older ones stay where they are until they are moved. Backups are copied right away.
+		 */
+		put: {
+			parameters: {
+				query?: never;
+				header?: never;
+				path?: never;
+				cookie?: never;
+			};
+			/** @description Routes */
+			requestBody: {
+				content: {
+					'application/json': components['schemas']['StorageRoutes'];
+				};
+			};
+			responses: {
+				/** @description OK */
+				200: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['SuccessResponse'] & {
+							data?: components['schemas']['StorageRoutes'];
+						};
+					};
+				};
+				/** @description Bad Request */
+				400: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+				/** @description STORAGE_REFUSED */
+				422: {
+					headers: {
+						[name: string]: unknown;
+					};
+					content: {
+						'application/json': components['schemas']['ErrorResponse'];
+					};
+				};
+			};
+		};
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/supplier-payments': {
 		parameters: {
 			query?: never;
@@ -17969,7 +18364,20 @@ export interface components {
 			/** @description UserID is empty for a failed sign-in and the command line. */
 			user_id?: string;
 		};
+		BackupCopiesResponse: {
+			at?: string;
+			/** @description Failed is about the last round, at At; null before the first. */
+			failed?: boolean;
+			/**
+			 * @description Provider keeps the copies.
+			 * @example r2
+			 */
+			provider?: string;
+			running?: boolean;
+		};
 		BackupListResponse: {
+			/** @description Copies in object storage, null when none are kept. */
+			copies?: components['schemas']['BackupCopiesResponse'];
 			/** @description Job is the last backup or purge, null when there was none. */
 			job?: components['schemas']['DataJobResponse'];
 			/** @description KeepDaily is how many daily backups stay; 0 when they are off. */
@@ -17978,6 +18386,8 @@ export interface components {
 		};
 		BackupResponse: {
 			bytes?: number;
+			/** @description Copied: object storage has it too. */
+			copied?: boolean;
 			created_at?: string;
 			/** @enum {string} */
 			kind?: 'daily' | 'manual' | 'pre-wipe' | 'pre-restore';
@@ -18668,8 +19078,10 @@ export interface components {
 			error?: string;
 			finished_at?: string;
 			id?: string;
+			/** @description Images is for a job of that kind. */
+			images?: components['schemas']['ImageMoveResponse'];
 			/** @enum {string} */
-			kind?: 'backup' | 'purge';
+			kind?: 'backup' | 'purge' | 'images';
 			/** @enum {string} */
 			scope?: 'transactions' | 'all';
 			started_at?: string;
@@ -18679,7 +19091,7 @@ export interface components {
 			 * @description Step says what a running job is doing.
 			 * @enum {string}
 			 */
-			step?: 'backup' | 'delete';
+			step?: 'backup' | 'delete' | 'copy';
 		};
 		DebtAgingResponse: {
 			/** @example 1000000 */
@@ -18949,6 +19361,12 @@ export interface components {
 			has_more?: boolean;
 			limit?: number;
 			page?: number;
+		};
+		ImageMoveResponse: {
+			done?: number;
+			/** @description Missing ones are linked to and nowhere to be found. */
+			missing?: number;
+			total?: number;
 		};
 		ImageUploadResponse: {
 			url?: string;
@@ -20401,7 +20819,7 @@ export interface components {
 			/** @description Configured: everything needed is filled in. */
 			configured?: boolean;
 			fields?: components['schemas']['ProviderFieldResponse'][];
-			/** @description Groups are the payment kinds or service groups it can be chosen for; UsedFor those that go to it. */
+			/** @description Groups are the payment kinds, service groups or storage uses it can be chosen for; UsedFor those that go to it. */
 			groups?: string[];
 			/** @description Hosted: its own page can ask how to pay. */
 			hosted?: boolean;
@@ -20409,7 +20827,7 @@ export interface components {
 			id?: string;
 			keys_updated_at?: string;
 			/** @enum {string} */
-			kind?: 'payment' | 'shipping';
+			kind?: 'payment' | 'shipping' | 'storage';
 			/** @example DOKU */
 			name?: string;
 			/** @description Sandbox is built in, for development. */
@@ -21574,6 +21992,12 @@ export interface components {
 			 * @example 34
 			 */
 			variants?: number;
+		};
+		StorageRoutes: {
+			/** @example  */
+			backups?: string;
+			/** @example r2 */
+			images?: string;
 		};
 		StoreCourierRequest: {
 			cod?: components['schemas']['CODSettingsRequest'];

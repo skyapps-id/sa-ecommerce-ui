@@ -25,6 +25,14 @@ export const integrationsId = {
 	dialogTitle: (name: string) => `Atur ${name}`,
 	dialogHelp: 'Kunci disimpan terenkripsi dan tidak pernah ditampilkan lagi.',
 	fields: {
+		region: 'Region',
+		account_id: 'Account ID',
+		endpoint: 'Endpoint',
+		access_key_id: 'Access key ID',
+		secret_access_key: 'Secret access key',
+		image_bucket: 'Bucket gambar',
+		image_url: 'Alamat publik gambar',
+		backup_bucket: 'Bucket backup',
 		mode: 'Mode',
 		client_id: 'Client ID',
 		secret_key: 'Secret key',
@@ -44,6 +52,12 @@ export const integrationsId = {
 		cash: 'Tunai ke kurir'
 	} as Record<string, string>,
 	hints: {
+		region: 'Sama dengan region bucket. Contoh: ap-southeast-3.',
+		endpoint: 'Alamat API S3 tanpa nama bucket. Contoh: https://s3.contoh.com.',
+		image_bucket: 'Untuk gambar produk, banner, dan logo.',
+		image_url:
+			'Contoh: https://img.tokoanda.com. Kosongkan jika bucket privat: gambar disajikan lewat server toko.',
+		backup_bucket: 'Harus privat dan berbeda dari bucket gambar.',
 		pin: 'Hanya jika akun Anda memakai PIN.',
 		webhook_header: 'Sama dengan "signature key" di dashboard Biteship.',
 		webhook_secret: 'Sama dengan "signature secret" di dashboard Biteship.',
@@ -75,7 +89,15 @@ export const integrationsId = {
 	errors: {
 		required: 'Wajib diisi.',
 		chars: 'Tanpa spasi atau karakter khusus.',
-		tooLong: 'Terlalu panjang.'
+		tooLong: 'Terlalu panjang.',
+		reasons: {
+			'must be a https url': 'Harus alamat lengkap yang diawali https://.',
+			'not in the right form': 'Formatnya tidak sesuai.',
+			'not a bucket name': 'Nama bucket tidak valid.',
+			'fill in a bucket': 'Isi minimal satu bucket.',
+			'must be another bucket': 'Harus berbeda dari bucket gambar: isinya bisa dilihat siapa saja.',
+			'in use': 'Masih dipakai. Ubah dulu pembagian file-nya.'
+		} as Record<string, string>
 	},
 
 	off: 'Tidak ditawarkan',

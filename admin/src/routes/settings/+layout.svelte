@@ -28,6 +28,7 @@
 				description: m.accounting.settings.help
 			},
 			{ href: '/settings/numbering', label: ms.numbering, description: m.numbering.description },
+			{ href: '/settings/storage', label: m.storage.tab, description: m.storage.description },
 			{ href: '/settings/data', label: m.data.tab, description: m.data.description }
 		].filter((tab) => canOpen(tab.href))
 	);

@@ -2,6 +2,7 @@ import { DOKU_METHODS } from '@sa-ecommerce/api';
 import type { Messages } from './id';
 import { importsEn } from './imports.en';
 import { dataEn } from './data.en';
+import { storageEn } from './storage.en';
 import { integrationsEn } from './integrations.en';
 import { en as shared } from '@sa-ecommerce/ui/i18n/en.js';
 import { deliveryEn } from './delivery.en';
@@ -1470,6 +1471,7 @@ export const en: Messages = {
 	imports: importsEn,
 	integrations: integrationsEn,
 	data: dataEn,
+	storage: storageEn,
 	shipping: {
 		description: 'Set where orders ship from and which delivery options checkout offers.',
 		saved: 'Shipping settings saved.',

@@ -12,6 +12,15 @@ export const dataId = {
 	make: 'Buat backup',
 	copyAway:
 		'Backup tersimpan di server ini. Unduh dan simpan juga di tempat lain yang aman: isinya seluruh data pelanggan, tanpa enkripsi.',
+	copies: {
+		none: 'Belum ada salinan di tempat lain.',
+		setUp: 'Atur penyimpanan file',
+		running: (name: string) => `Menyalin ke ${name}…`,
+		ok: (name: string, at: string) => `Disalin otomatis ke ${name}. Terakhir dicek ${at}.`,
+		failed: (name: string) => `Penyalinan ke ${name} gagal. Dicoba lagi dalam 10 menit.`,
+		has: (name: string) => `Ada salinan di ${name}`
+	},
+	encrypted: 'Isinya seluruh data pelanggan, tanpa enkripsi. Jaga akses ke file ini.',
 	file: 'File',
 	made: 'Dibuat',
 	kind: 'Jenis',
@@ -27,6 +36,7 @@ export const dataId = {
 	remove: (name: string) => `Hapus ${name}`,
 	removeTitle: 'Hapus backup ini?',
 	removeBody: (name: string) => `${name} dihapus dari server dan tidak bisa dikembalikan.`,
+	removeCopy: 'Salinannya di cloud ikut dihapus.',
 	removed: 'Backup dihapus.',
 	restoreTitle: 'Memulihkan backup',
 	restoreHelp:
@@ -34,7 +44,8 @@ export const dataId = {
 
 	running: {
 		backup: 'Membuat backup…',
-		delete: 'Menghapus data…'
+		delete: 'Menghapus data…',
+		copy: 'Menyalin file…'
 	},
 	runningPurge: 'Toko tidak bisa menerima pesanan sampai proses ini selesai.',
 	backupDone: 'Backup selesai.',
@@ -61,7 +72,7 @@ export const dataId = {
 			help: 'Toko kembali seperti baru dipasang.',
 			deleted:
 				'Semua transaksi, produk, pelanggan, supplier, gambar, pengaturan toko, kunci penyedia, audit log, dan pengguna selain Owner.',
-			kept: 'Akun Owner, data wilayah, akun dan satuan bawaan, serta format nomor dokumen.',
+			kept: 'Akun Owner, data wilayah, akun dan satuan bawaan, format nomor dokumen, serta file di cloud.',
 			action: 'Kosongkan toko'
 		}
 	},

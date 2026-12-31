@@ -14,6 +14,8 @@ export function adminDataApi(request: Request) {
 		preview: () => request<PurgePreview>('/v1/admin/data/purge', { timeoutMs: 60_000 }),
 		/** Goes on after the answer: a backup first, then all or nothing is deleted. */
 		purge: (input: PurgeInput) =>
-			request<DataJob>('/v1/admin/data/purge', { method: 'POST', body: input })
+			request<DataJob>('/v1/admin/data/purge', { method: 'POST', body: input }),
+		/** To where new images go; the progress is in the job of backups(). */
+		moveImages: () => request<DataJob>('/v1/admin/data/images/move', { method: 'POST' })
 	};
 }

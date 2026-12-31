@@ -3,6 +3,7 @@
 	import { toast } from 'svelte-sonner';
 	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
 	import CircleXIcon from '@lucide/svelte/icons/circle-x';
+	import CloudIcon from '@lucide/svelte/icons/cloud';
 	import DatabaseBackupIcon from '@lucide/svelte/icons/database-backup';
 	import DownloadIcon from '@lucide/svelte/icons/download';
 	import EraserIcon from '@lucide/svelte/icons/eraser';
@@ -19,7 +20,7 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { api, ApiError, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
-	import { formatBytes } from '#lib/data.js';
+	import { formatBytes, STORAGE_NAMES } from '#lib/data.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
 	const m = $derived(t());
@@ -30,12 +31,15 @@
 	const listQ = createQuery(() => ({
 		queryKey: KEY,
 		queryFn: () => api.admin.data.backups(),
-		refetchInterval: (q) => (q.state.data?.job?.status === 'running' ? 1500 : false)
+		refetchInterval: (q) =>
+			q.state.data?.job?.status === 'running' || q.state.data?.copies?.running ? 1500 : false
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const keep = $derived(listQ.data?.keep_daily ?? 0);
 	const job = $derived(listQ.data?.job ?? null);
 	const running = $derived(job?.status === 'running');
+	const copies = $derived(listQ.data?.copies ?? null);
+	const cloud = $derived(copies ? STORAGE_NAMES[copies.provider] : '');
 	const off = $derived(listQ.error instanceof ApiError && listQ.error.status === 404);
 	const refresh = () => queryClient.invalidateQueries({ queryKey: KEY });
 
@@ -116,7 +120,7 @@
 {#if off}
 	<p class="rounded-xl border bg-card p-6 text-sm text-muted-foreground">{md.off}</p>
 {:else}
-	{#if job}
+	{#if job && (job.kind !== 'images' || running)}
 		<div
 			role="status"
 			class="flex items-start gap-3 rounded-xl border bg-card px-5 py-4 text-sm sm:px-6"
@@ -128,7 +132,9 @@
 				/>
 				<div>
 					<p class="font-medium">{md.running[job.step]}</p>
-					{#if job.kind === 'purge'}<p class="text-muted-foreground">{md.runningPurge}</p>{/if}
+					{#if job.kind === 'purge' && job.step !== 'copy'}<p class="text-muted-foreground">
+							{md.runningPurge}
+						</p>{/if}
 				</div>
 			{:else if job.status === 'done'}
 				<CircleCheckIcon class="mt-0.5 size-4 shrink-0 text-success-text" aria-hidden="true" />
@@ -161,7 +167,35 @@
 		<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
 			<div class="max-w-2xl space-y-1 text-sm">
 				{#if listQ.data}<p>{keep > 0 ? md.daily(keep) : md.dailyOff}</p>{/if}
-				<p class="text-muted-foreground">{md.copyAway}</p>
+				{#if copies}
+					<p
+						class="flex items-start gap-1.5 {copies.failed
+							? 'text-destructive'
+							: 'text-muted-foreground'}"
+					>
+						{#if copies.running}
+							<LoaderCircleIcon
+								class="mt-0.5 size-4 shrink-0 motion-safe:animate-spin"
+								aria-hidden="true"
+							/>{md.copies.running(cloud)}
+						{:else if copies.failed}
+							<CircleXIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+							{md.copies.failed(cloud)}
+						{:else}
+							<CloudIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+							{md.copies.ok(cloud, copies.at ? formatDateTime(copies.at, locale.current) : '-')}
+						{/if}
+					</p>
+					<p class="text-muted-foreground">{md.encrypted}</p>
+				{:else if listQ.data}
+					<p class="text-muted-foreground">{md.copyAway}</p>
+					<p>
+						<span class="text-warning-text">{md.copies.none}</span>
+						<a class="font-medium text-primary hover:underline" href="/settings/storage">
+							{md.copies.setUp}
+						</a>
+					</p>
+				{/if}
 			</div>
 			<Button class="shrink-0" disabled={starting || running || !listQ.data} onclick={backup}>
 				<DatabaseBackupIcon aria-hidden="true" />{md.make}
@@ -192,7 +226,15 @@
 									</p>
 								</Table.Cell>
 								<Table.Cell class="hidden font-mono text-xs text-muted-foreground lg:table-cell">
-									{b.name}
+									<span class="inline-flex items-center gap-1.5">
+										{b.name}
+										{#if b.copied}
+											<CloudIcon
+												class="size-3.5 shrink-0 text-success-text"
+												aria-label={md.copies.has(cloud)}
+											/>
+										{/if}
+									</span>
 								</Table.Cell>
 								<Table.Cell class="hidden sm:table-cell">
 									<Badge variant={b.kind === 'pre-wipe' ? 'warning' : 'muted'}>
@@ -265,6 +307,7 @@
 			<AlertDialog.Title>{md.removeTitle}</AlertDialog.Title>
 			<AlertDialog.Description class="wrap-anywhere">
 				{md.removeBody(removing?.name ?? '')}
+				{#if removing?.copied}{md.removeCopy}{/if}
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>

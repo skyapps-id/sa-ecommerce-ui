@@ -87,6 +87,7 @@ const PAGES: Record<string, string[]> = {
 	'/settings/loyalty': ['settings.manage'],
 	'/settings/accounting': ['ledger.view'],
 	'/settings/numbering': ['settings.manage'],
+	'/settings/storage': [OWNER],
 	'/settings/data': [OWNER]
 };
 
