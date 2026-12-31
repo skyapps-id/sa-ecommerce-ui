@@ -610,9 +610,10 @@ export const id = {
 			},
 			otherStops: 'Pesananmu sudah dibawa kurir. Ada tujuan lain sebelum alamatmu.',
 			before: (n: number) => `${n} antaran lagi`,
-			beforeText: (name: string) => `${name} mengantar ke alamat lain dulu, lalu ke alamatmu.`,
+			turn: (n: number, of: number) => `Kamu urutan ke-${n} dari ${of} antaran.`,
+			driveLeft: (distance: string, n: number) =>
+				`${distance}, ± ${n} menit di jalan · belum termasuk macet dan serah terima`,
 			next: 'Giliranmu berikutnya',
-			nextText: (name: string) => `Setelah ini ${name} menuju alamatmu.`,
 			noPosition: 'Lokasi kurir belum tersedia.',
 			map: 'Posisi Kurir',
 			seenAt: (name: string, time: string) => `Posisi ${name} pada ${time}.`

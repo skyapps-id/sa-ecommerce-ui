@@ -12,7 +12,8 @@ function seen(
 ): OrderDriverStatus {
 	return {
 		driver: { name: 'Amrul', phone: '0812', vehicle: 'motorcycle', plate_no: '', heading: true },
-		stops_before: null,
+		turn: { number: 1, total: 1, before: 0 },
+		stops: [],
 		position: {
 			latitude: home[1] + metresNorth / 111_195,
 			longitude: home[0],

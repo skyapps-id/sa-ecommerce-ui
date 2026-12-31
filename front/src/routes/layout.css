@@ -147,6 +147,35 @@
 	transform-origin: center;
 }
 
+/* The shopper's place in the driver's trip, upright on their pin. */
+.map-pin-wrap[data-number]:not([data-number=''])::after {
+	content: attr(data-number);
+	position: absolute;
+	inset: 2px 0 auto;
+	line-height: 28px;
+	text-align: center;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--primary-foreground);
+}
+/* The driver's other stops, as on the driver's own map. */
+.trip-stop {
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	border: 2px solid #ffffff;
+	border-radius: 50%;
+	background: #52525b;
+	color: #ffffff;
+	font-size: 13px;
+	font-weight: 700;
+	box-shadow: 0 1px 4px rgb(15 23 42 / 0.4);
+}
+.trip-stop-done {
+	background: #15803d;
+}
+
 /* The driver on the map, seen by the shopper who waits. */
 .driver-mark {
 	z-index: 1;

@@ -15384,7 +15384,7 @@ export interface paths {
 		};
 		/**
 		 * Who brings my order
-		 * @description For orders the store's own driver brings. The position is shared from the start of the trip until this order is finished; the way only while the driver heads to this address, stops_before only until then.
+		 * @description For orders the store's own driver brings. The position is shared from the start of the trip until this order is finished, with its place in the trip, the map points of the other stops (never whose they are) and the way past the ones before it.
 		 */
 		get: {
 			parameters: {
@@ -18185,11 +18185,13 @@ export interface components {
 			driver?: components['schemas']['OrderDriverResponse'];
 			/** @description Position is shared until this stop is finished. */
 			position?: components['schemas']['DriverPositionResponse'];
-			/** @description StopsBefore this one, while the order waits for its turn; else null. */
-			stops_before?: number;
+			/** @description Stops are the other ones on the map. */
+			stops?: components['schemas']['OrderStopResponse'][];
+			/** @description Turn is this order's place in the trip; null once it is finished. */
+			turn?: components['schemas']['OrderTurnResponse'];
 			/**
-			 * @description Way goes from there to this address along the roads, only while the driver
-			 *     heads here; null when it is not known.
+			 * @description Way goes from there to this address along the roads, past the stops
+			 *     before it; null when it is not known.
 			 */
 			way?: components['schemas']['OrderWayResponse'];
 		};
@@ -18370,6 +18372,12 @@ export interface components {
 			rating?: number;
 			reply?: string;
 		};
+		OrderStopResponse: {
+			/** @description At is [longitude, latitude]. */
+			at?: number[];
+			done?: boolean;
+			number?: number;
+		};
 		OrderTripResponse: {
 			driver_name?: string;
 			driver_phone?: string;
@@ -18383,6 +18391,14 @@ export interface components {
 			status?: 'assigned' | 'on_road' | 'done';
 			/** @enum {string} */
 			stop_status?: 'pending' | 'heading' | 'delivered' | 'failed';
+		};
+		OrderTurnResponse: {
+			/** @description Before are the stops still to visit first. */
+			before?: number;
+			/** @example 3 */
+			number?: number;
+			/** @example 5 */
+			total?: number;
 		};
 		OrderWayResponse: {
 			/** @description Metres and seconds. */

@@ -614,9 +614,10 @@ export const en: Messages = {
 			},
 			otherStops: 'The driver has your order. There are other stops before yours.',
 			before: (n: number) => `${n} ${n === 1 ? 'stop' : 'stops'} before yours`,
-			beforeText: (name: string) => `${name} delivers elsewhere first, then comes to you.`,
+			turn: (n: number, of: number) => `You are number ${n} of ${of} deliveries.`,
+			driveLeft: (distance: string, n: number) =>
+				`${distance}, about ${n} min of driving · without traffic and handovers`,
 			next: 'You are next',
-			nextText: (name: string) => `${name} heads to your address after this.`,
 			noPosition: "The driver's location is not available yet.",
 			map: "Driver's Position",
 			seenAt: (name: string, time: string) => `Where ${name} was at ${time}.`

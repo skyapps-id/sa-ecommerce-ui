@@ -19,6 +19,10 @@ export function metresBetween(a: [number, number], b: [number, number]): number 
 	return Math.hypot(x, y) * 6_371_000;
 }
 
+/** Whether a position is new enough to tell the minutes from. */
+export const isFresh = (updatedAt: string, now: number): boolean =>
+	now - new Date(updatedAt).getTime() <= FRESH_MS;
+
 export function approachOf(
 	s: OrderDriverStatus | null,
 	home: [number, number] | null,
@@ -26,7 +30,7 @@ export function approachOf(
 ): Approach {
 	const p = s?.position;
 	if (!s?.driver?.heading || !p || !home) return 'coming';
-	if (now - new Date(p.updated_at).getTime() > FRESH_MS) return 'coming';
+	if (!isFresh(p.updated_at, now)) return 'coming';
 	const straight = metresBetween([p.longitude, p.latitude], home);
 	if (straight <= 50) return 'here';
 	// A river or a one-way street can make a short distance a long drive.

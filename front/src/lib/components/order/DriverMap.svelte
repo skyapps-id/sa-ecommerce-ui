@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DriverPosition, OrderDriver } from '@sa-ecommerce/api';
+	import type { DriverPosition, OrderDriver, OrderDriverStatus } from '@sa-ecommerce/api';
 	import { PUBLIC_MAP_STYLE_URL } from '$app/env/public';
 	import { DRIVER_EVERY_MS } from '#lib/driver.js';
 	import { t } from '#lib/i18n/page.js';
@@ -13,13 +13,17 @@
 		vehicle: OrderDriver['vehicle'];
 		/** The delivery address, as [lng, lat]. */
 		home: [number, number] | null;
-		/** The road from the driver to it; empty while other stops come first. */
+		/** The road from the driver to it, past the stops before. */
 		line: [number, number][];
 		/** The road they came along, as far as this page saw it. */
 		passed: [number, number][];
+		/** This address's place in the trip. */
+		number?: number;
+		/** The driver's other stops. */
+		stops: OrderDriverStatus['stops'];
 	}
 
-	let { position, vehicle, home, line, passed }: Props = $props();
+	let { position, vehicle, home, line, passed, number, stops }: Props = $props();
 
 	const m = $derived(t().orders.driver);
 	let el = $state<HTMLDivElement | null>(null);
@@ -28,6 +32,8 @@
 	let styled = $state(false);
 	let failed = $state(false);
 	let lib: typeof MapLibre | null = null;
+	let pin = $state.raw<HTMLElement | null>(null);
+	let others: MapLibre.Marker[] = [];
 	let driver: MapLibre.Marker | null = null;
 	/** The shopper moved the map: leave it where they look. */
 	let looking = false;
@@ -86,8 +92,9 @@
 						?.classList.remove('maplibregl-compact-show');
 				});
 				if (home) {
+					pin = mark('map-pin-wrap', '<span class="map-pin" aria-hidden="true"></span>');
 					new ml.Marker({
-						element: mark('map-pin-wrap', '<span class="map-pin" aria-hidden="true"></span>'),
+						element: pin,
 						anchor: 'bottom'
 					})
 						.setLngLat(home)
@@ -106,6 +113,7 @@
 			map = null;
 			styled = false;
 			driver = null;
+			others = [];
 			looking = false;
 		};
 	});
@@ -124,6 +132,21 @@
 		if (home) bounds.extend(home);
 		for (const p of line) bounds.extend(p);
 		map.fitBounds(bounds, { padding: 56, maxZoom: 16, duration: first ? 0 : 900 });
+	});
+
+	$effect(() => {
+		if (pin) pin.dataset.number = number ? String(number) : '';
+	});
+
+	// The other stops, numbered as the driver visits them.
+	$effect(() => {
+		if (!map || !lib) return;
+		for (const x of others) x.remove();
+		others = stops.map((s) => {
+			const dot = mark(`trip-stop ${s.done ? 'trip-stop-done' : ''}`, '');
+			dot.textContent = String(s.number);
+			return new lib!.Marker({ element: dot }).setLngLat(s.at).addTo(map!);
+		});
 	});
 
 	$effect(() => {

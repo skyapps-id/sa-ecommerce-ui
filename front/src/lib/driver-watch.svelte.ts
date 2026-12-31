@@ -2,7 +2,7 @@ import type { OrderDriverStatus } from '@sa-ecommerce/api';
 import { linear } from 'svelte/easing';
 import { prefersReducedMotion, Tween } from 'svelte/motion';
 import { follow, keepTrail, readTrail, type Trail } from './trail.js';
-import { approachOf, DRIVER_EVERY_MS, type Approach } from './driver.js';
+import { approachOf, DRIVER_EVERY_MS, isFresh, type Approach } from './driver.js';
 
 /** Follows the driver of an order on its way; asks only while the page is seen. */
 export class DriverWatch {
@@ -17,6 +17,12 @@ export class DriverWatch {
 
 	constructor(home: () => [number, number] | null) {
 		this.#home = home;
+	}
+
+	/** The minutes can be told: the way is known from where they are now. */
+	get timed() {
+		const s = this.latest;
+		return !!s?.way && !!s.position && isFresh(s.position.updated_at, this.#now);
 	}
 
 	/** The road the driver came along. */
@@ -61,8 +67,8 @@ export class DriverWatch {
 		const first = !this.latest?.way;
 		this.latest = s;
 		this.#now = Date.now();
-		if (s.driver?.heading) this.#trail = s.way ? follow(this.#trail, s.way.line) : this.#trail;
-		else this.#trail = null;
+		if (s.way) this.#trail = follow(this.#trail, s.way.line);
+		else if (!s.turn) this.#trail = null;
 		keepTrail(this.#orderNo, this.#trail);
 		if (!s.way) return;
 		void this.#left.set(

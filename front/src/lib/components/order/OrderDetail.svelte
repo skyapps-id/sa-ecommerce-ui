@@ -101,18 +101,20 @@
 	const near = $derived.by(() => {
 		if (!driver) return null;
 		const md = m.driver;
+		const metres = distanceText(watch.left.distance, locale);
 		if (!coming) {
-			const before = watch.latest?.stops_before;
-			if (before == null) return null;
+			const turn = watch.latest?.turn;
+			if (!turn) return null;
 			return {
-				title: before ? md.before(before) : md.next,
-				text: before ? md.beforeText(driver.name) : md.nextText(driver.name),
-				note: position
-					? md.seenAt(driver.name, formatShortDateTime(position.updated_at, locale))
-					: md.noPosition
+				title: turn.before ? md.before(turn.before) : md.next,
+				text: md.turn(turn.number, turn.total),
+				note: watch.timed
+					? md.driveLeft(metres, minutesOf(watch.left.duration))
+					: position
+						? md.seenAt(driver.name, formatShortDateTime(position.updated_at, locale))
+						: md.noPosition
 			};
 		}
-		const metres = distanceText(watch.left.distance, locale);
 		switch (watch.stage) {
 			case 'here':
 				return { title: md.here(driver.name), text: md.hereText, note: '' };
@@ -721,8 +723,10 @@
 				{position}
 				vehicle={driver.vehicle}
 				{home}
-				line={coming ? (watch.latest?.way?.line ?? []) : []}
+				line={watch.latest?.way?.line ?? []}
 				passed={watch.passed}
+				number={watch.latest?.turn?.number}
+				stops={watch.latest?.stops ?? []}
 			/>
 		</div>
 	{/if}

@@ -838,10 +838,12 @@ export type OrderDriver = Omit<Strict<Schemas['OrderDriverResponse']>, 'vehicle'
 };
 export interface OrderDriverStatus {
 	driver: OrderDriver | null;
-	/** Stops the driver visits first; null once they head here. */
-	stops_before: number | null;
+	/** Its place in the trip, and the stops still to visit first; null once finished. */
+	turn: { number: number; total: number; before: number } | null;
+	/** The other stops on the map. */
+	stops: { number: number; done: boolean; at: [number, number] }[];
 	position: DriverPosition | null;
-	/** From the driver to this address; [longitude, latitude] of every bend. */
+	/** From the driver past the stops before to this address; [longitude, latitude] of every bend. */
 	way: { line: [number, number][]; distance: number; duration: number } | null;
 }
 /** An order's latest place on a trip. */
