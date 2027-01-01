@@ -75,7 +75,7 @@
 </PageHeader>
 
 <div class="space-y-4">
-	<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={ms.buyer}>
+	<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={ms.customer}>
 		<div class="mb-3">
 			<Badge variant={owing ? 'warning' : storeSaleBadge[sale.status]}>
 				{owing ? ms.owing : ms.status[sale.status]}
@@ -94,13 +94,19 @@
 				<ViewField label={ms.dueDate} value={formatDate(sale.due_date, locale.current)} />
 			{/if}
 			<ViewField
-				label={ms.buyerName}
-				value={sale.buyer_name}
-				href={sale.buyer_id && canOpen('/receivables')
-					? `/receivables/${sale.buyer_id}`
+				label={ms.customer}
+				value={sale.buyer_name || ms.anyone}
+				href={sale.customer_id && canOpen('/customers')
+					? `/customers/${sale.customer_id}`
 					: undefined}
 			/>
-			<ViewField label={ms.buyerPhone} value={sale.buyer_phone} />
+			<ViewField label={ms.phone} value={sale.buyer_phone} />
+			{#if sale.points}
+				<ViewField
+					label={ms.points}
+					value={ms.pointsN(formatQty(String(sale.points), locale.current))}
+				/>
+			{/if}
 			<ViewField label={ms.notes} value={sale.notes} wrapClass="sm:col-span-2" />
 		</dl>
 		<p class="mt-3 text-xs text-muted-foreground">
@@ -205,10 +211,10 @@
 		<h2 id="payments-title" class="font-semibold">{ms.paidLater}</h2>
 		<ul class="mt-2 divide-y text-sm">
 			{#each sale.payments as p (p.id)}
-				{const href = $derived(`/receivable-payments?search=${encodeURIComponent(p.number)}`)}
+				{const href = $derived(`/receivables?tab=payments&search=${encodeURIComponent(p.number)}`)}
 				<li class="py-2.5">
 					<div class="flex items-baseline justify-between gap-3">
-						{#if canOpen('/receivable-payments')}
+						{#if canOpen('/receivables')}
 							<a {href} class="font-mono font-medium hover:underline">{p.number}</a>
 						{:else}
 							<span class="font-mono font-medium">{p.number}</span>
@@ -272,6 +278,6 @@
 	onconfirm={async (reason) => changed(await api.admin.storeSales.void(sale.id, reason), ms.voided)}
 />
 <ReturnDialog bind:open={returnOpen} {sale} ondone={(s) => changed(s, ms.returnDone)} />
-{#if sale.buyer_id}
-	<ReceivePaymentDialog bind:open={payOpen} buyerId={sale.buyer_id} saleId={sale.id} />
+{#if sale.customer_id}
+	<ReceivePaymentDialog bind:open={payOpen} customerId={sale.customer_id} saleId={sale.id} />
 {/if}

@@ -1008,8 +1008,18 @@ export type AdminCustomer = Customer & {
 	last_login_at: string | null;
 	/** Paid orders that were not cancelled. */
 	order_count: number;
+	online_spent: string;
+	/** Bought in the stores, without returns. */
+	store_sales: number;
+	store_spent: string;
+	/** Online and in the stores. */
 	total_spent: string;
 	last_order_at: string | null;
+	address: string;
+	notes: string;
+	credit_limit: string | null;
+	credit_allowed: boolean;
+	owed: string;
 	addresses: Address[];
 	loyalty: LoyaltyStatus;
 };
@@ -1443,7 +1453,13 @@ export type StoreSaleReturn = Omit<Strict<Schemas['StoreSaleReturnResponse']>, '
 export type StoreSale = Omit<
 	Strict<
 		Schemas['StoreSaleResponse'],
-		'number' | 'sold_at' | 'received_amount' | 'posted_at' | 'voided_at' | 'buyer_id' | 'due_date'
+		| 'number'
+		| 'sold_at'
+		| 'received_amount'
+		| 'posted_at'
+		| 'voided_at'
+		| 'customer_id'
+		| 'due_date'
 	>,
 	'status' | 'discount_kind' | 'payment_method' | 'lines' | 'returns' | 'payments'
 > & {
@@ -1463,6 +1479,7 @@ export interface StoreSaleQuery {
 	payment_method?: StorePayment[];
 	/** Only sales not fully paid. */
 	owing?: boolean;
+	customer_id?: string;
 	from?: string;
 	to?: string;
 	search?: string;
@@ -1474,15 +1491,18 @@ export type SalePayment = Omit<Strict<Schemas['SalePaymentResponse']>, 'method'>
 	method: MoneyMethod;
 };
 
-export type StoreBuyer = Strict<Schemas['StoreBuyerResponse'], 'credit_limit'>;
-export type StoreBuyerInput = Schemas['StoreBuyerRequest'];
+/** A customer as the store sale form offers them. */
+export type PickCustomer = Strict<Schemas['PickCustomerResponse'], 'credit_limit'>;
+/** With what the store keeps about them. */
+export type StoreCustomer = Strict<Schemas['StoreCustomerResponse'], 'credit_limit'>;
+export type CustomerInput = Schemas['CustomerRequest'];
 export type Receivable = Strict<Schemas['ReceivableResponse']>;
 export type Receivables = Omit<Strict<Schemas['ReceivablesResponse']>, 'list'> & {
 	list: Receivable[];
 };
 export type OpenSale = Strict<Schemas['OpenSaleResponse']>;
-export interface BuyerDebt {
-	buyer: StoreBuyer;
+export interface CustomerDebt {
+	customer: StoreCustomer;
 	sales: OpenSale[];
 }
 export type ReceivablePaymentInput = Schemas['ReceivablePaymentRequest'];
@@ -1496,7 +1516,7 @@ export type ReceivablePayment = Omit<
 };
 export interface ReceivablePaymentQuery {
 	status?: ReceivablePayment['status'][];
-	buyer_id?: string;
+	customer_id?: string;
 	search?: string;
 	page?: number;
 	limit?: number;

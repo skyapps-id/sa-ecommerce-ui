@@ -87,11 +87,12 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		PURCHASE_HAS_PAYMENTS: 'Pembelian ini sudah dibayar. Void pembayarannya dulu.',
 		STORE_SALE_HAS_RETURNS:
 			'Sebagian barang penjualan ini sudah diretur, jadi tidak bisa di-void. Retur sisanya.',
-		STORE_SALE_HAS_PAYMENTS: 'Bon ini sudah ada pelunasannya. Void pelunasannya dulu.',
-		STORE_BUYER_NOT_FOUND: 'Pembeli tidak ditemukan.',
-		STORE_BUYER_PHONE_TAKEN: 'Nomor HP ini sudah dipakai pembeli lain.',
-		STORE_BUYER_INACTIVE: 'Pembeli ini nonaktif. Aktifkan dulu atau pilih yang lain.',
-		CREDIT_LIMIT_EXCEEDED: 'Bon ini membuat hutang pembeli melewati batasnya.',
+		STORE_SALE_HAS_PAYMENTS: 'Penjualan ini sudah ada pelunasannya. Void pelunasannya dulu.',
+		CUSTOMER_EXISTS: 'Nomor HP atau email ini sudah dipakai pelanggan lain.',
+		CREDIT_NOT_ALLOWED: 'Pelanggan ini tidak boleh beli kredit.',
+		ACCOUNT_SETUP_SENT:
+			'Email ini sudah terdaftar di toko kami. Kami mengirim tautan ke email itu untuk melanjutkan akun Anda.',
+		CREDIT_LIMIT_EXCEEDED: 'Penjualan ini membuat hutang pelanggan melewati batasnya.',
 		RETURN_QTY_EXCEEDED: 'Jumlah retur melebihi sisa barang yang terjual.',
 		PAYMENT_NOT_FOUND: 'Pembayaran tidak ditemukan.',
 		PAYMENT_EXCEEDS_DEBT: 'Jumlah melebihi sisa hutang.',
@@ -281,10 +282,11 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		STORE_SALE_HAS_RETURNS:
 			'Some goods of this sale were returned, so it cannot be voided. Return the rest.',
 		STORE_SALE_HAS_PAYMENTS: 'This credit sale has payments. Void them first.',
-		STORE_BUYER_NOT_FOUND: 'Buyer not found.',
-		STORE_BUYER_PHONE_TAKEN: 'Another buyer has this phone number.',
-		STORE_BUYER_INACTIVE: 'This buyer is switched off. Switch them on or pick another.',
-		CREDIT_LIMIT_EXCEEDED: 'This sale would take the buyer over their credit limit.',
+		CUSTOMER_EXISTS: 'Another customer has this phone number or email.',
+		CREDIT_NOT_ALLOWED: 'This customer may not buy on credit.',
+		ACCOUNT_SETUP_SENT:
+			'Our stores already know this email. We sent it a link to finish your account.',
+		CREDIT_LIMIT_EXCEEDED: 'This sale would take the customer over their credit limit.',
 		RETURN_QTY_EXCEEDED: 'More is returned than what is left of the goods sold.',
 		PAYMENT_NOT_FOUND: 'Payment not found.',
 		PAYMENT_EXCEEDS_DEBT: 'The amount is more than the remaining debt.',

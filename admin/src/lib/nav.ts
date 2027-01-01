@@ -3,7 +3,6 @@ import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
 import ChartIcon from '@lucide/svelte/icons/chart-column';
 import SettingsIcon from '@lucide/svelte/icons/settings';
 import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
-import ContactIcon from '@lucide/svelte/icons/contact';
 import StoreIcon from '@lucide/svelte/icons/store';
 import RouteIcon from '@lucide/svelte/icons/route';
 import BikeIcon from '@lucide/svelte/icons/bike';
@@ -78,22 +77,27 @@ export const settingsLink: NavLink = { href: '/settings', label: 'settings', ico
 /** Groups open and close; the daily work comes first. */
 export const navGroups: NavGroup[] = [
 	{
+		label: 'masterData',
+		items: [
+			{ href: '/categories', label: 'categories', icon: TagsIcon },
+			{ href: '/products', label: 'products', icon: PackageIcon },
+			{ href: '/branches', label: 'branches', icon: Building2Icon },
+			{ href: '/warehouses', label: 'warehouses', icon: WarehouseIcon },
+			{ href: '/units', label: 'units', icon: RulerIcon },
+			{ href: '/customers', label: 'customers', icon: UsersIcon },
+			{ href: '/suppliers', label: 'suppliers', icon: TruckIcon },
+			{ href: '/drivers', label: 'drivers', icon: BikeIcon },
+			{ href: '/expense-categories', label: 'expenseCategories', icon: ReceiptTextIcon }
+		]
+	},
+	{
 		label: 'sales',
 		items: [
 			{ href: '/orders', label: 'orders', icon: ShoppingBagIcon },
 			{ href: '/refunds', label: 'refunds', icon: UndoDotIcon },
 			{ href: '/delivery-trips', label: 'deliveries', icon: RouteIcon },
-			{ href: '/drivers', label: 'drivers', icon: BikeIcon },
-			{ href: '/customers', label: 'customers', icon: UsersIcon }
-		]
-	},
-	{
-		label: 'physicalStore',
-		items: [
 			{ href: '/store-sales', label: 'storeSales', icon: StoreIcon },
-			{ href: '/receivables', label: 'receivables', icon: HourglassIcon },
-			{ href: '/receivable-payments', label: 'receivablePayments', icon: HandCoinsIcon },
-			{ href: '/store-buyers', label: 'storeBuyers', icon: ContactIcon }
+			{ href: '/receivables', label: 'receivables', icon: HourglassIcon }
 		]
 	},
 	{
@@ -103,18 +107,6 @@ export const navGroups: NavGroup[] = [
 			{ href: '/promotions', label: 'promotions', icon: TicketPercentIcon },
 			{ href: '/flash-sales', label: 'flashSales', icon: ZapIcon },
 			{ href: '/reviews', label: 'reviews', icon: MessageSquareTextIcon }
-		]
-	},
-	{
-		label: 'masterData',
-		items: [
-			{ href: '/categories', label: 'categories', icon: TagsIcon },
-			{ href: '/products', label: 'products', icon: PackageIcon },
-			{ href: '/branches', label: 'branches', icon: Building2Icon },
-			{ href: '/warehouses', label: 'warehouses', icon: WarehouseIcon },
-			{ href: '/units', label: 'units', icon: RulerIcon },
-			{ href: '/suppliers', label: 'suppliers', icon: TruckIcon },
-			{ href: '/expense-categories', label: 'expenseCategories', icon: ReceiptTextIcon }
 		]
 	},
 	{

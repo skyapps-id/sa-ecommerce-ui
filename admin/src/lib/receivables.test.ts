@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OpenSale } from '@sa-ecommerce/api';
-import { addDays, allocationsOf, daysBetween, owedBranches } from './receivables';
+import { addDays, allocationsOf, daysBetween, owedBranches, spread } from './receivables';
 
 describe('receivables', () => {
 	it('counts days over the end of a year', () => {
@@ -21,5 +21,21 @@ describe('receivables', () => {
 		expect(allocationsOf({ a: '50.000', b: '', c: '0' })).toEqual([
 			{ store_sale_id: 'a', amount: '50000' }
 		]);
+	});
+});
+
+describe('spread', () => {
+	const sales = [
+		{ id: 'a', owed_amount: '50000.00' },
+		{ id: 'b', owed_amount: '80000.00' }
+	];
+	it.each([
+		[0, {}],
+		[30000, { a: '30000' }],
+		[50000, { a: '50000' }],
+		[70000, { a: '50000', b: '20000' }],
+		[900000, { a: '50000', b: '80000' }]
+	])('%d pays the first sale first', (amount, want) => {
+		expect(spread(amount, sales)).toEqual(want);
 	});
 });

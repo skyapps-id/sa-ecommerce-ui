@@ -8,7 +8,7 @@
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import BranchName from '#lib/components/BranchName.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import BuyerDialog from '#lib/components/receivables/BuyerDialog.svelte';
+	import CustomerDialog from '#lib/components/customers/CustomerDialog.svelte';
 	import ReceivePaymentDialog from '#lib/components/receivables/ReceivePaymentDialog.svelte';
 	import ViewField from '#lib/components/stock/ViewField.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
@@ -21,7 +21,8 @@
 
 	const m = $derived(t());
 	const mr = $derived(m.receivables);
-	const mb = $derived(mr.buyers);
+	const mc = $derived(m.customers);
+	const ms = $derived(m.storeSales);
 	const id = $derived(page.params.id ?? '');
 	const today = todayJakarta();
 
@@ -30,10 +31,10 @@
 		queryFn: () => api.admin.receivables.debt(id)
 	}));
 	const paymentsQ = createQuery(() => ({
-		queryKey: ['receivables', 'payments', { buyer: id, latest: true }],
-		queryFn: () => api.admin.receivables.payments.list({ buyer_id: id, limit: 10 })
+		queryKey: ['receivables', 'payments', { customer: id, latest: true }],
+		queryFn: () => api.admin.receivables.payments.list({ customer_id: id, limit: 10 })
 	}));
-	const buyer = $derived(debtQ.data?.buyer);
+	const customer = $derived(debtQ.data?.customer);
 	const sales = $derived(debtQ.data?.sales ?? []);
 	const payments = $derived(paymentsQ.data?.list ?? []);
 
@@ -41,11 +42,11 @@
 	let editOpen = $state(false);
 </script>
 
-<PageHeader title={buyer?.name ?? mr.title} back={{ href: '/receivables', label: mr.back }}>
+<PageHeader title={customer?.name ?? mr.title} back={{ href: '/receivables', label: mr.back }}>
 	{#snippet actions()}
-		{#if buyer && may('receivable.manage')}
-			<Button variant="outline" onclick={() => (editOpen = true)} aria-label={mb.edit(buyer.name)}>
-				<PencilIcon aria-hidden="true" />{mb.editTitle}
+		{#if customer && may('receivable.manage')}
+			<Button variant="outline" onclick={() => (editOpen = true)}>
+				<PencilIcon aria-hidden="true" />{mc.editTitle}
 			</Button>
 		{/if}
 		{#if sales.length && may('receivable.pay')}
@@ -56,22 +57,22 @@
 
 {#if debtQ.isError}
 	<p class="text-destructive">{errorMessage(debtQ.error)}</p>
-{:else if !buyer}
+{:else if !customer}
 	<Skeleton class="h-64 w-full" />
 {:else}
 	<div class="space-y-4">
-		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mr.buyer}>
-			{#if !buyer.is_active}<Badge variant="muted" class="mb-3">{mb.inactive}</Badge>{/if}
+		<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={mr.customer}>
+			{#if !customer.credit_allowed}<Badge variant="muted" class="mb-3">{ms.noCredit}</Badge>{/if}
 			<dl class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-				<ViewField label={mr.debt} value={formatRupiah(buyer.owed)} class="font-semibold" />
+				<ViewField label={mr.debt} value={formatRupiah(customer.owed)} class="font-semibold" />
 				<ViewField
-					label={mb.limit}
-					value={buyer.credit_limit ? formatRupiah(buyer.credit_limit) : mb.noLimit}
+					label={mc.limit}
+					value={customer.credit_limit ? formatRupiah(customer.credit_limit) : mc.noLimit}
 				/>
-				<ViewField label={mb.phone} value={buyer.phone} />
-				<ViewField label={mb.address} value={buyer.address} />
-				{#if buyer.notes}
-					<ViewField label={mb.notes} value={buyer.notes} wrapClass="sm:col-span-full" />
+				<ViewField label={mc.phone} value={customer.phone} />
+				<ViewField label={mc.address} value={customer.address} />
+				{#if customer.notes}
+					<ViewField label={mc.notes} value={customer.notes} wrapClass="sm:col-span-full" />
 				{/if}
 			</dl>
 		</section>
@@ -143,7 +144,7 @@
 				<h2 id="paid-title" class="font-semibold">{mr.history}</h2>
 				{#if paymentsQ.data?.pagination.has_more}
 					<a
-						href="/receivable-payments?search={encodeURIComponent(buyer.name)}"
+						href="/receivables?tab=payments&search={encodeURIComponent(customer.name)}"
 						class="text-sm font-medium text-primary hover:underline"
 					>
 						{mr.allPayments}
@@ -160,7 +161,7 @@
 						<li class="flex items-start justify-between gap-3 py-2.5">
 							<div class="min-w-0">
 								<a
-									href="/receivable-payments?search={encodeURIComponent(p.number)}"
+									href="/receivables?tab=payments&search={encodeURIComponent(p.number)}"
 									class="font-mono font-medium hover:underline"
 								>
 									{p.number}
@@ -188,6 +189,6 @@
 			{/if}
 		</section>
 	</div>
-	<BuyerDialog bind:open={editOpen} editing={buyer} />
+	<CustomerDialog bind:open={editOpen} editing={customer} />
 {/if}
-<ReceivePaymentDialog bind:open={payOpen} buyerId={id} />
+<ReceivePaymentDialog bind:open={payOpen} customerId={id} />

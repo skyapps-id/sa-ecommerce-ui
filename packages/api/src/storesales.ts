@@ -1,6 +1,7 @@
 import type { Request } from './client';
 import type {
 	ListResult,
+	PickCustomer,
 	StoreItem,
 	StoreSale,
 	StoreSaleInput,
@@ -21,6 +22,9 @@ export function adminStoreSalesApi(request: Request) {
 		/** What the warehouse has for sale, with prices and units; at most 20. */
 		items: (warehouseId: string, search?: string) =>
 			request<StoreItem[]>(`${base}/items`, { query: { warehouse_id: warehouseId, search } }),
+		/** Everyone a sale can be for, found by name, phone or email. */
+		customers: (search?: string, limit = 8) =>
+			request<ListResult<PickCustomer>>(`${base}/customers`, { query: { search, limit } }),
 		/** Prices a sale exactly as posting would, without saving. */
 		calculate: (input: StoreSaleInput) =>
 			request<StoreSale>(`${base}/calculate`, { method: 'POST', body: input }),

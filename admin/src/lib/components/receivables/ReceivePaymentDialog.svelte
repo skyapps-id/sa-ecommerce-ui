@@ -5,11 +5,18 @@
 	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
+	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { clientId, moneyInput } from '#lib/purchasing.js';
-	import { allocationsOf, owedBranches, RECEIVABLE_KEYS } from '#lib/receivables.js';
+	import {
+		allocationsOf,
+		daysBetween,
+		owedBranches,
+		RECEIVABLE_KEYS,
+		spread
+	} from '#lib/receivables.js';
 	import { formatDate, nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { accountsFor, MONEY_METHODS } from '#lib/storesales.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
@@ -17,12 +24,12 @@
 
 	interface Props {
 		open: boolean;
-		/** Fixes the buyer; otherwise one is picked. */
-		buyerId?: string;
-		/** Starts with this sale picked and all it still owes. */
+		/** Fixes the customer; otherwise one is picked. */
+		customerId?: string;
+		/** Starts with this sale ticked. */
 		saleId?: string;
 	}
-	let { open = $bindable(), buyerId = '', saleId = '' }: Props = $props();
+	let { open = $bindable(), customerId = '', saleId = '' }: Props = $props();
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -30,7 +37,7 @@
 	const mp = $derived(mr.pay);
 	const today = todayJakarta();
 
-	let buyer = $state('');
+	let customer = $state('');
 	let branchId = $state('');
 	let amount = $state('');
 	let method = $state<MoneyMethod>('cash');
@@ -38,7 +45,7 @@
 	let date = $state(today);
 	let reference = $state('');
 	let notes = $state('');
-	let manual = $state(false);
+	/** What goes to each sale; `amount` is always their sum, unless it is more than the debt. */
 	let alloc = $state<Record<string, string>>({});
 	let busy = $state(false);
 	/** One per opening: sending twice records one payment. */
@@ -47,11 +54,10 @@
 	$effect(() => {
 		if (!open) return;
 		request = clientId();
-		buyer = buyerId;
+		customer = customerId;
 		branchId = amount = reference = notes = '';
 		method = 'cash';
 		date = todayJakarta();
-		manual = !!saleId;
 		alloc = {};
 		filled = false;
 	});
@@ -59,12 +65,12 @@
 	const owingQ = createQuery(() => ({
 		queryKey: ['receivables', 'list', { branch: '' }],
 		queryFn: () => api.admin.receivables.list(),
-		enabled: open && !buyerId
+		enabled: open && !customerId
 	}));
 	const debtQ = createQuery(() => ({
-		queryKey: ['receivables', 'debt', buyer],
-		queryFn: () => api.admin.receivables.debt(buyer),
-		enabled: open && !!buyer
+		queryKey: ['receivables', 'debt', customer],
+		queryFn: () => api.admin.receivables.debt(customer),
+		enabled: open && !!customer
 	}));
 	const accountsQ = createQuery(() => ({
 		queryKey: ['cash', 'accounts', { branch: '', active: true }],
@@ -72,17 +78,17 @@
 		enabled: open
 	}));
 
-	const all = $derived(buyer ? (debtQ.data?.sales ?? []) : []);
+	const all = $derived(customer ? (debtQ.data?.sales ?? []) : []);
 	const branches = $derived(owedBranches(all));
 	const sales = $derived(all.filter((s) => s.branch_id === branchId));
 	const debt = $derived(sales.reduce((sum, s) => sum + Number(s.owed_amount), 0));
 	const accounts = $derived(accountsFor(method, accountsQ.data ?? [], branchId));
 	const amountNum = $derived(Number(moneyInput(amount)) || 0);
-	const allocSum = $derived(
-		allocationsOf(alloc).reduce((sum, a) => sum + (Number(a.amount) || 0), 0)
-	);
-	const mismatch = $derived(manual && allocSum !== amountNum);
 	const tooMuch = $derived(amountNum > debt && sales.length > 0);
+	const payOf = (id: string) => Number(moneyInput(alloc[id] ?? '')) || 0;
+	const lineOver = $derived(sales.some((s) => payOf(s.id) > Number(s.owed_amount)));
+	const lineBad = $derived(sales.some((s) => alloc[s.id]?.trim() && !moneyInput(alloc[s.id])));
+	const ticked = $derived(sales.filter((s) => payOf(s.id) > 0).length);
 
 	$effect(() => {
 		if (branches.length && !branches.some((b) => b.id === branchId)) branchId = branches[0].id;
@@ -105,9 +111,18 @@
 		amount = '';
 		alloc = {};
 	}
-	function payAll() {
-		amount = String(debt);
-		alloc = Object.fromEntries(sales.map((s) => [s.id, String(Number(s.owed_amount))]));
+	/** The first due is paid first. */
+	function typedAmount() {
+		alloc = spread(amountNum, sales);
+	}
+	function setLine(id: string, v: string) {
+		alloc[id] = v;
+		const sum = sales.reduce((total, s) => total + payOf(s.id), 0);
+		amount = sum ? String(sum) : '';
+	}
+	function payAll(on: boolean) {
+		amount = on ? String(debt) : '';
+		alloc = on ? spread(debt, sales) : {};
 	}
 
 	async function submit(e: SubmitEvent) {
@@ -116,7 +131,7 @@
 		try {
 			const paid = await api.admin.receivables.payments.create({
 				client_id: request,
-				buyer_id: buyer,
+				customer_id: customer,
 				branch_id: branchId,
 				business_date: date,
 				method,
@@ -124,7 +139,7 @@
 				amount: moneyInput(amount),
 				reference: reference.trim(),
 				notes: notes.trim(),
-				allocations: manual && sales.length > 1 ? allocationsOf(alloc) : []
+				allocations: allocationsOf(alloc)
 			});
 			toast.success(mp.saved(paid.number));
 			for (const key of RECEIVABLE_KEYS) {
@@ -140,27 +155,27 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+	<Dialog.Content class="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
 		<Dialog.Header>
 			<Dialog.Title>{mp.title}</Dialog.Title>
 			<Dialog.Description>{mp.description}</Dialog.Description>
 		</Dialog.Header>
 		<form class="space-y-4" onsubmit={submit}>
-			{#if buyerId}
-				<p class="font-medium">{debtQ.data?.buyer.name ?? '…'}</p>
+			{#if customerId}
+				<p class="font-medium">{debtQ.data?.customer.name ?? '…'}</p>
 			{:else}
 				<div class="space-y-1.5">
-					<Label for="rp-buyer">{mr.buyer}</Label>
+					<Label for="rp-customer">{mr.customer}</Label>
 					<select
-						id="rp-buyer"
-						bind:value={buyer}
+						id="rp-customer"
+						bind:value={customer}
 						required
 						onchange={restart}
 						class="{nativeSelect} w-full"
 					>
-						<option value="" disabled>{mp.pickBuyer}</option>
-						{#each owingQ.data?.list ?? [] as r (r.buyer_id)}
-							<option value={r.buyer_id}>{r.buyer} · {formatRupiah(r.debt)}</option>
+						<option value="" disabled>{mp.pickCustomer}</option>
+						{#each owingQ.data?.list ?? [] as r (r.customer_id)}
+							<option value={r.customer_id}>{r.customer} · {formatRupiah(r.debt)}</option>
 						{/each}
 					</select>
 				</div>
@@ -183,6 +198,91 @@
 				</div>
 			{/if}
 
+			{#if customer && debtQ.isPending}
+				<Skeleton class="h-28 w-full" />
+			{:else if customer && debtQ.data && !sales.length}
+				<p class="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+					{mr.noOpenSales}
+				</p>
+			{:else if sales.length}
+				<div class="rounded-lg border" role="group" aria-label={mp.allocations}>
+					<div
+						class="flex items-center gap-3 border-b bg-muted/40 px-3 py-2 text-sm font-medium text-muted-foreground"
+					>
+						<input
+							type="checkbox"
+							class="size-4 accent-primary"
+							aria-label={mp.tickAll}
+							checked={ticked === sales.length}
+							indeterminate={ticked > 0 && ticked < sales.length}
+							onchange={(e) => payAll(e.currentTarget.checked)}
+						/>
+						<span class="flex-1">{mp.allocations}</span>
+						<span class="hidden w-28 text-right sm:block">{mr.owed}</span>
+						<span class="w-26 text-right sm:w-32">{mp.paidNow}</span>
+					</div>
+					<ul class="max-h-64 divide-y overflow-y-auto">
+						{#each sales as s (s.id)}
+							{const late = $derived(daysBetween(s.due_date, today))}
+							{const rest = $derived(Number(s.owed_amount) - payOf(s.id))}
+							<li class="flex items-center gap-3 px-3 py-2">
+								<input
+									type="checkbox"
+									id="rpc-{s.id}"
+									class="size-4 shrink-0 accent-primary"
+									checked={payOf(s.id) > 0}
+									onchange={(e) =>
+										setLine(s.id, e.currentTarget.checked ? String(Number(s.owed_amount)) : '')}
+								/>
+								<label for="rpc-{s.id}" class="min-w-0 flex-1 cursor-pointer text-sm">
+									<span class="font-mono font-medium whitespace-nowrap">{s.number}</span>
+									<span class="block text-xs text-muted-foreground">
+										{mr.dueDate}
+										{formatDate(s.due_date, locale.current)}
+										{#if late > 0}<span class="text-destructive">· {mr.lateN(late)}</span>{/if}
+									</span>
+									<span class="block text-xs text-muted-foreground tabular-nums sm:hidden">
+										{mp.debtOf(formatRupiah(s.owed_amount))}
+									</span>
+								</label>
+								<span class="hidden w-28 text-right text-sm tabular-nums sm:block">
+									{formatRupiah(s.owed_amount)}
+								</span>
+								<div class="w-26 shrink-0 sm:w-32">
+									<Input
+										inputmode="numeric"
+										bind:value={() => alloc[s.id] ?? '', (v) => setLine(s.id, v)}
+										placeholder="0"
+										autocomplete="off"
+										class="text-right font-mono"
+										aria-label="{mp.paidNow} {s.number}"
+										aria-invalid={rest < 0}
+									/>
+									{#if payOf(s.id)}
+										<p
+											class={cn(
+												'mt-0.5 text-right text-[11px] tabular-nums',
+												rest < 0
+													? 'text-destructive'
+													: rest
+														? 'text-muted-foreground'
+														: 'text-success-text'
+											)}
+										>
+											{rest < 0
+												? mp.overLine
+												: rest
+													? mp.left(formatRupiah(String(rest)))
+													: mp.settled}
+										</p>
+									{/if}
+								</div>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+
 			<div class="space-y-1.5">
 				<div class="flex items-center justify-between gap-2">
 					<Label for="rp-amount">{mp.amount}</Label>
@@ -190,7 +290,7 @@
 						<button
 							type="button"
 							class="text-xs font-medium text-primary hover:underline"
-							onclick={payAll}
+							onclick={() => payAll(true)}
 						>
 							{mp.all} · {formatRupiah(String(debt))}
 						</button>
@@ -200,6 +300,7 @@
 					id="rp-amount"
 					inputmode="numeric"
 					bind:value={amount}
+					oninput={typedAmount}
 					required
 					autocomplete="off"
 					class="text-right font-mono text-base"
@@ -210,7 +311,7 @@
 					id="rp-amount-hint"
 					class={cn('text-xs', tooMuch ? 'text-destructive' : 'text-muted-foreground')}
 				>
-					{tooMuch ? mp.tooMuch : buyer ? mp.debtOf(formatRupiah(String(debt))) : ''}
+					{tooMuch ? mp.tooMuch : customer ? mp.debtOf(formatRupiah(String(debt))) : ''}
 				</p>
 			</div>
 
@@ -258,52 +359,6 @@
 				</div>
 			</div>
 
-			{#if sales.length > 1}
-				<fieldset class="space-y-2 rounded-lg border p-3">
-					<legend class="px-1 text-sm font-medium">{mp.allocations}</legend>
-					<label class="flex items-center gap-2 text-sm">
-						<input type="radio" bind:group={manual} value={false} class="accent-primary" />
-						{mp.auto}
-					</label>
-					<label class="flex items-center gap-2 text-sm">
-						<input type="radio" bind:group={manual} value={true} class="accent-primary" />
-						{mp.manual}
-					</label>
-					{#if manual}
-						<ul class="space-y-2 pt-1">
-							{#each sales as s (s.id)}
-								<li class="flex items-center gap-3">
-									<label for="rpa-{s.id}" class="min-w-0 flex-1 text-sm">
-										<span class="font-mono font-medium">{s.number}</span>
-										<span
-											class={cn(
-												'block text-xs text-muted-foreground',
-												s.due_date < today && 'text-destructive'
-											)}
-										>
-											{formatDate(s.due_date, locale.current)} · {mp.debtOf(
-												formatRupiah(s.owed_amount)
-											)}
-										</span>
-									</label>
-									<Input
-										id="rpa-{s.id}"
-										inputmode="numeric"
-										bind:value={() => alloc[s.id] ?? '', (v) => (alloc[s.id] = v)}
-										placeholder="0"
-										class="w-32 text-right font-mono"
-									/>
-								</li>
-							{/each}
-						</ul>
-						<p class={cn('text-xs', mismatch ? 'text-destructive' : 'text-muted-foreground')}>
-							{mp.allocTotal(formatRupiah(String(allocSum)), formatRupiah(String(amountNum)))}
-							{#if mismatch}{mp.mismatch}{/if}
-						</p>
-					{/if}
-				</fieldset>
-			{/if}
-
 			<div class="space-y-1.5">
 				<Label for="rp-notes">{mp.notes}</Label>
 				<Input id="rp-notes" bind:value={notes} maxlength={500} />
@@ -315,12 +370,7 @@
 				</Button>
 				<Button
 					type="submit"
-					disabled={busy ||
-						!branchId ||
-						!accountId ||
-						!amountNum ||
-						tooMuch ||
-						(sales.length > 1 && mismatch)}
+					disabled={busy || !branchId || !accountId || !amountNum || tooMuch || lineOver || lineBad}
 				>
 					{mp.submit}
 				</Button>

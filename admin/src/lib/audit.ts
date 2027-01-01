@@ -9,7 +9,7 @@ type Texts = Messages['audit'];
 const PAGES: Record<string, string> = {
 	order: '/orders',
 	store_sale: '/store-sales',
-	store_buyer: '/receivables',
+	customer: '/customers',
 	delivery_trip: '/delivery-trips',
 	product: '/products',
 	promotion: '/promotions',

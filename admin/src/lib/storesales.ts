@@ -59,8 +59,8 @@ export interface SaleLineDraft {
 export interface SaleForm {
 	warehouseId: string;
 	date: string;
-	/** A known buyer; needed on credit. */
-	buyerId: string;
+	/** Needed on credit; fills the name and phone. */
+	customerId: string;
 	buyerName: string;
 	buyerPhone: string;
 	method: StorePayment;
@@ -168,7 +168,7 @@ export function toSaleInput(f: SaleForm, cash = ''): StoreSaleInput {
 			return line;
 		})
 	};
-	if (f.buyerId) out.buyer_id = f.buyerId;
+	if (f.customerId) out.customer_id = f.customerId;
 	if (f.method === 'credit') {
 		out.due_date = f.dueDate;
 		if (f.down.trim()) out.down_amount = moneyInput(f.down) || f.down.trim();
@@ -193,11 +193,11 @@ export const toPricing = (f: SaleForm, accounts: CashAccount[]): StoreSaleInput 
 			: f
 	);
 
-/** A buyer and a due date that fit, and a down payment below the total. */
+/** A customer and a due date that fit, and a down payment below the total. */
 export function creditReady(f: SaleForm, total: number): boolean {
 	const down = f.down.trim() ? moneyInput(f.down) : '0';
 	return (
-		!!f.buyerId &&
+		!!f.customerId &&
 		!!f.dueDate &&
 		f.dueDate >= f.date &&
 		down !== '' &&

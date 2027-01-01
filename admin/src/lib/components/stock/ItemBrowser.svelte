@@ -17,10 +17,12 @@
 		open: boolean;
 		/** Shows the stock of this warehouse. */
 		warehouseId?: string;
+		/** What was paid last; not for a screen a customer may see. */
+		cost?: boolean;
 		onpick: (row: StockRow) => void;
 	}
 
-	let { open = $bindable(), warehouseId = '', onpick }: Props = $props();
+	let { open = $bindable(), warehouseId = '', cost = true, onpick }: Props = $props();
 	const m = $derived(t());
 	const md = $derived(m.stockDocs);
 	const LIMIT = 20;
@@ -157,8 +159,10 @@
 						<th class="px-3 py-2 font-medium">{md.product}</th>
 						<th class="hidden px-3 py-2 font-medium sm:table-cell">{m.purchasing.unit}</th>
 						<th class="hidden px-3 py-2 text-right font-medium md:table-cell">{md.browseStock}</th>
-						<th class="px-3 py-2 text-right font-medium">{md.browseLastCost}</th>
-						<th class="hidden px-3 py-2 text-right font-medium sm:table-cell">
+						{#if cost}
+							<th class="px-3 py-2 text-right font-medium">{md.browseLastCost}</th>
+						{/if}
+						<th class={cn('px-3 py-2 text-right font-medium', cost && 'hidden sm:table-cell')}>
 							{m.purchasing.sellPrice}
 						</th>
 					</tr>
@@ -186,10 +190,17 @@
 							<td class="hidden px-3 py-2 text-right tabular-nums md:table-cell">
 								{formatQty(r.on_hand, locale.current)}
 							</td>
-							<td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">
-								{r.last_purchase_cost ? formatCost(r.last_purchase_cost, locale.current) : '-'}
-							</td>
-							<td class="hidden px-3 py-2 text-right whitespace-nowrap tabular-nums sm:table-cell">
+							{#if cost}
+								<td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">
+									{r.last_purchase_cost ? formatCost(r.last_purchase_cost, locale.current) : '-'}
+								</td>
+							{/if}
+							<td
+								class={cn(
+									'px-3 py-2 text-right whitespace-nowrap tabular-nums',
+									cost && 'hidden sm:table-cell'
+								)}
+							>
 								{formatRupiah(r.price)}
 							</td>
 						</tr>

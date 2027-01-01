@@ -17,8 +17,6 @@ const PAGES: Record<string, string[]> = {
 	'/store-sales': ['store_sale.view'],
 	'/store-sales/new': ['store_sale.manage'],
 	'/receivables': ['receivable.view'],
-	'/receivable-payments': ['receivable.view'],
-	'/store-buyers': ['receivable.view'],
 	'/refunds': ['order.view'],
 	'/delivery-trips': ['delivery.manage', 'delivery.deposit'],
 	'/delivery-trips/new': ['delivery.manage'],

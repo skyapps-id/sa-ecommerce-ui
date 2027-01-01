@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
-	import type { StoreBuyer, StoreItem, StoreSale } from '@sa-ecommerce/api';
+	import type { PickCustomer, StoreItem, StoreSale } from '@sa-ecommerce/api';
 	import * as AlertDialog from '@sa-ecommerce/ui/components/ui/alert-dialog/index.js';
 	import * as Dialog from '@sa-ecommerce/ui/components/ui/dialog/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
@@ -14,20 +14,21 @@
 	import WarehouseSelect from '#lib/components/WarehouseSelect.svelte';
 	import DocSummary from '#lib/components/stock/DocSummary.svelte';
 	import VariantPicker, { type PickSource } from '#lib/components/stock/VariantPicker.svelte';
-	import BuyerPicker from '#lib/components/receivables/BuyerPicker.svelte';
+	import CustomerPicker from '#lib/components/customers/CustomerPicker.svelte';
 	import StoreSaleLineRow from './StoreSaleLineRow.svelte';
 	import StoreSaleTotals from './StoreSaleTotals.svelte';
 	import { useWarehouseChoice } from '#lib/branches.svelte.js';
 	import { api, errorMessage, fieldErrors } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { moneyInput } from '#lib/purchasing.js';
-	import { formatQty, nativeSelect, todayJakarta } from '#lib/stock.js';
+	import { formatDate, formatQty, nativeSelect, todayJakarta } from '#lib/stock.js';
 	import { addDays } from '#lib/receivables.js';
 	import { bumpLine } from '#lib/stockdocs.js';
 	import {
 		accountsFor,
 		CREDIT_DAYS,
 		creditReady,
+		MONEY_METHODS,
 		newSaleLine,
 		readyToSell,
 		roughAmount,
@@ -35,12 +36,12 @@
 		saleLineFrom,
 		shortVariants,
 		stocked,
-		STORE_PAYMENTS,
 		toPricing,
 		toSaleInput,
 		type SaleForm
 	} from '#lib/storesales.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
+	import { canOpen } from '#lib/session.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 
 	interface Props {
@@ -60,7 +61,7 @@
 	const f = $state<SaleForm>({
 		warehouseId: draft?.warehouse_id ?? '',
 		date: draft?.business_date ?? today,
-		buyerId: draft?.buyer_id ?? '',
+		customerId: draft?.customer_id ?? '',
 		buyerName: draft?.buyer_name ?? '',
 		buyerPhone: draft?.buyer_phone ?? '',
 		method: draft?.payment_method ?? 'cash',
@@ -170,6 +171,7 @@
 		};
 	});
 
+	const credit = $derived(f.method === 'credit');
 	const estimate = $derived(String(f.lines.reduce((sum, l) => sum + roughAmount(l), 0)));
 	const short = $derived(shortVariants(f.lines));
 	const why = $derived(
@@ -181,7 +183,11 @@
 					? ms.noAccount
 					: pricing
 						? ms.calculating
-						: ''
+						: credit && !f.customerId
+							? ms.needCustomer
+							: credit && preview && !creditReady(f, Number(preview.total_amount))
+								? ms.needTerms
+								: ''
 	);
 
 	function localErrors(e: unknown): Record<string, string> {
@@ -237,32 +243,25 @@
 		f.method === 'cash' && !!cash.trim() && (!given || Number(given) < total)
 	);
 
-	const credit = $derived(f.method === 'credit');
 	const downNum = $derived(Number(moneyInput(f.down)) || 0);
 	const badDown = $derived(
 		!!f.down.trim() && (moneyInput(f.down) === '' || (downNum > 0 && downNum >= total))
 	);
 	const badDue = $derived(!!f.dueDate && f.dueDate < f.date);
 
-	function payBy(method: SaleForm['method']) {
-		f.method = method;
-		if (method === 'credit' && !f.dueDate) f.dueDate = addDays(f.date, CREDIT_DAYS);
+	const ready = $derived(canPrice && (!credit || creditReady(f, total)));
+
+	/** Paid in full now, or later as a debt of the customer. */
+	function payLater(later: boolean) {
+		if (later === credit) return;
+		f.method = later ? 'credit' : 'cash';
+		if (later && !f.dueDate) f.dueDate = addDays(f.date, CREDIT_DAYS);
 	}
-	function pickBuyer(b: StoreBuyer | null) {
-		f.buyerId = b?.id ?? '';
-		if (!b) return;
-		f.buyerName = b.name;
-		f.buyerPhone = b.phone;
+	function pickCustomer(c: Pick<PickCustomer, 'id' | 'name' | 'phone'> | null) {
+		f.customerId = c?.id ?? '';
+		f.buyerName = c?.name ?? '';
+		f.buyerPhone = c?.phone ?? '';
 	}
-	/** Another name typed is somebody else; without a known buyer it is no credit sale. */
-	function typedBuyer() {
-		f.buyerId = '';
-		if (f.method === 'credit') f.method = 'cash';
-	}
-	// Half-filled terms are dropped with the dialog, so the draft can still be saved.
-	$effect(() => {
-		if (!payOpen && f.method === 'credit' && preview && !creditReady(f, total)) f.method = 'cash';
-	});
 
 	function pay() {
 		cash = '';
@@ -274,7 +273,7 @@
 		try {
 			const saved = await save(given);
 			const posted = await api.admin.storeSales.post(saved.id);
-			for (const key of ['inventory', 'products', 'cash', 'reports', 'receivables']) {
+			for (const key of ['inventory', 'products', 'cash', 'reports', 'receivables', 'customers']) {
 				void queryClient.invalidateQueries({ queryKey: [key] });
 			}
 			void queryClient.invalidateQueries({ queryKey: ['store-sales', 'list'] });
@@ -321,10 +320,19 @@
 />
 
 <div class="space-y-4">
-	<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={ms.buyer}>
+	<section class="rounded-xl border bg-card p-4 shadow-xs" aria-label={ms.customer}>
 		<div class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
 			<BranchSelect id="sale-branch" bind:value={from.branchId} />
 			<WarehouseSelect id="sale-warehouse" bind:value={f.warehouseId} {from} label={ms.warehouse} />
+			<CustomerPicker
+				customerId={f.customerId}
+				name={f.buyerName}
+				phone={f.buyerPhone}
+				{credit}
+				more={(total || Number(estimate)) - downNum}
+				disabled={busy}
+				onpick={pickCustomer}
+			/>
 			<div class="space-y-1.5">
 				<Label for="sale-date">{ms.date}</Label>
 				<Input
@@ -335,6 +343,54 @@
 					aria-invalid={!!errors.business_date}
 				/>
 				{@render fieldError('business_date')}
+			</div>
+			<div class="space-y-1.5">
+				<Label for="sale-terms">{ms.payment}</Label>
+				<select
+					id="sale-terms"
+					bind:value={() => (credit ? 'credit' : 'now'), (v) => payLater(v === 'credit')}
+					class={cn(nativeSelect, 'w-full')}
+				>
+					<option value="now">{ms.payNow}</option>
+					<option value="credit">{ms.payLater}</option>
+				</select>
+			</div>
+			<div class="space-y-1.5">
+				<Label for="sale-due">{ms.dueDate}</Label>
+				{#if credit}
+					<Input
+						id="sale-due"
+						type="date"
+						bind:value={f.dueDate}
+						min={f.date}
+						required
+						aria-invalid={badDue}
+						aria-describedby={badDue ? 'sale-due-error' : undefined}
+					/>
+					{#if badDue}<p id="sale-due-error" class="text-xs text-destructive">{ms.badDue}</p>{/if}
+				{:else}
+					<Input id="sale-due" type="date" value="" disabled />
+				{/if}
+			</div>
+			<div class="space-y-1.5">
+				<Label for="sale-down">{ms.down}</Label>
+				{#if credit}
+					<Input
+						id="sale-down"
+						inputmode="numeric"
+						bind:value={f.down}
+						placeholder="0"
+						class="text-right font-mono"
+						autocomplete="off"
+						aria-invalid={badDown}
+						aria-describedby={badDown ? 'sale-down-error' : undefined}
+					/>
+					{#if badDown}<p id="sale-down-error" class="text-xs text-destructive">
+							{ms.badDown}
+						</p>{/if}
+				{:else}
+					<Input id="sale-down" value="" disabled />
+				{/if}
 			</div>
 			<div class="space-y-1.5">
 				<Label for="sale-disc">{ms.discount}</Label>
@@ -361,38 +417,28 @@
 				</div>
 				{@render fieldError('discount_value')}
 			</div>
-			<div class="space-y-1.5">
-				<Label for="sale-buyer">{ms.buyerName}</Label>
-				<Input
-					id="sale-buyer"
-					bind:value={f.buyerName}
-					oninput={typedBuyer}
-					maxlength={100}
-					placeholder={ms.optional}
-					autocomplete="off"
-				/>
-			</div>
-			<div class="space-y-1.5">
-				<Label for="sale-phone">{ms.buyerPhone}</Label>
-				<Input
-					id="sale-phone"
-					type="tel"
-					bind:value={f.buyerPhone}
-					oninput={typedBuyer}
-					maxlength={30}
-					placeholder={ms.optional}
-					autocomplete="off"
-				/>
-			</div>
-			<div class="space-y-1.5 sm:col-span-2">
+			{#if credit && downNum}{@render account(ms.downAccount)}{/if}
+			<div
+				class={cn(
+					'space-y-1.5 sm:col-span-2',
+					credit && downNum ? 'sm:col-span-1 lg:col-span-3' : 'lg:col-span-4'
+				)}
+			>
 				<Label for="sale-notes">{ms.notes}</Label>
-				<Input id="sale-notes" bind:value={f.notes} maxlength={500} placeholder={ms.optional} />
+				<Input id="sale-notes" bind:value={f.notes} maxlength={500} />
 			</div>
 		</div>
 	</section>
 
 	<section class="space-y-4 rounded-xl border bg-card p-4 shadow-xs" aria-label={ms.lines}>
-		<VariantPicker bind:this={picker} {source} onpick={add} disabled={busy || !f.warehouseId} />
+		<VariantPicker
+			bind:this={picker}
+			warehouseId={f.warehouseId}
+			{source}
+			browse={canOpen('/stocks')}
+			onpick={add}
+			disabled={busy || !f.warehouseId}
+		/>
 		{#if f.lines.length === 0}
 			<p class="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
 				{ms.noLines}
@@ -435,9 +481,9 @@
 	<DocSummary
 		saved={!!sale}
 		{busy}
-		ready={canPrice}
+		{ready}
 		canPost={!!preview && !pricing}
-		postLabel={ms.pay}
+		postLabel={credit ? ms.post : ms.pay}
 		onsave={saveDraft}
 		onpost={pay}
 		oncancel={() => (cancelOpen = true)}
@@ -446,17 +492,48 @@
 		{#if preview && !pricing}
 			<StoreSaleTotals sale={preview} />
 		{:else}
-			<dl class="flex justify-between gap-2 text-base font-semibold">
-				<dt>
-					{ms.total}
-					<span class="text-xs font-normal text-muted-foreground">({ms.estimate})</span>
-				</dt>
-				<dd class="tabular-nums">{formatRupiah(estimate)}</dd>
+			<dl class="space-y-1.5 text-sm">
+				<div class="flex justify-between gap-2">
+					<dt class="text-muted-foreground">{ms.subtotal}</dt>
+					<dd class="tabular-nums">{formatRupiah(estimate)}</dd>
+				</div>
+				<div class="flex justify-between gap-2 border-t pt-2 text-base font-semibold">
+					<dt>
+						{ms.total}
+						<span class="text-xs font-normal text-muted-foreground">({ms.estimate})</span>
+					</dt>
+					<dd class="tabular-nums">{formatRupiah(estimate)}</dd>
+				</div>
 			</dl>
 		{/if}
 		{#if why}<p class="text-xs text-muted-foreground">{why}</p>{/if}
 	</DocSummary>
 </div>
+
+{#snippet account(label: string)}
+	<div class="space-y-1.5">
+		<Label for="sale-account">{label}</Label>
+		<select
+			id="sale-account"
+			bind:value={f.accountId}
+			disabled={!accounts.length}
+			class={cn(nativeSelect, 'w-full')}
+			aria-describedby={accounts.length ? undefined : 'sale-account-none'}
+		>
+			{#each accounts as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
+		</select>
+		{#if accountsQ.data && !accounts.length}
+			<p id="sale-account-none" class="text-xs text-destructive">{ms.noAccount}</p>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet row(label: string, value: string)}
+	<div class="flex justify-between gap-3">
+		<dt class="text-muted-foreground">{label}</dt>
+		<dd class="text-right font-medium">{value}</dd>
+	</div>
+{/snippet}
 
 {#snippet fieldError(field: string)}
 	{#if errors[field]}<p class="text-xs text-destructive">{errors[field]}</p>{/if}
@@ -465,7 +542,7 @@
 <Dialog.Root bind:open={payOpen}>
 	<Dialog.Content class="sm:max-w-md">
 		<Dialog.Header>
-			<Dialog.Title>{ms.payTitle}</Dialog.Title>
+			<Dialog.Title>{credit ? ms.creditTitle : ms.payTitle}</Dialog.Title>
 			<Dialog.Description>{ms.payBody}</Dialog.Description>
 		</Dialog.Header>
 		<form
@@ -479,74 +556,31 @@
 				<span class="text-muted-foreground">{ms.total}</span>
 				<span class="text-xl font-semibold tabular-nums">{formatRupiah(String(total))}</span>
 			</div>
-			<div role="group" aria-label={ms.payment} class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-				{#each STORE_PAYMENTS as p (p)}
-					<Button
-						type="button"
-						variant={f.method === p ? 'default' : 'outline'}
-						aria-pressed={f.method === p}
-						disabled={busy}
-						onclick={() => payBy(p)}
-					>
-						{ms.methods[p]}
-					</Button>
-				{/each}
-			</div>
 			{#if credit}
-				<BuyerPicker
-					buyerId={f.buyerId}
-					name={f.buyerName}
-					phone={f.buyerPhone}
-					more={total - downNum}
-					onpick={pickBuyer}
-				/>
-				<div class="grid gap-4 sm:grid-cols-2">
-					<div class="space-y-1.5">
-						<Label for="sale-due">{ms.dueDate}</Label>
-						<Input
-							id="sale-due"
-							type="date"
-							bind:value={f.dueDate}
-							min={f.date}
-							required
-							aria-invalid={badDue}
-							aria-describedby="sale-due-error"
-						/>
-						<p id="sale-due-error" class="text-xs text-destructive">{badDue ? ms.badDue : ''}</p>
-					</div>
-					<div class="space-y-1.5">
-						<Label for="sale-down">{ms.down}</Label>
-						<Input
-							id="sale-down"
-							inputmode="numeric"
-							bind:value={f.down}
-							placeholder={ms.optional}
-							class="text-right font-mono"
-							autocomplete="off"
-							aria-invalid={badDown}
-							aria-describedby="sale-down-error"
-						/>
-						<p id="sale-down-error" class="text-xs text-destructive">
-							{badDown ? ms.badDown : ''}
-						</p>
-					</div>
+				<dl class="space-y-1.5 text-sm">
+					{@render row(ms.customer, f.buyerName)}
+					{@render row(ms.dueDate, formatDate(f.dueDate, locale.current))}
+					{#if downNum}
+						{@render row(ms.down, formatRupiah(String(downNum)))}
+						{@render row(ms.downAccount, accounts.find((a) => a.id === f.accountId)?.name ?? '')}
+					{/if}
+				</dl>
+			{:else}
+				<div role="group" aria-label={ms.payment} class="grid grid-cols-3 gap-2">
+					{#each MONEY_METHODS as p (p)}
+						<Button
+							type="button"
+							variant={f.method === p ? 'default' : 'outline'}
+							aria-pressed={f.method === p}
+							disabled={busy}
+							onclick={() => (f.method = p)}
+						>
+							{ms.methods[p]}
+						</Button>
+					{/each}
 				</div>
+				{@render account(ms.account)}
 			{/if}
-			<div class="space-y-1.5" hidden={credit && !downNum}>
-				<Label for="sale-account">{credit ? ms.downAccount : ms.account}</Label>
-				<select
-					id="sale-account"
-					bind:value={f.accountId}
-					disabled={!accounts.length}
-					class={cn(nativeSelect, 'w-full')}
-					aria-describedby={accounts.length ? undefined : 'sale-account-none'}
-				>
-					{#each accounts as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
-				</select>
-				{#if accountsQ.data && !accounts.length}
-					<p id="sale-account-none" class="text-xs text-destructive">{ms.noAccount}</p>
-				{/if}
-			</div>
 			{#if f.method === 'cash'}
 				<div class="space-y-1.5">
 					<Label for="sale-cash">{ms.received}</Label>

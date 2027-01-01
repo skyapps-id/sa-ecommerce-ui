@@ -34,11 +34,12 @@
 		/** `scanned`: found by an exact barcode or SKU, so it counts as one piece. */
 		onpick: (row: T, scanned?: boolean) => void;
 		disabled?: boolean;
-		/** Leaves out the browser of all items (F2), which reads the stock. */
 		source?: PickSource<T>;
+		/** The browser of all items (F2), which reads the stock. */
+		browse?: boolean;
 	}
 
-	let { warehouseId = '', onpick, disabled = false, source }: Props = $props();
+	let { warehouseId = '', onpick, disabled = false, source, browse = true }: Props = $props();
 	const md = $derived(t().stockDocs);
 
 	let input = $state('');
@@ -120,6 +121,17 @@
 	}
 
 	let browsing = $state(false);
+	/** The browser gives a stock row; a source has its own kind of item. */
+	async function browsed(row: StockRow) {
+		if (!source) return onpick(row as unknown as T);
+		try {
+			const found = (await source.find(row.sku)).find((r) => r.variant_id === row.variant_id);
+			if (found) onpick(found);
+			else toast.error(md.pickerEmpty);
+		} catch (e) {
+			toast.error(errorMessage(e));
+		}
+	}
 	let field = $state<HTMLInputElement | null>(null);
 
 	let quiet = false;
@@ -132,7 +144,7 @@
 	}
 
 	function shortcut(e: KeyboardEvent) {
-		if (e.key !== 'F2' || disabled || browsing || source) return;
+		if (e.key !== 'F2' || disabled || browsing || !browse) return;
 		// Another dialog is open over the form.
 		if (document.querySelector('[role=dialog],[role=alertdialog]')) return;
 		e.preventDefault();
@@ -243,7 +255,7 @@
 			</ul>
 		{/if}
 	</div>
-	{#if !source}
+	{#if browse}
 		<Button
 			type="button"
 			variant="outline"
@@ -263,10 +275,6 @@
 	{/if}
 </div>
 
-{#if !source}
-	<ItemBrowser
-		bind:open={browsing}
-		{warehouseId}
-		onpick={onpick as unknown as (row: StockRow) => void}
-	/>
+{#if browse}
+	<ItemBrowser bind:open={browsing} {warehouseId} cost={!source} onpick={browsed} />
 {/if}

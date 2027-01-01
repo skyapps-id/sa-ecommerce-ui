@@ -145,7 +145,7 @@
 			<Table.Row>
 				<Table.Head>{ms.number}</Table.Head>
 				<Table.Head class="hidden sm:table-cell">{ms.date}</Table.Head>
-				<Table.Head class="hidden md:table-cell">{ms.buyer}</Table.Head>
+				<Table.Head class="hidden md:table-cell">{ms.customer}</Table.Head>
 				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head class="text-right">{ms.total}</Table.Head>
 				<Table.Head class="hidden lg:table-cell">{ms.payment}</Table.Head>

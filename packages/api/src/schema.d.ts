@@ -3556,7 +3556,7 @@ export interface paths {
         };
         /**
          * List customers (admin)
-         * @description Shoppers with an account, newest first. Guests are only on their orders.
+         * @description Customers of the online store and of the stores, newest first. Guests are only on their orders.
          */
         get: {
             parameters: {
@@ -3599,7 +3599,50 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /**
+         * Add a customer (admin)
+         * @description Someone who buys in a store; an email is optional. They finish the account by signing up online with the same email or phone.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["CustomerRequest"];
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StoreCustomerResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description CUSTOMER_EXISTS, with the id and name of the one that has this phone or email */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -3651,7 +3694,62 @@ export interface paths {
                 };
             };
         };
-        put?: never;
+        /**
+         * Change a customer (admin)
+         * @description The name, email and phone of someone with an account stay as they are: those are theirs to change.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Customer id */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["CustomerRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StoreCustomerResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description CUSTOMER_EXISTS */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -10292,15 +10390,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Payments of store buyers */
+        /** Payments of customers on credit */
         get: {
             parameters: {
                 query?: {
                     /** @description Any of these, comma separated; empty for all */
                     status?: ("posted" | "voided")[];
-                    /** @description One buyer */
-                    buyer_id?: string;
-                    /** @description Number, number of a sale, buyer or reference */
+                    /** @description One customer */
+                    customer_id?: string;
+                    /** @description Number, number of a sale, customer or reference */
                     search?: string;
                     /** @description Page (default 1) */
                     page?: number;
@@ -10337,7 +10435,7 @@ export interface paths {
         };
         put?: never;
         /**
-         * Take a payment from a store buyer
+         * Take a payment from a customer on credit
          * @description Posted at once (PP-YYYY-NNNNN), for sales of one branch. PAYMENT_EXCEEDS_DEBT above what is owed.
          */
         post: {
@@ -10398,7 +10496,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Payment of a store buyer */
+        /** Payment of a customer on credit */
         get: {
             parameters: {
                 query?: never;
@@ -10451,7 +10549,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Void a payment of a store buyer
+         * Void a payment of a customer on credit
          * @description The sales it paid are owed again and the money leaves the account. ENTRY_RECONCILED once it is in a bank reconciliation.
          */
         post: {
@@ -10510,7 +10608,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** What store buyers owe */
+        /** What customers owe the stores */
         get: {
             parameters: {
                 query?: never;
@@ -10548,13 +10646,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A buyer with the sales they still owe */
+        /** A customer with the sales they still owe */
         get: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    /** @description Buyer ID */
+                    /** @description Customer ID */
                     id: string;
                 };
                 cookie?: never;
@@ -10568,7 +10666,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["BuyerDebtResponse"];
+                            data?: components["schemas"]["CustomerDebtResponse"];
                         };
                     };
                 };
@@ -14660,161 +14758,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/admin/store-buyers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Buyers known in the stores */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Name or phone */
-                    search?: string;
-                    /** @description Only those who can still buy */
-                    active?: boolean;
-                    /** @description Page (default 1) */
-                    page?: number;
-                    /** @description Rows per page (default 20, max 100) */
-                    limit?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["StoreBuyerListResponse"];
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        /** Add a store buyer */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["StoreBuyerRequest"];
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["StoreBuyerResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/store-buyers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Change a store buyer */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    /** @description Buyer ID */
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: components["requestBodies"]["StoreBuyerRequest"];
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SuccessResponse"] & {
-                            data?: components["schemas"]["StoreBuyerResponse"];
-                        };
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/admin/store-sales": {
         parameters: {
             query?: never;
@@ -14832,6 +14775,8 @@ export interface paths {
                     payment_method?: ("cash" | "transfer" | "qris" | "credit")[];
                     /** @description Only sales not fully paid */
                     owing?: boolean;
+                    /** @description One customer */
+                    customer_id?: string;
                     /** @description First business date, yyyy-mm-dd */
                     from?: string;
                     /** @description Last business date, yyyy-mm-dd */
@@ -14954,6 +14899,54 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/store-sales/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Customers for a store sale
+         * @description By name, with what they owe and may owe.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Name, phone or email */
+                    search?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["PickCustomerListResponse"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -19416,9 +19409,13 @@ export interface components {
             pagination?: components["schemas"]["HasMorePaginationMeta"];
         };
         AdminCustomerResponse: {
+            address?: string;
             addresses?: components["schemas"]["AddressResponse"][];
             avatar_url?: string;
             created_at?: string;
+            credit_allowed?: boolean;
+            /** @description CreditLimit is the most they may owe; null is no limit. */
+            credit_limit?: string;
             email?: string;
             email_verified?: boolean;
             /**
@@ -19431,17 +19428,30 @@ export interface components {
             last_order_at?: string;
             loyalty?: components["schemas"]["LoyaltyStatusResponse"];
             name?: string;
-            /** @description OrderCount and TotalSpent cover paid orders that were not cancelled. */
+            notes?: string;
+            online_spent?: string;
+            /** @description OrderCount and OnlineSpent cover paid orders that were not cancelled. */
             order_count?: number;
+            owed?: string;
             phone?: string;
+            /** @description StoreSales and StoreSpent are what they bought in the stores, without returns. */
+            store_sales?: number;
+            store_spent?: string;
+            /** @description TotalSpent is both. */
             total_spent?: string;
         };
         AdminCustomerRow: {
             created_at?: string;
+            /** @description Email is empty for some of those a store added. */
             email?: string;
+            /** @description HasAccount is false for one a store added who has not signed up online. */
+            has_account?: boolean;
             id?: string;
+            /** @description LastOrderAt is their last order or store sale. */
             last_order_at?: string;
             name?: string;
+            /** @description Owed to every branch, for store sales on credit. */
+            owed?: string;
             phone?: string;
             /** @description Points of the current year. */
             points?: number;
@@ -19921,11 +19931,6 @@ export interface components {
             /** @description OnlineWarehouse is where its web orders ship from; empty when none is chosen. */
             online_warehouse?: string;
             phone?: string;
-        };
-        BuyerDebtResponse: {
-            buyer?: components["schemas"]["StoreBuyerResponse"];
-            /** @description Sales they still owe, first due first. */
-            sales?: components["schemas"]["OpenSaleResponse"][];
         };
         CODSettingsRequest: {
             enabled?: boolean;
@@ -20477,6 +20482,26 @@ export interface components {
             name: string;
             password: string;
             role_id: string;
+        };
+        CustomerDebtResponse: {
+            customer?: components["schemas"]["StoreCustomerResponse"];
+            /** @description Sales they still owe, first due first. */
+            sales?: components["schemas"]["OpenSaleResponse"][];
+        };
+        CustomerRequest: {
+            /** @description Address and Notes are for the store; the customer does not see them. */
+            address?: string;
+            /** @description CreditAllowed: may buy on credit. Default true. */
+            credit_allowed?: boolean;
+            /**
+             * @description CreditLimit is the most they may owe; null is no limit. Setting one needs receivable.manage.
+             * @example 2000000
+             */
+            credit_limit?: string;
+            email?: string;
+            name: string;
+            notes?: string;
+            phone?: string;
         };
         CustomerResponse: {
             avatar_url?: string;
@@ -21739,6 +21764,20 @@ export interface components {
             group?: string;
             needs?: string[];
         };
+        PickCustomerListResponse: {
+            list?: components["schemas"]["PickCustomerResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        PickCustomerResponse: {
+            credit_allowed?: boolean;
+            credit_limit?: string;
+            email?: string;
+            id?: string;
+            name?: string;
+            /** @description Owed is their debt to every branch. */
+            owed?: string;
+            phone?: string;
+        };
         PickupResponse: {
             address?: string;
             hours?: string;
@@ -22909,11 +22948,11 @@ export interface components {
             branch_id: string;
             /** @example 2027-01-31 */
             business_date?: string;
-            buyer_id: string;
             /** @description CashAccountID: a cash account for cash, a bank or e-wallet for the rest. */
             cash_account_id: string;
             /** @description ClientID makes a repeated request give one payment. */
             client_id: string;
+            customer_id: string;
             /** @enum {string} */
             method: "cash" | "transfer" | "qris";
             notes?: string;
@@ -22926,12 +22965,12 @@ export interface components {
             branch?: string;
             branch_id?: string;
             business_date?: string;
-            buyer?: string;
-            buyer_id?: string;
             cash_account?: string;
             cash_account_id?: string;
             created_at?: string;
             created_name?: string;
+            customer?: string;
+            customer_id?: string;
             id?: string;
             /** @enum {string} */
             method?: "cash" | "transfer" | "qris";
@@ -22949,8 +22988,8 @@ export interface components {
              * @example Jakarta
              */
             branch?: string;
-            buyer?: string;
-            buyer_id?: string;
+            customer?: string;
+            customer_id?: string;
             debt?: string;
             due_soon?: string;
             next_due?: string;
@@ -23526,34 +23565,6 @@ export interface components {
              */
             variants?: number;
         };
-        StoreBuyerListResponse: {
-            list?: components["schemas"]["StoreBuyerResponse"][];
-            pagination?: components["schemas"]["HasMorePaginationMeta"];
-        };
-        StoreBuyerRequest: {
-            address?: string;
-            /**
-             * @description CreditLimit is the most they may owe; null is no limit. Setting one needs receivable.manage.
-             * @example 2000000
-             */
-            credit_limit?: string;
-            /** @description IsActive only matters when changing a buyer; default true. */
-            is_active?: boolean;
-            name: string;
-            notes?: string;
-            phone?: string;
-        };
-        StoreBuyerResponse: {
-            address?: string;
-            credit_limit?: string;
-            id?: string;
-            is_active?: boolean;
-            name?: string;
-            notes?: string;
-            /** @description Owed is their debt to every branch. */
-            owed?: string;
-            phone?: string;
-        };
         StoreCourierRequest: {
             cod?: components["schemas"]["CODSettingsRequest"];
             enabled?: boolean;
@@ -23585,6 +23596,20 @@ export interface components {
             name?: string;
             price?: string;
             region_code?: string;
+        };
+        StoreCustomerResponse: {
+            address?: string;
+            credit_allowed?: boolean;
+            credit_limit?: string;
+            email?: string;
+            /** @description HasAccount: they signed up online, so name, email and phone are their own to change. */
+            has_account?: boolean;
+            id?: string;
+            name?: string;
+            notes?: string;
+            /** @description Owed is their debt to every branch. */
+            owed?: string;
+            phone?: string;
         };
         StoreItemResponse: {
             /** @example 10 */
@@ -23722,8 +23747,6 @@ export interface components {
         StoreSaleRequest: {
             /** @example 2027-01-01 */
             business_date?: string;
-            /** @description BuyerID is a known buyer, required on credit; it fills the name and phone. */
-            buyer_id?: string;
             /** @description BuyerName and BuyerPhone are optional. */
             buyer_name?: string;
             buyer_phone?: string;
@@ -23732,6 +23755,8 @@ export interface components {
              *     credit it takes the down payment, and is not needed without one.
              */
             cash_account_id?: string;
+            /** @description CustomerID is required on credit; it fills the name and phone, and earns points once paid. */
+            customer_id?: string;
             /** @enum {string} */
             discount_kind?: "amount" | "percent";
             /** @example 0 */
@@ -23758,7 +23783,6 @@ export interface components {
             branch?: string;
             branch_id?: string;
             business_date?: string;
-            buyer_id?: string;
             buyer_name?: string;
             buyer_phone?: string;
             cash_account?: string;
@@ -23768,6 +23792,7 @@ export interface components {
             change_amount?: string;
             created_at?: string;
             created_name?: string;
+            customer_id?: string;
             discount_amount?: string;
             /** @enum {string} */
             discount_kind?: "amount" | "percent";
@@ -23787,6 +23812,8 @@ export interface components {
             payment_method?: "cash" | "transfer" | "qris" | "credit";
             /** @description Payments made later on a credit sale, without voided ones. */
             payments?: components["schemas"]["SalePaymentResponse"][];
+            /** @description Points are what it earned the customer. */
+            points?: number;
             posted_at?: string;
             posted_name?: string;
             received_amount?: string;
@@ -24394,12 +24421,6 @@ export interface components {
                 "application/json": components["schemas"]["TransferRequest"];
             };
         };
-        /** @description Buyer */
-        StoreBuyerRequest: {
-            content: {
-                "application/json": components["schemas"]["StoreBuyerRequest"];
-            };
-        };
         /** @description Trip */
         TripRequest: {
             content: {
@@ -24528,6 +24549,12 @@ export interface components {
         ActiveRequest: {
             content: {
                 "application/json": components["schemas"]["ActiveRequest"];
+            };
+        };
+        /** @description Customer */
+        CustomerRequest: {
+            content: {
+                "application/json": components["schemas"]["CustomerRequest"];
             };
         };
         /** @description Body */

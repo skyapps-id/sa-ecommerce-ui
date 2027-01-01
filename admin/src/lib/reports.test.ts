@@ -42,7 +42,7 @@ it.each([
 	['payout', 'waiting', 'Belum cair'],
 	['status', 'SHIPPED', 'Dikirim'],
 	['cash_kind', 'opening', 'Saldo awal'],
-	['method', 'credit', 'Bon'],
+	['method', 'credit', 'Kredit'],
 	['method', 'return', 'Potong retur'],
 	['reason', 'damage', 'Rusak'],
 	['settlement', 'reduce_debt', 'Potong hutang'],
@@ -59,8 +59,8 @@ it('names a period by its grouping', () => {
 
 describe('sales channels', () => {
 	it('puts channels and store payments in words', () => {
-		expect(reportCell('channel', 'store_return', id, 'id')).toBe('Retur toko');
-		expect(reportCell('provider', 'store', id, 'id')).toBe('Toko');
+		expect(reportCell('channel', 'store_return', id, 'id')).toBe('Retur offline');
+		expect(reportCell('provider', 'store', id, 'id')).toBe('Offline');
 		expect(reportCell('method', 'cash', id, 'id')).toBe('Tunai');
 		expect(reportCell('method', 'BCA Virtual Account', id, 'id')).toBe('BCA Virtual Account');
 	});

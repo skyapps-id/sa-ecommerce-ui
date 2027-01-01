@@ -105,17 +105,17 @@ export const usersId = {
 			'order.process': ['Proses pesanan', 'Kemas, kirim, isi resi, tandai sampai'],
 			'order.cancel': ['Batalkan pesanan', 'Termasuk menjawab permintaan batal'],
 			'order.refund': ['Kirim refund', 'Mengubah rekening tujuan dan mencatat transfer'],
-			'store_sale.view': ['Lihat penjualan toko', 'Daftar, rincian, dan cetak nota'],
-			'store_sale.manage': ['Jual di toko', 'Membuat dan memposting penjualan toko'],
+			'store_sale.view': ['Lihat penjualan offline', 'Daftar, rincian, dan cetak nota'],
+			'store_sale.manage': ['Jual di toko', 'Membuat dan memposting penjualan offline'],
 			'store_sale.void': [
-				'Void & retur penjualan toko',
+				'Void & retur penjualan offline',
 				'Mengeluarkan uang dan mengembalikan stok'
 			],
-			'receivable.view': ['Lihat piutang toko', 'Siapa yang punya bon, sisa, dan pelunasannya'],
-			'receivable.pay': ['Terima pelunasan bon', 'Mencatat uang yang dibayar pembeli'],
+			'receivable.view': ['Lihat piutang', 'Siapa yang beli kredit, sisa, dan pelunasannya'],
+			'receivable.pay': ['Terima pelunasan kredit', 'Mencatat uang yang dibayar pelanggan'],
 			'receivable.manage': [
-				'Kelola pembeli & piutang',
-				'Mengubah pembeli dan batas bonnya, void pelunasan'
+				'Kelola pelanggan & piutang',
+				'Mengubah pelanggan dan batas kreditnya, void pelunasan'
 			],
 			'delivery.manage': ['Kelola pengantaran', 'Kurir, perjalanan, dan bertindak atas nama kurir'],
 			'delivery.drive': ['Tampilan kurir', 'Hanya perjalanan miliknya sendiri'],
@@ -197,8 +197,8 @@ export const usersId = {
 			promotion: 'Promosi',
 			review: 'Ulasan',
 			order: 'Pesanan',
-			store_sale: 'Penjualan toko',
-			store_buyer: 'Pembeli toko',
+			store_sale: 'Penjualan offline',
+			customer: 'Pelanggan',
 			receivable_payment: 'Pelunasan piutang',
 			driver: 'Kurir',
 			delivery_trip: 'Perjalanan kurir',

@@ -85,7 +85,7 @@
 			{@render row(ms.number, sale.number ?? '')}
 			{@render row(ms.date, formatDateTime(sale.sold_at ?? undefined, locale.current))}
 			{@render row(mr.cashier, sale.posted_name)}
-			{#if sale.buyer_name}{@render row(ms.buyer, sale.buyer_name)}{/if}
+			{#if sale.buyer_name}{@render row(ms.customer, sale.buyer_name)}{/if}
 		</dl>
 		<ul class="mt-2 space-y-1.5 border-t border-dashed border-black pt-2">
 			{#each sale.lines as l (l.id)}

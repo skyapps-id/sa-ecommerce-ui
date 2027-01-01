@@ -36,11 +36,8 @@ export const id = {
 		units: 'Satuan (UoM)',
 		sales: 'Penjualan',
 		orders: 'Pesanan',
-		physicalStore: 'Toko Fisik',
-		storeSales: 'Penjualan Toko',
-		receivables: 'Piutang Toko',
-		receivablePayments: 'Pelunasan Piutang',
-		storeBuyers: 'Pembeli Toko',
+		storeSales: 'Penjualan Offline',
+		receivables: 'Piutang',
 		customers: 'Pelanggan',
 		refunds: 'Refund',
 		deliveries: 'Pengantaran',
@@ -117,7 +114,7 @@ export const id = {
 		},
 		channel: 'Kanal',
 		allChannels: 'Online dan toko',
-		channels: { online: 'Online', store: 'Toko', store_return: 'Retur toko' } as Record<
+		channels: { online: 'Online', store: 'Offline', store_return: 'Retur offline' } as Record<
 			string,
 			string
 		>,
@@ -132,7 +129,7 @@ export const id = {
 			},
 			'sales-transactions': {
 				title: 'Daftar Transaksi',
-				description: 'Setiap pesanan yang sudah dibayar, penjualan toko, dan returnya.'
+				description: 'Setiap pesanan yang sudah dibayar, penjualan offline, dan returnya.'
 			},
 			'sales-by-product': {
 				title: 'Penjualan per Produk',
@@ -171,11 +168,11 @@ export const id = {
 			'sales-cancelled': {
 				title: 'Pesanan Dibatalkan',
 				description:
-					'Pesanan yang batal setelah dibayar dan penjualan toko yang di-void, alasannya, dan uang yang sudah dikembalikan.'
+					'Pesanan yang batal setelah dibayar dan penjualan offline yang di-void, alasannya, dan uang yang sudah dikembalikan.'
 			},
 			'top-customers': {
 				title: 'Pelanggan Teratas',
-				description: 'Pelanggan dengan belanja terbesar.'
+				description: 'Pelanggan dengan belanja terbesar, online dan di toko.'
 			},
 			payments: {
 				title: 'Rincian Pembayaran',
@@ -199,8 +196,8 @@ export const id = {
 					'PPN penjualan dikurangi PPN pembelian per bulan. PPN penjualan hanya dihitung kalau toko PKP.'
 			},
 			'receivable-aging': {
-				title: 'Umur Piutang Toko',
-				description: 'Sisa bon tiap pembeli, dibagi menurut lama lewat jatuh tempo.'
+				title: 'Umur Piutang',
+				description: 'Sisa kredit tiap pelanggan, dibagi menurut lama lewat jatuh tempo.'
 			},
 			'stock-low': {
 				title: 'Stok Menipis',
@@ -240,7 +237,7 @@ export const id = {
 			},
 			'customers-retention': {
 				title: 'Pelanggan Baru & Belanja Lagi',
-				description: 'Pembeli yang baru pertama belanja dan yang kembali belanja.'
+				description: 'Pembeli online yang baru pertama belanja dan yang kembali belanja.'
 			},
 			'reviews-by-product': {
 				title: 'Ulasan per Produk',
@@ -252,7 +249,8 @@ export const id = {
 			},
 			'loyalty-points': {
 				title: 'Poin Diberikan',
-				description: 'Poin loyalty dari pesanan yang selesai.'
+				description:
+					'Poin dari pesanan selesai dan penjualan offline yang lunas, dikurangi returnya.'
 			},
 			'stock-as-of': {
 				title: 'Nilai Stok per Tanggal',
@@ -263,22 +261,22 @@ export const id = {
 				description: 'Pesanan, omzet, dan laba kotor tiap cabang.'
 			},
 			'sales-by-seller': {
-				title: 'Penjualan Toko per Kasir',
-				description: 'Penjualan toko yang diposting tiap kasir, returnya, dan laba kotornya.'
+				title: 'Penjualan Offline per Kasir',
+				description: 'Penjualan offline yang diposting tiap kasir, returnya, dan laba kotornya.'
 			},
 			'sales-by-buyer': {
-				title: 'Pembeli Toko Teratas',
+				title: 'Penjualan Offline per Pelanggan',
 				description:
-					'Belanja tiap pembeli toko dan sisa bonnya. Pembeli yang tidak dicatat digabung di satu baris.'
+					'Belanja tiap pelanggan di toko dan sisa kreditnya. Penjualan tanpa pelanggan digabung di satu baris.'
 			},
 			'sales-discounts': {
 				title: 'Diskon Toko',
-				description: 'Diskon barang dan diskon nota yang diberikan kasir di penjualan toko.'
+				description: 'Diskon barang dan diskon nota yang diberikan kasir di penjualan offline.'
 			},
 			'sales-returns': {
-				title: 'Retur Penjualan Toko',
+				title: 'Retur Penjualan Offline',
 				description:
-					'Barang yang dikembalikan pembeli toko, alasannya, dan uang atau bon yang dikurangi.'
+					'Barang yang dikembalikan pembeli toko, alasannya, dan uang atau kredit yang dikurangi.'
 			},
 			'deliveries-by-driver': {
 				title: 'Kinerja Kurir Toko',
@@ -291,7 +289,7 @@ export const id = {
 			'receivable-payments': {
 				title: 'Pelunasan Piutang',
 				description:
-					'Setiap pembayaran bon: dari siapa, untuk penjualan mana, dan masuk ke akun mana.'
+					'Setiap pembayaran kredit: dari siapa, untuk penjualan mana, dan masuk ke akun mana.'
 			},
 			'stock-adjustments': {
 				title: 'Penyesuaian Stok',
@@ -326,7 +324,9 @@ export const id = {
 			total: 'Total',
 			cogs: 'HPP',
 			gross_profit: 'Laba kotor',
-			buyer: 'Pembeli',
+			buyer: 'Pelanggan',
+			online: 'Online',
+			store: 'Offline',
 			not_due: 'Belum jatuh tempo',
 			to30: '1–30 hari',
 			to60: '31–60 hari',
@@ -434,15 +434,15 @@ export const id = {
 			gross_sales: 'Penjualan kotor',
 			returned_amount: 'Retur',
 			average: 'Rata-rata',
-			on_credit: 'Dibeli dengan bon',
-			owed: 'Sisa bon',
+			on_credit: 'Dibeli dengan kredit',
+			owed: 'Sisa kredit',
 			last_sale: 'Terakhir belanja',
 			list_amount: 'Sebelum diskon',
 			line_discount: 'Diskon barang',
 			sale_discount: 'Diskon nota',
 			discount_share: '% diskon',
 			sale_no: 'No. penjualan',
-			debt_cut: 'Potong bon',
+			debt_cut: 'Potong kredit',
 			paid_back: 'Uang kembali',
 			written_off: 'HPP terbuang',
 			driver: 'Kurir',
@@ -470,7 +470,7 @@ export const id = {
 			title: 'Laba Penjualan',
 			card: 'Penjualan online dan toko, HPP, dan biaya, dibanding periode sebelumnya.',
 			description:
-				'Pesanan yang dibayar dan penjualan toko di periode ini, dikurangi HPP dan biaya yang dibayar.',
+				'Pesanan yang dibayar dan penjualan offline di periode ini, dikurangi HPP dan biaya yang dibayar.',
 			official:
 				'Dihitung dari tanggal bayar dan belum termasuk penyusutan. Untuk laba resmi toko, pakai Laba Rugi di Akuntansi.',
 			openOfficial: 'Buka Laba Rugi',
@@ -645,7 +645,7 @@ export const id = {
 		ordersItems: (orders: number, items: number) => `${orders} pesanan · ${items} barang`,
 		salesTitle: 'Penjualan',
 		salesText:
-			'Pesanan online yang sudah dibayar (termasuk ongkir) dan penjualan toko, dikurangi retur toko.',
+			'Pesanan online yang sudah dibayar (termasuk ongkir) dan penjualan offline, dikurangi returnya.',
 		periodLabel: 'Periode',
 		days: (n: number) => `${n} hari`,
 		vsPrevious: (n: number) => `vs ${n} hari sebelumnya`,
@@ -966,9 +966,9 @@ export const id = {
 		},
 		refs: {
 			order: 'Pesanan',
-			store_sale: 'Penjualan toko',
-			store_sale_return: 'Retur penjualan toko',
-			receivable_payment: 'Pelunasan bon',
+			store_sale: 'Penjualan offline',
+			store_sale_return: 'Retur penjualan offline',
+			receivable_payment: 'Pelunasan kredit',
 			stock_adjustment: 'Penyesuaian',
 			stock_opname: 'Stok opname',
 			stock_transfer: 'Transfer',
@@ -1703,7 +1703,7 @@ export const id = {
 	customers: {
 		title: 'Pelanggan',
 		description:
-			'Pembeli yang punya akun, dari yang terbaru. Pembeli tamu hanya ada di pesanannya.',
+			'Pelanggan online dan toko, dari yang terbaru. Pembeli tamu hanya ada di pesanannya.',
 		searchPlaceholder: 'Cari nama, email, atau no. HP',
 		customer: 'Pelanggan',
 		phone: 'No. HP',
@@ -1711,16 +1711,18 @@ export const id = {
 		tier: 'Golongan',
 		allTiers: 'Semua golongan',
 		points: 'Poin',
-		lastOrder: 'Pesanan terakhir',
+		lastOrder: 'Belanja terakhir',
 		joined: 'Terdaftar',
 		none: 'Belum ada pelanggan.',
 		noMatch: 'Tidak ada pelanggan yang cocok.',
 		noOrders: 'Belum ada pesanan',
+		neverBought: 'Belum belanja',
 		backToList: 'Kembali ke daftar pelanggan',
 		joinedOn: (date: string) => `Terdaftar ${date}`,
 		totalSpent: 'Total belanja',
-		spentNote: 'Pesanan yang sudah dibayar dan tidak dibatalkan, termasuk ongkir.',
-		orderCount: 'Jumlah pesanan',
+		spentParts: (online: string, store: string) => `Online ${online} · Offline ${store}`,
+		orderCount: 'Jumlah belanja',
+		countParts: (online: string, store: string) => `${online} online · ${store} di toko`,
 		lastOrderOn: (date: string) => `Terakhir ${date}`,
 		pointsOf: (year: number) => `Poin ${year}`,
 		toNext: (points: string, tier: string) => `${points} poin lagi ke ${tier}`,
@@ -1731,7 +1733,47 @@ export const id = {
 		lastLogin: 'Login terakhir',
 		addressesTitle: 'Alamat',
 		noAddresses: 'Belum ada alamat tersimpan.',
-		mainAddress: 'Utama'
+		mainAddress: 'Utama',
+		noAccount: 'Belum punya akun online',
+		noAccountShort: 'Belum ada akun',
+		noAccountHint:
+			'Ia melanjutkan akun ini, lengkap dengan poinnya, saat mendaftar online dengan nomor HP atau email yang sama.',
+		owes: (amount: string) => `hutang ${amount}`,
+		limitOf: (amount: string) => `batas ${amount}`,
+		storeTitle: 'Di Toko',
+		storeSalesTitle: 'Penjualan Offline',
+		noStoreSales: 'Belum pernah belanja di toko.',
+		seeAll: 'Lihat semua',
+		owed: 'Piutang',
+		limit: 'Batas kredit',
+		noLimit: 'Tanpa batas',
+		credit: 'Beli kredit',
+		creditYes: 'Boleh',
+		creditNo: 'Tidak boleh',
+		address: 'Alamat',
+		notes: 'Catatan',
+		add: 'Tambah pelanggan',
+		edit: 'Ubah',
+		newTitle: 'Pelanggan Baru',
+		editTitle: 'Ubah Pelanggan',
+		name: 'Nama',
+		pickPlaceholder: 'Cari nama, no. HP, atau email',
+		change: 'Ganti',
+		contactHint: 'Isi no. HP atau email supaya ia bisa melanjutkan akunnya saat mendaftar online.',
+		ownHint: 'Nama, no. HP, dan email diatur sendiri oleh pelanggan di akunnya.',
+		limitHint:
+			'Penjualan kredit yang membuat hutangnya melewati batas ditolak. Kosong = tanpa batas.',
+		allowCredit: 'Boleh beli kredit',
+		saved: 'Pelanggan disimpan.',
+		exists: (name: string) => `Nomor HP atau email ini milik ${name}.`,
+		useExisting: 'Pakai pelanggan itu',
+		openExisting: 'Buka pelanggan itu',
+		fieldErrors: {
+			name: 'Isi nama pelanggan.',
+			phone: 'Nomor HP tidak valid.',
+			email: 'Email tidak valid.',
+			credit_limit: 'Isi rupiah tanpa sen, 0 atau lebih.'
+		} as Record<string, string>
 	},
 	numbering: {
 		description: 'Format nomor untuk setiap dokumen.',
@@ -2555,8 +2597,8 @@ export const id = {
 			order_delivered: 'Pesanan Diterima',
 			order_cancelled: 'Pesanan Batal',
 			order_refund: 'Refund Pesanan',
-			store_sale: 'Penjualan Toko',
-			store_sale_return: 'Retur Penjualan Toko',
+			store_sale: 'Penjualan Offline',
+			store_sale_return: 'Retur Penjualan Offline',
 			receivable_payment: 'Pelunasan Piutang',
 			clearing_settlement: 'Pencairan',
 			purchase: 'Pembelian',
@@ -2994,7 +3036,7 @@ export const id = {
 			balance: 'Saldo Kas & Bank',
 			uncleared: 'Belum cair dari gateway',
 			payables: 'Hutang supplier',
-			receivables: 'Piutang toko',
+			receivables: 'Piutang pelanggan',
 			overdue: (amount: string) => `${amount} lewat jatuh tempo`,
 			aged: (n: number) => `${n} transaksi lewat 3 hari`
 		}
@@ -3058,9 +3100,9 @@ export const id = {
 			supplier_payment: 'Pembayaran hutang',
 			cash_account: 'Akun kas',
 			cash_transaction: 'Transaksi kas',
-			store_sale: 'Penjualan toko',
-			store_sale_return: 'Retur penjualan toko',
-			receivable_payment: 'Pelunasan bon',
+			store_sale: 'Penjualan offline',
+			store_sale_return: 'Retur penjualan offline',
+			receivable_payment: 'Pelunasan kredit',
 			clearing_settlement: 'Pencairan',
 			order_refund: 'Refund pesanan',
 			order_payment: 'Pesanan'

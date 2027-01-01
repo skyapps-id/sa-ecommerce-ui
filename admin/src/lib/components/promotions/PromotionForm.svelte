@@ -112,7 +112,7 @@
 	}
 	async function findCustomers(q: string) {
 		const { list } = await api.admin.customers.list({ q, limit: 20 });
-		return list.map((c) => ({ id: c.id, name: c.name, note: c.email }));
+		return list.map((c) => ({ id: c.id, name: c.name, note: c.email || c.phone || '' }));
 	}
 
 	const save = createMutation(() => ({

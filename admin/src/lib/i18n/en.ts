@@ -37,11 +37,8 @@ export const en: Messages = {
 		units: 'Units (UoM)',
 		sales: 'Sales',
 		orders: 'Orders',
-		physicalStore: 'Physical Store',
-		storeSales: 'Store Sales',
-		receivables: 'Store Receivables',
-		receivablePayments: 'Credit Payments',
-		storeBuyers: 'Store Buyers',
+		storeSales: 'Offline Sales',
+		receivables: 'Receivables',
 		customers: 'Customers',
 		refunds: 'Refunds',
 		deliveries: 'Deliveries',
@@ -118,7 +115,7 @@ export const en: Messages = {
 		},
 		channel: 'Channel',
 		allChannels: 'Online and store',
-		channels: { online: 'Online', store: 'Store', store_return: 'Store return' } as Record<
+		channels: { online: 'Online', store: 'Offline', store_return: 'Offline return' } as Record<
 			string,
 			string
 		>,
@@ -133,7 +130,7 @@ export const en: Messages = {
 			},
 			'sales-transactions': {
 				title: 'Transactions',
-				description: 'Every paid order, store sale and store return.'
+				description: 'Every paid order, offline sale and offline return.'
 			},
 			'sales-by-product': {
 				title: 'Sales by Product',
@@ -170,9 +167,12 @@ export const en: Messages = {
 			'sales-cancelled': {
 				title: 'Cancelled Orders',
 				description:
-					'Orders cancelled after payment and voided store sales, why, and what was refunded.'
+					'Orders cancelled after payment and voided offline sales, why, and what was refunded.'
 			},
-			'top-customers': { title: 'Top Customers', description: 'The customers who spend the most.' },
+			'top-customers': {
+				title: 'Top Customers',
+				description: 'The customers who spend the most, online and in the stores.'
+			},
 			payments: {
 				title: 'Payment Details',
 				description: 'Every payment: which gateway, which method, and whether it was paid out.'
@@ -196,7 +196,7 @@ export const en: Messages = {
 			},
 			'receivable-aging': {
 				title: 'Receivables Aging',
-				description: 'What each store buyer owes, by how long it is overdue.'
+				description: 'What each customer owes the stores, by how long it is overdue.'
 			},
 			'stock-low': {
 				title: 'Low Stock',
@@ -248,7 +248,7 @@ export const en: Messages = {
 			},
 			'loyalty-points': {
 				title: 'Points Given',
-				description: 'Loyalty points from completed orders.'
+				description: 'Points from completed orders and paid offline sales, less their returns.'
 			},
 			'stock-as-of': {
 				title: 'Stock Value by Date',
@@ -259,20 +259,21 @@ export const en: Messages = {
 				description: 'Orders, sales, and gross profit of each branch.'
 			},
 			'sales-by-seller': {
-				title: 'Store Sales by Cashier',
-				description: 'Store sales each cashier posted, their returns, and gross profit.'
+				title: 'Offline Sales by Cashier',
+				description: 'Offline sales each cashier posted, their returns, and gross profit.'
 			},
 			'sales-by-buyer': {
-				title: 'Top Store Buyers',
-				description: 'What each store buyer spent and still owes. Unrecorded buyers share one row.'
+				title: 'Offline Sales by Customer',
+				description:
+					'What each customer spent in the stores and still owes. Sales without a customer share one row.'
 			},
 			'sales-discounts': {
 				title: 'Store Discounts',
-				description: 'Item and sale discounts given by cashiers on store sales.'
+				description: 'Item and sale discounts given by cashiers on offline sales.'
 			},
 			'sales-returns': {
-				title: 'Store Sale Returns',
-				description: 'What store buyers brought back, why, and the money or debt it took off.'
+				title: 'Offline Sale Returns',
+				description: 'What customers brought back, why, and the money or debt it took off.'
 			},
 			'deliveries-by-driver': {
 				title: 'Store Courier Results',
@@ -319,7 +320,9 @@ export const en: Messages = {
 			total: 'Total',
 			cogs: 'Cost',
 			gross_profit: 'Gross profit',
-			buyer: 'Buyer',
+			buyer: 'Customer',
+			online: 'Online',
+			store: 'Offline',
 			not_due: 'Not due yet',
 			to30: '1–30 days',
 			to60: '31–60 days',
@@ -461,9 +464,9 @@ export const en: Messages = {
 		} as Record<string, string>,
 		profit: {
 			title: 'Sales Profit',
-			card: 'Online and store sales, cost and expenses, next to the period before.',
+			card: 'Online and offline sales, cost and expenses, next to the period before.',
 			description:
-				'Orders paid and store sales in this period, less their cost and the expenses paid.',
+				'Orders paid and offline sales in this period, less their cost and the expenses paid.',
 			official:
 				'Counted by payment date and without depreciation. For the store’s official profit, use the Income Statement in Accounting.',
 			openOfficial: 'Open Income Statement',
@@ -637,7 +640,7 @@ export const en: Messages = {
 		ordersItems: (orders: number, items: number) =>
 			`${orders} ${orders === 1 ? 'order' : 'orders'} · ${items} ${items === 1 ? 'item' : 'items'}`,
 		salesTitle: 'Sales',
-		salesText: 'Paid online orders (shipping included) and store sales, less store returns.',
+		salesText: 'Paid online orders (shipping included) and offline sales, less their returns.',
 		periodLabel: 'Period',
 		days: (n: number) => `${n} days`,
 		vsPrevious: (n: number) => `vs previous ${n} days`,
@@ -956,8 +959,8 @@ export const en: Messages = {
 		},
 		refs: {
 			order: 'Order',
-			store_sale: 'Store sale',
-			store_sale_return: 'Store sale return',
+			store_sale: 'Offline sale',
+			store_sale_return: 'Offline sale return',
 			receivable_payment: 'Credit payment',
 			stock_adjustment: 'Adjustment',
 			stock_opname: 'Stock opname',
@@ -1693,7 +1696,7 @@ export const en: Messages = {
 	},
 	customers: {
 		title: 'Customers',
-		description: 'Shoppers with an account, newest first. Guests only appear on their orders.',
+		description: 'Online and store customers, newest first. Guests only appear on their orders.',
 		searchPlaceholder: 'Search name, email or phone',
 		customer: 'Customer',
 		phone: 'Phone',
@@ -1701,16 +1704,18 @@ export const en: Messages = {
 		tier: 'Tier',
 		allTiers: 'All tiers',
 		points: 'Points',
-		lastOrder: 'Last order',
+		lastOrder: 'Last purchase',
 		joined: 'Joined',
 		none: 'No customers yet.',
 		noMatch: 'No customers match.',
 		noOrders: 'No orders yet',
+		neverBought: 'Nothing bought yet',
 		backToList: 'Back to customers',
 		joinedOn: (date: string) => `Joined ${date}`,
 		totalSpent: 'Total spent',
-		spentNote: 'Paid orders that were not cancelled, including shipping.',
-		orderCount: 'Orders',
+		spentParts: (online: string, store: string) => `Online ${online} · Offline ${store}`,
+		orderCount: 'Purchases',
+		countParts: (online: string, store: string) => `${online} online · ${store} in store`,
 		lastOrderOn: (date: string) => `Last on ${date}`,
 		pointsOf: (year: number) => `Points in ${year}`,
 		toNext: (points: string, tier: string) => `${points} points to ${tier}`,
@@ -1721,7 +1726,46 @@ export const en: Messages = {
 		lastLogin: 'Last sign-in',
 		addressesTitle: 'Addresses',
 		noAddresses: 'No saved addresses.',
-		mainAddress: 'Default'
+		mainAddress: 'Default',
+		noAccount: 'No online account yet',
+		noAccountShort: 'No account',
+		noAccountHint:
+			'They go on with this account and its points when they sign up online with the same phone or email.',
+		owes: (amount: string) => `owes ${amount}`,
+		limitOf: (amount: string) => `limit ${amount}`,
+		storeTitle: 'In the Stores',
+		storeSalesTitle: 'Offline Sales',
+		noStoreSales: 'Nothing bought in a store yet.',
+		seeAll: 'See all',
+		owed: 'Owes',
+		limit: 'Credit limit',
+		noLimit: 'No limit',
+		credit: 'Buying on credit',
+		creditYes: 'Allowed',
+		creditNo: 'Not allowed',
+		address: 'Address',
+		notes: 'Notes',
+		add: 'Add customer',
+		edit: 'Edit',
+		newTitle: 'New Customer',
+		editTitle: 'Edit Customer',
+		name: 'Name',
+		pickPlaceholder: 'Search name, phone or email',
+		change: 'Change',
+		contactHint: 'With a phone or email they can go on with the account when they sign up online.',
+		ownHint: 'Customers change their name, phone and email in their own account.',
+		limitHint: 'A credit sale that takes them over it is refused. Empty = no limit.',
+		allowCredit: 'May buy on credit',
+		saved: 'Customer saved.',
+		exists: (name: string) => `This phone or email belongs to ${name}.`,
+		useExisting: 'Use that customer',
+		openExisting: 'Open that customer',
+		fieldErrors: {
+			name: 'Enter the name.',
+			phone: 'The phone number is not valid.',
+			email: 'The email is not valid.',
+			credit_limit: 'Enter whole rupiah, 0 or more.'
+		}
 	},
 	numbering: {
 		description: 'The number format of every document.',
@@ -2542,8 +2586,8 @@ export const en: Messages = {
 			order_delivered: 'Delivered Order',
 			order_cancelled: 'Cancelled Order',
 			order_refund: 'Order Refund',
-			store_sale: 'Store Sales',
-			store_sale_return: 'Store Sale Return',
+			store_sale: 'Offline Sales',
+			store_sale_return: 'Offline Sale Return',
 			receivable_payment: 'Credit Payment',
 			clearing_settlement: 'Payout',
 			purchase: 'Purchase',
@@ -2976,7 +3020,7 @@ export const en: Messages = {
 			balance: 'Cash & Bank balance',
 			uncleared: 'Waiting for gateway payout',
 			payables: 'Owed to suppliers',
-			receivables: 'Owed by store buyers',
+			receivables: 'Owed by customers',
 			overdue: (amount: string) => `${amount} overdue`,
 			aged: (n: number) => `${n} ${n === 1 ? 'item' : 'items'} older than 3 days`
 		}
@@ -3040,8 +3084,8 @@ export const en: Messages = {
 			supplier_payment: 'Supplier payment',
 			cash_account: 'Cash account',
 			cash_transaction: 'Cash transaction',
-			store_sale: 'Store sale',
-			store_sale_return: 'Store sale return',
+			store_sale: 'Offline sale',
+			store_sale_return: 'Offline sale return',
 			receivable_payment: 'Credit payment',
 			clearing_settlement: 'Payout',
 			order_refund: 'Order refund',

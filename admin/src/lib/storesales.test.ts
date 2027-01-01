@@ -30,7 +30,7 @@ const item = {
 const form = (over: Partial<SaleForm> = {}): SaleForm => ({
 	warehouseId: 'w',
 	date: '2027-01-02',
-	buyerId: '',
+	customerId: '',
 	buyerName: ' ',
 	buyerPhone: '',
 	method: 'cash',
@@ -76,19 +76,19 @@ describe('a sale being written', () => {
 
 describe('a sale on credit', () => {
 	const credit = (over: Partial<SaleForm> = {}) =>
-		form({ method: 'credit', buyerId: 'b', dueDate: '2027-02-01', ...over });
+		form({ method: 'credit', customerId: 'b', dueDate: '2027-02-01', ...over });
 
 	it('needs a buyer, a date not before the sale and less than the total down', () => {
 		expect(creditReady(credit(), 75000)).toBe(true);
 		expect(creditReady(credit({ down: '25.000' }), 75000)).toBe(true);
 		expect(creditReady(credit({ down: '75.000' }), 75000)).toBe(false);
 		expect(creditReady(credit({ down: 'x' }), 75000)).toBe(false);
-		expect(creditReady(credit({ buyerId: '' }), 75000)).toBe(false);
+		expect(creditReady(credit({ customerId: '' }), 75000)).toBe(false);
 		expect(creditReady(credit({ dueDate: '2027-01-01' }), 75000)).toBe(false);
 	});
 
 	it('names an account only for a down payment', () => {
-		expect(toSaleInput(credit())).toMatchObject({ buyer_id: 'b', due_date: '2027-02-01' });
+		expect(toSaleInput(credit())).toMatchObject({ customer_id: 'b', due_date: '2027-02-01' });
 		expect(toSaleInput(credit()).cash_account_id).toBeUndefined();
 		expect(toSaleInput(credit({ down: '25.000' }))).toMatchObject({
 			down_amount: '25000',

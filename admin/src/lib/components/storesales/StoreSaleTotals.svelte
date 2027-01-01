@@ -12,8 +12,8 @@
 </script>
 
 <dl class="space-y-1.5 text-sm">
+	{@render line(ms.subtotal, formatRupiah(sale.goods_amount))}
 	{#if Number(sale.discount_amount)}
-		{@render line(ms.subtotal, formatRupiah(sale.goods_amount))}
 		{@render line(ms.discountTotal, `−${formatRupiah(sale.discount_amount)}`)}
 	{/if}
 	<div class="flex justify-between gap-2 border-t pt-2 text-base font-semibold first:border-t-0">

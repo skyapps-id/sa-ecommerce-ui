@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import SearchIcon from '@lucide/svelte/icons/search';
+	import PlusIcon from '@lucide/svelte/icons/plus';
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
@@ -8,18 +9,21 @@
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
+	import CustomerDialog from '#lib/components/customers/CustomerDialog.svelte';
 	import PageHeader from '#lib/components/layout/PageHeader.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
 	import { api } from '@sa-ecommerce/ui/api.js';
-	import { formatDateTime } from '@sa-ecommerce/ui/format.js';
+	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { formatQty } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { page as appPage } from '$app/state';
-	import { replaceState } from '$app/navigation';
+	import { goto, replaceState } from '$app/navigation';
+	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const mc = $derived(m.customers);
 	const LIMIT = 20;
+	let adding = $state(false);
 	const url = appPage.url.searchParams;
 
 	// The filter lives in the URL so a reload or the back button keeps it.
@@ -66,7 +70,15 @@
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
 </script>
 
-<PageHeader title={mc.title} description={mc.description} />
+<PageHeader title={mc.title} description={mc.description}>
+	{#snippet actions()}
+		{#if may('store_sale.manage') || may('receivable.manage')}
+			<Button onclick={() => (adding = true)}>
+				<PlusIcon aria-hidden="true" />{mc.add}
+			</Button>
+		{/if}
+	{/snippet}
+</PageHeader>
 
 <div class="flex flex-wrap items-center gap-3">
 	<div class="relative w-full sm:max-w-xs">
@@ -128,7 +140,19 @@
 							>
 								{c.name}
 							</a>
-							<p class="truncate text-xs text-muted-foreground">{c.email}</p>
+							<p class="truncate text-xs text-muted-foreground">
+								{#if c.email}{c.email}{:else if c.phone}<span class="lg:hidden">
+										{c.phone}
+									</span>{/if}
+							</p>
+							{#if !c.has_account || Number(c.owed)}
+								<p class="mt-1 flex flex-wrap gap-1">
+									{#if !c.has_account}<Badge variant="muted">{mc.noAccountShort}</Badge>{/if}
+									{#if Number(c.owed)}
+										<Badge variant="warning">{mc.owes(formatRupiah(c.owed))}</Badge>
+									{/if}
+								</p>
+							{/if}
 						</Table.Cell>
 						<Table.Cell class="hidden text-muted-foreground tabular-nums lg:table-cell">
 							{c.phone || '-'}
@@ -142,7 +166,7 @@
 							</Table.Cell>
 						{/if}
 						<Table.Cell class="hidden text-muted-foreground md:table-cell">
-							{c.last_order_at ? formatDateTime(c.last_order_at, locale.current) : mc.noOrders}
+							{c.last_order_at ? formatDateTime(c.last_order_at, locale.current) : mc.neverBought}
 						</Table.Cell>
 						<Table.Cell class="hidden text-muted-foreground xl:table-cell">
 							{formatDateTime(c.created_at, locale.current)}
@@ -175,3 +199,5 @@
 		<ChevronRightIcon aria-hidden="true" />
 	</Button>
 </nav>
+
+<CustomerDialog bind:open={adding} onsaved={(c) => goto(`/customers/${c.id}`)} />

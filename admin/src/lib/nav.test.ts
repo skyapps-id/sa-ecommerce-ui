@@ -17,6 +17,7 @@ describe('activeGroup', () => {
 	it.each([
 		['/purchases/new', 'purchasing'],
 		['/orders', 'sales'],
+		['/customers/abc', 'masterData'],
 		['/stock-movements', 'inventory'],
 		['/roles/abc', 'userManagement'],
 		['/', undefined],

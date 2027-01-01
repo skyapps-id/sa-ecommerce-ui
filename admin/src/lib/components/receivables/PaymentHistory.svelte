@@ -2,7 +2,6 @@
 	import { page as appPage } from '$app/state';
 	import { createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
-	import PlusIcon from '@lucide/svelte/icons/plus';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
@@ -17,8 +16,6 @@
 	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import ReasonDialog from '#lib/components/finance/ReasonDialog.svelte';
-	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import ReceivePaymentDialog from '#lib/components/receivables/ReceivePaymentDialog.svelte';
 	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
@@ -67,7 +64,6 @@
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
 
-	let payOpen = $state(false);
 	let shown = $state<ReceivablePayment | null>(null);
 	let detailOpen = $state(false);
 	let voidOpen = $state(false);
@@ -85,14 +81,6 @@
 		for (const key of RECEIVABLE_KEYS) void queryClient.invalidateQueries({ queryKey: [key] });
 	}
 </script>
-
-<PageHeader title={mp.title} description={mp.description}>
-	{#snippet actions()}
-		{#if may('receivable.pay')}
-			<Button onclick={() => (payOpen = true)}><PlusIcon aria-hidden="true" />{mr.pay.add}</Button>
-		{/if}
-	{/snippet}
-</PageHeader>
 
 <div class="grid grid-cols-2 gap-3 xl:flex">
 	<div class="relative col-span-full xl:flex-1">
@@ -125,7 +113,7 @@
 		<Table.Header>
 			<Table.Row>
 				<Table.Head>{mp.number}</Table.Head>
-				<Table.Head class="hidden md:table-cell">{mr.buyer}</Table.Head>
+				<Table.Head class="hidden md:table-cell">{mr.customer}</Table.Head>
 				<Table.Head class="hidden xl:table-cell">{m.branches.branch}</Table.Head>
 				<Table.Head class="hidden lg:table-cell">{mp.account}</Table.Head>
 				<Table.Head class="text-right">{mp.amount}</Table.Head>
@@ -164,10 +152,10 @@
 							<p class="text-xs text-muted-foreground">
 								{formatDate(p.business_date, locale.current)} · {m.storeSales.methods[p.method]}
 							</p>
-							<p class="text-xs md:hidden">{p.buyer}</p>
+							<p class="text-xs md:hidden">{p.customer}</p>
 							<BranchName name={p.branch} class="xl:hidden" />
 						</Table.Cell>
-						<Table.Cell class="hidden whitespace-normal md:table-cell">{p.buyer}</Table.Cell>
+						<Table.Cell class="hidden whitespace-normal md:table-cell">{p.customer}</Table.Cell>
 						<Table.Cell class="hidden whitespace-normal xl:table-cell">{p.branch}</Table.Cell>
 						<Table.Cell class="hidden whitespace-normal lg:table-cell">{p.cash_account}</Table.Cell>
 						<Table.Cell
@@ -213,8 +201,6 @@
 	</Button>
 </nav>
 
-<ReceivePaymentDialog bind:open={payOpen} />
-
 <Dialog.Root bind:open={detailOpen}>
 	<Dialog.Content class="max-h-[90dvh] overflow-y-auto sm:max-w-md">
 		{#if shown}
@@ -226,10 +212,10 @@
 			</Dialog.Header>
 			<dl class="space-y-1.5 text-sm">
 				<div class="flex justify-between gap-3">
-					<dt class="text-muted-foreground">{mr.buyer}</dt>
+					<dt class="text-muted-foreground">{mr.customer}</dt>
 					<dd class="text-right">
-						<a href="/receivables/{shown.buyer_id}" class="font-medium hover:underline">
-							{shown.buyer}
+						<a href="/receivables/{shown.customer_id}" class="font-medium hover:underline">
+							{shown.customer}
 						</a>
 					</dd>
 				</div>
