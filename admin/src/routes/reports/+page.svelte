@@ -71,7 +71,8 @@
 				{ key: 'cash-flow', icon: ArrowDownUpIcon },
 				{ key: 'cash-book', icon: BookOpenIcon },
 				{ key: 'expenses', icon: ReceiptTextIcon },
-				{ key: 'tax-vat', icon: PercentIcon }
+				{ key: 'tax-vat', icon: PercentIcon },
+				{ key: 'receivable-aging', icon: HourglassIcon }
 			]
 		},
 		{

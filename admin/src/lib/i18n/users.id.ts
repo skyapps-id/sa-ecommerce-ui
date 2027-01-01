@@ -111,6 +111,12 @@ export const usersId = {
 				'Void & retur penjualan toko',
 				'Mengeluarkan uang dan mengembalikan stok'
 			],
+			'receivable.view': ['Lihat piutang toko', 'Siapa yang punya bon, sisa, dan pelunasannya'],
+			'receivable.pay': ['Terima pelunasan bon', 'Mencatat uang yang dibayar pembeli'],
+			'receivable.manage': [
+				'Kelola pembeli & piutang',
+				'Mengubah pembeli dan batas bonnya, void pelunasan'
+			],
 			'delivery.manage': ['Kelola pengantaran', 'Kurir, perjalanan, dan bertindak atas nama kurir'],
 			'delivery.drive': ['Tampilan kurir', 'Hanya perjalanan miliknya sendiri'],
 			'delivery.deposit': ['Terima setoran COD', 'Mencatat uang tunai yang diserahkan kurir'],
@@ -192,6 +198,8 @@ export const usersId = {
 			review: 'Ulasan',
 			order: 'Pesanan',
 			store_sale: 'Penjualan toko',
+			store_buyer: 'Pembeli toko',
+			receivable_payment: 'Pelunasan piutang',
 			driver: 'Kurir',
 			delivery_trip: 'Perjalanan kurir',
 			stock_adjustment: 'Penyesuaian stok',

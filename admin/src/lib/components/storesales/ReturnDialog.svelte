@@ -37,7 +37,7 @@
 		qty = {};
 		restock = {};
 		reason = '';
-		accountId = sale.cash_account_id;
+		accountId = sale.cash_account_id ?? '';
 		request = clientId();
 	});
 
@@ -58,7 +58,17 @@
 		!!typed(l) && (!decimalInput(typed(l)) || amount(l) > left(l) + 1e-9);
 	const back = $derived(lines.filter((l) => typed(l) && amount(l) > 0));
 	const refund = $derived(back.reduce((sum, l) => sum + refundOf(l, amount(l)), 0));
-	const ready = $derived(back.length > 0 && !lines.some(wrong) && !!reason.trim() && !!accountId);
+	/** What is still owed goes first; only the rest is paid back. */
+	const offDebt = $derived(Math.min(Number(sale.owed_amount), refund));
+	const needsAccount = $derived(sale.payment_method !== 'credit' || refund > offDebt);
+	$effect(() => {
+		if (open && accounts.length && !accounts.some((a) => a.id === accountId)) {
+			accountId = accounts[0].id;
+		}
+	});
+	const ready = $derived(
+		back.length > 0 && !lines.some(wrong) && !!reason.trim() && (!needsAccount || !!accountId)
+	);
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
@@ -66,7 +76,7 @@
 		try {
 			const next = await api.admin.storeSales.takeBack(sale.id, {
 				client_id: request,
-				cash_account_id: accountId,
+				cash_account_id: needsAccount ? accountId : undefined,
 				reason: reason.trim(),
 				lines: back.map((l) => ({
 					line_id: l.id,
@@ -126,12 +136,14 @@
 				{/each}
 			</ul>
 			{#if back.length}<p class="text-xs text-muted-foreground">{ms.restockHint}</p>{/if}
-			<div class="space-y-1.5">
-				<Label for="ret-account">{ms.refundFrom}</Label>
-				<select id="ret-account" bind:value={accountId} class="{nativeSelect} w-full" required>
-					{#each accounts as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
-				</select>
-			</div>
+			{#if needsAccount}
+				<div class="space-y-1.5">
+					<Label for="ret-account">{ms.refundFrom}</Label>
+					<select id="ret-account" bind:value={accountId} class="{nativeSelect} w-full" required>
+						{#each accounts as a (a.id)}<option value={a.id}>{a.name}</option>{/each}
+					</select>
+				</div>
+			{/if}
 			<div class="space-y-1.5">
 				<Label for="ret-reason">{ms.reason}</Label>
 				<Input
@@ -142,12 +154,19 @@
 					placeholder={ms.reasonPlaceholder}
 				/>
 			</div>
-			<div
-				class="flex items-baseline justify-between gap-2 rounded-lg border p-3"
-				aria-live="polite"
-			>
-				<span class="text-muted-foreground">{ms.refund}</span>
-				<span class="text-xl font-semibold tabular-nums">{formatRupiah(String(refund))}</span>
+			<div class="space-y-1 rounded-lg border p-3" aria-live="polite">
+				{#if sale.payment_method === 'credit'}
+					<div class="flex items-baseline justify-between gap-2 text-sm">
+						<span class="text-muted-foreground">{ms.offDebt}</span>
+						<span class="tabular-nums">{formatRupiah(String(offDebt))}</span>
+					</div>
+				{/if}
+				<div class="flex items-baseline justify-between gap-2">
+					<span class="text-muted-foreground">{ms.refund}</span>
+					<span class="text-xl font-semibold tabular-nums">
+						{formatRupiah(String(refund - offDebt))}
+					</span>
+				</div>
 			</div>
 			<Dialog.Footer>
 				<Button type="button" variant="outline" disabled={busy} onclick={() => (open = false)}>

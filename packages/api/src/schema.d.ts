@@ -10285,6 +10285,312 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/receivable-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments of store buyers */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Any of these, comma separated; empty for all */
+                    status?: ("posted" | "voided")[];
+                    /** @description One buyer */
+                    buyer_id?: string;
+                    /** @description Number, number of a sale, buyer or reference */
+                    search?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ReceivablePaymentListResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Take a payment from a store buyer
+         * @description Posted at once (PP-YYYY-NNNNN), for sales of one branch. PAYMENT_EXCEEDS_DEBT above what is owed.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Payment */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReceivablePaymentRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ReceivablePaymentResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/receivable-payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payment of a store buyer */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Payment ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ReceivablePaymentResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/receivable-payments/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Void a payment of a store buyer
+         * @description The sales it paid are owed again and the money leaves the account. ENTRY_RECONCILED once it is in a bank reconciliation.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Payment ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["VoidRequest2"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ReceivablePaymentResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/receivables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What store buyers owe */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ReceivablesResponse"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/receivables/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A buyer with the sales they still owe */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Buyer ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["BuyerDebtResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/refunds": {
         parameters: {
             query?: never;
@@ -10655,7 +10961,7 @@ export interface paths {
         };
         /**
          * A report that is one table
-         * @description Codes: sales-summary, sales-transactions, sales-by-product, sales-by-category, sales-by-hour, sales-by-method, sales-by-courier, sales-by-region, sales-flash, sales-promotions, sales-cancelled, sales-unpaid, delivery-speed, flash-sessions, top-customers, customers-retention, loyalty-tiers, loyalty-points, reviews-by-product, payments, cash-book, cash-flow, expenses, tax-vat, stock-as-of (its date is "to"), stock-low, stock-movements, stock-slow, stock-expiry, stock-opname, purchases-by-product (RFC 0014 §6).
+         * @description Codes: sales-summary, sales-transactions, sales-by-product, sales-by-category, sales-by-hour, sales-by-method, sales-by-courier, sales-by-region, sales-flash, sales-promotions, sales-cancelled, sales-unpaid, delivery-speed, flash-sessions, top-customers, customers-retention, loyalty-tiers, loyalty-points, reviews-by-product, payments, cash-book, cash-flow, expenses, tax-vat, receivable-aging, stock-as-of (its date is "to"), stock-low, stock-movements, stock-slow, stock-expiry, stock-opname, purchases-by-product (RFC 0014 §6).
          */
         get: {
             parameters: {
@@ -14354,6 +14660,161 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/store-buyers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buyers known in the stores */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Name or phone */
+                    search?: string;
+                    /** @description Only those who can still buy */
+                    active?: boolean;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StoreBuyerListResponse"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a store buyer */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["StoreBuyerRequest"];
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StoreBuyerResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/store-buyers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a store buyer */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Buyer ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: components["requestBodies"]["StoreBuyerRequest"];
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StoreBuyerResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/store-sales": {
         parameters: {
             query?: never;
@@ -14368,7 +14829,9 @@ export interface paths {
                     /** @description Any of these, comma separated; empty for all */
                     status?: ("draft" | "posted" | "cancelled" | "voided")[];
                     /** @description Any of these, comma separated; empty for all */
-                    payment_method?: ("cash" | "transfer" | "qris")[];
+                    payment_method?: ("cash" | "transfer" | "qris" | "credit")[];
+                    /** @description Only sales not fully paid */
+                    owing?: boolean;
                     /** @description First business date, yyyy-mm-dd */
                     from?: string;
                     /** @description Last business date, yyyy-mm-dd */
@@ -14765,7 +15228,7 @@ export interface paths {
         put?: never;
         /**
          * Post a store sale
-         * @description Numbers it (SO-YYYY-NNNNN), takes the goods out of the stock and the money in. INSUFFICIENT_STOCK when the goods are gone or held by online orders.
+         * @description Numbers it (SO-YYYY-NNNNN), takes the goods out of the stock and the money in. INSUFFICIENT_STOCK when the goods are gone or held by online orders, CREDIT_LIMIT_EXCEEDED when the buyer would owe too much.
          */
         post: {
             parameters: {
@@ -14827,7 +15290,7 @@ export interface paths {
         put?: never;
         /**
          * Take goods of a store sale back
-         * @description Posted at once (RSO-YYYY-NNNNN): the goods' share of the price is paid out, and what can be sold again goes back to the stock at the cost it left with. RETURN_QTY_EXCEEDED above what is left of a line. Gives the sale.
+         * @description Posted at once (RSO-YYYY-NNNNN): the goods' share of the price goes off what the buyer owes and the rest is paid out, and what can be sold again goes back to the stock at the cost it left with. RETURN_QTY_EXCEEDED above what is left of a line. Gives the sale.
          */
         post: {
             parameters: {
@@ -14903,7 +15366,7 @@ export interface paths {
         put?: never;
         /**
          * Void a posted store sale
-         * @description Puts the goods back at their cost and takes the money out again. Refused once goods were returned (STORE_SALE_HAS_RETURNS) or the money is ticked in a bank reconciliation (ENTRY_RECONCILED).
+         * @description Puts the goods back at their cost and takes the money out again. Refused once goods were returned (STORE_SALE_HAS_RETURNS), later payments stand (STORE_SALE_HAS_PAYMENTS) or the money is ticked in a bank reconciliation (ENTRY_RECONCILED).
          */
         post: {
             parameters: {
@@ -19459,6 +19922,11 @@ export interface components {
             online_warehouse?: string;
             phone?: string;
         };
+        BuyerDebtResponse: {
+            buyer?: components["schemas"]["StoreBuyerResponse"];
+            /** @description Sales they still owe, first due first. */
+            sales?: components["schemas"]["OpenSaleResponse"][];
+        };
         CODSettingsRequest: {
             enabled?: boolean;
             guest_allowed?: boolean;
@@ -20450,7 +20918,7 @@ export interface components {
             reverses_id?: string;
             reverses_number?: string;
             /** @enum {string} */
-            source?: "manual" | "opening_balance" | "order_payment" | "order_stock" | "order_delivered" | "order_cancelled" | "order_refund" | "clearing_settlement" | "purchase" | "purchase_return" | "supplier_payment" | "cash_transaction" | "cash_opening" | "stock_adjustment" | "stock_opname" | "stock_transfer" | "store_sale" | "store_sale_return" | "year_closing";
+            source?: "manual" | "opening_balance" | "order_payment" | "order_stock" | "order_delivered" | "order_cancelled" | "order_refund" | "clearing_settlement" | "purchase" | "purchase_return" | "supplier_payment" | "cash_transaction" | "cash_opening" | "stock_adjustment" | "stock_opname" | "stock_transfer" | "store_sale" | "store_sale_return" | "receivable_payment" | "year_closing";
             /** @description SourceID and SourceNumber are the document's. */
             source_id?: string;
             source_number?: string;
@@ -20731,6 +21199,17 @@ export interface components {
             /** @enum {string} */
             reset_period?: "daily" | "monthly" | "yearly" | "never";
             start_number?: number;
+        };
+        OpenSaleResponse: {
+            branch?: string;
+            branch_id?: string;
+            business_date?: string;
+            due_date?: string;
+            id?: string;
+            /** @example SO-2027-00001 */
+            number?: string;
+            owed_amount?: string;
+            total_amount?: string;
         };
         OpnameCountRequest: {
             /** @description Lines are counted quantities; counting a cell again replaces it. */
@@ -22407,6 +22886,85 @@ export interface components {
             has_more?: boolean;
             list?: components["schemas"]["TripOrderResponse"][];
         };
+        ReceivableAllocationRequest: {
+            /** @example 100000 */
+            amount: string;
+            store_sale_id: string;
+        };
+        ReceivableAllocationResponse: {
+            amount?: string;
+            number?: string;
+            store_sale_id?: string;
+        };
+        ReceivablePaymentListResponse: {
+            list?: components["schemas"]["ReceivablePaymentResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        ReceivablePaymentRequest: {
+            /** @description Allocations must add up to the amount; empty pays what is due first. */
+            allocations?: components["schemas"]["ReceivableAllocationRequest"][];
+            /** @example 100000 */
+            amount: string;
+            /** @description BranchID is whose sales it pays. */
+            branch_id: string;
+            /** @example 2027-01-31 */
+            business_date?: string;
+            buyer_id: string;
+            /** @description CashAccountID: a cash account for cash, a bank or e-wallet for the rest. */
+            cash_account_id: string;
+            /** @description ClientID makes a repeated request give one payment. */
+            client_id: string;
+            /** @enum {string} */
+            method: "cash" | "transfer" | "qris";
+            notes?: string;
+            reference?: string;
+        };
+        ReceivablePaymentResponse: {
+            /** @description Allocations are empty in a list. */
+            allocations?: components["schemas"]["ReceivableAllocationResponse"][];
+            amount?: string;
+            branch?: string;
+            branch_id?: string;
+            business_date?: string;
+            buyer?: string;
+            buyer_id?: string;
+            cash_account?: string;
+            cash_account_id?: string;
+            created_at?: string;
+            created_name?: string;
+            id?: string;
+            /** @enum {string} */
+            method?: "cash" | "transfer" | "qris";
+            notes?: string;
+            /** @example PP-2027-00001 */
+            number?: string;
+            reference?: string;
+            /** @enum {string} */
+            status?: "posted" | "voided";
+            void_reason?: string;
+        };
+        ReceivableResponse: {
+            /**
+             * @description Branch names the branches they owe, joined.
+             * @example Jakarta
+             */
+            branch?: string;
+            buyer?: string;
+            buyer_id?: string;
+            debt?: string;
+            due_soon?: string;
+            next_due?: string;
+            /** @description Overdue is past its due date; DueSoon falls due within 7 days. */
+            overdue?: string;
+            phone?: string;
+            sales?: number;
+        };
+        ReceivablesResponse: {
+            debt?: string;
+            due_soon?: string;
+            list?: components["schemas"]["ReceivableResponse"][];
+            overdue?: string;
+        };
         ReconciliationAdjustRequest: {
             amount: string;
             client_id: string;
@@ -22602,6 +23160,16 @@ export interface components {
             passed?: number[][];
             /** @description Store is its [longitude, latitude], also without a line; null when it has no pin. */
             store?: number[];
+        };
+        SalePaymentResponse: {
+            amount?: string;
+            business_date?: string;
+            cash_account?: string;
+            id?: string;
+            /** @enum {string} */
+            method?: "cash" | "transfer" | "qris";
+            /** @example PP-2027-00001 */
+            number?: string;
         };
         SalesDayResponse: {
             /**
@@ -22958,6 +23526,34 @@ export interface components {
              */
             variants?: number;
         };
+        StoreBuyerListResponse: {
+            list?: components["schemas"]["StoreBuyerResponse"][];
+            pagination?: components["schemas"]["HasMorePaginationMeta"];
+        };
+        StoreBuyerRequest: {
+            address?: string;
+            /**
+             * @description CreditLimit is the most they may owe; null is no limit. Setting one needs receivable.manage.
+             * @example 2000000
+             */
+            credit_limit?: string;
+            /** @description IsActive only matters when changing a buyer; default true. */
+            is_active?: boolean;
+            name: string;
+            notes?: string;
+            phone?: string;
+        };
+        StoreBuyerResponse: {
+            address?: string;
+            credit_limit?: string;
+            id?: string;
+            is_active?: boolean;
+            name?: string;
+            notes?: string;
+            /** @description Owed is their debt to every branch. */
+            owed?: string;
+            phone?: string;
+        };
         StoreCourierRequest: {
             cod?: components["schemas"]["CODSettingsRequest"];
             enabled?: boolean;
@@ -23126,19 +23722,31 @@ export interface components {
         StoreSaleRequest: {
             /** @example 2027-01-01 */
             business_date?: string;
+            /** @description BuyerID is a known buyer, required on credit; it fills the name and phone. */
+            buyer_id?: string;
             /** @description BuyerName and BuyerPhone are optional. */
             buyer_name?: string;
             buyer_phone?: string;
-            /** @description CashAccountID: a cash account for cash, a bank or e-wallet for the rest. */
-            cash_account_id: string;
+            /**
+             * @description CashAccountID: a cash account for cash, a bank or e-wallet for the rest. On
+             *     credit it takes the down payment, and is not needed without one.
+             */
+            cash_account_id?: string;
             /** @enum {string} */
             discount_kind?: "amount" | "percent";
             /** @example 0 */
             discount_value?: string;
+            /** @example 0 */
+            down_amount?: string;
+            /**
+             * @description DueDate and DownAmount are for credit sales; the date is required there.
+             * @example 2027-01-31
+             */
+            due_date?: string;
             lines: components["schemas"]["StoreSaleLineRequest"][];
             notes?: string;
             /** @enum {string} */
-            payment_method: "cash" | "transfer" | "qris";
+            payment_method: "cash" | "transfer" | "qris" | "credit";
             /**
              * @description ReceivedAmount is the cash handed over, for the change.
              * @example 200000
@@ -23150,9 +23758,11 @@ export interface components {
             branch?: string;
             branch_id?: string;
             business_date?: string;
+            buyer_id?: string;
             buyer_name?: string;
             buyer_phone?: string;
             cash_account?: string;
+            /** @description CashAccountID is empty for a credit sale without a down payment. */
             cash_account_id?: string;
             /** @description ChangeAmount is what the buyer got back of the cash. */
             change_amount?: string;
@@ -23162,6 +23772,8 @@ export interface components {
             /** @enum {string} */
             discount_kind?: "amount" | "percent";
             discount_value?: string;
+            down_amount?: string;
+            due_date?: string;
             /** @description GoodsAmount is before any discount; DiscountAmount is the lines' and the sale's. */
             goods_amount?: string;
             id?: string;
@@ -23169,8 +23781,12 @@ export interface components {
             notes?: string;
             /** @example SO-2027-00001 */
             number?: string;
+            /** @description OwedAmount is what the buyer still has to pay, after payments and returns. */
+            owed_amount?: string;
             /** @enum {string} */
-            payment_method?: "cash" | "transfer" | "qris";
+            payment_method?: "cash" | "transfer" | "qris" | "credit";
+            /** @description Payments made later on a credit sale, without voided ones. */
+            payments?: components["schemas"]["SalePaymentResponse"][];
             posted_at?: string;
             posted_name?: string;
             received_amount?: string;
@@ -23205,8 +23821,11 @@ export interface components {
             restock?: boolean;
         };
         StoreSaleReturnRequest: {
-            /** @description CashAccountID is where the money given back comes from. */
-            cash_account_id: string;
+            /**
+             * @description CashAccountID is where the money given back comes from; not needed when it
+             *     all goes off what the buyer owes.
+             */
+            cash_account_id?: string;
             /** @description ClientID makes a repeated request give one return. */
             client_id: string;
             lines: components["schemas"]["StoreSaleReturnLineRequest"][];
@@ -23217,6 +23836,8 @@ export interface components {
             cash_account?: string;
             created_at?: string;
             created_name?: string;
+            /** @description DebtAmount was taken off the debt; the rest was paid out. */
+            debt_amount?: string;
             id?: string;
             lines?: components["schemas"]["StoreSaleReturnLineResponse"][];
             /** @example RSO-2027-00001 */
@@ -23231,11 +23852,13 @@ export interface components {
             buyer_name?: string;
             created_at?: string;
             created_name?: string;
+            due_date?: string;
             id?: string;
             lines?: number;
             number?: string;
+            owed_amount?: string;
             /** @enum {string} */
-            payment_method?: "cash" | "transfer" | "qris";
+            payment_method?: "cash" | "transfer" | "qris" | "credit";
             returned_amount?: string;
             /** @enum {string} */
             status?: "draft" | "posted" | "cancelled" | "voided";
@@ -23769,6 +24392,12 @@ export interface components {
         TransferRequest: {
             content: {
                 "application/json": components["schemas"]["TransferRequest"];
+            };
+        };
+        /** @description Buyer */
+        StoreBuyerRequest: {
+            content: {
+                "application/json": components["schemas"]["StoreBuyerRequest"];
             };
         };
         /** @description Trip */

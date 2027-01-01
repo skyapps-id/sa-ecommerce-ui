@@ -19,13 +19,15 @@
 	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
-	import { STORE_PAYMENTS, storeSaleBadge } from '#lib/storesales.js';
-	import { formatDate } from '#lib/stock.js';
+	import { isOwing, STORE_PAYMENTS, storeSaleBadge } from '#lib/storesales.js';
+	import { formatDate, todayJakarta } from '#lib/stock.js';
+	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
 	const ms = $derived(m.storeSales);
+	const today = todayJakarta();
 	const LIMIT = 20;
 	const COLS = 6;
 	const STATUSES: StoreSaleStatus[] = ['draft', 'posted', 'cancelled', 'voided'];
@@ -35,6 +37,7 @@
 	let search = $state(appPage.url.searchParams.get('search') ?? '');
 	let status = $state<StoreSaleStatus[]>([]);
 	let method = $state<StorePayment[]>([]);
+	let owing = $state(false);
 	let from = $state('');
 	let to = $state('');
 	const branch = new Filter(appPage.url.searchParams.get('branch'));
@@ -55,13 +58,14 @@
 		queryKey: [
 			'store-sales',
 			'list',
-			{ search, status, method, from, to, branch: branch.id, page }
+			{ search, status, method, owing, from, to, branch: branch.id, page }
 		],
 		queryFn: () =>
 			branch.api.admin.storeSales.list({
 				search: search || undefined,
 				status,
 				payment_method: method,
+				owing: owing || undefined,
 				from: from || undefined,
 				to: to || undefined,
 				page,
@@ -72,7 +76,7 @@
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
 	const filtered = $derived(
-		!!(search || status.length || method.length || from || to || branch.id)
+		!!(search || status.length || method.length || owing || from || to || branch.id)
 	);
 </script>
 
@@ -84,7 +88,7 @@
 	{/snippet}
 </PageHeader>
 
-<div class="grid grid-cols-2 gap-3 lg:grid-cols-4 2xl:flex">
+<div class="grid grid-cols-2 gap-3 lg:grid-cols-5 2xl:flex">
 	<div class="relative col-span-full 2xl:flex-1">
 		<label for="sale-search" class="sr-only">{ms.searchPlaceholder}</label>
 		<SearchIcon
@@ -116,12 +120,22 @@
 		onchange={() => (page = 1)}
 		class="w-full min-w-0 2xl:w-44"
 	/>
+	<Button
+		variant={owing ? 'default' : 'outline'}
+		aria-pressed={owing}
+		onclick={() => {
+			owing = !owing;
+			page = 1;
+		}}
+	>
+		{ms.owing}
+	</Button>
 	<DateRangeFilter
 		bind:from
 		bind:to
 		label={m.finance.tx.period}
 		onchange={() => (page = 1)}
-		class="min-w-0 2xl:w-64"
+		class="min-w-0 max-lg:col-span-full 2xl:w-64"
 	/>
 </div>
 
@@ -200,7 +214,9 @@
 				{s.number ?? m.stockDocs.draftNumber}
 			</a>
 			<span class="ml-2">
-				<Badge variant={storeSaleBadge[s.status]}>{ms.status[s.status]}</Badge>
+				<Badge variant={isOwing(s) ? 'warning' : storeSaleBadge[s.status]}>
+					{isOwing(s) ? ms.owing : ms.status[s.status]}
+				</Badge>
 			</span>
 			<p class="mt-0.5 text-xs text-muted-foreground md:hidden">
 				{[s.buyer_name, ms.linesN(s.lines)].filter(Boolean).join(' · ')}
@@ -224,7 +240,18 @@
 			{#if Number(s.returned_amount)}
 				<p class="text-xs text-muted-foreground">{ms.returned} {formatRupiah(s.returned_amount)}</p>
 			{/if}
+			{#if isOwing(s)}
+				<p class="text-xs text-warning-text">{ms.owedN(formatRupiah(s.owed_amount))}</p>
+			{/if}
 		</Table.Cell>
-		<Table.Cell class="hidden lg:table-cell">{ms.methods[s.payment_method]}</Table.Cell>
+		<Table.Cell class="hidden lg:table-cell">
+			{ms.methods[s.payment_method]}
+			{#if isOwing(s) && s.due_date}
+				<p class={cn('text-xs text-muted-foreground', s.due_date < today && 'text-destructive')}>
+					{ms.dueDate}
+					{formatDate(s.due_date, locale.current)}
+				</p>
+			{/if}
+		</Table.Cell>
 	</Table.Row>
 {/snippet}

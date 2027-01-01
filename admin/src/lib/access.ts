@@ -16,6 +16,9 @@ const PAGES: Record<string, string[]> = {
 	'/orders': ['order.view'],
 	'/store-sales': ['store_sale.view'],
 	'/store-sales/new': ['store_sale.manage'],
+	'/receivables': ['receivable.view'],
+	'/receivable-payments': ['receivable.view'],
+	'/store-buyers': ['receivable.view'],
 	'/refunds': ['order.view'],
 	'/delivery-trips': ['delivery.manage', 'delivery.deposit'],
 	'/delivery-trips/new': ['delivery.manage'],
@@ -100,7 +103,9 @@ const COMPANY = ['/payouts', '/bank-reconciliations', '/reports/gateway', '/sett
 
 /** What a table report needs, by its code; the same rule as the server. */
 export function reportPermission(code: string): string {
-	if (['payments', 'cash-book', 'cash-flow', 'expenses', 'tax-vat'].includes(code)) {
+	if (
+		['payments', 'cash-book', 'cash-flow', 'expenses', 'tax-vat', 'receivable-aging'].includes(code)
+	) {
 		return 'report.finance';
 	}
 	if (code.startsWith('stock-')) return 'report.stock';

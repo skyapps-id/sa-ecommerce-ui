@@ -112,7 +112,12 @@ export const CHANNELED: TableReportCode[] = [
 	'sales-cancelled'
 ];
 /** As of now: no period to choose. */
-export const SNAPSHOTS: TableReportCode[] = ['stock-low', 'stock-expiry', 'loyalty-tiers'];
+export const SNAPSHOTS: TableReportCode[] = [
+	'receivable-aging',
+	'stock-low',
+	'stock-expiry',
+	'loyalty-tiers'
+];
 /** As of one day. */
 export const AS_OF: TableReportCode[] = ['stock-as-of'];
 

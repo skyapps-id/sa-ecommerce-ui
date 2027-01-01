@@ -110,6 +110,12 @@ export const usersEn: typeof usersId = {
 			'store_sale.view': ['View store sales', 'The list, details and printed receipts'],
 			'store_sale.manage': ['Sell in the store', 'Make and post store sales'],
 			'store_sale.void': ['Void & return store sales', 'Pays money out and puts stock back'],
+			'receivable.view': ['View store receivables', 'Who owes, how much, and what they paid'],
+			'receivable.pay': ['Take credit payments', 'Record what buyers pay back'],
+			'receivable.manage': [
+				'Manage buyers & receivables',
+				'Change buyers and their limits, void payments'
+			],
 			'delivery.manage': ['Manage deliveries', 'Drivers, trips, and acting for a driver'],
 			'delivery.drive': ['Driver view', 'Only their own trips'],
 			'delivery.deposit': ['Take COD deposits', 'Record the cash a driver hands over'],
@@ -190,6 +196,8 @@ export const usersEn: typeof usersId = {
 			review: 'Review',
 			order: 'Order',
 			store_sale: 'Store sale',
+			store_buyer: 'Store buyer',
+			receivable_payment: 'Credit payment',
 			driver: 'Driver',
 			delivery_trip: 'Delivery trip',
 			stock_adjustment: 'Stock adjustment',

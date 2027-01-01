@@ -1425,7 +1425,9 @@ export type SalesChannel = '' | 'online' | 'store';
 // Sales in a store (server RFC 0029)
 
 export type StoreSaleStatus = 'draft' | 'posted' | 'cancelled' | 'voided';
-export type StorePayment = 'cash' | 'transfer' | 'qris';
+/** On credit nothing, or only a down payment, is paid now. */
+export type StorePayment = MoneyMethod | 'credit';
+export type MoneyMethod = 'cash' | 'transfer' | 'qris';
 export type StoreItem = Omit<Strict<Schemas['StoreItemResponse'], 'image_url'>, 'units'> & {
 	units: Strict<Schemas['StoreItemUnitResponse']>[];
 };
@@ -1441,10 +1443,11 @@ export type StoreSaleReturn = Omit<Strict<Schemas['StoreSaleReturnResponse']>, '
 export type StoreSale = Omit<
 	Strict<
 		Schemas['StoreSaleResponse'],
-		'number' | 'sold_at' | 'received_amount' | 'posted_at' | 'voided_at'
+		'number' | 'sold_at' | 'received_amount' | 'posted_at' | 'voided_at' | 'buyer_id' | 'due_date'
 	>,
-	'status' | 'discount_kind' | 'payment_method' | 'lines' | 'returns'
+	'status' | 'discount_kind' | 'payment_method' | 'lines' | 'returns' | 'payments'
 > & {
+	payments: SalePayment[];
 	status: StoreSaleStatus;
 	discount_kind: DiscountKind;
 	payment_method: StorePayment;
@@ -1452,14 +1455,48 @@ export type StoreSale = Omit<
 	returns: StoreSaleReturn[];
 };
 export type StoreSaleSummary = Omit<
-	Strict<Schemas['StoreSaleSummaryResponse'], 'number'>,
+	Strict<Schemas['StoreSaleSummaryResponse'], 'number' | 'due_date'>,
 	'status' | 'payment_method'
 > & { status: StoreSaleStatus; payment_method: StorePayment };
 export interface StoreSaleQuery {
 	status?: StoreSaleStatus[];
 	payment_method?: StorePayment[];
+	/** Only sales not fully paid. */
+	owing?: boolean;
 	from?: string;
 	to?: string;
+	search?: string;
+	page?: number;
+	limit?: number;
+}
+
+export type SalePayment = Omit<Strict<Schemas['SalePaymentResponse']>, 'method'> & {
+	method: MoneyMethod;
+};
+
+export type StoreBuyer = Strict<Schemas['StoreBuyerResponse'], 'credit_limit'>;
+export type StoreBuyerInput = Schemas['StoreBuyerRequest'];
+export type Receivable = Strict<Schemas['ReceivableResponse']>;
+export type Receivables = Omit<Strict<Schemas['ReceivablesResponse']>, 'list'> & {
+	list: Receivable[];
+};
+export type OpenSale = Strict<Schemas['OpenSaleResponse']>;
+export interface BuyerDebt {
+	buyer: StoreBuyer;
+	sales: OpenSale[];
+}
+export type ReceivablePaymentInput = Schemas['ReceivablePaymentRequest'];
+export type ReceivablePayment = Omit<
+	Strict<Schemas['ReceivablePaymentResponse']>,
+	'method' | 'status' | 'allocations'
+> & {
+	method: MoneyMethod;
+	status: 'posted' | 'voided';
+	allocations: Strict<Schemas['ReceivableAllocationResponse']>[];
+};
+export interface ReceivablePaymentQuery {
+	status?: ReceivablePayment['status'][];
+	buyer_id?: string;
 	search?: string;
 	page?: number;
 	limit?: number;

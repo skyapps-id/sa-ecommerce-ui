@@ -8,7 +8,8 @@
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { addressLine } from '#lib/orders.js';
-	import { formatQty, stockName } from '#lib/stock.js';
+	import { formatDate, formatQty, stockName } from '#lib/stock.js';
+	import { isOwing } from '#lib/storesales.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 
 	const ms = $derived(t().storeSales);
@@ -117,13 +118,32 @@
 				<dt>{ms.total}</dt>
 				<dd>{formatRupiah(sale.total_amount)}</dd>
 			</div>
-			{@render row(
-				ms.methods[sale.payment_method],
-				formatRupiah(sale.received_amount ?? sale.total_amount)
-			)}
+			{#if sale.payment_method === 'credit'}
+				{@render row(ms.payment, ms.methods.credit)}
+				{#if Number(sale.down_amount)}
+					{@render row(ms.down, formatRupiah(sale.down_amount))}
+				{/if}
+				{#each sale.payments as p (p.id)}
+					{@render row(formatDate(p.business_date, locale.current), formatRupiah(p.amount))}
+				{/each}
+			{:else}
+				{@render row(
+					ms.methods[sale.payment_method],
+					formatRupiah(sale.received_amount ?? sale.total_amount)
+				)}
+			{/if}
 			{#if sale.received_amount}{@render row(ms.change, formatRupiah(sale.change_amount))}{/if}
 			{#if Number(sale.returned_amount)}
 				{@render row(ms.returned, `-${formatRupiah(sale.returned_amount)}`)}
+			{/if}
+			{#if sale.payment_method === 'credit'}
+				<div class="flex justify-between gap-2 font-semibold">
+					<dt>{ms.owed}</dt>
+					<dd>{formatRupiah(sale.owed_amount)}</dd>
+				</div>
+				{#if isOwing(sale) && sale.due_date}
+					{@render row(ms.dueDate, formatDate(sale.due_date, locale.current))}
+				{/if}
 			{/if}
 		</dl>
 		<p class="mt-3 text-center">{mr.thanks}</p>

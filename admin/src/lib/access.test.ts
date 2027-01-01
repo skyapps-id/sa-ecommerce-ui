@@ -11,6 +11,8 @@ describe('pageNeeds', () => {
 		['/orders/SA-1/print', ['order.view']],
 		['/store-sales/new', ['store_sale.manage']],
 		['/store-sales/01a/print', ['store_sale.view']],
+		['/receivables/01a', ['receivable.view']],
+		['/reports/receivable-aging', ['report.finance']],
 		['/products/new', ['product.manage']],
 		['/products/01a', ['product.view']],
 		['/products/', ['product.view']],

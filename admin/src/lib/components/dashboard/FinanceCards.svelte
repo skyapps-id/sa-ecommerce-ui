@@ -35,6 +35,13 @@
 		queryFn: () => branch.api.admin.purchasing.payables()
 	}));
 
+	const credit = $derived(may('receivable.view'));
+	const receivablesQ = createQuery(() => ({
+		enabled: credit,
+		queryKey: ['receivables', 'list', { branch: branch.id }],
+		queryFn: () => branch.api.admin.receivables.list()
+	}));
+
 	const sum = (values: string[]) => String(values.reduce((s, v) => s + Number(v), 0));
 	const aged = $derived((outstandingQ.data ?? []).reduce((n, c) => n + c.aged_count, 0));
 	const cards = $derived(
@@ -56,6 +63,18 @@
 				warning: aged > 0 ? md.aged(aged) : '',
 				href: '/payouts',
 				link: m.nav.payouts
+			},
+			{
+				label: md.receivables,
+				shown: credit,
+				loading: receivablesQ.isPending,
+				value: receivablesQ.data?.debt ?? null,
+				warning:
+					Number(receivablesQ.data?.overdue ?? 0) > 0
+						? md.overdue(formatRupiah(receivablesQ.data?.overdue ?? '0'))
+						: '',
+				href: `/receivables${branch.query}`,
+				link: m.nav.receivables
 			},
 			{
 				label: md.payables,
@@ -80,7 +99,9 @@
 			<dl
 				class={cn(
 					'grid max-sm:divide-y sm:gap-4 sm:divide-x',
-					{ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3' }[cards.length]
+					{ 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-2 xl:grid-cols-4' }[
+						cards.length
+					]
 				)}
 			>
 				{#each cards as c (c.href)}

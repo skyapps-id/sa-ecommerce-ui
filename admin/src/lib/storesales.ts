@@ -1,10 +1,12 @@
 import type {
 	CashAccount,
 	DiscountKind,
+	MoneyMethod,
 	StoreItem,
 	StorePayment,
 	StoreSaleInput,
 	StoreSaleLine,
+	StoreSale,
 	StoreSaleStatus
 } from '@sa-ecommerce/api';
 import { moneyInput } from './purchasing';
@@ -20,7 +22,15 @@ export const storeSaleBadge: Record<StoreSaleStatus, 'muted' | 'success' | 'dest
 	voided: 'destructive'
 };
 
-export const STORE_PAYMENTS: StorePayment[] = ['cash', 'transfer', 'qris'];
+/** A posted sale is paid, unless the buyer still owes some of it. */
+export const isOwing = (s: Pick<StoreSale, 'status' | 'owed_amount'>): boolean =>
+	s.status === 'posted' && Number(s.owed_amount) > 0;
+
+export const MONEY_METHODS: MoneyMethod[] = ['cash', 'transfer', 'qris'];
+export const STORE_PAYMENTS: StorePayment[] = [...MONEY_METHODS, 'credit'];
+
+/** Days until a credit sale is due, unless another date is picked. */
+export const CREDIT_DAYS = 30;
 
 /** Column layout shared by the item header and rows (md and up). */
 export const SALE_GRID =
@@ -49,10 +59,15 @@ export interface SaleLineDraft {
 export interface SaleForm {
 	warehouseId: string;
 	date: string;
+	/** A known buyer; needed on credit. */
+	buyerId: string;
 	buyerName: string;
 	buyerPhone: string;
 	method: StorePayment;
 	accountId: string;
+	/** Of a sale on credit. */
+	dueDate: string;
+	down: string;
 	discountKind: DiscountKind;
 	discount: string;
 	notes: string;
@@ -153,12 +168,41 @@ export function toSaleInput(f: SaleForm, cash = ''): StoreSaleInput {
 			return line;
 		})
 	};
+	if (f.buyerId) out.buyer_id = f.buyerId;
+	if (f.method === 'credit') {
+		out.due_date = f.dueDate;
+		if (f.down.trim()) out.down_amount = moneyInput(f.down) || f.down.trim();
+		if (!Number(out.down_amount ?? 0)) delete out.cash_account_id;
+	}
 	if (f.discount.trim()) {
 		out.discount_value = discountOf(f.discountKind, f.discount) || f.discount.trim();
 	}
 	const received = moneyInput(cash);
 	if (f.method === 'cash' && received) out.received_amount = received;
 	return out;
+}
+
+/** The same sale as if paid now: its total does not depend on the terms still being filled in. */
+export const toPricing = (f: SaleForm, accounts: CashAccount[]): StoreSaleInput =>
+	toSaleInput(
+		f.method === 'credit'
+			? {
+					...f,
+					method: accounts.find((a) => a.id === f.accountId)?.type === 'cash' ? 'cash' : 'transfer'
+				}
+			: f
+	);
+
+/** A buyer and a due date that fit, and a down payment below the total. */
+export function creditReady(f: SaleForm, total: number): boolean {
+	const down = f.down.trim() ? moneyInput(f.down) : '0';
+	return (
+		!!f.buyerId &&
+		!!f.dueDate &&
+		f.dueDate >= f.date &&
+		down !== '' &&
+		(Number(down) === 0 || Number(down) < total)
+	);
 }
 
 /** Every line has a quantity and a price. */
@@ -187,7 +231,8 @@ export function shortVariants(lines: SaleLineDraft[]): Set<string> {
 	);
 }
 
-/** Accounts the money may go to: notes to a till, the rest to a bank or e-wallet (RFC 0029). */
+/** Accounts the money may go to: notes to a till, the rest to a bank or e-wallet,
+ * a down payment to any of them (RFC 0029). */
 export function accountsFor(
 	method: StorePayment,
 	accounts: CashAccount[],
@@ -197,10 +242,11 @@ export function accountsFor(
 		(a) =>
 			a.is_active &&
 			(!a.branch_id || a.branch_id === branchId) &&
-			(a.type === 'cash') === (method === 'cash')
+			(method === 'credit' || (a.type === 'cash') === (method === 'cash'))
 	);
 	// The branch's own first, its system till before petty cash.
-	const rank = (a: CashAccount) => (a.branch_id ? 0 : 2) + (a.is_system ? 0 : 1);
+	const rank = (a: CashAccount) =>
+		(a.branch_id ? 0 : 2) + (a.is_system ? 0 : 1) + (a.type === 'cash' ? 0 : 0.5);
 	return own.sort((a, b) => rank(a) - rank(b));
 }
 

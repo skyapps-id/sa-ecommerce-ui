@@ -17,6 +17,7 @@ import { regionsApi } from './regions';
 import { adminReportsApi } from './reports';
 import { adminReviewsApi, reviewsApi } from './reviews';
 import { storeApi } from './store';
+import { adminReceivablesApi } from './receivables';
 import { adminStoreSalesApi } from './storesales';
 import { adminAuditApi, adminRolesApi, adminUsersApi } from './users';
 import { adminImportsApi } from './imports';
@@ -77,6 +78,7 @@ export function createApi(opts: ClientOptions) {
 			ledger: adminLedgerApi(request),
 			purchasing: adminPurchasingApi(request),
 			storeSales: adminStoreSalesApi(request),
+			receivables: adminReceivablesApi(request),
 			users: adminUsersApi(request),
 			roles: adminRolesApi(request),
 			audit: adminAuditApi(request),

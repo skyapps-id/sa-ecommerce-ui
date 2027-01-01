@@ -3,6 +3,7 @@ import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
 import ChartIcon from '@lucide/svelte/icons/chart-column';
 import SettingsIcon from '@lucide/svelte/icons/settings';
 import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
+import ContactIcon from '@lucide/svelte/icons/contact';
 import StoreIcon from '@lucide/svelte/icons/store';
 import RouteIcon from '@lucide/svelte/icons/route';
 import BikeIcon from '@lucide/svelte/icons/bike';
@@ -80,11 +81,19 @@ export const navGroups: NavGroup[] = [
 		label: 'sales',
 		items: [
 			{ href: '/orders', label: 'orders', icon: ShoppingBagIcon },
-			{ href: '/store-sales', label: 'storeSales', icon: StoreIcon },
 			{ href: '/refunds', label: 'refunds', icon: UndoDotIcon },
 			{ href: '/delivery-trips', label: 'deliveries', icon: RouteIcon },
 			{ href: '/drivers', label: 'drivers', icon: BikeIcon },
 			{ href: '/customers', label: 'customers', icon: UsersIcon }
+		]
+	},
+	{
+		label: 'physicalStore',
+		items: [
+			{ href: '/store-sales', label: 'storeSales', icon: StoreIcon },
+			{ href: '/receivables', label: 'receivables', icon: HourglassIcon },
+			{ href: '/receivable-payments', label: 'receivablePayments', icon: HandCoinsIcon },
+			{ href: '/store-buyers', label: 'storeBuyers', icon: ContactIcon }
 		]
 	},
 	{

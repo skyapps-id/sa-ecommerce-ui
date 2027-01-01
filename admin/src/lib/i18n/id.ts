@@ -3,6 +3,7 @@ import { importsId } from './imports.id';
 import { dataId } from './data.id';
 import { storageId } from './storage.id';
 import { branchesId } from './branches.id';
+import { receivablesId } from './receivables.id';
 import { storeSalesId } from './storesales.id';
 import { integrationsId } from './integrations.id';
 import { id as shared } from '@sa-ecommerce/ui/i18n/id.js';
@@ -35,7 +36,11 @@ export const id = {
 		units: 'Satuan (UoM)',
 		sales: 'Penjualan',
 		orders: 'Pesanan',
+		physicalStore: 'Toko Fisik',
 		storeSales: 'Penjualan Toko',
+		receivables: 'Piutang Toko',
+		receivablePayments: 'Pelunasan Piutang',
+		storeBuyers: 'Pembeli Toko',
 		customers: 'Pelanggan',
 		refunds: 'Refund',
 		deliveries: 'Pengantaran',
@@ -193,6 +198,10 @@ export const id = {
 				description:
 					'PPN penjualan dikurangi PPN pembelian per bulan. PPN penjualan hanya dihitung kalau toko PKP.'
 			},
+			'receivable-aging': {
+				title: 'Umur Piutang Toko',
+				description: 'Sisa bon tiap pembeli, dibagi menurut lama lewat jatuh tempo.'
+			},
 			'stock-low': {
 				title: 'Stok Menipis',
 				description: 'Produk aktif yang habis atau sudah mencapai batas minimum.'
@@ -261,6 +270,12 @@ export const id = {
 			total: 'Total',
 			cogs: 'HPP',
 			gross_profit: 'Laba kotor',
+			buyer: 'Pembeli',
+			not_due: 'Belum jatuh tempo',
+			to30: '1–30 hari',
+			to60: '31–60 hari',
+			to90: '61–90 hari',
+			over90: '> 90 hari',
 			order_no: 'No. pesanan',
 			channel: 'Kanal',
 			paid_at: 'Dibayar',
@@ -861,6 +876,7 @@ export const id = {
 			order: 'Pesanan',
 			store_sale: 'Penjualan toko',
 			store_sale_return: 'Retur penjualan toko',
+			receivable_payment: 'Pelunasan bon',
 			stock_adjustment: 'Penyesuaian',
 			stock_opname: 'Stok opname',
 			stock_transfer: 'Transfer',
@@ -1496,6 +1512,7 @@ export const id = {
 	storage: storageId,
 	branches: branchesId,
 	storeSales: storeSalesId,
+	receivables: receivablesId,
 	shipping: {
 		description: 'Layanan kurir ekspedisi yang ditawarkan di checkout, untuk semua cabang.',
 		saved: 'Pengaturan pengiriman disimpan.',
@@ -2448,6 +2465,7 @@ export const id = {
 			order_refund: 'Refund Pesanan',
 			store_sale: 'Penjualan Toko',
 			store_sale_return: 'Retur Penjualan Toko',
+			receivable_payment: 'Pelunasan Piutang',
 			clearing_settlement: 'Pencairan',
 			purchase: 'Pembelian',
 			purchase_return: 'Retur Pembelian',
@@ -2884,6 +2902,7 @@ export const id = {
 			balance: 'Saldo Kas & Bank',
 			uncleared: 'Belum cair dari gateway',
 			payables: 'Hutang supplier',
+			receivables: 'Piutang toko',
 			overdue: (amount: string) => `${amount} lewat jatuh tempo`,
 			aged: (n: number) => `${n} transaksi lewat 3 hari`
 		}
@@ -2949,6 +2968,7 @@ export const id = {
 			cash_transaction: 'Transaksi kas',
 			store_sale: 'Penjualan toko',
 			store_sale_return: 'Retur penjualan toko',
+			receivable_payment: 'Pelunasan bon',
 			clearing_settlement: 'Pencairan',
 			order_refund: 'Refund pesanan',
 			order_payment: 'Pesanan'

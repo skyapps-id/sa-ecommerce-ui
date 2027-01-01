@@ -4,6 +4,7 @@ import { importsEn } from './imports.en';
 import { dataEn } from './data.en';
 import { storageEn } from './storage.en';
 import { branchesEn } from './branches.en';
+import { receivablesEn } from './receivables.en';
 import { storeSalesEn } from './storesales.en';
 import { integrationsEn } from './integrations.en';
 import { en as shared } from '@sa-ecommerce/ui/i18n/en.js';
@@ -36,7 +37,11 @@ export const en: Messages = {
 		units: 'Units (UoM)',
 		sales: 'Sales',
 		orders: 'Orders',
+		physicalStore: 'Physical Store',
 		storeSales: 'Store Sales',
+		receivables: 'Store Receivables',
+		receivablePayments: 'Credit Payments',
+		storeBuyers: 'Store Buyers',
 		customers: 'Customers',
 		refunds: 'Refunds',
 		deliveries: 'Deliveries',
@@ -189,6 +194,10 @@ export const en: Messages = {
 				description:
 					'VAT on sales less VAT on purchases per month. Sales VAT only counts when the store is PKP.'
 			},
+			'receivable-aging': {
+				title: 'Receivables Aging',
+				description: 'What each store buyer owes, by how long it is overdue.'
+			},
 			'stock-low': {
 				title: 'Low Stock',
 				description: 'Active products that ran out or reached their minimum.'
@@ -257,6 +266,12 @@ export const en: Messages = {
 			total: 'Total',
 			cogs: 'Cost',
 			gross_profit: 'Gross profit',
+			buyer: 'Buyer',
+			not_due: 'Not due yet',
+			to30: '1–30 days',
+			to60: '31–60 days',
+			to90: '61–90 days',
+			over90: '> 90 days',
 			order_no: 'Order no.',
 			channel: 'Channel',
 			paid_at: 'Paid',
@@ -854,6 +869,7 @@ export const en: Messages = {
 			order: 'Order',
 			store_sale: 'Store sale',
 			store_sale_return: 'Store sale return',
+			receivable_payment: 'Credit payment',
 			stock_adjustment: 'Adjustment',
 			stock_opname: 'Stock opname',
 			stock_transfer: 'Transfer',
@@ -1491,6 +1507,7 @@ export const en: Messages = {
 	storage: storageEn,
 	branches: branchesEn,
 	storeSales: storeSalesEn,
+	receivables: receivablesEn,
 	shipping: {
 		description: 'The carrier couriers checkout offers, for every branch.',
 		saved: 'Shipping settings saved.',
@@ -2438,6 +2455,7 @@ export const en: Messages = {
 			order_refund: 'Order Refund',
 			store_sale: 'Store Sales',
 			store_sale_return: 'Store Sale Return',
+			receivable_payment: 'Credit Payment',
 			clearing_settlement: 'Payout',
 			purchase: 'Purchase',
 			purchase_return: 'Purchase Return',
@@ -2869,6 +2887,7 @@ export const en: Messages = {
 			balance: 'Cash & Bank balance',
 			uncleared: 'Waiting for gateway payout',
 			payables: 'Owed to suppliers',
+			receivables: 'Owed by store buyers',
 			overdue: (amount: string) => `${amount} overdue`,
 			aged: (n: number) => `${n} ${n === 1 ? 'item' : 'items'} older than 3 days`
 		}
@@ -2934,6 +2953,7 @@ export const en: Messages = {
 			cash_transaction: 'Cash transaction',
 			store_sale: 'Store sale',
 			store_sale_return: 'Store sale return',
+			receivable_payment: 'Credit payment',
 			clearing_settlement: 'Payout',
 			order_refund: 'Order refund',
 			order_payment: 'Order'

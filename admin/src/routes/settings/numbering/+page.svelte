@@ -33,6 +33,7 @@
 					SALES_INVOICE: mn.invoice,
 					STORE_SALE: m.nav.storeSales,
 					STORE_SALE_RETURN: m.storeSales.returns,
+					RECEIVABLE_PAYMENT: m.nav.receivablePayments,
 					DELIVERY_TRIP: mn.trip
 				}
 			},
