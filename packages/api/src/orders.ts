@@ -25,6 +25,7 @@ import type {
 	ShipmentChoice,
 	ShipOrderInput,
 	TrackShipmentInput,
+	StorefrontSettings,
 	StoreProfile,
 	StoreSeo,
 	RefundDoneInput,
@@ -215,6 +216,10 @@ export function adminSettingsApi(request: Request) {
 		store: () => request<StoreProfile>('/v1/admin/settings/store'),
 		saveStore: (input: StoreProfile) =>
 			request<StoreProfile>('/v1/admin/settings/store', { method: 'PUT', body: input }),
+		/** Catalog mode and links to other online shops. */
+		storefront: () => request<StorefrontSettings>('/v1/admin/settings/storefront'),
+		saveStorefront: (input: StorefrontSettings) =>
+			request<StorefrontSettings>('/v1/admin/settings/storefront', { method: 'PUT', body: input }),
 		seo: () => request<StoreSeo>('/v1/admin/settings/seo'),
 		saveSeo: (input: StoreSeo) =>
 			request<StoreSeo>('/v1/admin/settings/seo', { method: 'PUT', body: input }),

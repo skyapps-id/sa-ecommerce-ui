@@ -9,6 +9,7 @@ import MedalIcon from '@lucide/svelte/icons/medal';
 import SearchIcon from '@lucide/svelte/icons/search';
 import StoreIcon from '@lucide/svelte/icons/store';
 import TruckIcon from '@lucide/svelte/icons/truck';
+import StorefrontIcon from '@lucide/svelte/icons/shopping-bag';
 import type { Messages } from '#lib/i18n/index.js';
 
 export interface SettingsPage {
@@ -39,6 +40,7 @@ export function settingsGroups(m: Messages) {
 		{
 			key: 'sales',
 			pages: [
+				page('storefront', ms.storefront, m.storefront.description, StorefrontIcon),
 				page('shipping', ms.shipping, m.shipping.description, TruckIcon),
 				page('payments', ms.payment, m.integrations.paymentDescription, CreditCardIcon),
 				page('loyalty', ms.loyalty, m.loyalty.description, MedalIcon)

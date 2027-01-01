@@ -171,6 +171,7 @@ describe('formFromProduct', () => {
 			option_names: ['Ukuran'],
 			translations: { en: { name: 'Tee', slug: 'tee', description: '', option_names: ['Size'] } },
 			images: [],
+			shop_links: { shopee: 'https://shopee.co.id/a' },
 			specs: [
 				{
 					name: 'Bahan',

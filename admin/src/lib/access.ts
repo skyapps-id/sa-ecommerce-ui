@@ -84,6 +84,7 @@ const PAGES: Record<string, string[]> = {
 
 	'/settings': ['settings.manage', 'ledger.view', 'cash.view'],
 	'/settings/general': ['settings.manage'],
+	'/settings/storefront': ['settings.manage'],
 	'/settings/seo': ['settings.manage'],
 	'/settings/shipping': ['settings.manage'],
 	'/settings/payments': ['settings.manage', 'cash.view'],

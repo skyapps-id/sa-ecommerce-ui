@@ -584,6 +584,7 @@ export const en: Messages = {
 		email: 'Email',
 		loyalty: 'Loyalty',
 		numbering: 'Numbering',
+		storefront: 'Catalog Mode & Online Shops',
 		accounting: 'Accounting',
 		generalHelp: 'Store identity, contact details, review visibility and tax.',
 		leave: 'You have unsaved changes. Leave without saving?'
@@ -1838,6 +1839,29 @@ export const en: Messages = {
 			start: 'Enter 1 or more.',
 			increment: 'Enter 1 to 1000.'
 		}
+	},
+	storefront: {
+		description: 'Take orders on the website or only show products, and link to Shopee.',
+		saved: 'Settings saved. The website follows in about a minute.',
+		catalogTitle: 'Catalog Mode',
+		catalogHelp: 'The website only shows products, without a cart or checkout.',
+		catalog: 'Turn on catalog mode',
+		catalogNote:
+			'New orders on the website are refused. Orders already placed can still be paid, shipped and refunded. Offline sales are not affected.',
+		flashNote:
+			'A running flash sale still changes the prices in the catalog. End it first if it no longer applies.',
+		linksTitle: 'Online Shop Links',
+		linksHelp: 'Shopee links are set on each product.',
+		links: 'Show online shop links on the website',
+		linksNote: 'When off, the links are hidden from shoppers but stay saved on the products.',
+		noButton:
+			"With catalog mode on and links hidden, a product page only offers the store's WhatsApp, if it is set."
+	},
+	shopLinks: {
+		title: 'Online Shop Links',
+		text: "This product's page on Shopee. Leave empty if it is not sold there.",
+		hidden:
+			'Links are hidden from the website now. Change it in Settings → Catalog Mode & Online Shops.'
 	},
 	loyalty: {
 		description: 'Points for spending, and customer tiers.',
@@ -3150,6 +3174,7 @@ export const en: Messages = {
 		specs: 'At most 50 specifications.',
 		spec_name: 'Required, at most 60 characters, and unique.',
 		spec_value: 'Required, at most 500 characters.',
-		spec_highlight: 'At most 4 highlighted specifications.'
+		spec_highlight: 'At most 4 highlighted specifications.',
+		shop_link: 'Enter a product link from that online shop.'
 	}
 };

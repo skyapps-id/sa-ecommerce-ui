@@ -6,7 +6,7 @@
 	import { categoryIcon } from '#lib/category-icon.js';
 	import { placesShort } from '#lib/checkout.js';
 	import { discountPercent, formatRupiah } from '#lib/format.js';
-	import { currentLocale, href, t } from '#lib/i18n/page.js';
+	import { currentLocale, href, store, t } from '#lib/i18n/page.js';
 	import { ratingText } from '#lib/review.js';
 
 	interface Props {
@@ -59,7 +59,8 @@
 				<ZapIcon class="size-3 fill-current" aria-hidden="true" />{t().flash.badge}
 			</span>
 		{/if}
-		{#if !product.in_stock}
+		<!-- Our own stock says nothing about the other shops a catalog sends to. -->
+		{#if !product.in_stock && !store().catalog_mode}
 			<span
 				class="absolute inset-x-0 bottom-0 bg-foreground/80 py-1 text-center text-xs font-medium text-background"
 			>

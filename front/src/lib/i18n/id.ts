@@ -400,6 +400,17 @@ export const id = {
 		specsLess: 'Tampilkan lebih sedikit',
 		showImage: (n: number) => `Tampilkan gambar ${n}`,
 		unavailable: '(habis)',
+		shops: {
+			label: 'Cara membeli',
+			also: 'Juga dijual di',
+			none: 'Produk ini belum dijual online.',
+			buyAt: (shop: string) => `Beli di ${shop}`,
+			whatsapp: 'Tanya lewat WhatsApp',
+			ask: (name: string) => `Halo, saya mau tanya tentang ${name}.`,
+			handled: (shop: string) => `Pembayaran dan pengiriman diproses di ${shop}.`,
+			priceNote: (shop: string) => `Harga dan stok di ${shop} bisa berbeda.`,
+			newTab: '(buka tab baru)'
+		},
 		info: {
 			label: 'Info belanja',
 			payment: { title: 'Pembayaran', text: 'QRIS atau virtual account' },

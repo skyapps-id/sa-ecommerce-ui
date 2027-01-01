@@ -55,6 +55,7 @@ const WORDS: Record<string, string> = {
 	'/roles': 'hak akses izin permission jabatan',
 	'/audit-logs': 'riwayat aktivitas history',
 	'/settings/general': 'logo nama alamat kontak',
+	'/settings/storefront': 'katalog catalog olshop online shopee marketplace matikan pesanan order',
 	'/settings/shipping': 'ongkir kurir courier',
 	'/settings/payments': 'gateway midtrans doku xendit cod',
 	'/settings/email': 'smtp surat',

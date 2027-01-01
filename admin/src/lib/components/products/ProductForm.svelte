@@ -4,7 +4,7 @@
 	import { toast } from 'svelte-sonner';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
-	import type { Product, ProductInput, ProductStatus } from '@sa-ecommerce/api';
+	import { SHOPS, type Product, type ProductInput, type ProductStatus } from '@sa-ecommerce/api';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
@@ -97,6 +97,10 @@
 	const unitCode = (id: string) => units.find((u) => u.id === id)?.code ?? 'PCS';
 	const unitInvalid = (i: number) =>
 		Object.keys(errors).some((k) => k.startsWith(`variants[${i}].unit`));
+	const storefrontQ = createQuery(() => ({
+		queryKey: ['settings', 'storefront'],
+		queryFn: () => api.admin.settings.storefront()
+	}));
 	const COST_METHODS: CostMethod[] = ['average', 'fifo'];
 
 	let unitsOpen = $state(false);
@@ -623,6 +627,43 @@
 				<p class="text-sm text-muted-foreground">{m.specs.text}</p>
 			</div>
 			<SpecEditor bind:rows={form.specs} {errors} />
+		</section>
+		<section
+			class="space-y-4 rounded-xl border bg-card p-4 shadow-xs"
+			aria-label={m.shopLinks.title}
+		>
+			<div>
+				<h2 class="font-semibold">{m.shopLinks.title}</h2>
+				<p class="text-sm text-muted-foreground">{m.shopLinks.text}</p>
+			</div>
+			{#if storefrontQ.data && !storefrontQ.data.show_shop_links}
+				<p class="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+					{m.shopLinks.hidden}
+				</p>
+			{/if}
+			<div class="grid gap-4 {SHOPS.length > 1 ? 'sm:grid-cols-2' : ''}">
+				{#each SHOPS as shop (shop.code)}
+					<div class="space-y-1.5">
+						<Label for="p-shop-{shop.code}">{shop.name}</Label>
+						<Input
+							id="p-shop-{shop.code}"
+							bind:value={form.shopLinks[shop.code]}
+							inputmode="url"
+							autocomplete="off"
+							placeholder={shop.example}
+							aria-invalid={!!err(`shop_links.${shop.code}`)}
+							aria-describedby={err(`shop_links.${shop.code}`)
+								? `p-shop-${shop.code}-error`
+								: undefined}
+						/>
+						{#if err(`shop_links.${shop.code}`)}
+							<p id="p-shop-{shop.code}-error" class="text-xs text-destructive">
+								{err(`shop_links.${shop.code}`)}
+							</p>
+						{/if}
+					</div>
+				{/each}
+			</div>
 		</section>
 		<section
 			class="space-y-4 rounded-xl border bg-card p-4 shadow-xs"

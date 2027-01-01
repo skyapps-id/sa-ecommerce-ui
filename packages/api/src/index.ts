@@ -33,6 +33,7 @@ export * from './money';
 export * from './locale';
 export * from './payment-methods';
 export * from './promotion-text';
+export * from './shops';
 export * from './theme';
 export type * from './types';
 

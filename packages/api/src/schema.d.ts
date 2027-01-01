@@ -12681,6 +12681,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/settings/storefront": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Storefront settings
+         * @description Catalog mode and the links to other online shops.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StorefrontSettingsBody"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /** Save storefront settings */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Storefront */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StorefrontSettingsBody"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["StorefrontSettingsBody"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/settings/tax": {
         parameters: {
             query?: never;
@@ -21891,6 +21986,13 @@ export interface components {
             name: string;
             /** @description OptionNames such as ["Ukuran","Warna"]; empty for a product with one variant. */
             option_names?: string[];
+            /**
+             * @description ShopLinks are its pages in other online shops, by shop (shopee); an empty
+             *     link is dropped.
+             */
+            shop_links?: {
+                [key: string]: string;
+            };
             /** @description Slug is generated from the name when empty. */
             slug?: string;
             /** @description Specs are shown in this order, at most 50; names must differ. */
@@ -21924,6 +22026,10 @@ export interface components {
             min_stock_qty?: string;
             name?: string;
             option_names?: string[];
+            /** @description ShopLinks by shop (shopee). */
+            shop_links?: {
+                [key: string]: string;
+            };
             slug?: string;
             specs?: components["schemas"]["ProductSpecResponse"][];
             /** @enum {string} */
@@ -22411,6 +22517,8 @@ export interface components {
             option_names?: string[];
             /** @description Rating is null while the store has reviews switched off. */
             rating?: components["schemas"]["ProductRatingResponse"];
+            /** @description ShopLinks are its pages in other online shops; empty while the store hides them. */
+            shop_links?: components["schemas"]["ShopLinkResponse"][];
             slug?: string;
             /** @description Slugs maps every language to the slug, for language links and hreflang. */
             slugs?: {
@@ -22546,6 +22654,8 @@ export interface components {
         };
         PublicStoreResponse: {
             address?: string;
+            /** @description CatalogMode: the website shows products but takes no orders. */
+            catalog_mode?: boolean;
             description?: string;
             email?: string;
             facebook?: string;
@@ -23379,6 +23489,11 @@ export interface components {
             pickup?: components["schemas"]["StorePickupResponse"];
             store_courier?: components["schemas"]["StoreCourierResponse"];
         };
+        ShopLinkResponse: {
+            /** @enum {string} */
+            shop?: "shopee";
+            url?: string;
+        };
         SpecNameRequest: {
             /** @example Battery */
             name?: string;
@@ -23890,6 +24005,12 @@ export interface components {
             /** @enum {string} */
             status?: "draft" | "posted" | "cancelled" | "voided";
             total_amount?: string;
+        };
+        StorefrontSettingsBody: {
+            /** @description CatalogMode shows the products without taking orders. */
+            catalog_mode?: boolean;
+            /** @description ShowShopLinks shows each product's links to other online shops. */
+            show_shop_links?: boolean;
         };
         SuccessResponse: {
             data?: unknown;

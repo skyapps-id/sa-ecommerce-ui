@@ -15,6 +15,7 @@
 	import ProductPromos from '#lib/components/promo/ProductPromos.svelte';
 	import BuyingInfo from '#lib/components/product/BuyingInfo.svelte';
 	import ProductGallery from '#lib/components/product/ProductGallery.svelte';
+	import ShopLinks from '#lib/components/product/ShopLinks.svelte';
 	import RelatedProducts from '#lib/components/product/RelatedProducts.svelte';
 	import ProductDetails from '#lib/components/product/ProductDetails.svelte';
 	import ProductReviews from '#lib/components/review/ProductReviews.svelte';
@@ -41,6 +42,8 @@
 	const m = $derived(t());
 
 	const p = $derived(data.product);
+	/** Only a catalog: no cart, and our own stock is not what is for sale. */
+	const catalog = $derived(store().catalog_mode);
 
 	// What the shopper picked, tied to the product it was picked on. Until then
 	// (and during SSR, where effects do not run) the initial selection applies.
@@ -304,12 +307,14 @@
 									name
 								] === value
 									? 'border-primary bg-secondary text-secondary-foreground'
-									: 'hover:border-primary'} {isChoiceAvailable(p, selection, name, value)
+									: 'hover:border-primary'} {catalog || isChoiceAvailable(p, selection, name, value)
 									? ''
 									: 'text-muted-foreground line-through'}"
 							>
 								{value}
-								{#if !isChoiceAvailable(p, selection, name, value)}<span class="sr-only">
+								{#if !catalog && !isChoiceAvailable(p, selection, name, value)}<span
+										class="sr-only"
+									>
 										{m.product.unavailable}
 									</span>{/if}
 							</button>
@@ -318,132 +323,143 @@
 				</fieldset>
 			{/each}
 
-			<form
-				method="post"
-				action="?/add"
-				class="mt-6 rounded-2xl border p-4 shadow-xs sm:p-5"
-				{@attach enhance(({ submitter }) => {
-					busy = submitter?.getAttribute('name') === 'buy' ? 'buy' : 'add';
-					return async ({ update }) => {
-						await update({ reset: false });
-						busy = null;
-					};
-				})}
-			>
-				<input type="hidden" name="variant_id" value={variant.id} />
-				<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
-					<p
-						role="status"
-						class={cn(
-							'flex items-center gap-1.5 font-semibold',
-							!variant.in_stock
-								? 'text-destructive'
-								: variant.low_stock
-									? 'text-promo'
-									: 'text-primary'
-						)}
-					>
-						{#if variant.in_stock && !variant.low_stock}
-							<CircleCheck class="size-4" aria-hidden="true" />
-						{:else}
-							<CircleAlert class="size-4" aria-hidden="true" />
-						{/if}
-						{!variant.in_stock
-							? m.product.soldOut
-							: variant.low_stock
-								? m.product.lowStock
-								: m.product.inStock}
-					</p>
-					<p class="flex items-center gap-1.5 text-muted-foreground">
-						<WeightIcon class="size-4" aria-hidden="true" />{m.product.weight(variant.weight_gram)}
-					</p>
-				</div>
-				{#if variant.places.length}
-					<p class="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">
-						<MapPinIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-						{m.product.places(variant.places.join(', '))}
-					</p>
-				{/if}
-				{#if variant.in_stock}
-					<div class="mt-4 flex items-center justify-between gap-4 border-t pt-4">
-						<label for="product-qty" class="font-semibold">{m.product.quantity}</label>
-						<QuantityStepper
-							id="product-qty"
-							name="quantity"
-							bind:value={quantity}
-							max={99}
-							label={m.product.quantity}
-						/>
-					</div>
-				{/if}
-				{#if failureText}
-					<p
-						role="alert"
-						class="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
-					>
-						{failureText}
-					</p>
-				{/if}
-
-				<!-- On phones the buttons stay at the bottom of the screen, as in marketplace apps. -->
-				<div
-					class="mt-5 flex gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:mt-0 max-md:border-t max-md:bg-background/95 max-md:px-4 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:backdrop-blur md:max-lg:grid"
+			{#if !catalog}
+				<form
+					method="post"
+					action="?/add"
+					class="mt-6 rounded-2xl border p-4 shadow-xs sm:p-5"
+					{@attach enhance(({ submitter }) => {
+						busy = submitter?.getAttribute('name') === 'buy' ? 'buy' : 'add';
+						return async ({ update }) => {
+							await update({ reset: false });
+							busy = null;
+						};
+					})}
 				>
-					{#if variant.in_stock}
-						<Button
-							type="submit"
-							size="lg"
-							variant="outline"
-							class="min-w-0 flex-1 basis-0 border-primary text-primary hover:bg-secondary hover:text-primary max-md:px-2 max-sm:basis-auto max-sm:text-sm"
-							disabled={!!busy}
+					<input type="hidden" name="variant_id" value={variant.id} />
+					<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
+						<p
+							role="status"
+							class={cn(
+								'flex items-center gap-1.5 font-semibold',
+								!variant.in_stock
+									? 'text-destructive'
+									: variant.low_stock
+										? 'text-promo'
+										: 'text-primary'
+							)}
 						>
-							{#if busy === 'add'}
-								<LoaderCircle class="animate-spin" aria-hidden="true" />{m.product.adding}
+							{#if variant.in_stock && !variant.low_stock}
+								<CircleCheck class="size-4" aria-hidden="true" />
 							{:else}
-								<ShoppingCartIcon class="max-sm:hidden" aria-hidden="true" />{m.product.addToCart}
+								<CircleAlert class="size-4" aria-hidden="true" />
 							{/if}
-						</Button>
-						<Button
-							type="submit"
-							name="buy"
-							value="1"
-							size="lg"
-							class="min-w-0 flex-1 basis-0 max-md:px-2 max-sm:basis-auto max-sm:text-sm"
-							disabled={!!busy}
-						>
-							{#if busy === 'buy'}<LoaderCircle class="animate-spin" aria-hidden="true" />{/if}
-							{m.product.buyNow}
-						</Button>
-					{:else}
-						<Button
-							size="lg"
-							class="min-w-0 flex-1 basis-0 max-md:px-2 max-sm:basis-auto max-sm:text-sm"
-							disabled
-						>
-							{m.product.soldOut}
-						</Button>
+							{!variant.in_stock
+								? m.product.soldOut
+								: variant.low_stock
+									? m.product.lowStock
+									: m.product.inStock}
+						</p>
+						<p class="flex items-center gap-1.5 text-muted-foreground">
+							<WeightIcon class="size-4" aria-hidden="true" />{m.product.weight(
+								variant.weight_gram
+							)}
+						</p>
+					</div>
+					{#if variant.places.length}
+						<p class="mt-2 flex items-start gap-1.5 text-sm text-muted-foreground">
+							<MapPinIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+							{m.product.places(variant.places.join(', '))}
+						</p>
 					{/if}
-				</div>
-			</form>
+					<ShopLinks links={p.shop_links} product={p.name} />
+					{#if variant.in_stock}
+						<div class="mt-4 flex items-center justify-between gap-4 border-t pt-4">
+							<label for="product-qty" class="font-semibold">{m.product.quantity}</label>
+							<QuantityStepper
+								id="product-qty"
+								name="quantity"
+								bind:value={quantity}
+								max={99}
+								label={m.product.quantity}
+							/>
+						</div>
+					{/if}
+					{#if failureText}
+						<p
+							role="alert"
+							class="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+						>
+							{failureText}
+						</p>
+					{/if}
 
-			<BuyingInfo
-				layout={crowding ? 'compact' : 'column'}
-				class={cn(
-					'mt-4 md:hidden',
-					infoBeside === 'lg' && 'lg:grid lg:flex-1',
-					infoBeside === 'xl' && 'xl:grid xl:flex-1'
-				)}
-			/>
+					<!-- On phones the buttons stay at the bottom of the screen, as in marketplace apps. -->
+					<div
+						class="mt-5 flex gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:mt-0 max-md:border-t max-md:bg-background/95 max-md:px-4 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:backdrop-blur md:max-lg:grid"
+					>
+						{#if variant.in_stock}
+							<Button
+								type="submit"
+								size="lg"
+								variant="outline"
+								class="min-w-0 flex-1 basis-0 border-primary text-primary hover:bg-secondary hover:text-primary max-md:px-2 max-sm:basis-auto max-sm:text-sm"
+								disabled={!!busy}
+							>
+								{#if busy === 'add'}
+									<LoaderCircle class="animate-spin" aria-hidden="true" />{m.product.adding}
+								{:else}
+									<ShoppingCartIcon class="max-sm:hidden" aria-hidden="true" />{m.product.addToCart}
+								{/if}
+							</Button>
+							<Button
+								type="submit"
+								name="buy"
+								value="1"
+								size="lg"
+								class="min-w-0 flex-1 basis-0 max-md:px-2 max-sm:basis-auto max-sm:text-sm"
+								disabled={!!busy}
+							>
+								{#if busy === 'buy'}<LoaderCircle class="animate-spin" aria-hidden="true" />{/if}
+								{m.product.buyNow}
+							</Button>
+						{:else}
+							<Button
+								size="lg"
+								class="min-w-0 flex-1 basis-0 max-md:px-2 max-sm:basis-auto max-sm:text-sm"
+								disabled
+							>
+								{m.product.soldOut}
+							</Button>
+						{/if}
+					</div>
+				</form>
+			{:else}
+				<ShopLinks links={p.shop_links} product={p.name} />
+			{/if}
+
+			{#if !catalog}
+				<BuyingInfo
+					layout={crowding ? 'compact' : 'column'}
+					class={cn(
+						'mt-4 md:hidden',
+						infoBeside === 'lg' && 'lg:grid lg:flex-1',
+						infoBeside === 'xl' && 'xl:grid xl:flex-1'
+					)}
+				/>
+			{/if}
 		</div>
 	</div>
-	<BuyingInfo
-		layout="wide"
-		class={cn(
-			'mt-8 hidden md:grid',
-			infoBeside === 'lg' && 'lg:hidden',
-			infoBeside === 'xl' && 'xl:hidden'
-		)}
-	/>
+	{#if !catalog}
+		<BuyingInfo
+			layout="wide"
+			class={cn(
+				'mt-8 hidden md:grid',
+				infoBeside === 'lg' && 'lg:hidden',
+				infoBeside === 'xl' && 'xl:hidden'
+			)}
+		/>
+	{/if}
 	{#if p.specs.length || p.description}
 		{#key p.id}<ProductDetails specs={p.specs} description={p.description} />{/key}
 	{/if}

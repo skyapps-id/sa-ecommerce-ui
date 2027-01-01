@@ -1,5 +1,7 @@
+import { redirect } from '@sveltejs/kit';
 import type { Locale, PublicStore } from '@sa-ecommerce/api';
 import { fallbackStore } from '#lib/config.js';
+import { localizePath } from '#lib/i18n/index.js';
 import { serverApi } from './api';
 
 // Every page needs the store's name and logo, and they rarely change: keep
@@ -21,4 +23,9 @@ export async function loadStore(
 		// The last known identity beats none; pages still render without the API.
 		return hit?.store ?? fallbackStore(locale);
 	}
+}
+
+/** Cart and checkout do not exist while the store is only a catalog (server RFC 0013). */
+export async function requireOrders(fetch: typeof globalThis.fetch, locale: Locale) {
+	if ((await loadStore(fetch, locale)).catalog_mode) redirect(303, localizePath('/', locale));
 }

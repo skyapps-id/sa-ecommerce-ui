@@ -404,6 +404,17 @@ export const en: Messages = {
 		specsLess: 'Show less',
 		showImage: (n: number) => `Show image ${n}`,
 		unavailable: '(sold out)',
+		shops: {
+			label: 'How to buy',
+			also: 'Also sold on',
+			none: 'This product is not sold online yet.',
+			buyAt: (shop: string) => `Buy at ${shop}`,
+			whatsapp: 'Ask on WhatsApp',
+			ask: (name: string) => `Hello, I have a question about ${name}.`,
+			handled: (shop: string) => `Payment and delivery are handled by ${shop}.`,
+			priceNote: (shop: string) => `Price and stock at ${shop} may differ.`,
+			newTab: '(opens in a new tab)'
+		},
 		info: {
 			label: 'Buying information',
 			payment: { title: 'Payment', text: 'QRIS or virtual account' },

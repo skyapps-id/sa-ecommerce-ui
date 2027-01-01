@@ -7,11 +7,11 @@ import type { LayoutServerLoad } from './$types';
 export const load: LayoutServerLoad = async (event) => {
 	const { locals, cookies, url, fetch } = event;
 	const locale = localeFromPath(url.pathname);
-	const store = loadStore(fetch, locale);
+	const store = await loadStore(fetch, locale);
 	let count = cartCount(cookies) ?? 0;
 	// No cached count yet (new device, or just signed in): ask once. This also
 	// merges a guest cart into the account right after sign-in.
-	if (cartCount(cookies) === null && mayHaveCart(event)) {
+	if (!store.catalog_mode && cartCount(cookies) === null && mayHaveCart(event)) {
 		try {
 			count = (await cartApi(event, locale).current()).item_count;
 		} catch {
@@ -19,7 +19,7 @@ export const load: LayoutServerLoad = async (event) => {
 		}
 	}
 	return {
-		store: await store,
+		store,
 		customer: locals.customer ? { name: locals.customer.name } : null,
 		cartCount: count
 	};

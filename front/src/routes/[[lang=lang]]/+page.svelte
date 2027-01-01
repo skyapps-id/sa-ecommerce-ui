@@ -78,9 +78,11 @@
 	</section>
 {/if}
 
-<div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 md:pt-6">
-	<BuyingInfo layout="wide" />
-</div>
+{#if !s.catalog_mode}
+	<div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 md:pt-6">
+		<BuyingInfo layout="wide" />
+	</div>
+{/if}
 
 <section id="categories" class="mx-auto max-w-7xl scroll-mt-20 px-4 py-10 sm:px-6">
 	<h2 class="text-2xl font-bold">{home.byCategory}</h2>
@@ -136,7 +138,7 @@
 	{/if}
 </section>
 
-{#if data.flashSale}
+{#if data.flashSale && !s.catalog_mode}
 	<FlashSaleSection sale={data.flashSale} />
 {/if}
 

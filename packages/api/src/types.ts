@@ -79,10 +79,25 @@ export type ProductVariant = Omit<
 export type Spec = Strict<Schemas['SpecResponse']>;
 export type ProductSpec = Spec & { translations: Translations<Pick<Spec, 'name' | 'value'>> };
 export type ProductTranslation = Strict<Schemas['ProductTranslationResponse']>;
+/** Online shops a product can link to (server RFC 0013), in the order shown. */
+export type ShopCode = 'shopee';
+export type ShopLinks = Partial<Record<ShopCode, string>>;
+export interface ShopLink {
+	shop: ShopCode;
+	url: string;
+}
 export type Product = Omit<
 	Strict<Schemas['ProductResponse'], 'min_stock_qty'>,
-	'category' | 'status' | 'variants' | 'images' | 'specs' | 'translations' | 'cost_method'
+	| 'category'
+	| 'status'
+	| 'variants'
+	| 'images'
+	| 'specs'
+	| 'translations'
+	| 'cost_method'
+	| 'shop_links'
 > & {
+	shop_links: ShopLinks;
 	cost_method: CostMethod;
 	category: CategoryRef;
 	status: ProductStatus;
@@ -99,8 +114,16 @@ export type ProductSummary = Omit<
 
 export type ProductInput = Omit<
 	Schemas['ProductRequest'],
-	'status' | 'variants' | 'images' | 'specs' | 'translations' | 'cost_method' | 'min_stock_qty'
+	| 'status'
+	| 'variants'
+	| 'images'
+	| 'specs'
+	| 'translations'
+	| 'cost_method'
+	| 'min_stock_qty'
+	| 'shop_links'
 > & {
+	shop_links?: ShopLinks;
 	status?: ProductStatus;
 	cost_method?: CostMethod;
 	min_stock_qty?: string | null;
@@ -492,8 +515,10 @@ export type PublicProductVariant = Omit<
 
 export type PublicProduct = Omit<
 	Strict<Schemas['PublicProductResponse']>,
-	'category' | 'variants' | 'images' | 'specs' | 'slugs' | 'rating'
+	'category' | 'variants' | 'images' | 'specs' | 'slugs' | 'rating' | 'shop_links'
 > & {
+	/** Empty while the store hides them. */
+	shop_links: ShopLink[];
 	/** Null while the store has reviews switched off. */
 	rating: ProductRating | null;
 	category: CategoryRef;
@@ -1604,6 +1629,7 @@ export type StoreProfile = Omit<Strict<Schemas['StoreProfileBody']>, 'translatio
 export type StoreSeo = Omit<Strict<Schemas['StoreSEOBody']>, 'translations'> & {
 	translations: Translations<Strict<Schemas['StoreSEOTranslation']>>;
 };
+export type StorefrontSettings = Strict<Schemas['StorefrontSettingsBody']>;
 /** The store in one language, for the storefront. */
 export type PublicStore = Omit<Strict<Schemas['PublicStoreResponse']>, 'seo'> & {
 	seo: Strict<Schemas['PublicStoreSEO']>;

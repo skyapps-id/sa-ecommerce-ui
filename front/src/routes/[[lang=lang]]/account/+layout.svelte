@@ -7,7 +7,7 @@
 	import TicketPercentIcon from '@lucide/svelte/icons/ticket-percent';
 	import UserRoundIcon from '@lucide/svelte/icons/user-round';
 	import { delocalizePath } from '#lib/i18n/index.js';
-	import { href, t } from '#lib/i18n/page.js';
+	import { href, store, t } from '#lib/i18n/page.js';
 	import { cn } from '#lib/utils.js';
 	import type { LayoutProps } from './$types';
 
@@ -18,7 +18,10 @@
 	const links = $derived([
 		{ path: '/account', label: m.profileNav, icon: UserRoundIcon },
 		{ path: '/account/orders', label: m.ordersNav, icon: ReceiptTextIcon },
-		{ path: '/account/vouchers', label: t().vouchers.nav, icon: TicketPercentIcon },
+		// Vouchers are spent at checkout.
+		...(store().catalog_mode
+			? []
+			: [{ path: '/account/vouchers', label: t().vouchers.nav, icon: TicketPercentIcon }]),
 		{ path: '/account/addresses', label: m.addressesNav, icon: MapPinIcon },
 		{ path: '/account/bank-accounts', label: t().banks.nav, icon: LandmarkIcon },
 		{ path: '/account/password', label: m.passwordNav, icon: LockKeyholeIcon }

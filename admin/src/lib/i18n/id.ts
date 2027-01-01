@@ -589,6 +589,7 @@ export const id = {
 		email: 'Email',
 		loyalty: 'Loyalty',
 		numbering: 'Penomoran',
+		storefront: 'Mode Katalog & Olshop',
 		accounting: 'Akuntansi',
 		generalHelp: 'Identitas toko, kontak, tampilan ulasan, dan pajak.',
 		leave: 'Ada perubahan yang belum disimpan. Tinggalkan tanpa menyimpan?'
@@ -1846,6 +1847,28 @@ export const id = {
 			start: 'Isi angka 1 atau lebih.',
 			increment: 'Isi angka 1 sampai 1000.'
 		}
+	},
+	storefront: {
+		description: 'Terima pesanan di website atau hanya katalog, dan link ke Shopee.',
+		saved: 'Pengaturan disimpan. Website ikut berubah dalam sekitar satu menit.',
+		catalogTitle: 'Mode Katalog',
+		catalogHelp: 'Website hanya menampilkan produk, tanpa keranjang dan checkout.',
+		catalog: 'Aktifkan mode katalog',
+		catalogNote:
+			'Pesanan baru lewat website ditolak. Pesanan yang sudah masuk tetap bisa dibayar, dikirim, dan di-refund. Penjualan Offline tidak terpengaruh.',
+		flashNote:
+			'Flash sale yang masih berjalan tetap mengubah harga di katalog. Akhiri dulu kalau tidak dipakai.',
+		linksTitle: 'Link Olshop',
+		linksHelp: 'Link Shopee diisi di halaman tiap produk.',
+		links: 'Tampilkan link olshop di website',
+		linksNote: 'Kalau dimatikan, link disembunyikan dari pembeli tapi tetap tersimpan di produk.',
+		noButton:
+			'Dengan mode katalog aktif dan link disembunyikan, halaman produk hanya menampilkan kontak WhatsApp toko, kalau sudah diisi.'
+	},
+	shopLinks: {
+		title: 'Link Olshop',
+		text: 'Halaman produk ini di Shopee. Kosongkan kalau tidak dijual di sana.',
+		hidden: 'Link sedang disembunyikan dari website. Ubah di Pengaturan → Mode Katalog & Olshop.'
 	},
 	loyalty: {
 		description: 'Poin dari belanja dan golongan pelanggan.',
@@ -3166,7 +3189,8 @@ export const id = {
 		specs: 'Maksimal 50 spesifikasi.',
 		spec_name: 'Wajib diisi, maksimal 60 karakter, dan tidak boleh sama.',
 		spec_value: 'Wajib diisi, maksimal 500 karakter.',
-		spec_highlight: 'Maksimal 4 spesifikasi unggulan.'
+		spec_highlight: 'Maksimal 4 spesifikasi unggulan.',
+		shop_link: 'Isi link produk dari toko online yang sesuai.'
 	}
 };
 

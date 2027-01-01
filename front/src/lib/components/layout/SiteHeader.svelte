@@ -75,7 +75,10 @@
 			{#each kept as [name, value] (name)}<input type="hidden" {name} {value} />{/each}
 		</form>
 
-		<nav aria-label={m.accountAndCart} class="ml-auto flex items-center gap-1">
+		<nav
+			aria-label={s.catalog_mode ? m.account : m.accountAndCart}
+			class="ml-auto flex items-center gap-1"
+		>
 			<LanguageMenu />
 			<Button
 				href={href('/search')}
@@ -86,23 +89,23 @@
 			>
 				<SearchIcon aria-hidden="true" />
 			</Button>
-			<Button
-				href={href('/cart')}
-				variant="ghost"
-				size="icon"
-				class="relative"
-				aria-label={cartCount > 0 ? m.cartCount(cartCount) : m.cart}
-			>
-				<ShoppingCartIcon aria-hidden="true" />
-				{#if cartCount > 0}
-					<span
-						class="absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-promo px-1 text-[0.6875rem] leading-none font-bold text-promo-foreground tabular-nums ring-2 ring-background"
-						aria-hidden="true"
-					>
-						{cartCount > 99 ? '99+' : cartCount}
-					</span>
-				{/if}
-			</Button>
+			{#if !s.catalog_mode}<Button
+					href={href('/cart')}
+					variant="ghost"
+					size="icon"
+					class="relative"
+					aria-label={cartCount > 0 ? m.cartCount(cartCount) : m.cart}
+				>
+					<ShoppingCartIcon aria-hidden="true" />
+					{#if cartCount > 0}
+						<span
+							class="absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-promo px-1 text-[0.6875rem] leading-none font-bold text-promo-foreground tabular-nums ring-2 ring-background"
+							aria-hidden="true"
+						>
+							{cartCount > 99 ? '99+' : cartCount}
+						</span>
+					{/if}
+				</Button>{/if}
 			{#if customer}
 				<AccountMenu name={customer.name} />
 			{:else}

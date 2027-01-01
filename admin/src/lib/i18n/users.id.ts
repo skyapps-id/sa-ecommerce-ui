@@ -287,6 +287,7 @@ export const usersId = {
 			close_year: 'Menutup tahun',
 			reopen_year: 'Membuka kembali tahun',
 			update_store: 'Mengubah profil toko di',
+			update_storefront: 'Mengubah mode katalog & olshop di',
 			update_seo: 'Mengubah SEO di',
 			update_shipping: 'Mengubah pengiriman di',
 			update_loyalty: 'Mengubah loyalty di',

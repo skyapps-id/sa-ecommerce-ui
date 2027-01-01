@@ -14,6 +14,7 @@ import { customerApi } from '#lib/server/api.js';
 import { cartApi, cartToken, forgetCartCount } from '#lib/server/cart.js';
 import { paymentOptions } from '#lib/server/order-page.js';
 import { rememberOrders, toPayment } from '#lib/server/orders.js';
+import { requireOrders } from '#lib/server/store.js';
 import type { Actions, PageServerLoad } from './$types';
 
 /** What the shopper typed, given back after a failed attempt. */
@@ -53,6 +54,7 @@ export const load: PageServerLoad = async (event) => {
 	// Prices, stock and rates are read fresh every time (server RFC 0004 §4).
 	event.setHeaders({ 'cache-control': 'private, no-store' });
 	const locale = localeFromParam(event.params.lang);
+	await requireOrders(event.fetch, locale);
 	const toCart = localizePath('/cart', locale);
 
 	let cart;

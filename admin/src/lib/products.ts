@@ -1,9 +1,11 @@
 import {
 	parseRupiahInput,
+	SHOPS,
 	type CostMethod,
 	type Product,
 	type ProductInput,
-	type ProductStatus
+	type ProductStatus,
+	type ShopCode
 } from '@sa-ecommerce/api';
 import type { Messages } from './i18n/index';
 import { productSpecInput, specRows, type SpecRow } from './specs';
@@ -64,6 +66,8 @@ export interface ProductForm {
 	variants: VariantRow[];
 	images: { url: string; alt: string }[];
 	specs: SpecRow[];
+	/** Links to other online shops; empty means none. */
+	shopLinks: Record<ShopCode, string>;
 	costMethod: CostMethod;
 	lotTracked: boolean;
 	/** Empty uses the store default. */
@@ -159,6 +163,9 @@ export function syncVariants(
 	});
 }
 
+const noShopLinks = () =>
+	Object.fromEntries(SHOPS.map((s) => [s.code, ''])) as Record<ShopCode, string>;
+
 export function emptyForm(): ProductForm {
 	return {
 		name: '',
@@ -185,6 +192,7 @@ export function emptyForm(): ProductForm {
 		],
 		images: [],
 		specs: [],
+		shopLinks: noShopLinks(),
 		costMethod: 'average',
 		lotTracked: false,
 		minStock: '',
@@ -225,6 +233,7 @@ export function formFromProduct(p: Product): ProductForm {
 		})),
 		images: p.images.map((i) => ({ url: i.url, alt: i.alt })),
 		specs: specRows(p.specs),
+		shopLinks: { ...noShopLinks(), ...p.shop_links },
 		costMethod: p.cost_method,
 		lotTracked: p.is_lot_tracked,
 		minStock: p.min_stock_qty ?? '',
@@ -275,6 +284,7 @@ export function toProductInput(f: ProductForm): ProductInput {
 		})),
 		images: f.images.map((i) => ({ url: i.url, alt: i.alt.trim() })),
 		specs: productSpecInput(f.specs),
+		shop_links: f.shopLinks,
 		cost_method: f.costMethod,
 		is_lot_tracked: f.lotTracked,
 		min_stock_qty: decimalInput(f.minStock) || null
@@ -302,6 +312,7 @@ export function fieldText(key: string, reason: string, m: Messages['fields']): s
 		if (field === 'is_highlight') return m.spec_highlight;
 		return field === 'name' ? m.spec_name : m.spec_value;
 	}
+	if (key.startsWith('shop_links')) return m.shop_link;
 	if (reason === 'taken') {
 		if (field === 'barcode') return m.barcodeTaken;
 		return field === 'sku' ? m.skuTaken : m.productTaken;

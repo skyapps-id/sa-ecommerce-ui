@@ -285,6 +285,7 @@ export const usersEn: typeof usersId = {
 			close_year: 'Closed a year of',
 			reopen_year: 'Reopened a year of',
 			update_store: 'Changed the store profile in',
+			update_storefront: 'Changed catalog mode & online shops in',
 			update_seo: 'Changed SEO in',
 			update_shipping: 'Changed shipping in',
 			update_loyalty: 'Changed loyalty in',
