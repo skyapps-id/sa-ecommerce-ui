@@ -44,6 +44,32 @@ export function payChoices(
 	return [...online, { code: COD, name: names.cod, kind: 'cod' }];
 }
 
+/** The headings the ways to pay stand under. */
+export type PayGroup = 'transfer' | 'va' | 'instant' | 'store' | 'other';
+
+const PAY_GROUP: Record<PayChoice['kind'], PayGroup> = {
+	transfer: 'transfer',
+	va: 'va',
+	qris: 'instant',
+	ewallet: 'instant',
+	store: 'store',
+	card: 'other',
+	online: 'other',
+	cod: 'other'
+};
+
+/** The choices by type, types in the order the store lists them and the rest last. */
+export function payGroups(choices: PayChoice[]): { group: PayGroup; choices: PayChoice[] }[] {
+	const groups = new Map<PayGroup, PayChoice[]>();
+	for (const c of choices) {
+		const group = PAY_GROUP[c.kind] ?? 'other';
+		groups.set(group, [...(groups.get(group) ?? []), c]);
+	}
+	return [...groups]
+		.map(([group, choices]) => ({ group, choices }))
+		.sort((a, b) => Number(a.group === 'other') - Number(b.group === 'other'));
+}
+
 export interface JourneyStep {
 	status: OrderStatus;
 	/** When the order reached this step, if known. */

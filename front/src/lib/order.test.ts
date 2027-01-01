@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { deliveringAt, isClosed, orderEvents, orderJourney, payable, payChoices } from './order';
+import {
+	deliveringAt,
+	isClosed,
+	orderEvents,
+	orderJourney,
+	payable,
+	payChoices,
+	payGroups
+} from './order';
 
 const base = {
 	status: 'SHIPPED' as const,
@@ -111,6 +119,21 @@ describe('payChoices', () => {
 	it('keeps paying online possible when the gateway asks on its own page', () => {
 		expect(payChoices([], false, names)).toEqual([]);
 		expect(payChoices([], true, names).map((c) => c.code)).toEqual(['', 'cod']);
+	});
+});
+
+describe('payGroups', () => {
+	it('puts the choices under their type, the rest last', () => {
+		const kinds = ['card', 'qris', 'va', 'ewallet', 'va', 'transfer', 'store', 'cod'] as const;
+		const choices = kinds.map((kind, i) => ({ code: `${kind}${i}`, name: kind, kind }));
+		expect(payGroups(choices).map((g) => [g.group, ...g.choices.map((c) => c.code)])).toEqual([
+			['instant', 'qris1', 'ewallet3'],
+			['va', 'va2', 'va4'],
+			['transfer', 'transfer5'],
+			['store', 'store6'],
+			['other', 'card0', 'cod7']
+		]);
+		expect(payGroups([])).toEqual([]);
 	});
 });
 

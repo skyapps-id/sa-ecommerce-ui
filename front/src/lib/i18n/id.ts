@@ -572,6 +572,13 @@ export const id = {
 		chooseMethod: 'Pilih metode pembayaran',
 		changeMethod: 'Ganti metode',
 		keepMethod: 'Tetap pakai yang tadi',
+		methodGroups: {
+			transfer: 'Transfer bank',
+			va: 'Virtual account',
+			instant: 'QRIS & e-wallet',
+			store: 'Minimarket',
+			other: 'Cara lain'
+		},
 		methodHelp: {
 			va: 'Bayar ke nomor virtual account',
 			qris: 'Scan QR dari m-banking atau e-wallet',

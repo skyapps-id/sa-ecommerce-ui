@@ -578,6 +578,13 @@ export const en: Messages = {
 		chooseMethod: 'Choose a payment method',
 		changeMethod: 'Change method',
 		keepMethod: 'Keep the current one',
+		methodGroups: {
+			transfer: 'Bank transfer',
+			va: 'Virtual account',
+			instant: 'QRIS & e-wallet',
+			store: 'Convenience store',
+			other: 'Other ways'
+		},
 		methodHelp: {
 			va: 'Pay to a virtual account number',
 			qris: 'Scan the QR with a banking app or e-wallet',
