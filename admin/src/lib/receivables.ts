@@ -1,4 +1,4 @@
-import type { OpenSale } from '@sa-ecommerce/api';
+import type { OpenSale, Receivable } from '@sa-ecommerce/api';
 import { moneyInput } from './purchasing';
 
 /** Whole days between two dates; negative when `to` is earlier. */
@@ -36,6 +36,21 @@ export function spread(
 		left -= take;
 	}
 	return out;
+}
+
+const phoneKey = (s: string) => s.replace(/\D/g, '').replace(/^62/, '0');
+
+/** Who matches by name or phone, however the phone is written; everyone when nothing is typed. */
+export function findDebtors<T extends Pick<Receivable, 'customer' | 'phone'>>(
+	rows: T[],
+	query: string
+): T[] {
+	const text = query.trim().toLowerCase();
+	if (!text) return rows;
+	const phone = /^[+\d\s().-]+$/.test(text) ? phoneKey(text) : '';
+	return rows.filter(
+		(r) => r.customer.toLowerCase().includes(text) || (!!phone && phoneKey(r.phone).includes(phone))
+	);
 }
 
 /** Queries that change when a sale on credit or a payment does. */

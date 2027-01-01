@@ -1,6 +1,6 @@
 /** What customers owe and pay back (server RFC 0029). */
 export const receivablesId = {
-	title: 'Piutang',
+	title: 'Piutang Customer',
 	description: 'Hutang pelanggan yang belum lunas dan uang yang sudah mereka bayar.',
 	unpaid: 'Belum lunas',
 	debt: 'Total piutang',
@@ -12,6 +12,8 @@ export const receivablesId = {
 	owed: 'Sisa',
 	customer: 'Pelanggan',
 	none: 'Tidak ada piutang. Semua kredit sudah lunas.',
+	searchPlaceholder: 'Cari nama atau no. HP pelanggan',
+	noMatch: 'Tidak ada pelanggan berhutang yang cocok.',
 	back: 'Kembali ke piutang',
 	openSales: 'Kredit belum lunas',
 	noOpenSales: 'Pelanggan ini tidak punya kredit yang belum lunas.',

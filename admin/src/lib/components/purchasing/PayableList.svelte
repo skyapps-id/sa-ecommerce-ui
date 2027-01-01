@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
+	import SearchIcon from '@lucide/svelte/icons/search';
+	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import { Skeleton } from '@sa-ecommerce/ui/components/ui/skeleton/index.js';
@@ -26,7 +28,14 @@
 		queryKey: ['purchasing', 'payables', { branch: branch.id }],
 		queryFn: () => branch.api.admin.purchasing.payables()
 	}));
-	const rows = $derived(q.data?.list ?? []);
+	// The whole list is here already, so it is searched here.
+	let search = $state('');
+	const rows = $derived.by(() => {
+		const text = search.trim().toLowerCase();
+		return (q.data?.list ?? []).filter((r) =>
+			[r.supplier, r.supplier_code].some((v) => v.toLowerCase().includes(text))
+		);
+	});
 
 	let payOpen = $state(false);
 	let paying = $state('');
@@ -36,12 +45,29 @@
 	}
 </script>
 
-<BranchFilter filter={branch} class="w-full sm:w-52" />
-
 <div class="grid gap-3 sm:grid-cols-3">
 	{@render stat(mh.debt, q.data?.debt, '')}
 	{@render stat(mh.overdue, q.data?.overdue, 'text-destructive')}
 	{@render stat(mh.dueSoon, q.data?.due_soon, 'text-warning-text')}
+</div>
+
+<div class="flex flex-col gap-3 sm:flex-row">
+	<div class="relative flex-1 sm:max-w-sm">
+		<label for="payable-search" class="sr-only">{mh.searchPlaceholder}</label>
+		<SearchIcon
+			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+			aria-hidden="true"
+		/>
+		<Input
+			id="payable-search"
+			type="search"
+			bind:value={search}
+			placeholder={mh.searchPlaceholder}
+			autocomplete="off"
+			class="pl-8"
+		/>
+	</div>
+	<BranchFilter filter={branch} class="w-full sm:w-52" />
 </div>
 
 <div class="overflow-hidden rounded-xl border bg-card shadow-xs">
@@ -72,7 +98,7 @@
 			{:else if rows.length === 0}
 				<Table.Row>
 					<Table.Cell colspan={COLS} class="py-10 text-center text-muted-foreground">
-						{mh.none}
+						{search.trim() ? mh.noMatch : mh.none}
 					</Table.Cell>
 				</Table.Row>
 			{:else}

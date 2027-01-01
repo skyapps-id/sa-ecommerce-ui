@@ -115,8 +115,10 @@ export function searchMenu<T extends MenuEntry>(entries: T[], query: string, lim
 		.flatMap((entry) => {
 			const found = terms.map((term) => distance(entry, term));
 			if (found.includes(undefined)) return [];
-			const exact = entry.label.toLowerCase().startsWith(terms.join(' ')) ? 0 : 0.5;
-			return [{ entry, score: found.reduce<number>((sum, d) => sum + (d ?? 0), exact) }];
+			// Between equals: a page before a report on it, then a name that starts this way.
+			const report = entry.href.startsWith('/reports/') ? 0.5 : 0;
+			const exact = entry.label.toLowerCase().startsWith(terms.join(' ')) ? 0 : 0.25;
+			return [{ entry, score: found.reduce<number>((sum, d) => sum + (d ?? 0), report + exact) }];
 		})
 		.sort((a, b) => a.score - b.score)
 		.slice(0, limit)

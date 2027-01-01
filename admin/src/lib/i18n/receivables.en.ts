@@ -1,7 +1,7 @@
 import type { receivablesId } from './receivables.id';
 
 export const receivablesEn: typeof receivablesId = {
-	title: 'Receivables',
+	title: 'Customer Receivables',
 	description: 'What customers still owe, and what they have paid.',
 	unpaid: 'Unpaid',
 	debt: 'Total owed',
@@ -13,6 +13,8 @@ export const receivablesEn: typeof receivablesId = {
 	owed: 'Remaining',
 	customer: 'Customer',
 	none: 'Nobody owes anything. Every credit sale is paid.',
+	searchPlaceholder: 'Search customer name or phone',
+	noMatch: 'No customer who owes matches.',
 	back: 'Back to receivables',
 	openSales: 'Unpaid credit sales',
 	noOpenSales: 'This customer has no unpaid credit sales.',

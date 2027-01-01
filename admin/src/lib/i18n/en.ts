@@ -45,7 +45,7 @@ export const en: Messages = {
 		sales: 'Sales',
 		orders: 'Orders',
 		storeSales: 'Offline Sales',
-		receivables: 'Receivables',
+		receivables: 'Customer Receivables',
 		customers: 'Customers',
 		refunds: 'Refunds',
 		deliveries: 'Deliveries',
@@ -2394,7 +2394,9 @@ export const en: Messages = {
 		pay: 'Pay',
 		payOf: (name: string) => `Pay ${name}`,
 		none: 'Nothing owed. Every credit purchase is paid.',
-		openInvoices: 'Open invoices'
+		openInvoices: 'Open invoices',
+		searchPlaceholder: 'Search supplier name or code',
+		noMatch: 'No supplier you owe matches.'
 	},
 	supplierPayments: {
 		title: 'Supplier Payments',

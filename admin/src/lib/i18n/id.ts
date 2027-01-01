@@ -44,7 +44,7 @@ export const id = {
 		sales: 'Penjualan',
 		orders: 'Pesanan',
 		storeSales: 'Penjualan Offline',
-		receivables: 'Piutang',
+		receivables: 'Piutang Customer',
 		customers: 'Pelanggan',
 		refunds: 'Refund',
 		deliveries: 'Pengantaran',
@@ -2406,7 +2406,9 @@ export const id = {
 		pay: 'Bayar',
 		payOf: (name: string) => `Bayar hutang ${name}`,
 		none: 'Tidak ada hutang. Semua pembelian kredit sudah lunas.',
-		openInvoices: 'Faktur belum lunas'
+		openInvoices: 'Faktur belum lunas',
+		searchPlaceholder: 'Cari nama atau kode supplier',
+		noMatch: 'Tidak ada hutang ke supplier yang cocok.'
 	},
 	supplierPayments: {
 		title: 'Pembayaran Hutang',

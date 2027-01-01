@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { OpenSale } from '@sa-ecommerce/api';
-import { addDays, allocationsOf, daysBetween, owedBranches, spread } from './receivables';
+import {
+	addDays,
+	allocationsOf,
+	daysBetween,
+	findDebtors,
+	owedBranches,
+	spread
+} from './receivables';
 
 describe('receivables', () => {
 	it('counts days over the end of a year', () => {
@@ -21,6 +28,24 @@ describe('receivables', () => {
 		expect(allocationsOf({ a: '50.000', b: '', c: '0' })).toEqual([
 			{ store_sale_id: 'a', amount: '50000' }
 		]);
+	});
+});
+
+describe('findDebtors', () => {
+	const rows = [
+		{ customer: 'Fitri Permana', phone: '081200009507' },
+		{ customer: 'Toko 88', phone: '' }
+	];
+	it.each([
+		['', ['Fitri Permana', 'Toko 88']],
+		[' fitri ', ['Fitri Permana']],
+		['9507', ['Fitri Permana']],
+		['+62 812-0000', ['Fitri Permana']],
+		['88', ['Toko 88']],
+		['-', []],
+		['budi', []]
+	])('"%s" finds %j', (query, want) => {
+		expect(findDebtors(rows, query).map((r) => r.customer)).toEqual(want);
 	});
 });
 
