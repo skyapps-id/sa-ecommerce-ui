@@ -20,6 +20,13 @@ export const en: Messages = {
 		title: 'Sign in to the admin',
 		subtitle: 'Use your store admin account.'
 	},
+	menuSearch: {
+		label: 'Search',
+		placeholder: 'Search pages, reports or settings',
+		close: 'Close the search',
+		results: 'Matching pages',
+		none: (q: string) => `No page matches "${q}".`
+	},
 	nav: {
 		reports: 'Reports',
 		dashboard: 'Dashboard',
@@ -79,6 +86,10 @@ export const en: Messages = {
 		title: 'Reports',
 		description: 'Choose the report you want to see.',
 		back: 'Back to all reports',
+		search: 'Search reports',
+		recent: 'Recently viewed',
+		foundN: (n: number) => `${n} ${n === 1 ? 'report matches' : 'reports match'}`,
+		notFound: (q: string) => `No report matches "${q}".`,
 		groups: {
 			sales: 'Sales',
 			finance: 'Finance',
@@ -113,7 +124,7 @@ export const en: Messages = {
 			tooMany: 'Too many rows for one file. Choose a shorter period and try again.'
 		},
 		channel: 'Channel',
-		allChannels: 'Online and store',
+		allChannels: 'Online and offline',
 		channels: { online: 'Online', store: 'Offline', store_return: 'Offline return' } as Record<
 			string,
 			string

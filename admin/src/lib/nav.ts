@@ -73,7 +73,7 @@ export const reportsLink: NavLink = { href: '/reports', label: 'reports', icon: 
 /** At the foot of the sidebar. One page; it links to each setting. */
 export const settingsLink: NavLink = { href: '/settings', label: 'settings', icon: SettingsIcon };
 
-/** Groups open and close; the daily work comes first. */
+/** Groups open and close. Master data, then the daily work from selling to the books, then what is set up now and then. */
 export const navGroups: NavGroup[] = [
 	{
 		label: 'masterData',
@@ -100,12 +100,11 @@ export const navGroups: NavGroup[] = [
 		]
 	},
 	{
-		label: 'storefront',
+		label: 'purchasing',
 		items: [
-			{ href: '/banners', label: 'banners', icon: GalleryHorizontalIcon },
-			{ href: '/promotions', label: 'promotions', icon: TicketPercentIcon },
-			{ href: '/flash-sales', label: 'flashSales', icon: ZapIcon },
-			{ href: '/reviews', label: 'reviews', icon: MessageSquareTextIcon }
+			{ href: '/purchases', label: 'purchases', icon: ShoppingCartIcon },
+			{ href: '/purchase-returns', label: 'purchaseReturns', icon: Undo2Icon },
+			{ href: '/payables', label: 'payables', icon: HourglassIcon }
 		]
 	},
 	{
@@ -116,14 +115,6 @@ export const navGroups: NavGroup[] = [
 			{ href: '/stock-adjustments', label: 'stockAdjustments', icon: SlidersHorizontalIcon },
 			{ href: '/stock-opnames', label: 'stockOpnames', icon: ClipboardCheckIcon },
 			{ href: '/stock-transfers', label: 'stockTransfers', icon: ArrowLeftRightIcon }
-		]
-	},
-	{
-		label: 'purchasing',
-		items: [
-			{ href: '/purchases', label: 'purchases', icon: ShoppingCartIcon },
-			{ href: '/purchase-returns', label: 'purchaseReturns', icon: Undo2Icon },
-			{ href: '/payables', label: 'payables', icon: HourglassIcon }
 		]
 	},
 	{
@@ -147,6 +138,15 @@ export const navGroups: NavGroup[] = [
 			{ href: '/balance-sheet', label: 'balanceSheet', icon: FileSpreadsheetIcon },
 			{ href: '/cash-flow', label: 'cashFlow', icon: WavesIcon },
 			{ href: '/period-closing', label: 'periodClosing', icon: LockIcon }
+		]
+	},
+	{
+		label: 'storefront',
+		items: [
+			{ href: '/banners', label: 'banners', icon: GalleryHorizontalIcon },
+			{ href: '/promotions', label: 'promotions', icon: TicketPercentIcon },
+			{ href: '/flash-sales', label: 'flashSales', icon: ZapIcon },
+			{ href: '/reviews', label: 'reviews', icon: MessageSquareTextIcon }
 		]
 	},
 	{

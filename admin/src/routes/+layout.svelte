@@ -7,6 +7,7 @@
 	import { Toaster } from '@sa-ecommerce/ui/components/ui/sonner/index.js';
 	import AppSidebar from '#lib/components/layout/AppSidebar.svelte';
 	import ModeToggle from '#lib/components/layout/ModeToggle.svelte';
+	import MenuSearch from '#lib/components/layout/MenuSearch.svelte';
 	import MobileNav from '#lib/components/layout/MobileNav.svelte';
 	import LanguageMenu from '#lib/components/layout/LanguageMenu.svelte';
 	import LiveOrders from '#lib/components/orders/LiveOrders.svelte';
@@ -79,7 +80,7 @@
 							{adminName()}
 						</span>
 						<div class="ml-auto flex min-w-0 items-center gap-1">
-							<LanguageMenu /><ModeToggle /><AccountMenu />
+							<MenuSearch /><LanguageMenu /><ModeToggle /><AccountMenu />
 						</div>
 					</header>
 					<main

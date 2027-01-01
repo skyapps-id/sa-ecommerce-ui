@@ -19,6 +19,13 @@ export const id = {
 		title: 'Masuk ke admin',
 		subtitle: 'Gunakan akun admin toko Anda.'
 	},
+	menuSearch: {
+		label: 'Search',
+		placeholder: 'Cari menu, laporan, atau pengaturan',
+		close: 'Tutup pencarian',
+		results: 'Menu yang cocok',
+		none: (q: string) => `Tidak ada menu "${q}".`
+	},
 	nav: {
 		reports: 'Laporan',
 		dashboard: 'Dashboard',
@@ -78,6 +85,10 @@ export const id = {
 		title: 'Laporan',
 		description: 'Pilih laporan yang mau dilihat.',
 		back: 'Kembali ke daftar laporan',
+		search: 'Cari laporan',
+		recent: 'Terakhir dilihat',
+		foundN: (n: number) => `${n} laporan cocok`,
+		notFound: (q: string) => `Tidak ada laporan "${q}".`,
 		groups: {
 			sales: 'Penjualan',
 			finance: 'Keuangan',
@@ -112,7 +123,7 @@ export const id = {
 			tooMany: 'Barisnya terlalu banyak untuk satu berkas. Persempit periodenya, lalu coba lagi.'
 		},
 		channel: 'Kanal',
-		allChannels: 'Online dan toko',
+		allChannels: 'Online dan offline',
 		channels: { online: 'Online', store: 'Offline', store_return: 'Retur offline' } as Record<
 			string,
 			string
@@ -467,7 +478,7 @@ export const id = {
 		} as Record<string, string>,
 		profit: {
 			title: 'Laba Penjualan',
-			card: 'Penjualan online dan toko, HPP, dan biaya, dibanding periode sebelumnya.',
+			card: 'Penjualan online dan offline, HPP, dan biaya, dibanding periode sebelumnya.',
 			description:
 				'Pesanan yang dibayar dan penjualan offline di periode ini, dikurangi HPP dan biaya yang dibayar.',
 			official:
