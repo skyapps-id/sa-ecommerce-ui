@@ -216,7 +216,9 @@
 					</h3>
 					<time datetime={o.created_at}>{formatDate(o.created_at, locale)}</time>
 				</div>
-				{#if pending}
+				{#if o.transfer_review}
+					<p class="mt-1 font-semibold text-promo">{m.transfer.reviewTitle}</p>
+				{:else if pending}
 					<p class="mt-1 font-semibold text-promo">
 						{m.payBefore(formatDateTime(o.expires_at, locale))}
 					</p>

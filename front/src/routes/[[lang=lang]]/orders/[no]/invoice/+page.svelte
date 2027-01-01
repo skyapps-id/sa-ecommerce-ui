@@ -1,6 +1,7 @@
 <script lang="ts">
 	import DiscountLabel from '#lib/components/promo/DiscountLabel.svelte';
 	import { discountRows, fullShipping } from '#lib/promotions.js';
+	import { paidWith } from '#lib/order.js';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Printer from '@lucide/svelte/icons/printer';
 	import Seo from '#lib/components/Seo.svelte';
@@ -17,11 +18,7 @@
 	const locale = $derived(currentLocale());
 	const order = $derived(data.order);
 	const cancelled = $derived(order.status === 'CANCELLED');
-	const method = $derived(
-		order.payment?.status === 'paid' && order.payment.method
-			? (m.methods[order.payment.method] ?? order.payment.method)
-			: ''
-	);
+	const method = $derived(order.payment?.status === 'paid' ? paidWith(order.payment, m) : '');
 	const address = $derived(
 		order.address
 			? [
@@ -152,7 +149,7 @@
 					m.shippingFee,
 					fullShipping(order) === '0' ? t().checkout.free : formatRupiah(fullShipping(order))
 				)}
-				{#each discountRows(order, m.discount, currentLocale()) as d, i (i)}
+				{#each discountRows(order, m, currentLocale()) as d, i (i)}
 					{@render sum(d.label, `-${formatRupiah(d.amount)}`, d.detail)}
 				{/each}
 				<div class="flex items-baseline justify-between gap-4 border-t pt-3">

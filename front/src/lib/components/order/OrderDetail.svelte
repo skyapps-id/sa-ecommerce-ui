@@ -4,6 +4,7 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { invalidate } from '$app/navigation';
 	import {
+		addMoney,
 		codeMessage,
 		type Bank,
 		type BankAccount,
@@ -37,6 +38,7 @@
 	import OrderSteps from './OrderSteps.svelte';
 	import PaymentCode from './PaymentCode.svelte';
 	import PaymentMethods from './PaymentMethods.svelte';
+	import TransferCard from './TransferCard.svelte';
 	import RefundCard from './RefundCard.svelte';
 	import ParcelTracking from './ParcelTracking.svelte';
 	import ReviewDialog from '#lib/components/review/ReviewDialog.svelte';
@@ -48,7 +50,7 @@
 	import { distanceText, minutesOf } from '#lib/driver.js';
 	import { DriverWatch } from '#lib/driver-watch.svelte.js';
 	import { watchOrder } from '#lib/order-events.js';
-	import { deliveringAt, isClosed, orderJourney } from '#lib/order.js';
+	import { deliveringAt, isClosed, orderJourney, paidWith } from '#lib/order.js';
 	import { cn } from '#lib/utils.js';
 
 	interface Props {
@@ -71,6 +73,7 @@
 					completed?: boolean;
 					reviewed?: boolean;
 					refundSaved?: boolean;
+					proofSent?: boolean;
 			  }
 			| null
 			| undefined;
@@ -158,8 +161,11 @@
 	const parcelStep = $derived(past.find((s) => s.status === 'SHIPPED'));
 	/** When a cancelled or expired order was closed. */
 	const closedAt = $derived(closed ? (journey.at(-1)?.at ?? '') : '');
+	/** The store is looking for the shopper's transfer: nothing to pay or count down. */
+	const checking = $derived(pending && order.payment?.transfer?.status === 'submitted');
 	const headline = $derived(
-		(order.is_pickup && m.pickupHeadline[order.status as keyof typeof m.pickupHeadline]) ||
+		(checking && m.transfer.reviewTitle) ||
+			(order.is_pickup && m.pickupHeadline[order.status as keyof typeof m.pickupHeadline]) ||
 			m.headline[order.status]
 	);
 	const failed = $derived(
@@ -167,11 +173,7 @@
 			? codeMessage(form.code, locale)
 			: ''
 	);
-	const method = $derived(
-		order.payment?.status === 'paid' && order.payment.method
-			? (m.methods[order.payment.method] ?? order.payment.method)
-			: ''
-	);
+	const method = $derived(order.payment?.status === 'paid' ? paidWith(order.payment, m) : '');
 	const courier = $derived(
 		order.courier_code === 'store'
 			? order.courier_name
@@ -269,7 +271,7 @@
 	const open = $derived(
 		pending &&
 			order.payment?.status === 'pending' &&
-			(order.payment.code || order.payment.redirect_url)
+			(order.payment.code || order.payment.redirect_url || order.payment.transfer)
 			? order.payment
 			: null
 	);
@@ -277,7 +279,9 @@
 	let changing = $state(false);
 	let picked = $state('');
 	/** The shopper picks how to pay: nothing chosen yet, or another way wanted. */
-	const choosing = $derived(methods.length > 0 && (!open?.method || changing));
+	const choosing = $derived(!checking && methods.length > 0 && (!open?.method || changing));
+	/** The bill without the unique code of a transfer chosen before. */
+	const bill = $derived(addMoney(order.bill?.total ?? order.total, order.unique_code));
 	const choice = $derived(picked || open?.method || methods[0]?.code || '');
 
 	// Payment, packing, shipping and the store's answers all happen elsewhere:
@@ -308,6 +312,9 @@
 {/if}
 {#if form?.refundSaved}
 	<p role="status" class="sr-only">{m.refund.saved}</p>
+{/if}
+{#if form?.proofSent}
+	<p role="status" class="sr-only">{m.transfer.sent}</p>
 {/if}
 {#if form?.reviewed}
 	<p role="status" class="sr-only">{t().reviews.saved}</p>
@@ -354,6 +361,8 @@
 						</p>
 					{:else if driver && order.shipment?.events[0]?.status !== 'delivery_failed'}
 						<p>{m.driver.otherStops}</p>
+					{:else if checking}
+						<p>{m.transfer.reviewText}</p>
 					{:else if pending}
 						<p class="font-semibold text-promo">
 							{m.payBefore(formatDateTime(order.expires_at, locale))}
@@ -366,7 +375,7 @@
 								)}
 							</p>
 						{/if}
-						{#if !choosing && !open?.code}
+						{#if !choosing && !open?.code && !open?.transfer}
 							<p class="text-muted-foreground">{m.waiting}</p>
 						{:else if choosing && order.payment?.status === 'failed'}
 							<p class="text-muted-foreground">{m.payFailed}</p>
@@ -383,7 +392,7 @@
 					{/if}
 				</div>
 			</div>
-			{#if pending}
+			{#if pending && !checking}
 				<Countdown
 					target={order.expires_at}
 					{serverTime}
@@ -430,6 +439,7 @@
 						<h2 id="sec-method" class="text-sm font-semibold">{m.chooseMethod}</h2>
 						<PaymentMethods
 							{methods}
+							total={bill}
 							bind:value={() => choice, (v) => (picked = v)}
 							labelledby="sec-method"
 						/>
@@ -451,26 +461,28 @@
 					</form>
 				{:else if open?.code}
 					<PaymentCode {order} simulatorUrl={payment?.simulator_url ?? ''} />
+				{:else if open?.transfer}
+					<TransferCard payment={open} transfer={open.transfer} />
 				{/if}
 
 				<div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-					{#if !choosing && !open?.code}
+					{#if !choosing && !open?.code && !open?.transfer}
 						<form method="post" action="?/pay" {@attach enhance(startPaying)}>
 							<Button type="submit" class="w-full sm:w-56" disabled={paying}>
 								{@render payLabel(m.pay)}
 							</Button>
 						</form>
 					{/if}
-					{#if open && !choosing}
-						<Button
-							type="button"
-							variant="outline"
-							class="bg-card"
-							onclick={refresh}
-							disabled={refreshing}
-						>
-							<RefreshCw class={refreshing ? 'animate-spin' : ''} aria-hidden="true" />{m.refresh}
-						</Button>
+					{#if open && !choosing && !checking}
+						{#if !open.transfer}<Button
+								type="button"
+								variant="outline"
+								class="bg-card"
+								onclick={refresh}
+								disabled={refreshing}
+							>
+								<RefreshCw class={refreshing ? 'animate-spin' : ''} aria-hidden="true" />{m.refresh}
+							</Button>{/if}
 						{#if methods.length > 0}
 							<Button
 								type="button"
@@ -486,19 +498,19 @@
 						{/if}
 					{/if}
 					<!-- Without JavaScript the form cancels at once. -->
-					<form
-						method="post"
-						action="?/cancel"
-						class="sm:ml-auto"
-						onsubmit={(e) => {
-							e.preventDefault();
-							confirmCancel = true;
-						}}
-					>
-						<Button type="submit" variant="ghost" class="w-full text-muted-foreground">
-							{m.cancel}
-						</Button>
-					</form>
+					{#if !checking}<form
+							method="post"
+							action="?/cancel"
+							class="sm:ml-auto"
+							onsubmit={(e) => {
+								e.preventDefault();
+								confirmCancel = true;
+							}}
+						>
+							<Button type="submit" variant="ghost" class="w-full text-muted-foreground">
+								{m.cancel}
+							</Button>
+						</form>{/if}
 				</div>
 			</div>
 		{:else if !closed}
@@ -656,7 +668,7 @@
 						m.shippingFee,
 						fullShipping(order) === '0' ? t().checkout.free : formatRupiah(fullShipping(order))
 					)}
-					{#each discountRows(order, m.discount, currentLocale()) as d, i (i)}
+					{#each discountRows(order, m, currentLocale()) as d, i (i)}
 						{@render cost(d.label, `-${formatRupiah(d.amount)}`, d.detail)}
 					{/each}
 				</dl>

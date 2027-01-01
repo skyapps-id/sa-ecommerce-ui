@@ -7270,9 +7270,11 @@ export interface paths {
                     needs_refund?: boolean;
                     /** @description Only orders whose shopper asked to cancel and waits for an answer */
                     cancel_requested?: boolean;
+                    /** @description Only orders whose bank transfer waits to be checked */
+                    transfer_review?: boolean;
                     /** @description Only this customer's orders */
                     customer_id?: string;
-                    /** @description Order number, contact name, email, phone, tracking or invoice number */
+                    /** @description Order number, contact name, email, phone, tracking or invoice number, or the exact amount of a bank transfer */
                     q?: string;
                     /** @description Placed on or after this day (YYYY-MM-DD, WIB) */
                     from?: string;
@@ -8400,6 +8402,210 @@ export interface paths {
                     };
                 };
                 /** @description VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{order_no}/transfer/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Picture of a bank transfer */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/jpeg": string;
+                        "image/png": string;
+                        "image/webp": string;
+                    };
+                };
+                /** @description ORDER_NOT_FOUND or NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/jpeg": components["schemas"]["ErrorResponse"];
+                        "image/png": components["schemas"]["ErrorResponse"];
+                        "image/webp": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{order_no}/transfer/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record that a bank transfer arrived
+         * @description Pays the order, straight into the bank account. With another amount than was asked, the order's discount takes the difference; what is beyond the full bill is booked as other income.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            /** @description What arrived */
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ReceiveTransferRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminOrderResponse"];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED: amount */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{order_no}/transfer/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say a bank transfer was not found
+         * @description The shopper reads the reason, gets new time to pay and may send proof again.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            /** @description Why, shown to the shopper */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RejectTransferRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["AdminOrderResponse"];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED: reason */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -11598,6 +11804,92 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/settings/bank-transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bank transfer settings */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["TransferSettingsResponse"];
+                        };
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        /**
+         * Save bank transfer settings
+         * @description Whether shoppers may pay by bank transfer, and to which accounts.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Settings */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TransferSettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["TransferSettingsResponse"];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED: account_ids */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -18859,6 +19151,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{order_no}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send proof of a bank transfer
+         * @description For an order paid by bank transfer. It then waits for the store to check its account and no longer expires. Sending it again replaces the picture. JPEG, PNG or WebP, at most 5 MB.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description The order's access token (guest) */
+                    "X-Order-Token"?: string;
+                };
+                path: {
+                    /** @description Order number */
+                    order_no: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /**
+                         * Format: binary
+                         * @description Picture of the transfer
+                         */
+                        proof: string;
+                        /** @description Name on the account it was sent from */
+                        sender_name?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["OrderResponse"];
+                        };
+                    };
+                };
+                /** @description IMAGE_INVALID or VALIDATION_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description ORDER_INVALID_TRANSITION or ORDER_EXPIRED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/products": {
         parameters: {
             query?: never;
@@ -19631,6 +20009,8 @@ export interface components {
             /** @description NeedsRefund counts orders waiting for a refund. */
             needs_refund?: number;
             pagination?: components["schemas"]["HasMorePaginationMeta"];
+            /** @description TransferReviews are bank transfers to check; 100 means 100 or more. */
+            transfer_reviews?: number;
         };
         AdminOrderResponse: {
             address?: components["schemas"]["OrderAddressResponse"];
@@ -19689,6 +20069,7 @@ export interface components {
             /**
              * @description NextActions are what the admin may do now: process, ship, deliver, cancel, refund_done, edit_tracking, track, assign_driver;
              *     or approve_cancel and reject_cancel while the shopper waits for an answer.
+             *     receive_transfer and reject_transfer answer a bank transfer; the list leaves them out.
              *     Only in the detail: book_courier, cancel_courier, refresh_courier.
              */
             next_actions?: string[];
@@ -19717,8 +20098,16 @@ export interface components {
             subtotal?: string;
             total?: string;
             total_weight_gram?: number;
+            /** @description TransferReview: the shopper sent proof of a bank transfer and the store is checking it. */
+            transfer_review?: boolean;
             /** @description Trip is its latest place on a driver's trip. */
             trip?: components["schemas"]["OrderTripResponse"];
+            /**
+             * @description UniqueCode is the part of discount that a bank transfer leaves off so the
+             *     store can find it; "0" for other payments.
+             * @example 0
+             */
+            unique_code?: string;
         };
         AdminPasswordRequest: {
             current_password: string;
@@ -19970,6 +20359,28 @@ export interface components {
             code?: string;
             /** @example BCA */
             name?: string;
+        };
+        BankTransferResponse: {
+            /** @example TOKO SA */
+            account_holder?: string;
+            /** @example 1234567890 */
+            account_number?: string;
+            /** @example BCA */
+            bank_name?: string;
+            /**
+             * @description ReceivedAmount is what arrived; null until then.
+             * @example 149877
+             */
+            received_amount?: string;
+            /** @description RejectReason is why the store refused. */
+            reject_reason?: string;
+            sender_name?: string;
+            /**
+             * @description Status: waiting for proof, submitted (the store is checking), rejected (the shopper may send it again) or received.
+             * @enum {string}
+             */
+            status?: "waiting" | "submitted" | "rejected" | "received";
+            submitted_at?: string;
         };
         BannerListResponse: {
             list?: components["schemas"]["BannerResponse"][];
@@ -20796,7 +21207,7 @@ export interface components {
             error?: string;
             id?: string;
             /** @enum {string} */
-            kind?: "verify_email" | "reset_password" | "order_placed" | "order_paid" | "order_shipped" | "order_cancelled" | "cancel_refused" | "refund_due" | "refund_sent";
+            kind?: "verify_email" | "reset_password" | "order_placed" | "order_paid" | "order_shipped" | "order_cancelled" | "cancel_refused" | "transfer_rejected" | "refund_due" | "refund_sent";
             order_no?: string;
             sent_at?: string;
             /** @enum {string} */
@@ -21666,6 +22077,14 @@ export interface components {
             subtotal?: string;
             total?: string;
             total_weight_gram?: number;
+            /** @description TransferReview: the shopper sent proof of a bank transfer and the store is checking it. */
+            transfer_review?: boolean;
+            /**
+             * @description UniqueCode is the part of discount that a bank transfer leaves off so the
+             *     store can find it; "0" for other payments.
+             * @example 0
+             */
+            unique_code?: string;
         };
         OrderReviewResponse: {
             comment?: string;
@@ -21846,10 +22265,15 @@ export interface components {
             /** @example SANDBOX_VA_BCA */
             code?: string;
             /**
-             * @description Kind: va and qris are paid with a code the store shows, the others on the gateway's page.
+             * @description Kind: va and qris are paid with a code the store shows, transfer to the store's own bank account, the others on the gateway's page.
              * @enum {string}
              */
-            kind?: "va" | "qris" | "ewallet" | "card" | "store";
+            kind?: "va" | "qris" | "ewallet" | "card" | "store" | "transfer" | "online";
+            /**
+             * @description MinAmount is the smallest total it can pay; "0" for no limit.
+             * @example 10000
+             */
+            min_amount?: string;
             /** @example BCA Virtual Account */
             name?: string;
         };
@@ -21883,6 +22307,8 @@ export interface components {
             redirect_url?: string;
             /** @enum {string} */
             status?: "pending" | "paid" | "failed" | "expired";
+            /** @description Transfer is set when it goes to the store's own bank account. */
+            transfer?: components["schemas"]["BankTransferResponse"];
         };
         PaymentRoutesRequest: {
             /** @description Hosted names the provider whose own page asks how to pay; routes and methods are then unused. */
@@ -23198,6 +23624,13 @@ export interface components {
             list?: components["schemas"]["ReceivableResponse"][];
             overdue?: string;
         };
+        ReceiveTransferRequest: {
+            /**
+             * @description Amount is what arrived; empty for exactly what was asked.
+             * @example 149877
+             */
+            amount?: string;
+        };
         ReconciliationAdjustRequest: {
             amount: string;
             client_id: string;
@@ -23318,6 +23751,13 @@ export interface components {
         };
         RejectRefundAccountRequest: {
             /** @example Nama pemilik tidak cocok */
+            reason: string;
+        };
+        RejectTransferRequest: {
+            /**
+             * @description Reason is shown to the shopper.
+             * @example Transfer belum masuk
+             */
             reason: string;
         };
         RejectedVoucherResponse: {
@@ -24269,6 +24709,20 @@ export interface components {
             /** @enum {string} */
             status: "picked_up" | "in_transit" | "out_for_delivery" | "delivery_failed";
         };
+        TransferAccountResponse: {
+            /** @example TOKO SA */
+            account_holder?: string;
+            /** @example 1234567890 */
+            account_number?: string;
+            /** @example BCA */
+            bank_name?: string;
+            id?: string;
+            is_active?: boolean;
+            /** @example Rekening BCA */
+            name?: string;
+            /** @description Usable: it is active and its bank, number and holder are filled in. */
+            usable?: boolean;
+        };
         TransferLineResponse: {
             batch_id?: string;
             factor?: string;
@@ -24308,6 +24762,17 @@ export interface components {
              * @enum {string}
              */
             status?: "draft" | "posted" | "cancelled";
+        };
+        TransferSettingsRequest: {
+            account_ids?: string[];
+            enabled?: boolean;
+        };
+        TransferSettingsResponse: {
+            /** @description AccountIDs are offered to shoppers in this order. */
+            account_ids?: string[];
+            /** @description Accounts are all the store's bank accounts to choose from. */
+            accounts?: components["schemas"]["TransferAccountResponse"][];
+            enabled?: boolean;
         };
         TrialBalanceResponse: {
             closing_credit?: string;

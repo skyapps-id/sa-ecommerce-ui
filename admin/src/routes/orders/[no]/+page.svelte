@@ -16,7 +16,7 @@
 	import TagIcon from '@lucide/svelte/icons/tag';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import TruckIcon from '@lucide/svelte/icons/truck';
-	import { addMoney, promotionLine, type AdminOrder } from '@sa-ecommerce/api';
+	import { addMoney, promotionLine, subtractMoney, type AdminOrder } from '@sa-ecommerce/api';
 	import * as AlertDialog from '@sa-ecommerce/ui/components/ui/alert-dialog/index.js';
 	import * as Card from '@sa-ecommerce/ui/components/ui/card/index.js';
 	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
@@ -34,6 +34,7 @@
 	import CourierPanel from '#lib/components/orders/CourierPanel.svelte';
 	import RefundPanel from '#lib/components/orders/RefundPanel.svelte';
 	import ShipmentStepDialog from '#lib/components/orders/ShipmentStepDialog.svelte';
+	import TransferPanel from '#lib/components/orders/TransferPanel.svelte';
 	import TrackingDialog from '#lib/components/orders/TrackingDialog.svelte';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatDateTime, formatRupiah } from '@sa-ecommerce/ui/format.js';
@@ -129,7 +130,7 @@
 	const nextStep = $derived.by(() => {
 		const o = order;
 		// The cancel request's own banner says what to do.
-		if (!o || can(o, 'approve_cancel')) return '';
+		if (!o || can(o, 'approve_cancel') || o.payment?.transfer?.status === 'submitted') return '';
 		switch (o.status) {
 			case 'PAID':
 			case 'CONFIRMED':
@@ -169,14 +170,25 @@
 				: SILENT_NOTES.has(note)
 					? ''
 					: note
+							.replace(/^transfer proof sent: .*$/, '')
+							.replace(/^transfer received: (\d+)$/, (_, v: string) => formatRupiah(v))
 							.replace(
 								/^received by (.*), driver: /,
 								(_, who: string) => `${mo.historyNote.receivedBy(who)} · `
 							)
 							.replace(
-								/^(tracking number|refund done|needs refund|refund account|refund account refused|cancel requested|cancel rejected|courier booked|courier cancelled|parcel returned|paid|paid in cash|driver|paid after expiry): ?(-$)?/,
+								/^(transfer not found|tracking number|refund done|needs refund|refund account|refund account refused|cancel requested|cancel rejected|courier booked|courier cancelled|parcel returned|paid|paid in cash|driver|paid after expiry): ?(-$)?/,
 								''
 							);
+
+	const transferNote = (note: string) =>
+		note.startsWith('transfer proof sent')
+			? mo.transfer.proofSent
+			: note.startsWith('transfer received')
+				? mo.transfer.received
+				: note.startsWith('transfer not found')
+					? mo.transfer.notFound
+					: '';
 
 	const history = $derived([...(order?.admin_history ?? [])].reverse());
 
@@ -358,6 +370,16 @@
 		</div>
 	{/if}
 
+	{#if order.payment?.transfer && order.next_actions.includes('receive_transfer')}
+		<TransferPanel
+			{order}
+			payment={order.payment}
+			transfer={order.payment.transfer}
+			onDone={updated}
+			onStale={() => orderQ.refetch()}
+		/>
+	{/if}
+
 	{#if order.refund && order.refund.status !== 'done'}
 		<RefundPanel {order} refund={order.refund} onDone={updated} />
 	{/if}
@@ -430,13 +452,21 @@
 								</dd>
 							</div>
 						{:else}
-							{#if Number(order.discount) > 0}
+							{#if Number(order.discount) > Number(order.unique_code)}
 								<div class="flex justify-between gap-4">
 									<dt class="text-muted-foreground">{mo.discount}</dt>
-									<dd class="tabular-nums">-{formatRupiah(order.discount)}</dd>
+									<dd class="tabular-nums">
+										-{formatRupiah(subtractMoney(order.discount, order.unique_code))}
+									</dd>
 								</div>
 							{/if}
 						{/each}
+						{#if Number(order.unique_code) > 0}
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted-foreground">{mo.transfer.code}</dt>
+								<dd class="tabular-nums">-{formatRupiah(order.unique_code)}</dd>
+							</div>
+						{/if}
 						<div class="flex justify-between gap-4 border-t pt-2 text-base font-semibold">
 							<dt>{mo.grandTotal}</dt>
 							<dd class="tabular-nums">{formatRupiah(order.total)}</dd>
@@ -490,9 +520,11 @@
 																		? mo.historyNote.courierCancelled
 																		: h.note.startsWith('parcel returned')
 																			? mo.historyNote.parcelReturned
-																			: h.note.startsWith('paid')
-																				? mo.paidEvent
-																				: historyText(order, h.to_status)}
+																			: transferNote(h.note)
+																				? transferNote(h.note)
+																				: h.note.startsWith('paid')
+																					? mo.paidEvent
+																					: historyText(order, h.to_status)}
 									{:else}
 										{historyText(order, h.to_status)}
 									{/if}
@@ -700,7 +732,22 @@
 							<div class="flex justify-between gap-4">
 								<dt class="text-muted-foreground">{mo.method}</dt>
 								<dd class="text-right">
-									{mo.methods[order.payment.method] ?? order.payment.method}
+									{#if order.payment.transfer}
+										{mo.transfer.method(order.payment.transfer.bank_name)}
+										<span class="block font-mono text-xs text-muted-foreground">
+											{order.payment.transfer.account_number}
+										</span>
+									{:else}
+										{mo.methods[order.payment.method] ?? order.payment.method}
+									{/if}
+								</dd>
+							</div>
+						{/if}
+						{#if order.payment?.transfer?.received_amount}
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted-foreground">{mo.transfer.arrived}</dt>
+								<dd class="tabular-nums">
+									{formatRupiah(order.payment.transfer.received_amount)}
 								</dd>
 							</div>
 						{/if}

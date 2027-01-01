@@ -2,6 +2,7 @@ import {
 	addMoney,
 	isPositiveMoney,
 	promotionLine,
+	subtractMoney,
 	type AppliedPromotion,
 	type Locale,
 	type Order,
@@ -32,16 +33,16 @@ export const fullShipping = (o: Pick<Order, 'shipping_cost' | 'promotions'>) =>
 
 /** The discounts of an order, one line each; older orders have only a total. */
 export function discountRows(
-	o: Pick<Order, 'discount' | 'promotions'>,
-	fallback: string,
+	o: Pick<Order, 'discount' | 'promotions' | 'unique_code'>,
+	names: { discount: string; uniqueCode: string },
 	locale: Locale
 ): { label: string; detail: string; amount: string }[] {
-	if (o.promotions.length) {
-		return o.promotions
-			.map((p) => ({ ...promotionLine(p, locale), amount: savingOf(p) }))
-			.filter((r) => isPositiveMoney(r.amount));
-	}
-	return isPositiveMoney(o.discount) ? [{ label: fallback, detail: '', amount: o.discount }] : [];
+	const rows = o.promotions.length
+		? o.promotions.map((p) => ({ ...promotionLine(p, locale), amount: savingOf(p) }))
+		: [{ label: names.discount, detail: '', amount: subtractMoney(o.discount, o.unique_code) }];
+	return [...rows, { label: names.uniqueCode, detail: '', amount: o.unique_code }].filter((r) =>
+		isPositiveMoney(r.amount)
+	);
 }
 
 const storeDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' });

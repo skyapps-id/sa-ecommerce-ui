@@ -102,6 +102,20 @@ export const integrationsId = {
 	routesSaved: 'Pembagian disimpan dan langsung berlaku.',
 	noneConnected: 'Hubungkan penyedia dulu.',
 
+	transfer: {
+		title: 'Transfer Bank',
+		help: 'Pembeli transfer langsung ke rekening toko, tanpa payment gateway. Anda mengecek uangnya masuk.',
+		on: 'Terima transfer bank',
+		onHelp: 'Total tiap pesanan dikurangi kode unik 3 digit supaya mudah dicari di mutasi.',
+		accounts: 'Rekening tujuan',
+		accountsHelp: 'Kalau lebih dari satu, pembeli memilih sendiri.',
+		incomplete: 'Lengkapi nama bank, nomor rekening, dan atas nama dulu.',
+		inactive: 'Rekening ini nonaktif.',
+		none: 'Belum ada rekening bank.',
+		manage: 'Buka Kas & Bank',
+		pick: 'Pilih minimal satu rekening.',
+		saved: 'Transfer bank disimpan.'
+	},
 	paymentRoutesTitle: 'Metode Pembayaran',
 	paymentRoutesHelp:
 		'Pilih penyedia untuk tiap jenis, lalu metode yang tampil di toko. Pembayaran yang sudah dibuat tetap di penyedia lamanya.',

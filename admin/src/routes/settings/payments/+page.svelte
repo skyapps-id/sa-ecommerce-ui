@@ -9,6 +9,7 @@
 	import { Input } from '@sa-ecommerce/ui/components/ui/input/index.js';
 	import { Label } from '@sa-ecommerce/ui/components/ui/label/index.js';
 	import AccountSelect from '#lib/components/finance/AccountSelect.svelte';
+	import BankTransferCard from '#lib/components/settings/BankTransferCard.svelte';
 	import PaymentRoutes from '#lib/components/settings/PaymentRoutes.svelte';
 	import ProviderCards from '#lib/components/settings/ProviderCards.svelte';
 	import TableState from '#lib/components/layout/TableState.svelte';
@@ -89,6 +90,7 @@
 
 {#if may('integration.manage')}
 	<div class="mb-6 space-y-6">
+		<BankTransferCard />
 		<ProviderCards kind="payment" />
 		<PaymentRoutes />
 	</div>

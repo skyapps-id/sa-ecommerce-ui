@@ -67,6 +67,11 @@ export function parseRupiahInput(text: string): Money {
 	return text.replace(/rp|\s|\./gi, '').replace(',', '.');
 }
 
+/** a - b in whole rupiah. */
+export function subtractMoney(a: Money, b: Money): Money {
+	return (toRupiah(a) - toRupiah(b)).toString();
+}
+
 /** a + b in whole rupiah, e.g. a subtotal plus shipping. */
 export function addMoney(a: Money, b: Money): Money {
 	return (toRupiah(a) + toRupiah(b)).toString();

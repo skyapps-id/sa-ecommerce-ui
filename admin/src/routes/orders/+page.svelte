@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+	import BanknoteIcon from '@lucide/svelte/icons/banknote';
 	import BanIcon from '@lucide/svelte/icons/ban';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
@@ -43,6 +44,7 @@
 	let status = $state<OrderStatus[]>((url.get('status') ?? '').split(',').filter(isOrderStatus));
 	let refundOnly = $state(url.get('needs_refund') === 'true');
 	let cancelOnly = $state(url.get('cancel_requested') === 'true');
+	let transferOnly = $state(url.get('transfer_review') === 'true');
 	let searchInput = $state(url.get('q') ?? '');
 	let search = $state(url.get('q') ?? '');
 	let from = $state(url.get('from') ?? '');
@@ -66,6 +68,7 @@
 		if (status.length) q.set('status', status.join(','));
 		if (refundOnly) q.set('needs_refund', 'true');
 		if (cancelOnly) q.set('cancel_requested', 'true');
+		if (transferOnly) q.set('transfer_review', 'true');
 		if (search) q.set('q', search);
 		if (from) q.set('from', from);
 		if (to) q.set('to', to);
@@ -84,13 +87,14 @@
 		queryKey: [
 			'orders',
 			'list',
-			{ status, refundOnly, cancelOnly, search, from, to, branch: branch.id, page }
+			{ status, refundOnly, cancelOnly, transferOnly, search, from, to, branch: branch.id, page }
 		],
 		queryFn: () =>
 			branch.api.admin.orders.list({
 				status,
 				needs_refund: refundOnly,
 				cancel_requested: cancelOnly,
+				transfer_review: transferOnly,
 				q: search,
 				from: from || undefined,
 				to: to || undefined,
@@ -104,11 +108,22 @@
 	const counts = $derived(listQ.data?.counts);
 	const refundCount = $derived(listQ.data?.needs_refund ?? 0);
 	const cancelCount = $derived(listQ.data?.cancel_requests ?? 0);
+	const transferCount = $derived(listQ.data?.transfer_reviews ?? 0);
+	const showTransfer = $derived(transferCount > 0 || transferOnly);
 	const showRefund = $derived(refundCount > 0 || refundOnly);
 	const showCancel = $derived(cancelCount > 0 || cancelOnly);
-	const hasButtons = $derived(showRefund || showCancel);
+	const hasButtons = $derived(showRefund || showCancel || showTransfer);
 	const filtered = $derived(
-		!!(status.length || refundOnly || cancelOnly || search || from || to || branch.id)
+		!!(
+			status.length ||
+			refundOnly ||
+			cancelOnly ||
+			transferOnly ||
+			search ||
+			from ||
+			to ||
+			branch.id
+		)
 	);
 
 	const statusText = (o: Pick<AdminOrder, 'status' | 'is_pickup'>) =>
@@ -160,8 +175,25 @@
 	/>
 	{#if hasButtons}
 		<div
-			class="col-span-full flex gap-3 xl:-order-1 xl:flex-1 xl:basis-[calc(100%-21rem)] xl:justify-end 2xl:order-none 2xl:ml-auto 2xl:flex-none 2xl:basis-auto"
+			class="col-span-full flex flex-wrap gap-3 xl:-order-1 xl:flex-1 xl:basis-[calc(100%-21rem)] xl:justify-end 2xl:order-none 2xl:ml-auto 2xl:flex-none 2xl:basis-auto"
 		>
+			{#if showTransfer}
+				<Button
+					variant={transferOnly ? 'secondary' : 'outline'}
+					aria-pressed={transferOnly}
+					class="max-md:flex-1 max-sm:px-2"
+					onclick={() => {
+						transferOnly = !transferOnly;
+						page = 1;
+					}}
+				>
+					<BanknoteIcon aria-hidden="true" />
+					{mo.transfer.toCheck}
+					<span class="rounded-full bg-muted px-1.5 text-xs tabular-nums">
+						{transferCount >= 100 ? '99+' : transferCount}
+					</span>
+				</Button>
+			{/if}
 			{#if showCancel}
 				<Button
 					variant={cancelOnly ? 'secondary' : 'outline'}
@@ -233,6 +265,9 @@
 						</div>
 						<div class="flex flex-col items-end gap-1">
 							<Badge variant={statusVariant(o.status)}>{statusText(o)}</Badge>
+							{#if o.transfer_review}
+								<Badge variant="warning">{mo.transfer.toCheck}</Badge>
+							{/if}
 							{#if o.cancel_request?.status === 'pending'}
 								<Badge variant="warning">{mo.cancelRequested}</Badge>
 							{/if}
@@ -338,6 +373,9 @@
 						<Table.Cell>
 							<div class="flex flex-col items-start gap-1">
 								<Badge variant={statusVariant(o.status)}>{statusText(o)}</Badge>
+								{#if o.transfer_review}
+									<Badge variant="warning">{mo.transfer.toCheck}</Badge>
+								{/if}
 								{#if o.cancel_request?.status === 'pending'}
 									<Badge variant="warning">{mo.cancelRequested}</Badge>
 								{/if}

@@ -28,6 +28,8 @@ import type {
 	StorefrontSettings,
 	StoreProfile,
 	StoreSeo,
+	TransferSettings,
+	TransferSettingsInput,
 	RefundDoneInput,
 	Bank,
 	BankAccountInput,
@@ -129,6 +131,14 @@ export function ordersApi(request: Request) {
 				headers: headers(orderToken),
 				query: { locale }
 			}),
+		/** Sends the picture of a bank transfer (form: proof, sender_name); the store then checks it. */
+		submitTransfer: (orderNo: string, form: FormData, orderToken?: string | null) =>
+			request<Order>(`/v1/orders/${enc(orderNo)}/transfer`, {
+				method: 'POST',
+				body: form,
+				headers: headers(orderToken),
+				timeoutMs: 60_000
+			}),
 		/** The shopper confirms a delivered order arrived; it is completed. */
 		complete: (orderNo: string, orderToken?: string | null) =>
 			request<Order>(`/v1/orders/${enc(orderNo)}/complete`, {
@@ -166,7 +176,8 @@ export function adminOrdersApi(request: Request) {
 					...q,
 					q: q.q || undefined,
 					needs_refund: q.needs_refund ? 'true' : undefined,
-					cancel_requested: q.cancel_requested ? 'true' : undefined
+					cancel_requested: q.cancel_requested ? 'true' : undefined,
+					transfer_review: q.transfer_review ? 'true' : undefined
 				}
 			}),
 		get: (orderNo: string) => request<AdminOrder>(path(orderNo)),
@@ -196,6 +207,12 @@ export function adminOrdersApi(request: Request) {
 		/** The order goes on; the shopper reads the reason. */
 		rejectCancel: (orderNo: string, reason: string) =>
 			post(orderNo, '/cancel-request/reject', { reason }),
+		/** The transfer is on the bank statement; amount only when it is not what was asked. */
+		receiveTransfer: (orderNo: string, amount?: string) =>
+			post(orderNo, '/transfer/receive', amount ? { amount } : {}),
+		/** The money was not found: the shopper reads why and gets new time. */
+		rejectTransfer: (orderNo: string, reason: string) =>
+			post(orderNo, '/transfer/reject', { reason }),
 		refundDone: (orderNo: string, input: RefundDoneInput) => post(orderNo, '/refund-done', input),
 		/** For a shopper who tells the store by phone. */
 		setRefundAccount: (orderNo: string, input: BankAccountInput) =>
@@ -220,6 +237,9 @@ export function adminSettingsApi(request: Request) {
 		storefront: () => request<StorefrontSettings>('/v1/admin/settings/storefront'),
 		saveStorefront: (input: StorefrontSettings) =>
 			request<StorefrontSettings>('/v1/admin/settings/storefront', { method: 'PUT', body: input }),
+		bankTransfer: () => request<TransferSettings>('/v1/admin/settings/bank-transfer'),
+		saveBankTransfer: (input: TransferSettingsInput) =>
+			request<TransferSettings>('/v1/admin/settings/bank-transfer', { method: 'PUT', body: input }),
 		seo: () => request<StoreSeo>('/v1/admin/settings/seo'),
 		saveSeo: (input: StoreSeo) =>
 			request<StoreSeo>('/v1/admin/settings/seo', { method: 'PUT', body: input }),

@@ -756,8 +756,17 @@ export type OrderedItem = Omit<
 };
 export type OrderPayment = Omit<
 	Strict<Schemas['PaymentResponse'], 'method' | 'redirect_url' | 'paid_at' | 'code' | 'code_kind'>,
+	'status' | 'transfer'
+> & {
+	status: PaymentStatus;
+	/** Set when it goes to the store's own bank account (server RFC 0030). */
+	transfer: BankTransfer | null;
+};
+/** rejected: the store did not find the money; the shopper may send proof again. */
+export type BankTransfer = Omit<
+	Strict<Schemas['BankTransferResponse'], 'submitted_at' | 'received_amount'>,
 	'status'
-> & { status: PaymentStatus };
+> & { status: 'waiting' | 'submitted' | 'rejected' | 'received' };
 export type PaymentMethodOption = Strict<Schemas['PaymentMethodResponse']>;
 export interface PaymentOptions {
 	/** Empty when the shopper picks one on the gateway's own page. */
@@ -1075,7 +1084,10 @@ export type AdminOrderAction =
 	| 'cancel_courier'
 	| 'refresh_courier'
 	/** Put it on a trip of the store's own drivers. */
-	| 'assign_driver';
+	| 'assign_driver'
+	/** Answer a bank transfer. */
+	| 'receive_transfer'
+	| 'reject_transfer';
 /** A courier asked to collect the order through the shipping provider (server RFC 0022). */
 export type CourierBooking = Strict<Schemas['CourierBookingResponse'], 'pickup_at'>;
 /** One history row with who made it and the staff note. */
@@ -1118,8 +1130,10 @@ export interface AdminOrderListQuery {
 	needs_refund?: boolean;
 	/** Only orders whose shopper asked to cancel and waits for an answer. */
 	cancel_requested?: boolean;
+	/** Only orders whose bank transfer waits to be checked. */
+	transfer_review?: boolean;
 	customer_id?: string;
-	/** Order number, contact name, email, phone or tracking number. */
+	/** Order number, contact name, email, phone or tracking number, or the amount of a transfer. */
 	q?: string;
 	/** YYYY-MM-DD (WIB), inclusive. */
 	from?: string;
@@ -1133,6 +1147,8 @@ export interface AdminOrderList extends ListResult<AdminOrder> {
 	needs_refund: number;
 	/** Cancel requests waiting for an answer; 100 means 100 or more. */
 	cancel_requests: number;
+	/** Bank transfers to check; 100 means 100 or more. */
+	transfer_reviews: number;
 }
 export interface ShipOrderInput {
 	/** Required unless the store's own courier delivers. */
@@ -1629,6 +1645,12 @@ export type StoreProfile = Omit<Strict<Schemas['StoreProfileBody']>, 'translatio
 export type StoreSeo = Omit<Strict<Schemas['StoreSEOBody']>, 'translations'> & {
 	translations: Translations<Strict<Schemas['StoreSEOTranslation']>>;
 };
+/** The store's bank accounts that shoppers may send money to (server RFC 0030). */
+export type TransferAccount = Strict<Schemas['TransferAccountResponse']>;
+export type TransferSettings = Omit<Strict<Schemas['TransferSettingsResponse']>, 'accounts'> & {
+	accounts: TransferAccount[];
+};
+export type TransferSettingsInput = Required<Schemas['TransferSettingsRequest']>;
 export type StorefrontSettings = Strict<Schemas['StorefrontSettingsBody']>;
 /** The store in one language, for the storefront. */
 export type PublicStore = Omit<Strict<Schemas['PublicStoreResponse']>, 'seo'> & {

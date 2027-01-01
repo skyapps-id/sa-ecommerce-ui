@@ -153,6 +153,7 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		ORDER_NOT_FOUND: 'Pesanan tidak ditemukan.',
 		ORDER_INVALID_TRANSITION: 'Status pesanan sudah berubah. Muat ulang halaman.',
 		COD_UNAVAILABLE: 'Pesanan ini tidak bisa dibayar di tempat. Pilih metode bayar lain.',
+		TRANSFER_UNDER_REVIEW: 'Transfer pesanan ini sedang dicek toko. Tunggu hasilnya dulu.',
 		COD_UNPAID: 'Pesanan ini belum dibayar. Terima pembayarannya dulu.',
 		COD_PAID: 'Pesanan ini sudah lunas. Jangan terima uang tunai.',
 		ORDER_IN_TRIP: 'Pesanan ini sudah ada di perjalanan lain.',
@@ -349,6 +350,8 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		ORDER_NOT_FOUND: 'Order not found.',
 		ORDER_INVALID_TRANSITION: 'The order status has changed. Please reload the page.',
 		COD_UNAVAILABLE: 'This order cannot be paid on delivery. Choose another payment method.',
+		TRANSFER_UNDER_REVIEW:
+			'The store is checking the transfer of this order. Wait for the result first.',
 		COD_UNPAID: 'This order has not been paid yet. Take the payment first.',
 		COD_PAID: 'This order is already paid. Do not take any cash.',
 		ORDER_IN_TRIP: 'This order is already on another trip.',

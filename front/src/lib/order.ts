@@ -1,4 +1,10 @@
-import type { Order, OrderStatus, PaymentMethodOption } from '@sa-ecommerce/api';
+import {
+	compareMoney,
+	type Order,
+	type OrderPayment,
+	type OrderStatus,
+	type PaymentMethodOption
+} from '@sa-ecommerce/api';
 
 /** The payment method that pays the driver at the door (server RFC 0023). */
 export const COD = 'cod';
@@ -6,7 +12,22 @@ export const COD = 'cod';
 /** A way to pay on the checkout: one of the gateway's, or at the door. */
 export interface PayChoice extends Pick<PaymentMethodOption, 'code' | 'name'> {
 	kind: PaymentMethodOption['kind'] | 'cod';
+	/** The smallest total it can pay. */
+	min_amount?: string;
 }
+
+/** Whether a total is large enough for a way to pay. */
+export const payable = (c: PayChoice, total: string) =>
+	!c.min_amount || compareMoney(total, c.min_amount) >= 0;
+
+/** How an order was paid, in the shopper's words. */
+export const paidWith = (
+	p: Pick<OrderPayment, 'method' | 'transfer'>,
+	names: { methods: Record<string, string>; transfer: { name: (bank: string) => string } }
+): string =>
+	p.transfer
+		? names.transfer.name(p.transfer.bank_name)
+		: (names.methods[p.method ?? ''] ?? p.method ?? '');
 
 /**
  * What the shopper chooses from. Without the gateway's own list, paying at the
@@ -19,7 +40,7 @@ export function payChoices(
 ): PayChoice[] {
 	if (!cod) return methods;
 	const online: PayChoice[] =
-		methods.length > 0 ? methods : [{ code: '', name: names.online, kind: 'card' }];
+		methods.length > 0 ? methods : [{ code: '', name: names.online, kind: 'online' }];
 	return [...online, { code: COD, name: names.cod, kind: 'cod' }];
 }
 

@@ -578,7 +578,40 @@ export const id = {
 			ewallet: 'Lanjut ke halaman e-wallet',
 			card: 'Lanjut ke halaman kartu',
 			store: 'Bayar tunai di kasir',
+			transfer: 'Transfer, lalu kirim buktinya',
+			online: 'Lanjut ke halaman pembayaran',
 			cod: 'Tunai atau QRIS ke kurir'
+		},
+		uniqueCode: 'Kode unik',
+		transfer: {
+			name: (bank: string) => `Transfer ${bank}`,
+			minimum: (amount: string) => `Minimal ${amount}`,
+			codeAhead:
+				'Total akan dikurangi kode unik 3 digit, supaya toko cepat mengenali transfer Anda.',
+			numberAhead: 'Nomor rekening muncul setelah pesanan dibuat.',
+			number: 'Nomor rekening',
+			copyNumber: 'Salin nomor rekening',
+			holder: (name: string) => `a.n. ${name}`,
+			amount: 'Jumlah transfer',
+			copyAmount: 'Salin jumlah transfer',
+			exact: 'Transfer tepat sampai 3 digit terakhir.',
+			exactWhy: 'Itu kode unik pesanan Anda. Kalau dibulatkan, pengecekan bisa lebih lama.',
+			proofTitle: 'Sudah transfer?',
+			proofHelp: 'Kirim foto struk atau screenshot dari m-banking.',
+			choose: 'Pilih foto bukti',
+			change: 'Ganti foto',
+			preview: 'Foto bukti transfer',
+			sender: 'Nama pengirim',
+			send: 'Kirim bukti transfer',
+			sending: 'Mengirim…',
+			sent: 'Bukti transfer terkirim.',
+			badPhoto: 'Foto ini tidak bisa dibuka. Pilih foto JPG atau PNG.',
+			reviewTitle: 'Transfer Anda sedang dicek',
+			reviewText:
+				'Toko mencocokkan uangnya dengan rekening. Setelah cocok, pesanan langsung diproses.',
+			sentAt: (date: string) => `Bukti dikirim ${date}`,
+			replace: 'Salah foto? Kirim ulang',
+			rejected: 'Transfer belum ditemukan'
 		},
 		payCode: {
 			copy: 'Salin',
@@ -854,6 +887,7 @@ export const id = {
 			SANDBOX_CARD: 'Kartu kredit/debit',
 			...DOKU_METHODS,
 			CREDIT_CARD: 'Kartu kredit/debit',
+			ONLINE: 'Bayar online',
 			CASH: 'Tunai ke kurir'
 		} as Record<string, string>,
 		contactTitle: 'Kontak Pemesan'

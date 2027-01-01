@@ -35,6 +35,7 @@ describe('voucher codes', () => {
 });
 
 describe('order discounts', () => {
+	const names = { discount: 'Diskon', uniqueCode: 'Kode unik' };
 	const promotions = [
 		{ promotion_id: '1', name: 'Akhir Tahun', code: '', discount: '10000', shipping_discount: '0' },
 		{ promotion_id: '2', name: 'Ongkir', code: 'S', discount: '0', shipping_discount: '9000' }
@@ -42,17 +43,26 @@ describe('order discounts', () => {
 
 	it('shows the full delivery fee and each promotion', () => {
 		expect(fullShipping({ shipping_cost: '1000', promotions })).toBe('10000');
-		expect(discountRows({ discount: '10000', promotions }, 'Diskon', 'id')).toEqual([
+		expect(discountRows({ discount: '10000', promotions, unique_code: '0' }, names, 'id')).toEqual([
 			{ label: 'Diskon promo', detail: 'Akhir Tahun', amount: '10000' },
 			{ label: 'Voucher ongkir', detail: 'Ongkir · S', amount: '9000' }
 		]);
 	});
 
 	it('falls back to the total', () => {
-		expect(discountRows({ discount: '500', promotions: [] }, 'Diskon', 'id')).toEqual([
-			{ label: 'Diskon', detail: '', amount: '500' }
-		]);
-		expect(discountRows({ discount: '0', promotions: [] }, 'Diskon', 'id')).toEqual([]);
+		expect(
+			discountRows({ discount: '500', promotions: [], unique_code: '0' }, names, 'id')
+		).toEqual([{ label: 'Diskon', detail: '', amount: '500' }]);
+		expect(discountRows({ discount: '0', promotions: [], unique_code: '0' }, names, 'id')).toEqual(
+			[]
+		);
+	});
+
+	it("keeps a transfer's unique code apart from discounts", () => {
+		const code = { label: 'Kode unik', detail: '', amount: '123' };
+		const only = { discount: '123', promotions: [], unique_code: '123' };
+		expect(discountRows(only, names, 'id')).toEqual([code]);
+		expect(discountRows({ ...only, discount: '10123', promotions }, names, 'id')).toHaveLength(3);
 	});
 
 	it('measures the way to a minimum spend', () => {

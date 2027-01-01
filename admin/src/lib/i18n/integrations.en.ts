@@ -103,6 +103,20 @@ export const integrationsEn: typeof integrationsId = {
 	routesSaved: 'Saved and in effect.',
 	noneConnected: 'Connect a provider first.',
 
+	transfer: {
+		title: 'Bank Transfer',
+		help: 'Shoppers send the money straight to your account, without a payment gateway. You check that it arrived.',
+		on: 'Accept bank transfers',
+		onHelp: 'A 3-digit unique code comes off each total so it is easy to find on the statement.',
+		accounts: 'Receiving accounts',
+		accountsHelp: 'With more than one, the shopper chooses.',
+		incomplete: 'Fill in its bank, account number and holder first.',
+		inactive: 'This account is inactive.',
+		none: 'No bank account yet.',
+		manage: 'Open Cash & Bank',
+		pick: 'Choose at least one account.',
+		saved: 'Bank transfers saved.'
+	},
 	paymentRoutesTitle: 'Payment Methods',
 	paymentRoutesHelp:
 		'Choose a provider for each kind, then the methods the store shows. Payments already started stay with their provider.',

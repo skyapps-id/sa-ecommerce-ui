@@ -76,7 +76,10 @@ export async function loadOrder(event: OrderEvent & { depends: (dep: `app:${stri
 	}
 }
 
-function failure(e: unknown, action: 'pay' | 'cancel' | 'complete' | 'review' | 'refundAccount') {
+function failure(
+	e: unknown,
+	action: 'pay' | 'cancel' | 'complete' | 'review' | 'refundAccount' | 'transfer'
+) {
 	if (!(e instanceof ApiError)) throw e;
 	return fail(e.status >= 400 && e.status < 500 ? e.status : 503, {
 		action,
@@ -103,6 +106,25 @@ export const orderActions = {
 		// A code to pay with: the order page shows it.
 		if (!url) return { action: 'pay' as const, started: true };
 		toPayment(url, event.url.pathname);
+	},
+	/** Sends the picture of a bank transfer. */
+	transfer: async (event: OrderEvent) => {
+		const { params, cookies } = event;
+		const form = await event.request.formData();
+		const input = new FormData();
+		const proof = form.get('proof');
+		if (proof instanceof File) input.set('proof', proof);
+		input.set('sender_name', text(form, 'sender_name'));
+		try {
+			await customerApi(event).orders.submitTransfer(
+				params.no,
+				input,
+				orderToken(cookies, params.no)
+			);
+		} catch (e) {
+			return failure(e, 'transfer');
+		}
+		return { action: 'transfer' as const, proofSent: true };
 	},
 	cancel: async (event: OrderEvent) => {
 		const { params, cookies } = event;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deliveringAt, isClosed, orderEvents, orderJourney, payChoices } from './order';
+import { deliveringAt, isClosed, orderEvents, orderJourney, payable, payChoices } from './order';
 
 const base = {
 	status: 'SHIPPED' as const,
@@ -95,11 +95,17 @@ describe('orderJourney', () => {
 
 describe('payChoices', () => {
 	const names = { cod: 'COD', online: 'Online' };
-	const qris = { code: 'Q', name: 'QRIS', kind: 'qris' as const };
+	const qris = { code: 'Q', name: 'QRIS', kind: 'qris' as const, min_amount: '0' };
 
 	it('adds paying at the door only where it is allowed', () => {
 		expect(payChoices([qris], false, names)).toEqual([qris]);
 		expect(payChoices([qris], true, names).map((c) => c.code)).toEqual(['Q', 'cod']);
+	});
+
+	it('knows which totals are too small', () => {
+		const transfer = { ...qris, min_amount: '10000' };
+		expect(['9999', '10000'].map((v) => payable(transfer, v))).toEqual([false, true]);
+		expect(payable({ code: 'cod', name: 'COD', kind: 'cod' }, '1')).toBe(true);
 	});
 
 	it('keeps paying online possible when the gateway asks on its own page', () => {

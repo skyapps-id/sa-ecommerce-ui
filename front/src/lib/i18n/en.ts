@@ -584,7 +584,40 @@ export const en: Messages = {
 			ewallet: 'Continue on the e-wallet page',
 			card: 'Continue on the card page',
 			store: 'Pay in cash at the counter',
+			transfer: 'Transfer, then send the proof',
+			online: 'Continue on the payment page',
 			cod: 'Cash or QRIS to the driver'
+		},
+		uniqueCode: 'Unique code',
+		transfer: {
+			name: (bank: string) => `${bank} bank transfer`,
+			minimum: (amount: string) => `From ${amount}`,
+			codeAhead:
+				'A 3-digit unique code comes off the total, so the store recognises your transfer.',
+			numberAhead: 'You get the account number after placing the order.',
+			number: 'Account number',
+			copyNumber: 'Copy the account number',
+			holder: (name: string) => `Account holder: ${name}`,
+			amount: 'Amount to send',
+			copyAmount: 'Copy the amount to send',
+			exact: 'Send the exact amount, down to the last 3 digits.',
+			exactWhy: 'They are the unique code of your order. A rounded amount takes longer to check.',
+			proofTitle: 'Sent it already?',
+			proofHelp: 'Send a photo of the receipt or a screenshot of your banking app.',
+			choose: 'Choose a photo',
+			change: 'Change photo',
+			preview: 'Photo of the transfer',
+			sender: "Sender's name",
+			send: 'Send the proof',
+			sending: 'Sending…',
+			sent: 'Proof of the transfer sent.',
+			badPhoto: 'This photo cannot be opened. Choose a JPG or PNG.',
+			reviewTitle: 'Your transfer is being checked',
+			reviewText:
+				'The store is matching the money with its bank account. Your order is processed once it is found.',
+			sentAt: (date: string) => `Proof sent ${date}`,
+			replace: 'Wrong photo? Send another',
+			rejected: 'Transfer not found yet'
 		},
 		payCode: {
 			copy: 'Copy',
@@ -860,6 +893,7 @@ export const en: Messages = {
 			SANDBOX_CARD: 'Credit/debit card',
 			...DOKU_METHODS,
 			CREDIT_CARD: 'Credit/debit card',
+			ONLINE: 'Pay online',
 			CASH: 'Cash to the driver'
 		} as Record<string, string>,
 		contactTitle: 'Contact'

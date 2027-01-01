@@ -49,7 +49,7 @@
 	import { codesOf, savingOf } from '#lib/promotions.js';
 	import { currentLocale, href, t } from '#lib/i18n/page.js';
 	import { page } from '$app/state';
-	import { COD, payChoices } from '#lib/order.js';
+	import { COD, payable, payChoices } from '#lib/order.js';
 	import { cn } from '#lib/utils.js';
 	import type { PageProps } from './$types';
 
@@ -228,7 +228,12 @@
 	const choices = $derived(payChoices(data.methods, !!selected?.cod, t().orders.cod.choice));
 	// Another delivery may not take cash: fall back to the first way that is left.
 	const payWith = $derived(
-		choices.some((c) => c.code === method) ? method : (choices[0]?.code ?? '')
+		choices.some((c) => c.code === method && payable(c, total))
+			? method
+			: (choices.find((c) => payable(c, total))?.code ?? '')
+	);
+	const byTransfer = $derived(
+		!free && choices.some((c) => c.code === payWith && c.kind === 'transfer')
 	);
 	const atTheDoor = $derived(payWith === COD && !free);
 
@@ -573,9 +578,13 @@
 					<div class="mt-4">
 						<PaymentMethods
 							methods={choices}
+							{total}
 							bind:value={() => payWith, (v) => (method = v)}
 							labelledby="sec-payment"
 						/>
+						{#if byTransfer}
+							<p class="mt-3 text-note text-muted-foreground">{t().orders.transfer.codeAhead}</p>
+						{/if}
 						{#if err('payment_method')}
 							<p role="alert" class="mt-2 text-sm text-destructive">{err('payment_method')}</p>
 						{/if}
@@ -649,6 +658,10 @@
 			</Button>
 			{#if atTheDoor}
 				<p class="mt-3 text-center text-xs text-muted-foreground">{t().orders.cod.how}</p>
+			{:else if byTransfer}
+				<p class="mt-3 text-center text-xs text-muted-foreground">
+					{t().orders.transfer.numberAhead}
+				</p>
 			{:else if !free}
 				<p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
 					<LockKeyhole class="size-3.5" aria-hidden="true" />{m.secure}
@@ -938,6 +951,8 @@
 	{#if placing}
 		<LoaderCircle class="animate-spin" aria-hidden="true" />{m.placing}
 	{:else}
-		<Package aria-hidden="true" />{free || atTheDoor ? t().vouchers.placeFree : m.place}
+		<Package aria-hidden="true" />{free || atTheDoor || byTransfer
+			? t().vouchers.placeFree
+			: m.place}
 	{/if}
 {/snippet}
