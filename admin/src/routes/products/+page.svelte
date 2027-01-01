@@ -18,6 +18,7 @@
 	import { formatDateTime, formatPriceRange } from '@sa-ecommerce/ui/format.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { page as appPage } from '$app/state';
+	import { replaceState } from '$app/navigation';
 	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
@@ -25,13 +26,14 @@
 
 	const LIMIT = 20;
 
-	let searchInput = $state('');
-	let search = $state('');
-	// ?status= opens the list filtered, e.g. from the dashboard.
+	// The filter and the page live in the URL so a reload or the back button keeps them.
+	const url = appPage.url.searchParams;
+	let searchInput = $state(url.get('q') ?? '');
+	let search = $state((url.get('q') ?? '').trim());
 	const STATUSES: ProductStatus[] = ['active', 'draft', 'archived'];
-	const fromUrl = (appPage.url.searchParams.get('status') ?? '').split(',');
+	const fromUrl = (url.get('status') ?? '').split(',');
 	let status = $state(STATUSES.filter((s) => fromUrl.includes(s)));
-	let page = $state(1);
+	let page = $state(Math.max(1, Math.floor(Number(url.get('page'))) || 1));
 
 	// Debounce typing so every keystroke does not hit the API.
 	$effect(() => {
@@ -43,6 +45,19 @@
 			}
 		}, 300);
 		return () => clearTimeout(t);
+	});
+
+	$effect(() => {
+		const q = new URLSearchParams();
+		if (search) q.set('q', search);
+		if (status.length) q.set('status', status.join(','));
+		if (page > 1) q.set('page', String(page));
+		const next = q.size ? `?${q}` : appPage.url.pathname;
+		try {
+			replaceState(next, {});
+		} catch {
+			// The router is not ready on the first run; the URL already matches.
+		}
 	});
 
 	const listQ = createQuery(() => ({

@@ -39,7 +39,7 @@
 	const LIMIT = 20;
 	const url = appPage.url.searchParams;
 
-	// The filter lives in the URL so a reload or the back button keeps it.
+	// The filter and the page live in the URL so a reload or the back button keeps them.
 	let status = $state<OrderStatus[]>((url.get('status') ?? '').split(',').filter(isOrderStatus));
 	let refundOnly = $state(url.get('needs_refund') === 'true');
 	let cancelOnly = $state(url.get('cancel_requested') === 'true');
@@ -48,7 +48,7 @@
 	let from = $state(url.get('from') ?? '');
 	let to = $state(url.get('to') ?? '');
 	const branch = new Filter(url.get('branch'));
-	let page = $state(1);
+	let page = $state(Math.max(1, Math.floor(Number(url.get('page'))) || 1));
 
 	$effect(() => {
 		const value = searchInput.trim();
@@ -70,6 +70,7 @@
 		if (from) q.set('from', from);
 		if (to) q.set('to', to);
 		if (branch.id) q.set('branch', branch.id);
+		if (page > 1) q.set('page', String(page));
 		const next = q.size ? `?${q}` : appPage.url.pathname;
 		try {
 			replaceState(next, {});
@@ -105,6 +106,7 @@
 	const cancelCount = $derived(listQ.data?.cancel_requests ?? 0);
 	const showRefund = $derived(refundCount > 0 || refundOnly);
 	const showCancel = $derived(cancelCount > 0 || cancelOnly);
+	const hasButtons = $derived(showRefund || showCancel);
 	const filtered = $derived(
 		!!(status.length || refundOnly || cancelOnly || search || from || to || branch.id)
 	);
@@ -116,8 +118,13 @@
 
 <PageHeader title={mo.title} description={mo.description} />
 
-<div class="grid grid-cols-2 gap-3 xl:flex xl:flex-wrap">
-	<div class="relative col-span-full xl:flex-1">
+<!-- The two buttons sit beside the search, and end the single row once the screen fits it all. -->
+<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:flex xl:flex-wrap">
+	<div
+		class="relative col-span-full xl:-order-2 {hasButtons
+			? 'xl:w-80 2xl:w-auto 2xl:max-w-sm 2xl:flex-1'
+			: 'xl:max-w-sm xl:flex-1'}"
+	>
 		<label for="order-search" class="sr-only">{mo.searchLabel}</label>
 		<SearchIcon
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -131,7 +138,7 @@
 			class="pl-8"
 		/>
 	</div>
-	<BranchFilter filter={branch} onchange={() => (page = 1)} class="w-full xl:w-44" />
+	<BranchFilter filter={branch} onchange={() => (page = 1)} class="w-full xl:w-40" />
 	<MultiSelect
 		bind:value={status}
 		options={STATUS_FILTERS.map((value) => ({
@@ -142,52 +149,55 @@
 		label={mo.statusFilter}
 		allLabel={m.stockDocs.allStatuses}
 		onchange={() => (page = 1)}
-		class="w-full xl:w-44"
+		class="w-full min-w-0 xl:w-40"
 	/>
 	<DateRangeFilter
 		bind:from
 		bind:to
 		label={m.finance.tx.period}
 		onchange={() => (page = 1)}
-		class="w-full max-xl:col-span-full xl:w-64"
+		class="w-full max-md:col-span-full xl:w-52"
 	/>
-	<!-- Beside the filters they would squeeze the search: they take a row of their own. -->
-	<div class={showRefund || showCancel ? 'contents xl:flex xl:w-full xl:gap-3' : 'contents'}>
-		{#if showCancel}
-			<Button
-				variant={cancelOnly ? 'secondary' : 'outline'}
-				aria-pressed={cancelOnly}
-				class={showRefund ? '' : 'max-xl:col-span-full'}
-				onclick={() => {
-					cancelOnly = !cancelOnly;
-					page = 1;
-				}}
-			>
-				<BanIcon aria-hidden="true" />
-				{mo.cancelRequested}
-				<span class="rounded-full bg-muted px-1.5 text-xs tabular-nums">
-					{cancelCount >= 100 ? '99+' : cancelCount}
-				</span>
-			</Button>
-		{/if}
-		{#if showRefund}
-			<Button
-				variant={refundOnly ? 'secondary' : 'outline'}
-				aria-pressed={refundOnly}
-				class="text-destructive hover:text-destructive {showCancel ? '' : 'max-xl:col-span-full'}"
-				onclick={() => {
-					refundOnly = !refundOnly;
-					page = 1;
-				}}
-			>
-				<TriangleAlertIcon aria-hidden="true" />
-				{mo.needsRefund}
-				<span class="rounded-full bg-destructive/10 px-1.5 text-xs tabular-nums">
-					{refundCount}
-				</span>
-			</Button>
-		{/if}
-	</div>
+	{#if hasButtons}
+		<div
+			class="col-span-full flex gap-3 xl:-order-1 xl:flex-1 xl:basis-[calc(100%-21rem)] xl:justify-end 2xl:order-none 2xl:ml-auto 2xl:flex-none 2xl:basis-auto"
+		>
+			{#if showCancel}
+				<Button
+					variant={cancelOnly ? 'secondary' : 'outline'}
+					aria-pressed={cancelOnly}
+					class="max-md:flex-1 max-sm:px-2"
+					onclick={() => {
+						cancelOnly = !cancelOnly;
+						page = 1;
+					}}
+				>
+					<BanIcon aria-hidden="true" />
+					{mo.cancelRequested}
+					<span class="rounded-full bg-muted px-1.5 text-xs tabular-nums">
+						{cancelCount >= 100 ? '99+' : cancelCount}
+					</span>
+				</Button>
+			{/if}
+			{#if showRefund}
+				<Button
+					variant={refundOnly ? 'secondary' : 'outline'}
+					aria-pressed={refundOnly}
+					class="text-destructive hover:text-destructive max-md:flex-1 max-sm:px-2"
+					onclick={() => {
+						refundOnly = !refundOnly;
+						page = 1;
+					}}
+				>
+					<TriangleAlertIcon aria-hidden="true" />
+					{mo.needsRefund}
+					<span class="rounded-full bg-destructive/10 px-1.5 text-xs tabular-nums">
+						{refundCount}
+					</span>
+				</Button>
+			{/if}
+		</div>
+	{/if}
 </div>
 
 <!-- Phones get cards: a six-column table does not fit. -->
