@@ -50,7 +50,7 @@
 				docs: {
 					PURCHASE: mn.purchase,
 					PURCHASE_RETURN: m.nav.purchaseReturns,
-					SUPPLIER_PAYMENT: m.nav.supplierPayments,
+					SUPPLIER_PAYMENT: m.supplierPayments.title,
 					SUPPLIER: mn.supplierCode
 				}
 			},

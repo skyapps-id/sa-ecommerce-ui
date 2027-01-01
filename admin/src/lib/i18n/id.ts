@@ -52,7 +52,6 @@ export const id = {
 		purchases: 'Daftar Pembelian',
 		purchaseReturns: 'Retur Pembelian',
 		payables: 'Hutang Supplier',
-		supplierPayments: 'Pembayaran Hutang',
 		suppliers: 'Supplier',
 		finance: 'Keuangan',
 		cashAccounts: 'Kas & Bank',
@@ -2384,7 +2383,9 @@ export const id = {
 	},
 	payables: {
 		title: 'Hutang Supplier',
-		description: 'Sisa tagihan per supplier dari pembelian kredit.',
+		description: 'Hutang ke supplier yang belum lunas dan pembayaran yang sudah dicatat.',
+		unpaid: 'Belum lunas',
+		allTab: 'Semua pembayaran',
 		debt: 'Total hutang',
 		overdue: 'Lewat jatuh tempo',
 		dueSoon: 'Jatuh tempo 7 hari',
@@ -2398,7 +2399,6 @@ export const id = {
 	},
 	supplierPayments: {
 		title: 'Pembayaran Hutang',
-		description: 'Riwayat pembayaran ke supplier, termasuk potongan dari retur.',
 		add: 'Bayar hutang',
 		newTitle: 'Bayar Hutang Supplier',
 		number: 'Nomor',

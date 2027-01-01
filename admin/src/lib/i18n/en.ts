@@ -53,7 +53,6 @@ export const en: Messages = {
 		purchases: 'Purchases',
 		purchaseReturns: 'Purchase Returns',
 		payables: 'Payables',
-		supplierPayments: 'Supplier Payments',
 		suppliers: 'Suppliers',
 		finance: 'Finance',
 		cashAccounts: 'Cash & Bank',
@@ -2372,7 +2371,9 @@ export const en: Messages = {
 	},
 	payables: {
 		title: 'Supplier Payables',
-		description: 'What is still owed to each supplier from credit purchases.',
+		description: 'What is still owed to suppliers, and what has been paid.',
+		unpaid: 'Unpaid',
+		allTab: 'All payments',
 		debt: 'Total owed',
 		overdue: 'Overdue',
 		dueSoon: 'Due in 7 days',
@@ -2386,7 +2387,6 @@ export const en: Messages = {
 	},
 	supplierPayments: {
 		title: 'Supplier Payments',
-		description: 'Payments made to suppliers, including return offsets.',
 		add: 'Pay a supplier',
 		newTitle: 'Pay a Supplier',
 		number: 'Number',

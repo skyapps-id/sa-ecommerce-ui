@@ -22,7 +22,6 @@ import ArrowLeftRightIcon from '@lucide/svelte/icons/arrow-left-right';
 import ShoppingCartIcon from '@lucide/svelte/icons/shopping-cart';
 import Undo2Icon from '@lucide/svelte/icons/undo-2';
 import HourglassIcon from '@lucide/svelte/icons/hourglass';
-import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
 import HistoryIcon from '@lucide/svelte/icons/history';
 import WalletIcon from '@lucide/svelte/icons/wallet';
 import ArrowDownUpIcon from '@lucide/svelte/icons/arrow-down-up';
@@ -124,8 +123,7 @@ export const navGroups: NavGroup[] = [
 		items: [
 			{ href: '/purchases', label: 'purchases', icon: ShoppingCartIcon },
 			{ href: '/purchase-returns', label: 'purchaseReturns', icon: Undo2Icon },
-			{ href: '/payables', label: 'payables', icon: HourglassIcon },
-			{ href: '/supplier-payments', label: 'supplierPayments', icon: HandCoinsIcon }
+			{ href: '/payables', label: 'payables', icon: HourglassIcon }
 		]
 	},
 	{

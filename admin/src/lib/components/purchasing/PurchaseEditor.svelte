@@ -861,7 +861,7 @@
 							>
 								<span>
 									<a
-										href="/supplier-payments?focus={p.payment_id}"
+										href="/payables?tab=payments&focus={p.payment_id}"
 										class="font-mono font-medium hover:underline"
 									>
 										{p.number}

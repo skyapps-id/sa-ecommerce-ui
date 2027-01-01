@@ -53,7 +53,6 @@ const PAGES: Record<string, string[]> = {
 	'/purchase-returns': ['purchase.view'],
 	'/purchase-returns/new': ['purchase.manage'],
 	'/payables': ['purchase.view'],
-	'/supplier-payments': ['purchase.view'],
 
 	'/cash-accounts': ['cash.view'],
 	'/cash-transactions': ['cash.view'],

@@ -2,7 +2,6 @@
 	import { page as appPage } from '$app/state';
 	import { createQuery, keepPreviousData, useQueryClient } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
-	import PlusIcon from '@lucide/svelte/icons/plus';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
@@ -18,15 +17,16 @@
 	import BranchName from '#lib/components/BranchName.svelte';
 	import MultiSelect from '#lib/components/MultiSelect.svelte';
 	import BranchFilter from '#lib/components/BranchFilter.svelte';
-	import PageHeader from '#lib/components/layout/PageHeader.svelte';
-	import PayDialog from '#lib/components/purchasing/PayDialog.svelte';
-	import { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
+	import type { BranchFilter as Filter } from '#lib/branch-filter.svelte.js';
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { formatRupiah } from '@sa-ecommerce/ui/format.js';
 	import { formatDate, nativeSelect } from '#lib/stock.js';
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 	import { may } from '#lib/session.svelte.js';
+
+	/** The page's: both tabs show the same branch. */
+	let { branch }: { branch: Filter } = $props();
 
 	const queryClient = useQueryClient();
 	const m = $derived(t());
@@ -41,7 +41,6 @@
 	let search = $state('');
 	let supplierId = $state('');
 	let status = $state<SupplierPayment['status'][]>([]);
-	const branch = new Filter();
 	let page = $state(1);
 	$effect(() => {
 		const v = searchInput.trim();
@@ -90,7 +89,6 @@
 			: rows
 	);
 
-	let payOpen = $state(false);
 	let voiding = $state<SupplierPayment | null>(null);
 	let reason = $state('');
 	let busy = $state(false);
@@ -112,14 +110,6 @@
 		}
 	}
 </script>
-
-<PageHeader title={ms.title} description={ms.description}>
-	{#snippet actions()}
-		{#if may('purchase.pay')}
-			<Button onclick={() => (payOpen = true)}><PlusIcon aria-hidden="true" />{ms.add}</Button>
-		{/if}
-	{/snippet}
-</PageHeader>
 
 <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:flex">
 	<div class="relative col-span-full xl:flex-1">
@@ -282,8 +272,6 @@
 		<ChevronRightIcon aria-hidden="true" />
 	</Button>
 </nav>
-
-<PayDialog bind:open={payOpen} branch={branch.id} />
 
 <Dialog.Root open={!!voiding} onOpenChange={(v) => !v && (voiding = null)}>
 	<Dialog.Content class="sm:max-w-md">

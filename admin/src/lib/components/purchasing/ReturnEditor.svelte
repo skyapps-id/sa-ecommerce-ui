@@ -700,7 +700,7 @@
 		</section>
 
 		{#snippet paymentLink()}
-			<Button variant="outline" href="/supplier-payments?focus={d.supplier_payment_id}">
+			<Button variant="outline" href="/payables?tab=payments&focus={d.supplier_payment_id}">
 				{mp.payments}
 			</Button>
 		{/snippet}
