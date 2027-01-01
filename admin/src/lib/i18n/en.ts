@@ -744,6 +744,17 @@ export const en: Messages = {
 			active: 'Shown and for sale.',
 			archived: 'Hidden; history is kept.'
 		},
+		pick: (name: string) => `Select ${name}`,
+		pickAll: 'Select all on this page',
+		picked: (n: number) => `${n} selected`,
+		unpick: 'Clear selection',
+		toShops: 'Sell on Shopee only',
+		toWebsite: 'Sell on the website',
+		movedToShops: (n: number) =>
+			`${n} ${n === 1 ? 'product is' : 'products are'} sold on Shopee only.`,
+		movedToWebsite: (n: number) =>
+			`${n} ${n === 1 ? 'product' : 'products'} can be bought on the website.`,
+		withoutLink: (n: number) => `${n} skipped: no Shopee link yet.`,
 		newTitle: 'Add Product',
 		backToList: 'Back to list',
 		viewInStore: 'View in store',
@@ -1854,12 +1865,22 @@ export const en: Messages = {
 		linksHelp: 'Shopee links are set on each product.',
 		links: 'Show online shop links on the website',
 		linksNote: 'When off, the links are hidden from shoppers but stay saved on the products.',
+		noButtonShops: 'Products sold on Shopee only have no buy button while the links are hidden.',
 		noButton:
 			"With catalog mode on and links hidden, a product page only offers the store's WhatsApp, if it is set."
 	},
 	shopLinks: {
-		title: 'Online Shop Links',
-		text: "This product's page on Shopee. Leave empty if it is not sold there.",
+		title: 'Sold on',
+		text: 'Where shoppers can buy this product.',
+		options: {
+			website: { name: 'Website', help: 'Bought through the website cart.' },
+			both: { name: 'Website + Shopee', help: 'Bought on the website or on Shopee.' },
+			shops: { name: 'Shopee only', help: 'Shown on the website, bought on Shopee.' }
+		},
+		link: (shop: string) => `Product link on ${shop}`,
+		needed: 'Enter the product link on Shopee first.',
+		dropped: "This product's Shopee link is removed when you save.",
+		badge: { both: 'Website + Shopee', shops: 'Shopee only' },
 		hidden:
 			'Links are hidden from the website now. Change it in Settings → Catalog Mode & Online Shops.'
 	},

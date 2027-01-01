@@ -42,8 +42,8 @@
 	const m = $derived(t());
 
 	const p = $derived(data.product);
-	/** Only a catalog: no cart, and our own stock is not what is for sale. */
-	const catalog = $derived(store().catalog_mode);
+	/** Only shown, not sold here: no cart, and our own stock is not what is for sale. */
+	const catalog = $derived(store().catalog_mode || p.shop_only);
 
 	// What the shopper picked, tied to the product it was picked on. Until then
 	// (and during SSR, where effects do not run) the initial selection applies.
@@ -108,6 +108,12 @@
 		return () => clearTimeout(timer);
 	});
 
+	// What another shop has in stock is not known here.
+	const availability = $derived(
+		p.shop_only
+			? {}
+			: { availability: `https://schema.org/${anyInStock ? 'InStock' : 'OutOfStock'}` }
+	);
 	const jsonLd = $derived([
 		{
 			'@type': 'Product',
@@ -143,7 +149,7 @@
 							priceCurrency: 'IDR',
 							price: range.min,
 							...(flashUntil ? { priceValidUntil: flashUntil.slice(0, 10) } : {}),
-							availability: `https://schema.org/${anyInStock ? 'InStock' : 'OutOfStock'}`
+							...availability
 						}
 					: {
 							'@type': 'AggregateOffer',
@@ -152,7 +158,7 @@
 							lowPrice: range.min,
 							highPrice: range.max,
 							offerCount: p.variants.length,
-							availability: `https://schema.org/${anyInStock ? 'InStock' : 'OutOfStock'}`
+							...availability
 						}
 		},
 		{
@@ -372,7 +378,7 @@
 							{m.product.places(variant.places.join(', '))}
 						</p>
 					{/if}
-					<ShopLinks links={p.shop_links} product={p.name} />
+					<ShopLinks links={p.shop_links} product={p.name} only={catalog} />
 					{#if variant.in_stock}
 						<div class="mt-4 flex items-center justify-between gap-4 border-t pt-4">
 							<label for="product-qty" class="font-semibold">{m.product.quantity}</label>
@@ -435,7 +441,7 @@
 					</div>
 				</form>
 			{:else}
-				<ShopLinks links={p.shop_links} product={p.name} />
+				<ShopLinks links={p.shop_links} product={p.name} only={catalog} />
 			{/if}
 
 			{#if !catalog}

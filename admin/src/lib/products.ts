@@ -55,6 +55,15 @@ export interface EnglishFields {
 	description: string;
 }
 
+/** Where the product can be bought: here, in the online shops it links to, or both. */
+export type SoldOn = 'website' | 'both' | 'shops';
+export const SOLD_ON: SoldOn[] = ['website', 'both', 'shops'];
+
+export function soldOn(shopOnly: boolean, hasLink: boolean): SoldOn {
+	if (shopOnly) return 'shops';
+	return hasLink ? 'both' : 'website';
+}
+
 export interface ProductForm {
 	name: string;
 	slug: string;
@@ -66,6 +75,7 @@ export interface ProductForm {
 	variants: VariantRow[];
 	images: { url: string; alt: string }[];
 	specs: SpecRow[];
+	soldOn: SoldOn;
 	/** Links to other online shops; empty means none. */
 	shopLinks: Record<ShopCode, string>;
 	costMethod: CostMethod;
@@ -192,6 +202,7 @@ export function emptyForm(): ProductForm {
 		],
 		images: [],
 		specs: [],
+		soldOn: 'website',
 		shopLinks: noShopLinks(),
 		costMethod: 'average',
 		lotTracked: false,
@@ -233,6 +244,7 @@ export function formFromProduct(p: Product): ProductForm {
 		})),
 		images: p.images.map((i) => ({ url: i.url, alt: i.alt })),
 		specs: specRows(p.specs),
+		soldOn: soldOn(p.shop_only, Object.keys(p.shop_links).length > 0),
 		shopLinks: { ...noShopLinks(), ...p.shop_links },
 		costMethod: p.cost_method,
 		lotTracked: p.is_lot_tracked,
@@ -284,7 +296,8 @@ export function toProductInput(f: ProductForm): ProductInput {
 		})),
 		images: f.images.map((i) => ({ url: i.url, alt: i.alt.trim() })),
 		specs: productSpecInput(f.specs),
-		shop_links: f.shopLinks,
+		shop_links: f.soldOn === 'website' ? {} : f.shopLinks,
+		shop_only: f.soldOn === 'shops',
 		cost_method: f.costMethod,
 		is_lot_tracked: f.lotTracked,
 		min_stock_qty: decimalInput(f.minStock) || null

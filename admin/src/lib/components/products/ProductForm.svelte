@@ -26,6 +26,7 @@
 	import { formatCost, nativeSelect } from '#lib/stock.js';
 	import {
 		MAX_OPTIONS,
+		SOLD_ON,
 		emptyForm,
 		fieldText,
 		formFromProduct,
@@ -186,6 +187,12 @@
 		if (!form.categoryId) {
 			errors = { category_id: fieldText('category_id', '', m.fields) };
 			toast.error(mf.chooseCategoryToast);
+			return;
+		}
+		if (form.soldOn !== 'website' && !Object.values(form.shopLinks).some((l) => l.trim())) {
+			errors = { [`shop_links.${SHOPS[0].code}`]: m.shopLinks.needed };
+			toast.error(m.shopLinks.needed);
+			document.getElementById(`p-shop-${SHOPS[0].code}`)?.focus();
 			return;
 		}
 		save.mutate(toProductInput(form));
@@ -636,34 +643,63 @@
 				<h2 class="font-semibold">{m.shopLinks.title}</h2>
 				<p class="text-sm text-muted-foreground">{m.shopLinks.text}</p>
 			</div>
-			{#if storefrontQ.data && !storefrontQ.data.show_shop_links}
-				<p class="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
-					{m.shopLinks.hidden}
-				</p>
-			{/if}
-			<div class="grid gap-4 {SHOPS.length > 1 ? 'sm:grid-cols-2' : ''}">
-				{#each SHOPS as shop (shop.code)}
-					<div class="space-y-1.5">
-						<Label for="p-shop-{shop.code}">{shop.name}</Label>
-						<Input
-							id="p-shop-{shop.code}"
-							bind:value={form.shopLinks[shop.code]}
-							inputmode="url"
-							autocomplete="off"
-							placeholder={shop.example}
-							aria-invalid={!!err(`shop_links.${shop.code}`)}
-							aria-describedby={err(`shop_links.${shop.code}`)
-								? `p-shop-${shop.code}-error`
-								: undefined}
+			<div class="grid gap-3 sm:grid-cols-3">
+				{#each SOLD_ON as on (on)}
+					<label
+						class="flex cursor-pointer items-start gap-3 rounded-lg border p-3 hover:bg-muted/50 has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+					>
+						<input
+							type="radio"
+							name="sold-on"
+							value={on}
+							bind:group={form.soldOn}
+							class="mt-0.5 size-4 shrink-0 accent-primary"
 						/>
-						{#if err(`shop_links.${shop.code}`)}
-							<p id="p-shop-{shop.code}-error" class="text-xs text-destructive">
-								{err(`shop_links.${shop.code}`)}
-							</p>
-						{/if}
-					</div>
+						<span class="min-w-0">
+							<span class="block text-sm font-medium">{m.shopLinks.options[on].name}</span>
+							<span class="block text-xs text-muted-foreground">
+								{m.shopLinks.options[on].help}
+							</span>
+						</span>
+					</label>
 				{/each}
 			</div>
+			{#if form.soldOn === 'website'}
+				{#if Object.keys(product?.shop_links ?? {}).length}
+					<p class="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+						{m.shopLinks.dropped}
+					</p>
+				{/if}
+			{:else}
+				{#if storefrontQ.data && !storefrontQ.data.show_shop_links}
+					<p class="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+						{m.shopLinks.hidden}
+					</p>
+				{/if}
+				<div class="grid gap-4 {SHOPS.length > 1 ? 'sm:grid-cols-2' : ''}">
+					{#each SHOPS as shop (shop.code)}
+						<div class="space-y-1.5">
+							<Label for="p-shop-{shop.code}">{m.shopLinks.link(shop.name)}</Label>
+							<Input
+								id="p-shop-{shop.code}"
+								bind:value={form.shopLinks[shop.code]}
+								inputmode="url"
+								autocomplete="off"
+								placeholder={shop.example}
+								aria-invalid={!!err(`shop_links.${shop.code}`)}
+								aria-describedby={err(`shop_links.${shop.code}`)
+									? `p-shop-${shop.code}-error`
+									: undefined}
+							/>
+							{#if err(`shop_links.${shop.code}`)}
+								<p id="p-shop-{shop.code}-error" class="text-xs text-destructive">
+									{err(`shop_links.${shop.code}`)}
+								</p>
+							{/if}
+						</div>
+					{/each}
+				</div>
+			{/if}
 		</section>
 		<section
 			class="space-y-4 rounded-xl border bg-card p-4 shadow-xs"

@@ -109,8 +109,8 @@ export type Product = Omit<
 
 export type ProductSummary = Omit<
 	Strict<Schemas['ProductSummaryResponse'], 'compare_at_price' | 'image_url'>,
-	'category' | 'status'
-> & { category: CategoryRef; status: ProductStatus };
+	'category' | 'status' | 'shops'
+> & { category: CategoryRef; status: ProductStatus; shops: ShopCode[] };
 
 export type ProductInput = Omit<
 	Schemas['ProductRequest'],

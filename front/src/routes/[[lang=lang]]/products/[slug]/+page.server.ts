@@ -35,7 +35,7 @@ export const load: PageServerLoad = async (event) => {
 	const [reviews, related, promotions] = await Promise.all([
 		firstReviews(fetch, product),
 		relatedProducts(event, product.id, locale),
-		storePromotions(fetch, locale, product.id)
+		product.shop_only ? [] : storePromotions(fetch, locale, product.id)
 	]);
 	return { product, alternates, reviews, related, promotions };
 };

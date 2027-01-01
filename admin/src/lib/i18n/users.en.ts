@@ -252,6 +252,7 @@ export const usersEn: typeof usersId = {
 			return: 'Took back goods of',
 			change_password: 'Changed their own password',
 			set_password: 'Set a new password for',
+			set_shop_only: 'Changed where to buy',
 			set_active: 'Switched on or off',
 			set_online: 'Made the online warehouse',
 			reorder: 'Reordered',

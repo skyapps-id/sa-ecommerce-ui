@@ -7,9 +7,11 @@ import {
 	formFromProduct,
 	optionKey,
 	parseValues,
+	soldOn,
 	suggestSku,
 	syncVariants,
 	toProductInput,
+	type SoldOn,
 	type VariantRow
 } from './products';
 import { messages } from './i18n/index';
@@ -172,6 +174,7 @@ describe('formFromProduct', () => {
 			translations: { en: { name: 'Tee', slug: 'tee', description: '', option_names: ['Size'] } },
 			images: [],
 			shop_links: { shopee: 'https://shopee.co.id/a' },
+			shop_only: false,
 			specs: [
 				{
 					name: 'Bahan',
@@ -257,5 +260,29 @@ describe('barcode', () => {
 		const f = { ...emptyForm(), variants: [row({}, { barcode: ' 8991234567890 ' })] };
 		expect(toProductInput(f).variants[0].barcode).toBe('8991234567890');
 		expect(fieldText('variants[0].barcode', 'taken', idFields)).toBe(idFields.barcodeTaken);
+	});
+});
+
+describe('where a product is sold', () => {
+	const link = { shopee: 'https://shopee.co.id/a' };
+
+	it('reads the choice from the saved product', () => {
+		expect(soldOn(false, false)).toBe('website');
+		expect(soldOn(false, true)).toBe('both');
+		expect(soldOn(true, true)).toBe('shops');
+	});
+
+	it('sends the links only when it is sold there', () => {
+		const sent = (on: SoldOn) => {
+			const { shop_links, shop_only } = toProductInput({
+				...emptyForm(),
+				soldOn: on,
+				shopLinks: link
+			});
+			return { shop_links, shop_only };
+		};
+		expect(sent('website')).toEqual({ shop_links: {}, shop_only: false });
+		expect(sent('both')).toEqual({ shop_links: link, shop_only: false });
+		expect(sent('shops')).toEqual({ shop_links: link, shop_only: true });
 	});
 });

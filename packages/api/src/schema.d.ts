@@ -8849,6 +8849,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/products/shop-only": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose where products are sold
+         * @description Sells products only in the online shops they link to, or on the website again. Products without a link stay as they are.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Products */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProductShopOnlyRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["ProductShopOnlyResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/products/{id}": {
         parameters: {
             query?: never;
@@ -21993,6 +22048,11 @@ export interface components {
             shop_links?: {
                 [key: string]: string;
             };
+            /**
+             * @description ShopOnly sells it only in those shops: the website shows it without a
+             *     cart. Needs a link.
+             */
+            shop_only?: boolean;
             /** @description Slug is generated from the name when empty. */
             slug?: string;
             /** @description Specs are shown in this order, at most 50; names must differ. */
@@ -22030,6 +22090,8 @@ export interface components {
             shop_links?: {
                 [key: string]: string;
             };
+            /** @description ShopOnly: sold only in those shops, not on the website. */
+            shop_only?: boolean;
             slug?: string;
             specs?: components["schemas"]["ProductSpecResponse"][];
             /** @enum {string} */
@@ -22040,6 +22102,15 @@ export interface components {
             };
             updated_at?: string;
             variants?: components["schemas"]["ProductVariantResponse"][];
+        };
+        ProductShopOnlyRequest: {
+            ids: string[];
+            /** @description ShopOnly true sells them only in the online shops they link to, false on the website too. */
+            shop_only?: boolean;
+        };
+        ProductShopOnlyResponse: {
+            /** @description WithoutLink were left as they were: they have no link to an online shop. */
+            without_link?: string[];
         };
         ProductSpecRequest: {
             /** @description IsHighlight shows the row as a tile above the others; at most 4. */
@@ -22074,6 +22145,15 @@ export interface components {
             price_max?: string;
             /** @example 75000 */
             price_min?: string;
+            /** @description ShopOnly: sold only in those shops, not on the website. */
+            shop_only?: boolean;
+            /**
+             * @description Shops are the online shops it has a link to.
+             * @example [
+             *       "shopee"
+             *     ]
+             */
+            shops?: string[];
             slug?: string;
             /** @enum {string} */
             status?: "draft" | "active" | "archived";
@@ -22519,6 +22599,8 @@ export interface components {
             rating?: components["schemas"]["ProductRatingResponse"];
             /** @description ShopLinks are its pages in other online shops; empty while the store hides them. */
             shop_links?: components["schemas"]["ShopLinkResponse"][];
+            /** @description ShopOnly: sold only in other online shops; the website takes no orders for it. */
+            shop_only?: boolean;
             slug?: string;
             /** @description Slugs maps every language to the slug, for language links and hreflang. */
             slugs?: {
@@ -22552,6 +22634,8 @@ export interface components {
             price_min?: string;
             /** @description Rating is null without reviews, or while they are switched off. */
             rating?: components["schemas"]["RatingResponse"];
+            /** @description ShopOnly: sold only in other online shops; in_stock says nothing about them. */
+            shop_only?: boolean;
             slug?: string;
             slugs?: {
                 [key: string]: string;

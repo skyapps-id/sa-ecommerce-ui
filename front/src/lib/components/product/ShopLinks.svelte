@@ -12,6 +12,8 @@
 		links: ShopLink[];
 		/** For the message that opens WhatsApp. */
 		product: string;
+		/** The website takes no orders for it: these are the only way to buy. */
+		only: boolean;
 	}
 
 	/** Each shop's own colour, dark enough for white text (4.5:1). */
@@ -19,12 +21,10 @@
 		shopee: 'bg-[#d0330f] text-white hover:bg-[#b32b0c]'
 	};
 
-	let { links, product }: Props = $props();
+	let { links, product, only }: Props = $props();
 
 	const m = $derived(t().product.shops);
 	const s = $derived(store());
-	// The only way to buy, or a choice beside the cart.
-	const only = $derived(s.catalog_mode);
 	const names = $derived(links.map((l) => shopName(l.shop)).join(', '));
 	const whatsapp = $derived(
 		only && s.whatsapp

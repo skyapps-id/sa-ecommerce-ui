@@ -1,11 +1,17 @@
 <script lang="ts">
-	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+	import {
+		createMutation,
+		createQuery,
+		keepPreviousData,
+		useQueryClient
+	} from '@tanstack/svelte-query';
+	import { toast } from 'svelte-sonner';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-	import { isPositiveMoney, type ProductStatus } from '@sa-ecommerce/api';
+	import { isPositiveMoney, type ProductStatus, type ProductSummary } from '@sa-ecommerce/api';
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
@@ -19,6 +25,7 @@
 	import { locale, t } from '#lib/i18n/locale.svelte.js';
 	import { page as appPage } from '$app/state';
 	import { replaceState } from '$app/navigation';
+	import { soldOn } from '#lib/products.js';
 	import { may } from '#lib/session.svelte.js';
 
 	const m = $derived(t());
@@ -67,6 +74,34 @@
 	}));
 	const rows = $derived(listQ.data?.list ?? []);
 	const hasMore = $derived(listQ.data?.pagination.has_more ?? false);
+
+	const canManage = $derived(may('product.manage'));
+	const columns = $derived(canManage ? 8 : 7);
+
+	// Only rows on screen count as picked, so nothing unseen is changed.
+	let ticked = $state<string[]>([]);
+	const picked = $derived(rows.filter((p) => ticked.includes(p.id)).map((p) => p.id));
+
+	/** " · Shopee saja"; nothing for the usual case, the website alone. */
+	function soldNote(p: ProductSummary): string {
+		const on = soldOn(p.shop_only, p.shops.length > 0);
+		return on === 'website' ? '' : ` · ${m.shopLinks.badge[on]}`;
+	}
+
+	const queryClient = useQueryClient();
+	const move = createMutation(() => ({
+		mutationFn: ({ ids, shopOnly }: { ids: string[]; shopOnly: boolean }) =>
+			api.admin.products.setShopOnly(ids, shopOnly),
+		onSuccess: ({ without_link }, { ids, shopOnly }) => {
+			queryClient.invalidateQueries({ queryKey: ['products'] });
+			// What was skipped stays picked, to see which ones need a link.
+			ticked = without_link;
+			const moved = ids.length - without_link.length;
+			if (moved) toast.success(shopOnly ? mp.movedToShops(moved) : mp.movedToWebsite(moved));
+			if (without_link.length) toast.warning(mp.withoutLink(without_link.length));
+		},
+		onError: (e) => toast.error(errorMessage(e))
+	}));
 </script>
 
 <PageHeader title={mp.title} description={mp.description}>
@@ -110,6 +145,21 @@
 	<Table.Root>
 		<Table.Header>
 			<Table.Row>
+				{#if canManage}
+					<Table.Head class="w-10 p-0">
+						<label class="flex size-10 cursor-pointer items-center justify-center">
+							<input
+								type="checkbox"
+								class="size-4 accent-primary"
+								aria-label={mp.pickAll}
+								disabled={!rows.length}
+								checked={rows.length > 0 && picked.length === rows.length}
+								indeterminate={picked.length > 0 && picked.length < rows.length}
+								onchange={(e) => (ticked = e.currentTarget.checked ? rows.map((p) => p.id) : [])}
+							/>
+						</label>
+					</Table.Head>
+				{/if}
 				<Table.Head class="w-14"><span class="sr-only">{mp.image}</span></Table.Head>
 				<Table.Head>{m.common.name}</Table.Head>
 				<Table.Head>{mp.category}</Table.Head>
@@ -123,12 +173,12 @@
 			{#if listQ.isPending}
 				{#each { length: 5 }, i (i)}
 					<Table.Row>
-						<Table.Cell colspan={7}><Skeleton class="h-10 w-full" /></Table.Cell>
+						<Table.Cell colspan={columns}><Skeleton class="h-10 w-full" /></Table.Cell>
 					</Table.Row>
 				{/each}
 			{:else if listQ.isError}
 				<Table.Row>
-					<Table.Cell colspan={7} class="py-10 text-center">
+					<Table.Cell colspan={columns} class="py-10 text-center">
 						<p class="text-destructive">{errorMessage(listQ.error)}</p>
 						<Button variant="outline" size="sm" class="mt-3" onclick={() => listQ.refetch()}>
 							{m.common.retry}
@@ -137,13 +187,27 @@
 				</Table.Row>
 			{:else if rows.length === 0}
 				<Table.Row>
-					<Table.Cell colspan={7} class="py-10 text-center text-muted-foreground">
+					<Table.Cell colspan={columns} class="py-10 text-center text-muted-foreground">
 						{search || status.length ? mp.noMatch : mp.none}
 					</Table.Cell>
 				</Table.Row>
 			{:else}
 				{#each rows as p (p.id)}
 					<Table.Row class="relative">
+						{#if canManage}
+							<!-- Above the link that covers the row. -->
+							<Table.Cell class="relative z-10 p-0">
+								<label class="flex size-10 cursor-pointer items-center justify-center">
+									<input
+										type="checkbox"
+										class="size-4 accent-primary"
+										aria-label={mp.pick(p.name)}
+										value={p.id}
+										bind:group={ticked}
+									/>
+								</label>
+							</Table.Cell>
+						{/if}
 						<Table.Cell>
 							<div
 								class="flex size-10 items-center justify-center overflow-hidden rounded-md bg-muted"
@@ -168,7 +232,9 @@
 							>
 								{p.name}
 							</a>
-							<p class="text-xs text-muted-foreground">{mp.variantCount(p.variant_count)}</p>
+							<p class="text-xs text-muted-foreground">
+								{mp.variantCount(p.variant_count)}{soldNote(p)}
+							</p>
 						</Table.Cell>
 						<Table.Cell class="text-muted-foreground">{p.category.name}</Table.Cell>
 						<Table.Cell class="text-right whitespace-nowrap tabular-nums">
@@ -198,6 +264,36 @@
 		</Table.Body>
 	</Table.Root>
 </div>
+
+{#if picked.length}
+	<div
+		role="region"
+		aria-label={mp.picked(picked.length)}
+		class="sticky bottom-4 z-20 flex items-center gap-2 rounded-xl border bg-card p-3 shadow-lg max-sm:flex-col max-sm:items-stretch"
+	>
+		<div class="flex flex-1 items-center justify-between gap-2">
+			<p class="font-medium" aria-live="polite">{mp.picked(picked.length)}</p>
+			<Button variant="ghost" size="sm" onclick={() => (ticked = [])}>{mp.unpick}</Button>
+		</div>
+		<div class="flex gap-2 max-sm:*:flex-1">
+			<Button
+				variant="outline"
+				size="sm"
+				disabled={move.isPending}
+				onclick={() => move.mutate({ ids: picked, shopOnly: false })}
+			>
+				{mp.toWebsite}
+			</Button>
+			<Button
+				size="sm"
+				disabled={move.isPending}
+				onclick={() => move.mutate({ ids: picked, shopOnly: true })}
+			>
+				{mp.toShops}
+			</Button>
+		</div>
+	</div>
+{/if}
 
 <nav aria-label={m.common.pagination} class="flex items-center justify-end gap-2">
 	<span class="text-muted-foreground">{m.common.page(page)}</span>

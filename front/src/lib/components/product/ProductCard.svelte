@@ -59,8 +59,8 @@
 				<ZapIcon class="size-3 fill-current" aria-hidden="true" />{t().flash.badge}
 			</span>
 		{/if}
-		<!-- Our own stock says nothing about the other shops a catalog sends to. -->
-		{#if !product.in_stock && !store().catalog_mode}
+		<!-- Our own stock says nothing about the other shops it is sold in. -->
+		{#if !product.in_stock && !product.shop_only && !store().catalog_mode}
 			<span
 				class="absolute inset-x-0 bottom-0 bg-foreground/80 py-1 text-center text-xs font-medium text-background"
 			>

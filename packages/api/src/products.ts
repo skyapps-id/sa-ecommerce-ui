@@ -39,7 +39,13 @@ export function adminProductsApi(request: Request) {
 		update: (id: string, input: ProductInput) =>
 			request<Product>(`/v1/admin/products/${enc(id)}`, { method: 'PUT', body: input }),
 		remove: (id: string) =>
-			request<{ message: string }>(`/v1/admin/products/${enc(id)}`, { method: 'DELETE' })
+			request<{ message: string }>(`/v1/admin/products/${enc(id)}`, { method: 'DELETE' }),
+		/** Sells them only in the online shops they link to, or on the website too. */
+		setShopOnly: (ids: string[], shopOnly: boolean) =>
+			request<{ without_link: string[] }>('/v1/admin/products/shop-only', {
+				method: 'PUT',
+				body: { ids, shop_only: shopOnly }
+			})
 	};
 }
 

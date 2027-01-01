@@ -750,6 +750,15 @@ export const id = {
 			active: 'Tampil dan bisa dibeli.',
 			archived: 'Disembunyikan, histori tetap ada.'
 		},
+		pick: (name: string) => `Pilih ${name}`,
+		pickAll: 'Pilih semua di halaman ini',
+		picked: (n: number) => `${n} dipilih`,
+		unpick: 'Batal pilih',
+		toShops: 'Jual di Shopee saja',
+		toWebsite: 'Jual di website',
+		movedToShops: (n: number) => `${n} produk dijual di Shopee saja.`,
+		movedToWebsite: (n: number) => `${n} produk bisa dibeli di website.`,
+		withoutLink: (n: number) => `${n} produk dilewati karena belum punya link Shopee.`,
 		newTitle: 'Tambah Produk',
 		backToList: 'Kembali ke daftar',
 		viewInStore: 'Lihat di toko',
@@ -1862,12 +1871,23 @@ export const id = {
 		linksHelp: 'Link Shopee diisi di halaman tiap produk.',
 		links: 'Tampilkan link olshop di website',
 		linksNote: 'Kalau dimatikan, link disembunyikan dari pembeli tapi tetap tersimpan di produk.',
+		noButtonShops:
+			'Produk yang dijual di Shopee saja jadi tidak punya tombol beli selama link disembunyikan.',
 		noButton:
 			'Dengan mode katalog aktif dan link disembunyikan, halaman produk hanya menampilkan kontak WhatsApp toko, kalau sudah diisi.'
 	},
 	shopLinks: {
-		title: 'Link Olshop',
-		text: 'Halaman produk ini di Shopee. Kosongkan kalau tidak dijual di sana.',
+		title: 'Dijual di',
+		text: 'Tempat pembeli bisa membeli produk ini.',
+		options: {
+			website: { name: 'Website', help: 'Dibeli lewat keranjang website.' },
+			both: { name: 'Website + Shopee', help: 'Bisa dibeli di website atau Shopee.' },
+			shops: { name: 'Shopee saja', help: 'Tampil di website, dibeli di Shopee.' }
+		},
+		link: (shop: string) => `Link produk di ${shop}`,
+		needed: 'Isi link produk di Shopee dulu.',
+		dropped: 'Link Shopee produk ini dihapus saat disimpan.',
+		badge: { both: 'Website + Shopee', shops: 'Shopee saja' },
 		hidden: 'Link sedang disembunyikan dari website. Ubah di Pengaturan → Mode Katalog & Olshop.'
 	},
 	loyalty: {

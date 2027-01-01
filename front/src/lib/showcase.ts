@@ -26,12 +26,12 @@ export function categoryPhoto(products: PublicProductSummary[]): string {
 
 /**
  * Home page shelves: the first categories with enough products that have a
- * photo and are in stock to fill a row.
+ * photo and can be bought, here or in another shop, to fill a row.
  */
 export function buildShelves(groups: CategoryProducts[]): Shelf[] {
 	const shelves: Shelf[] = [];
 	for (const { category, products } of groups) {
-		const good = products.filter((p) => p.image_url && p.in_stock);
+		const good = products.filter((p) => p.image_url && (p.in_stock || p.shop_only));
 		if (good.length < SHELF_PRODUCTS) continue;
 		shelves.push({
 			category,

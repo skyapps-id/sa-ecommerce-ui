@@ -254,6 +254,7 @@ export const usersId = {
 			return: 'Menerima retur',
 			change_password: 'Mengganti password sendiri',
 			set_password: 'Memberi password baru ke',
+			set_shop_only: 'Mengubah tempat jual',
 			set_active: 'Mengubah status aktif',
 			set_online: 'Menjadikan gudang online',
 			reorder: 'Mengurutkan',
