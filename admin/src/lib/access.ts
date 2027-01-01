@@ -14,6 +14,8 @@ const OWNER = 'owner';
 const PAGES: Record<string, string[]> = {
 	'/': [],
 	'/orders': ['order.view'],
+	'/store-sales': ['store_sale.view'],
+	'/store-sales/new': ['store_sale.manage'],
 	'/refunds': ['order.view'],
 	'/delivery-trips': ['delivery.manage', 'delivery.deposit'],
 	'/delivery-trips/new': ['delivery.manage'],

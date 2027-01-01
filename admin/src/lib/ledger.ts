@@ -51,6 +51,8 @@ export const JOURNAL_SOURCES: JournalSource[] = [
 	'order_delivered',
 	'order_cancelled',
 	'order_refund',
+	'store_sale',
+	'store_sale_return',
 	'clearing_settlement',
 	'purchase',
 	'purchase_return',

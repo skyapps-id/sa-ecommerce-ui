@@ -3,7 +3,8 @@ import type {
 	ProfitFigures,
 	ReportColumn,
 	ReportGroup,
-	ReportPeriod
+	ReportPeriod,
+	StorePayment
 } from '@sa-ecommerce/api';
 import { INTL_LOCALE } from '@sa-ecommerce/ui/i18n/index.js';
 import type { Messages } from './i18n/index';
@@ -62,7 +63,11 @@ export function reportCell(
 		case 'status':
 			return m.orders.status[value as keyof Messages['orders']['status']] ?? value;
 		case 'provider':
-			return providerName(value);
+			return value === 'store' ? m.reports.channels.store : providerName(value);
+		case 'method':
+			return m.storeSales.methods[value as StorePayment] ?? value;
+		case 'channel':
+			return m.reports.channels[value] ?? value;
 		case 'payout':
 			return m.reports.payoutStates[value] ?? value;
 		case 'cash_kind':
@@ -71,6 +76,12 @@ export function reportCell(
 			return value;
 	}
 }
+
+/** Where a number in a sales report opens: an order, or the store sale it is of. */
+export const saleHref = (number: string, channel?: string): string =>
+	channel === 'store' || channel === 'store_return'
+		? `/store-sales?search=${encodeURIComponent(number)}`
+		: `/orders/${encodeURIComponent(number)}`;
 
 /** 95 -> "1 jam 35 mnt", 3000 -> "2 hari 2 jam": the two biggest units. */
 export function formatMinutes(minutes: number, m: Messages): string {
@@ -90,6 +101,16 @@ export const GROUPED: Partial<Record<TableReportCode, ReportGroup>> = {
 	'customers-retention': 'month',
 	'loyalty-points': 'month'
 };
+/** Online and store sales together, or one of them. */
+export const CHANNELED: TableReportCode[] = [
+	'sales-summary',
+	'sales-transactions',
+	'sales-by-product',
+	'sales-by-category',
+	'sales-by-hour',
+	'sales-by-method',
+	'sales-cancelled'
+];
 /** As of now: no period to choose. */
 export const SNAPSHOTS: TableReportCode[] = ['stock-low', 'stock-expiry', 'loyalty-tiers'];
 /** As of one day. */

@@ -12,7 +12,7 @@
 	import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import WalletIcon from '@lucide/svelte/icons/wallet';
-	import { formatRupiah, type SalesReportDays } from '@sa-ecommerce/api';
+	import { formatRupiah, type SalesChannel, type SalesReportDays } from '@sa-ecommerce/api';
 	import BranchFilter from '#lib/components/BranchFilter.svelte';
 	import FinanceCards from '#lib/components/dashboard/FinanceCards.svelte';
 	import SalesChart from '#lib/components/dashboard/SalesChart.svelte';
@@ -27,6 +27,7 @@
 	import { adminName } from '#lib/brand.svelte.js';
 	import { visibleGroups } from '#lib/access.js';
 	import { navGroups } from '#lib/nav.js';
+	import { nativeSelect } from '#lib/stock.js';
 	import { may, session } from '#lib/session.svelte.js';
 	import { cn } from '@sa-ecommerce/ui/utils.js';
 
@@ -69,11 +70,12 @@
 	}));
 
 	let days = $state<SalesReportDays>(7);
+	let channel = $state<SalesChannel>('');
 	let view = $state<'chart' | 'table'>('chart');
 	const salesQ = createQuery(() => ({
 		enabled: sales,
-		queryKey: ['reports', 'sales', days, branch.id],
-		queryFn: () => branch.api.admin.reports.sales(days),
+		queryKey: ['reports', 'sales', days, branch.id, channel],
+		queryFn: () => branch.api.admin.reports.sales(days, channel),
 		placeholderData: (prev) => prev,
 		refetchInterval: 60_000
 	}));
@@ -144,7 +146,8 @@
 
 	const allMetrics = $derived<Metric[]>([
 		{
-			label: md.salesToday,
+			// The same report as below, so the channel chosen there counts here too.
+			label: channel ? `${md.salesToday} · ${m.reports.channels[channel]}` : md.salesToday,
 			shown: sales,
 			span: 'col-span-2 sm:col-span-3 xl:col-span-1',
 			icon: WalletIcon,
@@ -333,6 +336,12 @@
 					<Card.Description>{md.salesText}</Card.Description>
 				</div>
 				<div class="flex flex-wrap gap-2">
+					<label for="sales-channel" class="sr-only">{m.reports.channel}</label>
+					<select id="sales-channel" bind:value={channel} class={cn(nativeSelect, 'w-auto')}>
+						<option value="">{m.reports.allChannels}</option>
+						<option value="online">{m.reports.channels.online}</option>
+						<option value="store">{m.reports.channels.store}</option>
+					</select>
 					{@render segmented(
 						md.periodLabel,
 						[7, 30, 90].map((d) => ({ value: d, label: md.days(d) })),

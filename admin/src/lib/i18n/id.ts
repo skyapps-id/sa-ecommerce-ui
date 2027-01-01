@@ -3,6 +3,7 @@ import { importsId } from './imports.id';
 import { dataId } from './data.id';
 import { storageId } from './storage.id';
 import { branchesId } from './branches.id';
+import { storeSalesId } from './storesales.id';
 import { integrationsId } from './integrations.id';
 import { id as shared } from '@sa-ecommerce/ui/i18n/id.js';
 import { deliveryId } from './delivery.id';
@@ -34,6 +35,7 @@ export const id = {
 		units: 'Satuan (UoM)',
 		sales: 'Penjualan',
 		orders: 'Pesanan',
+		storeSales: 'Penjualan Toko',
 		customers: 'Pelanggan',
 		refunds: 'Refund',
 		deliveries: 'Pengantaran',
@@ -108,6 +110,12 @@ export const id = {
 			hours: (label: string) => `${label} (jam)`,
 			tooMany: 'Barisnya terlalu banyak untuk satu berkas. Persempit periodenya, lalu coba lagi.'
 		},
+		channel: 'Kanal',
+		allChannels: 'Online dan toko',
+		channels: { online: 'Online', store: 'Toko', store_return: 'Retur toko' } as Record<
+			string,
+			string
+		>,
 		payoutStates: { waiting: 'Belum cair', paid_out: 'Sudah cair', direct: 'Langsung' } as Record<
 			string,
 			string
@@ -119,7 +127,7 @@ export const id = {
 			},
 			'sales-transactions': {
 				title: 'Daftar Transaksi',
-				description: 'Setiap pesanan yang sudah dibayar, dengan diskon dan ongkirnya.'
+				description: 'Setiap pesanan yang sudah dibayar, penjualan toko, dan returnya.'
 			},
 			'sales-by-product': {
 				title: 'Penjualan per Produk',
@@ -135,7 +143,8 @@ export const id = {
 			},
 			'sales-by-method': {
 				title: 'Penjualan per Metode Bayar',
-				description: 'Uang dari pembeli per payment gateway dan metode, dikurangi refund.'
+				description:
+					'Uang dari pembeli per payment gateway dan metode, termasuk di toko, dikurangi refund.'
 			},
 			'sales-by-courier': {
 				title: 'Penjualan per Kurir',
@@ -157,7 +166,7 @@ export const id = {
 			'sales-cancelled': {
 				title: 'Pesanan Dibatalkan',
 				description:
-					'Pesanan yang batal setelah dibayar, alasannya, dan uang yang sudah dikembalikan.'
+					'Pesanan yang batal setelah dibayar dan penjualan toko yang di-void, alasannya, dan uang yang sudah dikembalikan.'
 			},
 			'top-customers': {
 				title: 'Pelanggan Teratas',
@@ -253,6 +262,7 @@ export const id = {
 			cogs: 'HPP',
 			gross_profit: 'Laba kotor',
 			order_no: 'No. pesanan',
+			channel: 'Kanal',
 			paid_at: 'Dibayar',
 			customer: 'Pelanggan',
 			status: 'Status',
@@ -351,8 +361,9 @@ export const id = {
 		} as Record<string, string>,
 		profit: {
 			title: 'Laba Penjualan',
-			card: 'Penjualan, HPP, dan biaya dari pesanan yang dibayar, dibanding periode sebelumnya.',
-			description: 'Pesanan yang dibayar di periode ini, dikurangi HPP dan biaya yang dibayar.',
+			card: 'Penjualan online dan toko, HPP, dan biaya, dibanding periode sebelumnya.',
+			description:
+				'Pesanan yang dibayar dan penjualan toko di periode ini, dikurangi HPP dan biaya yang dibayar.',
 			official:
 				'Dihitung dari tanggal bayar dan belum termasuk penyusutan. Untuk laba resmi toko, pakai Laba Rugi di Akuntansi.',
 			openOfficial: 'Buka Laba Rugi',
@@ -527,7 +538,7 @@ export const id = {
 		ordersItems: (orders: number, items: number) => `${orders} pesanan · ${items} barang`,
 		salesTitle: 'Penjualan',
 		salesText:
-			'Pesanan yang sudah dibayar dan tidak dibatalkan, per tanggal bayar (WIB). Termasuk ongkir.',
+			'Pesanan online yang sudah dibayar (termasuk ongkir) dan penjualan toko, dikurangi retur toko.',
 		periodLabel: 'Periode',
 		days: (n: number) => `${n} hari`,
 		vsPrevious: (n: number) => `vs ${n} hari sebelumnya`,
@@ -848,6 +859,8 @@ export const id = {
 		},
 		refs: {
 			order: 'Pesanan',
+			store_sale: 'Penjualan toko',
+			store_sale_return: 'Retur penjualan toko',
 			stock_adjustment: 'Penyesuaian',
 			stock_opname: 'Stok opname',
 			stock_transfer: 'Transfer',
@@ -1482,6 +1495,7 @@ export const id = {
 	data: dataId,
 	storage: storageId,
 	branches: branchesId,
+	storeSales: storeSalesId,
 	shipping: {
 		description: 'Layanan kurir ekspedisi yang ditawarkan di checkout, untuk semua cabang.',
 		saved: 'Pengaturan pengiriman disimpan.',
@@ -2432,6 +2446,8 @@ export const id = {
 			order_delivered: 'Pesanan Diterima',
 			order_cancelled: 'Pesanan Batal',
 			order_refund: 'Refund Pesanan',
+			store_sale: 'Penjualan Toko',
+			store_sale_return: 'Retur Penjualan Toko',
 			clearing_settlement: 'Pencairan',
 			purchase: 'Pembelian',
 			purchase_return: 'Retur Pembelian',
@@ -2931,6 +2947,8 @@ export const id = {
 			supplier_payment: 'Pembayaran hutang',
 			cash_account: 'Akun kas',
 			cash_transaction: 'Transaksi kas',
+			store_sale: 'Penjualan toko',
+			store_sale_return: 'Retur penjualan toko',
 			clearing_settlement: 'Pencairan',
 			order_refund: 'Refund pesanan',
 			order_payment: 'Pesanan'

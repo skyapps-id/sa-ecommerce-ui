@@ -85,6 +85,9 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		PURCHASE_STOCK_USED:
 			'Sebagian barang dari pembelian ini sudah terpakai, jadi pembelian tidak bisa di-void. Buat retur pembelian.',
 		PURCHASE_HAS_PAYMENTS: 'Pembelian ini sudah dibayar. Void pembayarannya dulu.',
+		STORE_SALE_HAS_RETURNS:
+			'Sebagian barang penjualan ini sudah diretur, jadi tidak bisa di-void. Retur sisanya.',
+		RETURN_QTY_EXCEEDED: 'Jumlah retur melebihi sisa barang yang terjual.',
 		PAYMENT_NOT_FOUND: 'Pembayaran tidak ditemukan.',
 		PAYMENT_EXCEEDS_DEBT: 'Jumlah melebihi sisa hutang.',
 		BRANCH_NOT_FOUND: 'Cabang tidak ditemukan.',
@@ -270,6 +273,9 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		PURCHASE_STOCK_USED:
 			'Some goods from this purchase were already used, so it cannot be voided. Make a purchase return.',
 		PURCHASE_HAS_PAYMENTS: 'This purchase has payments. Void them first.',
+		STORE_SALE_HAS_RETURNS:
+			'Some goods of this sale were returned, so it cannot be voided. Return the rest.',
+		RETURN_QTY_EXCEEDED: 'More is returned than what is left of the goods sold.',
 		PAYMENT_NOT_FOUND: 'Payment not found.',
 		PAYMENT_EXCEEDS_DEBT: 'The amount is more than the remaining debt.',
 		BRANCH_NOT_FOUND: 'Branch not found.',

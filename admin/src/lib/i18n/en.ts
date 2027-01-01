@@ -4,6 +4,7 @@ import { importsEn } from './imports.en';
 import { dataEn } from './data.en';
 import { storageEn } from './storage.en';
 import { branchesEn } from './branches.en';
+import { storeSalesEn } from './storesales.en';
 import { integrationsEn } from './integrations.en';
 import { en as shared } from '@sa-ecommerce/ui/i18n/en.js';
 import { deliveryEn } from './delivery.en';
@@ -35,6 +36,7 @@ export const en: Messages = {
 		units: 'Units (UoM)',
 		sales: 'Sales',
 		orders: 'Orders',
+		storeSales: 'Store Sales',
 		customers: 'Customers',
 		refunds: 'Refunds',
 		deliveries: 'Deliveries',
@@ -109,6 +111,12 @@ export const en: Messages = {
 			hours: (label: string) => `${label} (hours)`,
 			tooMany: 'Too many rows for one file. Choose a shorter period and try again.'
 		},
+		channel: 'Channel',
+		allChannels: 'Online and store',
+		channels: { online: 'Online', store: 'Store', store_return: 'Store return' } as Record<
+			string,
+			string
+		>,
 		payoutStates: { waiting: 'Waiting', paid_out: 'Paid out', direct: 'Direct' } as Record<
 			string,
 			string
@@ -120,7 +128,7 @@ export const en: Messages = {
 			},
 			'sales-transactions': {
 				title: 'Transactions',
-				description: 'Every paid order, with its discount and shipping.'
+				description: 'Every paid order, store sale and store return.'
 			},
 			'sales-by-product': {
 				title: 'Sales by Product',
@@ -136,7 +144,7 @@ export const en: Messages = {
 			},
 			'sales-by-method': {
 				title: 'Sales by Payment Method',
-				description: 'What shoppers paid per gateway and method, less refunds.'
+				description: 'What buyers paid per gateway and method, in stores too, less refunds.'
 			},
 			'sales-by-courier': {
 				title: 'Sales by Courier',
@@ -156,7 +164,8 @@ export const en: Messages = {
 			},
 			'sales-cancelled': {
 				title: 'Cancelled Orders',
-				description: 'Orders cancelled after payment, why, and what was refunded.'
+				description:
+					'Orders cancelled after payment and voided store sales, why, and what was refunded.'
 			},
 			'top-customers': { title: 'Top Customers', description: 'The customers who spend the most.' },
 			payments: {
@@ -249,6 +258,7 @@ export const en: Messages = {
 			cogs: 'Cost',
 			gross_profit: 'Gross profit',
 			order_no: 'Order no.',
+			channel: 'Channel',
 			paid_at: 'Paid',
 			customer: 'Customer',
 			status: 'Status',
@@ -347,8 +357,9 @@ export const en: Messages = {
 		} as Record<string, string>,
 		profit: {
 			title: 'Sales Profit',
-			card: 'Sales, cost and expenses of the orders paid, next to the period before.',
-			description: 'Orders paid in this period, less their cost and the expenses paid.',
+			card: 'Online and store sales, cost and expenses, next to the period before.',
+			description:
+				'Orders paid and store sales in this period, less their cost and the expenses paid.',
 			official:
 				'Counted by payment date and without depreciation. For the store’s official profit, use the Income Statement in Accounting.',
 			openOfficial: 'Open Income Statement',
@@ -522,7 +533,7 @@ export const en: Messages = {
 		ordersItems: (orders: number, items: number) =>
 			`${orders} ${orders === 1 ? 'order' : 'orders'} · ${items} ${items === 1 ? 'item' : 'items'}`,
 		salesTitle: 'Sales',
-		salesText: 'Paid orders that were not cancelled, by payment date (WIB). Shipping included.',
+		salesText: 'Paid online orders (shipping included) and store sales, less store returns.',
 		periodLabel: 'Period',
 		days: (n: number) => `${n} days`,
 		vsPrevious: (n: number) => `vs previous ${n} days`,
@@ -841,6 +852,8 @@ export const en: Messages = {
 		},
 		refs: {
 			order: 'Order',
+			store_sale: 'Store sale',
+			store_sale_return: 'Store sale return',
 			stock_adjustment: 'Adjustment',
 			stock_opname: 'Stock opname',
 			stock_transfer: 'Transfer',
@@ -1477,6 +1490,7 @@ export const en: Messages = {
 	data: dataEn,
 	storage: storageEn,
 	branches: branchesEn,
+	storeSales: storeSalesEn,
 	shipping: {
 		description: 'The carrier couriers checkout offers, for every branch.',
 		saved: 'Shipping settings saved.',
@@ -2422,6 +2436,8 @@ export const en: Messages = {
 			order_delivered: 'Delivered Order',
 			order_cancelled: 'Cancelled Order',
 			order_refund: 'Order Refund',
+			store_sale: 'Store Sales',
+			store_sale_return: 'Store Sale Return',
 			clearing_settlement: 'Payout',
 			purchase: 'Purchase',
 			purchase_return: 'Purchase Return',
@@ -2916,6 +2932,8 @@ export const en: Messages = {
 			supplier_payment: 'Supplier payment',
 			cash_account: 'Cash account',
 			cash_transaction: 'Cash transaction',
+			store_sale: 'Store sale',
+			store_sale_return: 'Store sale return',
 			clearing_settlement: 'Payout',
 			order_refund: 'Order refund',
 			order_payment: 'Order'

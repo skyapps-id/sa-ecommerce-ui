@@ -1419,6 +1419,52 @@ export type TableReport = Omit<
 	'period' | 'columns' | 'pagination'
 > & { period: ReportPeriod; columns: ReportColumn[]; pagination: Pagination };
 
+/** Where sales are made; '' is everywhere. */
+export type SalesChannel = '' | 'online' | 'store';
+
+// Sales in a store (server RFC 0029)
+
+export type StoreSaleStatus = 'draft' | 'posted' | 'cancelled' | 'voided';
+export type StorePayment = 'cash' | 'transfer' | 'qris';
+export type StoreItem = Omit<Strict<Schemas['StoreItemResponse'], 'image_url'>, 'units'> & {
+	units: Strict<Schemas['StoreItemUnitResponse']>[];
+};
+export type StoreSaleInput = Schemas['StoreSaleRequest'];
+export type StoreSaleReturnInput = Schemas['StoreSaleReturnRequest'];
+export type StoreSaleLine = Omit<
+	Strict<Schemas['StoreSaleLineResponse']>,
+	'item' | 'discount_kind'
+> & { item: DocItem; discount_kind: DiscountKind };
+export type StoreSaleReturn = Omit<Strict<Schemas['StoreSaleReturnResponse']>, 'lines'> & {
+	lines: Strict<Schemas['StoreSaleReturnLineResponse']>[];
+};
+export type StoreSale = Omit<
+	Strict<
+		Schemas['StoreSaleResponse'],
+		'number' | 'sold_at' | 'received_amount' | 'posted_at' | 'voided_at'
+	>,
+	'status' | 'discount_kind' | 'payment_method' | 'lines' | 'returns'
+> & {
+	status: StoreSaleStatus;
+	discount_kind: DiscountKind;
+	payment_method: StorePayment;
+	lines: StoreSaleLine[];
+	returns: StoreSaleReturn[];
+};
+export type StoreSaleSummary = Omit<
+	Strict<Schemas['StoreSaleSummaryResponse'], 'number'>,
+	'status' | 'payment_method'
+> & { status: StoreSaleStatus; payment_method: StorePayment };
+export interface StoreSaleQuery {
+	status?: StoreSaleStatus[];
+	payment_method?: StorePayment[];
+	from?: string;
+	to?: string;
+	search?: string;
+	page?: number;
+	limit?: number;
+}
+
 // Accounting (server RFC 0017). Amounts may have cents: "1234.5".
 
 export type LedgerAccountType = NonNullable<Schemas['LedgerAccountResponse']['type']>;

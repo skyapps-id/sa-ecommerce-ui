@@ -11,6 +11,9 @@
 		onsave?: () => void;
 		/** Absent on a document that is no longer a draft. */
 		onpost?: () => void;
+		postLabel?: string;
+		/** Posting needs more than saving. */
+		canPost?: boolean;
 		oncancel?: () => void;
 		ondelete?: () => void;
 		/** The buttons of a document that is no longer a draft. */
@@ -24,6 +27,8 @@
 		ready = true,
 		onsave,
 		onpost,
+		postLabel,
+		canPost = true,
 		oncancel,
 		ondelete,
 		actions,
@@ -60,7 +65,9 @@
 						{md.saveDraft}
 					</Button>
 				{/if}
-				<Button onclick={onpost} disabled={busy || !ready}>{md.post}</Button>
+				<Button onclick={onpost} disabled={busy || !ready || !canPost}>
+					{postLabel ?? md.post}
+				</Button>
 			{/if}
 		</div>
 	{/if}

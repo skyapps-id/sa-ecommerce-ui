@@ -6,6 +6,7 @@ import type {
 	PurchaseReport,
 	ReportGroup,
 	ReportPeriod,
+	SalesChannel,
 	SalesReport,
 	SalesReportDays,
 	StockValueReport,
@@ -15,8 +16,10 @@ import type {
 export function adminReportsApi(request: Request) {
 	return {
 		/** Sales over the last days, today included (WIB). */
-		sales: (days: SalesReportDays = 7) =>
-			request<SalesReport>('/v1/admin/reports/sales', { query: { days } }),
+		sales: (days: SalesReportDays = 7, channel: SalesChannel = '') =>
+			request<SalesReport>('/v1/admin/reports/sales', {
+				query: { days, channel: channel || undefined }
+			}),
 		// Server RFC 0014. Periods are business dates (WIB), both included, at most 366 days.
 		profit: (query: ReportPeriod) =>
 			request<ProfitReport>('/v1/admin/reports/profit', { query: { ...query } }),
@@ -28,7 +31,12 @@ export function adminReportsApi(request: Request) {
 		table: (
 			code: string,
 			// all: every row at once, for a file.
-			query: ReportPeriod & { group?: ReportGroup; page?: number; all?: boolean }
+			query: ReportPeriod & {
+				group?: ReportGroup;
+				channel?: SalesChannel;
+				page?: number;
+				all?: boolean;
+			}
 		) => request<TableReport>(`/v1/admin/reports/tables/${code}`, { query: { ...query } }),
 		/** As of now. */
 		stockValue: () => request<StockValueReport>('/v1/admin/reports/stock-value'),

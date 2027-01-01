@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
-	import type { OrderStatus, ReportColumn, ReportGroup } from '@sa-ecommerce/api';
+	import type { OrderStatus, ReportColumn, ReportGroup, SalesChannel } from '@sa-ecommerce/api';
 	import * as Table from '@sa-ecommerce/ui/components/ui/table/index.js';
 	import { Badge } from '@sa-ecommerce/ui/components/ui/badge/index.js';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
@@ -15,13 +15,15 @@
 	import { api, errorMessage } from '@sa-ecommerce/ui/api.js';
 	import { tableSheet, TooManyRowsError } from '#lib/export.js';
 	import { statusVariant } from '#lib/orders.js';
-	import { reportBranch, reportPeriod } from '#lib/report-period.svelte.js';
+	import { reportBranch, reportChannel, reportPeriod } from '#lib/report-period.svelte.js';
 	import {
 		AS_OF,
+		CHANNELED,
 		GROUPED,
 		isNumeric,
 		REPORT_GROUPINGS,
 		reportCell,
+		saleHref,
 		SNAPSHOTS,
 		validPeriod
 	} from '#lib/reports.js';
@@ -37,6 +39,9 @@
 	const code = $derived(data.code);
 	const snapshot = $derived(SNAPSHOTS.includes(code));
 	const asOf = $derived(AS_OF.includes(code));
+	const channeled = $derived(CHANNELED.includes(code));
+	const channel = $derived<SalesChannel>(channeled ? reportChannel.value : '');
+	const asked = $derived(channel ? { channel } : {});
 
 	let groups = $state<Partial<Record<string, ReportGroup>>>({});
 	const group = $derived(groups[code] ?? GROUPED[code] ?? 'day');
@@ -45,13 +50,24 @@
 		asOf ? { from: day, to: day } : { from: reportPeriod.from, to: reportPeriod.to }
 	);
 	// Another report or period starts at its first page.
-	const scope = $derived(`${code} ${range.from} ${range.to} ${group} ${reportBranch.id}`);
+	const scope = $derived(
+		`${code} ${range.from} ${range.to} ${group} ${reportBranch.id} ${channel}`
+	);
 	let at = $state({ scope: '', page: 1 });
 	const page = $derived(at.scope === scope ? at.page : 1);
 
 	const q = createQuery(() => ({
-		queryKey: ['reports', 'table', code, snapshot ? null : range, group, reportBranch.id, page],
-		queryFn: () => reportBranch.api.admin.reports.table(code, { ...range, group, page }),
+		queryKey: [
+			'reports',
+			'table',
+			code,
+			snapshot ? null : range,
+			group,
+			reportBranch.id,
+			channel,
+			page
+		],
+		queryFn: () => reportBranch.api.admin.reports.table(code, { ...range, group, ...asked, page }),
 		enabled: snapshot || validPeriod(range),
 		// Keep showing the old rows while loading, but never another report's.
 		placeholderData: (prev: Awaited<ReturnType<typeof api.admin.reports.table>> | undefined) =>
@@ -65,16 +81,23 @@
 	const text = (c: ReportColumn, v: string | undefined) =>
 		reportCell(c.type, v, m, locale.current, c.key === 'month' ? 'month' : (r?.group ?? 'day'));
 	async function download() {
-		const all = await reportBranch.api.admin.reports.table(code, { ...range, group, all: true });
+		const all = await reportBranch.api.admin.reports.table(code, {
+			...range,
+			group,
+			...asked,
+			all: true
+		});
 		if (all.pagination.has_more) throw new TooManyRowsError();
 		return tableSheet(all, m, locale.current);
 	}
 	const negative = (c: ReportColumn, v: string | undefined) => isNumeric(c) && !!v?.startsWith('-');
 </script>
 
-{#snippet value(c: ReportColumn, v: string | undefined)}
+{#snippet value(c: ReportColumn, v: string | undefined, row: Record<string, string> = {})}
 	{#if c.type === 'order' && v}
-		<a href="/orders/{v}" class="font-mono font-medium text-primary hover:underline">{v}</a>
+		<a href={saleHref(v, row.channel)} class="font-mono font-medium text-primary hover:underline">
+			{v}
+		</a>
 	{:else if c.type === 'status' && v}
 		<Badge variant={statusVariant(v as OrderStatus)}>{text(c, v)}</Badge>
 	{:else if c.type === 'payout' && v}
@@ -134,6 +157,16 @@
 				</select>
 			</div>
 		{/if}
+		{#if channeled}
+			<div class="space-y-1.5 max-sm:w-full sm:w-44">
+				<Label for="report-channel">{mr.channel}</Label>
+				<select id="report-channel" bind:value={reportChannel.value} class="{nativeSelect} w-full">
+					<option value="">{mr.allChannels}</option>
+					<option value="online">{mr.channels.online}</option>
+					<option value="store">{mr.channels.store}</option>
+				</select>
+			</div>
+		{/if}
 		{@render branch()}
 		{@render file()}
 	</PeriodFilter>
@@ -179,7 +212,7 @@
 									n === 0 && 'font-medium'
 								)}
 							>
-								{@render value(c, row[c.key])}
+								{@render value(c, row[c.key], row)}
 							</Table.Cell>
 						{/each}
 					</Table.Row>
@@ -230,7 +263,7 @@
 			<ul class="divide-y rounded-xl border bg-card shadow-xs">
 				{#each rows as row, i (i)}
 					<li class="p-4 text-sm">
-						<div class="font-medium">{@render value(columns[0], row[columns[0].key])}</div>
+						<div class="font-medium">{@render value(columns[0], row[columns[0].key], row)}</div>
 						<dl class="mt-2 space-y-1">
 							{#each columns.slice(1) as c (c.key)}
 								{#if row[c.key]}
@@ -242,7 +275,7 @@
 												isNumeric(c) && 'tabular-nums'
 											)}
 										>
-											{@render value(c, row[c.key])}
+											{@render value(c, row[c.key], row)}
 										</dd>
 									</div>
 								{/if}

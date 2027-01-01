@@ -8,6 +8,7 @@ type Texts = Messages['audit'];
 /** Where a changed document can be opened; the others have no page of their own. */
 const PAGES: Record<string, string> = {
 	order: '/orders',
+	store_sale: '/store-sales',
 	delivery_trip: '/delivery-trips',
 	product: '/products',
 	promotion: '/promotions',

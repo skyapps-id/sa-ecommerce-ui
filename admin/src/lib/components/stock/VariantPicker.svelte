@@ -1,8 +1,25 @@
-<script lang="ts">
+<script lang="ts" module>
+	import type { StockRow } from '@sa-ecommerce/api';
+
+	/** What the list shows of an item, and what a scanned code is compared with. */
+	export type PickItem = Pick<
+		StockRow,
+		'variant_id' | 'sku' | 'barcode' | 'product_name' | 'variant_label'
+	>;
+
+	/** Another list to pick from than the stock. */
+	export interface PickSource<T> {
+		key: unknown[];
+		find: (search: string) => Promise<T[]>;
+		/** At the right of each result. */
+		note: (item: T) => string;
+	}
+</script>
+
+<script lang="ts" generics="T extends PickItem = StockRow">
 	import { createQuery } from '@tanstack/svelte-query';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import ListPlusIcon from '@lucide/svelte/icons/list-plus';
-	import type { StockRow } from '@sa-ecommerce/api';
 	import { toast } from 'svelte-sonner';
 	import { Button } from '@sa-ecommerce/ui/components/ui/button/index.js';
 	import ItemBrowser from './ItemBrowser.svelte';
@@ -15,11 +32,13 @@
 		/** Shows the stock of this warehouse next to each result. */
 		warehouseId?: string;
 		/** `scanned`: found by an exact barcode or SKU, so it counts as one piece. */
-		onpick: (row: StockRow, scanned?: boolean) => void;
+		onpick: (row: T, scanned?: boolean) => void;
 		disabled?: boolean;
+		/** Leaves out the browser of all items (F2), which reads the stock. */
+		source?: PickSource<T>;
 	}
 
-	let { warehouseId = '', onpick, disabled = false }: Props = $props();
+	let { warehouseId = '', onpick, disabled = false, source }: Props = $props();
 	const md = $derived(t().stockDocs);
 
 	let input = $state('');
@@ -33,23 +52,35 @@
 		return () => clearTimeout(timer);
 	});
 
+	// Without a source T is a StockRow.
+	const from = $derived(
+		source ??
+			({
+				key: ['inventory', 'picker', warehouseId],
+				find: async (text) =>
+					(
+						await api.admin.inventory.stock({
+							search: text || undefined,
+							warehouse_id: warehouseId || undefined,
+							limit: 20
+						})
+					).list,
+				note: (r) => `${formatQty(r.on_hand, locale.current)} ${r.unit_code}`
+			} satisfies PickSource<StockRow> as unknown as PickSource<T>)
+	);
+
 	const resultsQ = createQuery(() => ({
-		queryKey: ['inventory', 'picker', { search, warehouseId }],
-		queryFn: () =>
-			api.admin.inventory.stock({
-				search: search || undefined,
-				warehouse_id: warehouseId || undefined,
-				limit: 20
-			}),
+		queryKey: [...from.key, search],
+		queryFn: () => from.find(search),
 		enabled: open
 	}));
-	const results = $derived(resultsQ.data?.list ?? []);
+	const results = $derived(resultsQ.data ?? []);
 	$effect(() => {
 		void results;
 		active = 0;
 	});
 
-	function pick(row: StockRow) {
+	function pick(row: T) {
 		onpick(row);
 		input = '';
 		search = '';
@@ -66,11 +97,7 @@
 		search = '';
 		open = false;
 		try {
-			const { list: rows } = await api.admin.inventory.stock({
-				search: code,
-				warehouse_id: warehouseId || undefined,
-				limit: 20
-			});
+			const rows = await from.find(code);
 			const exact = isBarcode(code)
 				? rows
 				: rows.filter((r) => r.sku.toLowerCase() === code.toLowerCase());
@@ -105,7 +132,7 @@
 	}
 
 	function shortcut(e: KeyboardEvent) {
-		if (e.key !== 'F2' || disabled || browsing) return;
+		if (e.key !== 'F2' || disabled || browsing || source) return;
 		// Another dialog is open over the form.
 		if (document.querySelector('[role=dialog],[role=alertdialog]')) return;
 		e.preventDefault();
@@ -204,8 +231,7 @@
 								</span>
 							</span>
 							<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
-								{formatQty(r.on_hand, locale.current)}
-								{r.unit_code}
+								{from.note(r)}
 							</span>
 						</button>
 					</li>
@@ -217,22 +243,30 @@
 			</ul>
 		{/if}
 	</div>
-	<Button
-		type="button"
-		variant="outline"
-		class="shrink-0"
-		{disabled}
-		onclick={() => (browsing = true)}
-	>
-		<span class="sr-only sm:hidden">{md.browse}</span>
-		<ListPlusIcon aria-hidden="true" />
-		<span class="hidden sm:inline">{md.browse}</span>
-		<kbd
-			class="hidden rounded border bg-muted/50 px-1.5 font-sans text-[11px] font-normal text-muted-foreground sm:inline"
+	{#if !source}
+		<Button
+			type="button"
+			variant="outline"
+			class="shrink-0"
+			{disabled}
+			onclick={() => (browsing = true)}
 		>
-			F2
-		</kbd>
-	</Button>
+			<span class="sr-only sm:hidden">{md.browse}</span>
+			<ListPlusIcon aria-hidden="true" />
+			<span class="hidden sm:inline">{md.browse}</span>
+			<kbd
+				class="hidden rounded border bg-muted/50 px-1.5 font-sans text-[11px] font-normal text-muted-foreground sm:inline"
+			>
+				F2
+			</kbd>
+		</Button>
+	{/if}
 </div>
 
-<ItemBrowser bind:open={browsing} {warehouseId} {onpick} />
+{#if !source}
+	<ItemBrowser
+		bind:open={browsing}
+		{warehouseId}
+		onpick={onpick as unknown as (row: StockRow) => void}
+	/>
+{/if}

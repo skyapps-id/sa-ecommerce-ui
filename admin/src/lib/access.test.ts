@@ -9,6 +9,8 @@ describe('pageNeeds', () => {
 	it.each([
 		['/', []],
 		['/orders/SA-1/print', ['order.view']],
+		['/store-sales/new', ['store_sale.manage']],
+		['/store-sales/01a/print', ['store_sale.view']],
 		['/products/new', ['product.manage']],
 		['/products/01a', ['product.view']],
 		['/products/', ['product.view']],

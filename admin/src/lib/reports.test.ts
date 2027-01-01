@@ -1,7 +1,7 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { en } from './i18n/en';
 import { id } from './i18n/id';
-import { deduct, percentOf, reportCell, validPeriod } from './reports';
+import { deduct, percentOf, reportCell, saleHref, validPeriod } from './reports';
 
 it.each([
 	['2026-12-01', '2026-12-29', true],
@@ -51,4 +51,19 @@ it('names a period by its grouping', () => {
 	expect(reportCell('period', '2026-12-01', id, 'id', 'month')).toBe('Desember 2026');
 	expect(reportCell('period', '2026-12-28', id, 'id', 'week')).toBe('Minggu 28 Des 2026');
 	expect(Object.keys(en.reports.columns)).toEqual(Object.keys(id.reports.columns));
+});
+
+describe('sales channels', () => {
+	it('puts channels and store payments in words', () => {
+		expect(reportCell('channel', 'store_return', id, 'id')).toBe('Retur toko');
+		expect(reportCell('provider', 'store', id, 'id')).toBe('Toko');
+		expect(reportCell('method', 'cash', id, 'id')).toBe('Tunai');
+		expect(reportCell('method', 'BCA Virtual Account', id, 'id')).toBe('BCA Virtual Account');
+	});
+
+	it('opens orders and store sales where they are', () => {
+		expect(saleHref('SA-1', 'online')).toBe('/orders/SA-1');
+		expect(saleHref('SA-1')).toBe('/orders/SA-1');
+		expect(saleHref('RO-1', 'store_return')).toBe('/store-sales?search=RO-1');
+	});
 });

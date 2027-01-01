@@ -19,6 +19,8 @@ describe('stock document lines', () => {
 		expect(docHref('order', 'x', 'SA-1')).toBe('/orders/SA-1');
 		expect(docHref('stock_transfer', 't1', 'TRF-1')).toBe('/stock-transfers/t1');
 		expect(docHref('purchase', 'p', 'P')).toBe('/purchases/p');
+		expect(docHref('store_sale', 's', 'SO-1')).toBe('/store-sales/s');
+		expect(docHref('store_sale_return', 'r', 'RO-1')).toBe('/store-sales?search=RO-1');
 		expect(docHref('purchase_return', 'r', 'RB')).toBe('/purchase-returns/r');
 		expect(docHref('cash_account', 'c', 'K')).toBeNull();
 	});

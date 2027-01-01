@@ -105,6 +105,12 @@ export const usersId = {
 			'order.process': ['Proses pesanan', 'Kemas, kirim, isi resi, tandai sampai'],
 			'order.cancel': ['Batalkan pesanan', 'Termasuk menjawab permintaan batal'],
 			'order.refund': ['Kirim refund', 'Mengubah rekening tujuan dan mencatat transfer'],
+			'store_sale.view': ['Lihat penjualan toko', 'Daftar, rincian, dan cetak nota'],
+			'store_sale.manage': ['Jual di toko', 'Membuat dan memposting penjualan toko'],
+			'store_sale.void': [
+				'Void & retur penjualan toko',
+				'Mengeluarkan uang dan mengembalikan stok'
+			],
 			'delivery.manage': ['Kelola pengantaran', 'Kurir, perjalanan, dan bertindak atas nama kurir'],
 			'delivery.drive': ['Tampilan kurir', 'Hanya perjalanan miliknya sendiri'],
 			'delivery.deposit': ['Terima setoran COD', 'Mencatat uang tunai yang diserahkan kurir'],
@@ -185,6 +191,7 @@ export const usersId = {
 			promotion: 'Promosi',
 			review: 'Ulasan',
 			order: 'Pesanan',
+			store_sale: 'Penjualan toko',
 			driver: 'Kurir',
 			delivery_trip: 'Perjalanan kurir',
 			stock_adjustment: 'Penyesuaian stok',
@@ -236,6 +243,7 @@ export const usersId = {
 			post: 'Memposting',
 			cancel: 'Membatalkan',
 			void: 'Mem-void',
+			return: 'Menerima retur',
 			change_password: 'Mengganti password sendiri',
 			set_password: 'Memberi password baru ke',
 			set_active: 'Mengubah status aktif',
