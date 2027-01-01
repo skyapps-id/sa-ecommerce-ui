@@ -253,6 +253,59 @@ export const en: Messages = {
 			'stock-as-of': {
 				title: 'Stock Value by Date',
 				description: 'Quantity and value of every item at the end of the chosen day, at cost.'
+			},
+			'sales-by-branch': {
+				title: 'Sales by Branch',
+				description: 'Orders, sales, and gross profit of each branch.'
+			},
+			'sales-by-seller': {
+				title: 'Store Sales by Cashier',
+				description: 'Store sales each cashier posted, their returns, and gross profit.'
+			},
+			'sales-by-buyer': {
+				title: 'Top Store Buyers',
+				description: 'What each store buyer spent and still owes. Unrecorded buyers share one row.'
+			},
+			'sales-discounts': {
+				title: 'Store Discounts',
+				description: 'Item and sale discounts given by cashiers on store sales.'
+			},
+			'sales-returns': {
+				title: 'Store Sale Returns',
+				description: 'What store buyers brought back, why, and the money or debt it took off.'
+			},
+			'deliveries-by-driver': {
+				title: 'Store Courier Results',
+				description: 'Trips, parcels delivered, and failed deliveries of each store courier.'
+			},
+			refunds: {
+				title: 'Order Refunds',
+				description: 'Money sent back to online buyers, and from which account.'
+			},
+			'receivable-payments': {
+				title: 'Credit Payments',
+				description:
+					'Every payment on store credit: who paid, for which sales, and into which account.'
+			},
+			'stock-adjustments': {
+				title: 'Stock Adjustments',
+				description: 'Stock added or removed outside sales and purchases, and why.'
+			},
+			'stock-transfers': {
+				title: 'Stock Transfers',
+				description: 'Items moved between warehouses, and their value.'
+			},
+			'purchases-transactions': {
+				title: 'Purchase List',
+				description: 'Every purchase, its due date, and what is still unpaid.'
+			},
+			'purchases-returns': {
+				title: 'Purchase Returns',
+				description: 'Goods sent back to suppliers and how each was settled.'
+			},
+			'purchases-payments': {
+				title: 'Supplier Payments',
+				description: 'Every payment to a supplier, for which purchases, and from which account.'
 			}
 		},
 		columns: {
@@ -368,7 +421,43 @@ export const en: Messages = {
 			rating: 'Average stars',
 			low: '1–2 stars',
 			unanswered: 'Unanswered',
-			hidden: 'Hidden'
+			hidden: 'Hidden',
+			branch: 'Branch',
+			seller: 'Cashier',
+			gross_sales: 'Gross sales',
+			returned_amount: 'Returned',
+			average: 'Average',
+			on_credit: 'Bought on credit',
+			owed: 'Owed now',
+			last_sale: 'Last sale',
+			list_amount: 'Before discount',
+			line_discount: 'Item discount',
+			sale_discount: 'Sale discount',
+			discount_share: '% off',
+			sale_no: 'Sale no.',
+			debt_cut: 'Off the debt',
+			paid_back: 'Paid back',
+			written_off: 'Cost written off',
+			driver: 'Courier',
+			trips: 'Trips',
+			stops: 'Parcels',
+			delivered: 'Delivered',
+			success_share: '% delivered',
+			per_trip: 'Average per trip',
+			sales_paid: 'For sales',
+			qty: 'Quantity',
+			from_warehouse: 'From',
+			to_warehouse: 'To',
+			supplier: 'Supplier',
+			invoice_no: 'Invoice no.',
+			payment: 'Payment',
+			due_date: 'Due date',
+			tax: 'VAT',
+			paid: 'Paid',
+			remaining: 'Remaining',
+			purchase_no: 'Purchase no.',
+			settlement: 'Settlement',
+			purchases_paid: 'For purchases'
 		} as Record<string, string>,
 		profit: {
 			title: 'Sales Profit',

@@ -42,6 +42,10 @@ it.each([
 	['payout', 'waiting', 'Belum cair'],
 	['status', 'SHIPPED', 'Dikirim'],
 	['cash_kind', 'opening', 'Saldo awal'],
+	['method', 'credit', 'Bon'],
+	['method', 'return', 'Potong retur'],
+	['reason', 'damage', 'Rusak'],
+	['settlement', 'reduce_debt', 'Potong hutang'],
 	['text', '', '-']
 ] as const)('shows a %s cell', (type, value, want) => {
 	expect(reportCell(type, value, id, 'id').replace(/\s/g, ' ')).toBe(want);

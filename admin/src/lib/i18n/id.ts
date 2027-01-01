@@ -257,6 +257,62 @@ export const id = {
 			'stock-as-of': {
 				title: 'Nilai Stok per Tanggal',
 				description: 'Jumlah dan nilai stok tiap barang di akhir hari yang dipilih, menurut HPP.'
+			},
+			'sales-by-branch': {
+				title: 'Penjualan per Cabang',
+				description: 'Pesanan, omzet, dan laba kotor tiap cabang.'
+			},
+			'sales-by-seller': {
+				title: 'Penjualan Toko per Kasir',
+				description: 'Penjualan toko yang diposting tiap kasir, returnya, dan laba kotornya.'
+			},
+			'sales-by-buyer': {
+				title: 'Pembeli Toko Teratas',
+				description:
+					'Belanja tiap pembeli toko dan sisa bonnya. Pembeli yang tidak dicatat digabung di satu baris.'
+			},
+			'sales-discounts': {
+				title: 'Diskon Toko',
+				description: 'Diskon barang dan diskon nota yang diberikan kasir di penjualan toko.'
+			},
+			'sales-returns': {
+				title: 'Retur Penjualan Toko',
+				description:
+					'Barang yang dikembalikan pembeli toko, alasannya, dan uang atau bon yang dikurangi.'
+			},
+			'deliveries-by-driver': {
+				title: 'Kinerja Kurir Toko',
+				description: 'Perjalanan, paket yang sampai, dan yang gagal tiap kurir toko.'
+			},
+			refunds: {
+				title: 'Refund Pesanan',
+				description: 'Uang yang dikembalikan ke pembeli online dan dari akun mana.'
+			},
+			'receivable-payments': {
+				title: 'Pelunasan Piutang',
+				description:
+					'Setiap pembayaran bon: dari siapa, untuk penjualan mana, dan masuk ke akun mana.'
+			},
+			'stock-adjustments': {
+				title: 'Penyesuaian Stok',
+				description:
+					'Stok yang ditambah atau dikurangi di luar penjualan dan pembelian, dengan alasannya.'
+			},
+			'stock-transfers': {
+				title: 'Transfer Stok',
+				description: 'Barang yang dipindah antar gudang dan nilainya.'
+			},
+			'purchases-transactions': {
+				title: 'Daftar Pembelian',
+				description: 'Setiap pembelian, jatuh temponya, dan sisa yang belum dibayar.'
+			},
+			'purchases-returns': {
+				title: 'Retur Pembelian',
+				description: 'Barang yang dikembalikan ke supplier dan cara penyelesaiannya.'
+			},
+			'purchases-payments': {
+				title: 'Pembayaran Hutang',
+				description: 'Setiap pembayaran ke supplier, untuk pembelian mana, dan dari akun mana.'
 			}
 		},
 		columns: {
@@ -372,7 +428,43 @@ export const id = {
 			rating: 'Rata-rata bintang',
 			low: 'Bintang 1–2',
 			unanswered: 'Belum dibalas',
-			hidden: 'Disembunyikan'
+			hidden: 'Disembunyikan',
+			branch: 'Cabang',
+			seller: 'Kasir',
+			gross_sales: 'Penjualan kotor',
+			returned_amount: 'Retur',
+			average: 'Rata-rata',
+			on_credit: 'Dibeli dengan bon',
+			owed: 'Sisa bon',
+			last_sale: 'Terakhir belanja',
+			list_amount: 'Sebelum diskon',
+			line_discount: 'Diskon barang',
+			sale_discount: 'Diskon nota',
+			discount_share: '% diskon',
+			sale_no: 'No. penjualan',
+			debt_cut: 'Potong bon',
+			paid_back: 'Uang kembali',
+			written_off: 'HPP terbuang',
+			driver: 'Kurir',
+			trips: 'Perjalanan',
+			stops: 'Paket dibawa',
+			delivered: 'Sampai',
+			success_share: '% sampai',
+			per_trip: 'Rata-rata per perjalanan',
+			sales_paid: 'Untuk penjualan',
+			qty: 'Jumlah',
+			from_warehouse: 'Dari gudang',
+			to_warehouse: 'Ke gudang',
+			supplier: 'Supplier',
+			invoice_no: 'No. faktur',
+			payment: 'Pembayaran',
+			due_date: 'Jatuh tempo',
+			tax: 'PPN',
+			paid: 'Dibayar',
+			remaining: 'Sisa',
+			purchase_no: 'No. pembelian',
+			settlement: 'Penyelesaian',
+			purchases_paid: 'Untuk pembelian'
 		} as Record<string, string>,
 		profit: {
 			title: 'Laba Penjualan',

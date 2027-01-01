@@ -65,7 +65,18 @@ export function reportCell(
 		case 'provider':
 			return value === 'store' ? m.reports.channels.store : providerName(value);
 		case 'method':
-			return m.storeSales.methods[value as StorePayment] ?? value;
+			return (
+				m.storeSales.methods[value as StorePayment] ??
+				m.purchasing.methods[value as keyof Messages['purchasing']['methods']] ??
+				value
+			);
+		case 'reason':
+			return m.stock.reasons[value as keyof Messages['stock']['reasons']] ?? value;
+		case 'settlement':
+			return (
+				m.purchaseReturns.settlements[value as keyof Messages['purchaseReturns']['settlements']] ??
+				value
+			);
 		case 'channel':
 			return m.reports.channels[value] ?? value;
 		case 'payout':
@@ -107,6 +118,7 @@ export const CHANNELED: TableReportCode[] = [
 	'sales-transactions',
 	'sales-by-product',
 	'sales-by-category',
+	'sales-by-branch',
 	'sales-by-hour',
 	'sales-by-method',
 	'sales-cancelled'

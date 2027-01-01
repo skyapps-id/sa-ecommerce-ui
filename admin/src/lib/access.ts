@@ -104,7 +104,16 @@ const COMPANY = ['/payouts', '/bank-reconciliations', '/reports/gateway', '/sett
 /** What a table report needs, by its code; the same rule as the server. */
 export function reportPermission(code: string): string {
 	if (
-		['payments', 'cash-book', 'cash-flow', 'expenses', 'tax-vat', 'receivable-aging'].includes(code)
+		[
+			'payments',
+			'cash-book',
+			'cash-flow',
+			'expenses',
+			'tax-vat',
+			'receivable-aging',
+			'receivable-payments',
+			'refunds'
+		].includes(code)
 	) {
 		return 'report.finance';
 	}

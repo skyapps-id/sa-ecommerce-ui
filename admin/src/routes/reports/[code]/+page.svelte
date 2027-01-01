@@ -207,7 +207,9 @@
 							<Table.Cell
 								class={cn(
 									isNumeric(c) ? 'text-right tabular-nums' : 'max-w-72 whitespace-normal',
-									['date', 'order'].includes(c.type) && 'whitespace-nowrap',
+									(['date', 'order'].includes(c.type) ||
+										['number', 'sale_no', 'purchase_no'].includes(c.key)) &&
+										'whitespace-nowrap',
 									c.type === 'datetime' && 'min-w-28',
 									n === 0 && 'font-medium'
 								)}

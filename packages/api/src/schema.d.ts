@@ -10961,7 +10961,7 @@ export interface paths {
         };
         /**
          * A report that is one table
-         * @description Codes: sales-summary, sales-transactions, sales-by-product, sales-by-category, sales-by-hour, sales-by-method, sales-by-courier, sales-by-region, sales-flash, sales-promotions, sales-cancelled, sales-unpaid, delivery-speed, flash-sessions, top-customers, customers-retention, loyalty-tiers, loyalty-points, reviews-by-product, payments, cash-book, cash-flow, expenses, tax-vat, receivable-aging, stock-as-of (its date is "to"), stock-low, stock-movements, stock-slow, stock-expiry, stock-opname, purchases-by-product (RFC 0014 §6).
+         * @description Codes: sales-summary, sales-transactions, sales-by-product, sales-by-category, sales-by-branch, sales-by-seller, sales-by-buyer, sales-discounts, sales-returns, sales-by-hour, sales-by-method, sales-by-courier, sales-by-region, sales-flash, sales-promotions, sales-cancelled, sales-unpaid, delivery-speed, deliveries-by-driver, flash-sessions, top-customers, customers-retention, loyalty-tiers, loyalty-points, reviews-by-product, payments, cash-book, cash-flow, expenses, tax-vat, receivable-aging, receivable-payments, refunds, stock-as-of (its date is "to"), stock-low, stock-movements, stock-slow, stock-expiry, stock-opname, stock-adjustments, stock-transfers, purchases-by-product, purchases-transactions, purchases-returns, purchases-payments (RFC 0014 §6).
          */
         get: {
             parameters: {
@@ -23107,7 +23107,7 @@ export interface components {
              * @description Type tells how to show the values; they are always sent as text.
              * @enum {string}
              */
-            type?: "text" | "date" | "datetime" | "period" | "int" | "qty" | "money" | "percent" | "rating" | "duration" | "order" | "status" | "provider" | "payout" | "cash_kind" | "channel" | "method";
+            type?: "text" | "date" | "datetime" | "period" | "int" | "qty" | "money" | "percent" | "rating" | "duration" | "order" | "status" | "provider" | "payout" | "cash_kind" | "channel" | "method" | "reason" | "settlement";
         };
         ResetPasswordRequest: {
             password: string;

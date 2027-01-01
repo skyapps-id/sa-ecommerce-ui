@@ -1,5 +1,15 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
+	import BadgePercentIcon from '@lucide/svelte/icons/badge-percent';
+	import BikeIcon from '@lucide/svelte/icons/bike';
+	import Building2Icon from '@lucide/svelte/icons/building-2';
+	import ContactIcon from '@lucide/svelte/icons/contact';
+	import HandCoinsIcon from '@lucide/svelte/icons/hand-coins';
+	import IdCardIcon from '@lucide/svelte/icons/id-card';
+	import SlidersHorizontalIcon from '@lucide/svelte/icons/sliders-horizontal';
+	import Undo2Icon from '@lucide/svelte/icons/undo-2';
+	import UndoDotIcon from '@lucide/svelte/icons/undo-dot';
+	import WarehouseIcon from '@lucide/svelte/icons/warehouse';
 	import ArrowDownUpIcon from '@lucide/svelte/icons/arrow-down-up';
 	import ArrowLeftRightIcon from '@lucide/svelte/icons/arrow-left-right';
 	import BookOpenIcon from '@lucide/svelte/icons/book-open';
@@ -50,9 +60,14 @@
 				{ key: 'sales-transactions', icon: ReceiptIcon },
 				{ key: 'sales-by-product', icon: ShoppingBagIcon },
 				{ key: 'sales-by-category', icon: TagsIcon },
+				{ key: 'sales-by-branch', icon: Building2Icon },
 				{ key: 'sales-by-method', icon: CreditCardIcon },
+				{ key: 'sales-by-seller', icon: IdCardIcon },
+				{ key: 'sales-discounts', icon: BadgePercentIcon },
+				{ key: 'sales-returns', icon: Undo2Icon },
 				{ key: 'sales-by-courier', icon: TruckIcon },
 				{ key: 'delivery-speed', icon: TimerIcon },
+				{ key: 'deliveries-by-driver', icon: BikeIcon },
 				{ key: 'sales-by-region', icon: MapPinIcon },
 				{ key: 'sales-by-hour', icon: ClockIcon },
 				{ key: 'sales-promotions', icon: TicketPercentIcon },
@@ -68,11 +83,13 @@
 				{ key: 'profit', icon: ChartLineIcon },
 				{ key: 'gateway', icon: CreditCardIcon },
 				{ key: 'payments', icon: ListChecksIcon },
+				{ key: 'refunds', icon: UndoDotIcon },
 				{ key: 'cash-flow', icon: ArrowDownUpIcon },
 				{ key: 'cash-book', icon: BookOpenIcon },
 				{ key: 'expenses', icon: ReceiptTextIcon },
 				{ key: 'tax-vat', icon: PercentIcon },
-				{ key: 'receivable-aging', icon: HourglassIcon }
+				{ key: 'receivable-aging', icon: HourglassIcon },
+				{ key: 'receivable-payments', icon: HandCoinsIcon }
 			]
 		},
 		{
@@ -84,21 +101,27 @@
 				{ key: 'stock-movements', icon: ArrowLeftRightIcon },
 				{ key: 'stock-slow', icon: TurtleIcon },
 				{ key: 'stock-expiry', icon: CalendarClockIcon },
-				{ key: 'stock-opname', icon: ClipboardCheckIcon }
+				{ key: 'stock-opname', icon: ClipboardCheckIcon },
+				{ key: 'stock-adjustments', icon: SlidersHorizontalIcon },
+				{ key: 'stock-transfers', icon: WarehouseIcon }
 			]
 		},
 		{
 			key: 'purchases',
 			reports: [
 				{ key: 'purchases', icon: ShoppingCartIcon },
+				{ key: 'purchases-transactions', icon: ReceiptTextIcon },
 				{ key: 'purchases-by-product', icon: PackagePlusIcon },
-				{ key: 'payables', icon: HourglassIcon }
+				{ key: 'purchases-returns', icon: Undo2Icon },
+				{ key: 'payables', icon: HourglassIcon },
+				{ key: 'purchases-payments', icon: HandCoinsIcon }
 			]
 		},
 		{
 			key: 'customers',
 			reports: [
 				{ key: 'top-customers', icon: CrownIcon },
+				{ key: 'sales-by-buyer', icon: ContactIcon },
 				{ key: 'customers-retention', icon: RepeatIcon },
 				{ key: 'reviews-by-product', icon: StarIcon },
 				{ key: 'loyalty-tiers', icon: MedalIcon },
