@@ -9,6 +9,7 @@ import MedalIcon from '@lucide/svelte/icons/medal';
 import SearchIcon from '@lucide/svelte/icons/search';
 import StoreIcon from '@lucide/svelte/icons/store';
 import TruckIcon from '@lucide/svelte/icons/truck';
+import ShopeeIcon from '@lucide/svelte/icons/shopping-basket';
 import StorefrontIcon from '@lucide/svelte/icons/shopping-bag';
 import type { Messages } from '#lib/i18n/index.js';
 
@@ -43,6 +44,7 @@ export function settingsGroups(m: Messages) {
 				page('storefront', ms.storefront, m.storefront.description, StorefrontIcon),
 				page('shipping', ms.shipping, m.shipping.description, TruckIcon),
 				page('payments', ms.payment, m.integrations.paymentDescription, CreditCardIcon),
+				page('shopee', 'Shopee', m.marketplace.settings.description, ShopeeIcon),
 				page('loyalty', ms.loyalty, m.loyalty.description, MedalIcon)
 			]
 		},

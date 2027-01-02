@@ -25,6 +25,7 @@ import { adminInventoryApi, adminStockDocsApi } from './inventory';
 import { adminFinanceApi } from './finance';
 import { adminIntegrationsApi } from './integrations';
 import { adminLedgerApi } from './ledger';
+import { adminMarketplaceApi } from './marketplace';
 import { adminCashApi, adminPurchasingApi } from './purchasing';
 
 export { ApiError, codeMessage, ERROR_MESSAGES, errorMessage, fieldErrors } from './errors';
@@ -80,6 +81,7 @@ export function createApi(opts: ClientOptions) {
 			purchasing: adminPurchasingApi(request),
 			storeSales: adminStoreSalesApi(request),
 			receivables: adminReceivablesApi(request),
+			marketplace: adminMarketplaceApi(request),
 			users: adminUsersApi(request),
 			roles: adminRolesApi(request),
 			audit: adminAuditApi(request),

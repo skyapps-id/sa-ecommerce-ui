@@ -5,6 +5,7 @@ import { storageId } from './storage.id';
 import { branchesId } from './branches.id';
 import { receivablesId } from './receivables.id';
 import { storeSalesId } from './storesales.id';
+import { marketplaceId } from './marketplace.id';
 import { integrationsId } from './integrations.id';
 import { id as shared } from '@sa-ecommerce/ui/i18n/id.js';
 import { deliveryId } from './delivery.id';
@@ -46,6 +47,8 @@ export const id = {
 		storeSales: 'Penjualan Offline',
 		receivables: 'Piutang Customer',
 		customers: 'Pelanggan',
+		shopeeOrders: 'Pesanan Shopee',
+		shopeeWallet: 'Saldo Shopee',
 		refunds: 'Refund',
 		deliveries: 'Pengantaran',
 		drivers: 'Kurir Toko',
@@ -123,11 +126,14 @@ export const id = {
 			tooMany: 'Barisnya terlalu banyak untuk satu berkas. Persempit periodenya, lalu coba lagi.'
 		},
 		channel: 'Kanal',
-		allChannels: 'Online dan offline',
-		channels: { online: 'Online', store: 'Offline', store_return: 'Retur offline' } as Record<
-			string,
-			string
-		>,
+		allChannels: 'Semua kanal',
+		channels: {
+			online: 'Online',
+			store: 'Offline',
+			store_return: 'Retur offline',
+			shopee: 'Shopee',
+			shopee_return: 'Retur Shopee'
+		} as Record<string, string>,
 		payoutStates: { waiting: 'Belum cair', paid_out: 'Sudah cair', direct: 'Langsung' } as Record<
 			string,
 			string
@@ -139,7 +145,8 @@ export const id = {
 			},
 			'sales-transactions': {
 				title: 'Daftar Transaksi',
-				description: 'Setiap pesanan yang sudah dibayar, penjualan offline, dan returnya.'
+				description:
+					'Setiap pesanan yang sudah dibayar, penjualan offline, pesanan Shopee, dan returnya.'
 			},
 			'sales-by-product': {
 				title: 'Penjualan per Produk',
@@ -480,7 +487,7 @@ export const id = {
 			title: 'Laba Penjualan',
 			card: 'Penjualan online dan offline, HPP, dan biaya, dibanding periode sebelumnya.',
 			description:
-				'Pesanan yang dibayar dan penjualan offline di periode ini, dikurangi HPP dan biaya yang dibayar.',
+				'Pesanan yang dibayar, penjualan offline, dan Shopee di periode ini, dikurangi HPP dan biaya yang dibayar.',
 			official:
 				'Dihitung dari tanggal bayar dan belum termasuk penyusutan. Untuk laba resmi toko, pakai Laba Rugi di Akuntansi.',
 			openOfficial: 'Buka Laba Rugi',
@@ -989,6 +996,9 @@ export const id = {
 			order: 'Pesanan',
 			store_sale: 'Penjualan offline',
 			store_sale_return: 'Retur penjualan offline',
+			marketplace_order: 'Pesanan Shopee',
+			marketplace_return: 'Retur Shopee',
+			marketplace_settlement: 'Pencairan Shopee',
 			receivable_payment: 'Pelunasan kredit',
 			stock_adjustment: 'Penyesuaian',
 			stock_opname: 'Stok opname',
@@ -1625,6 +1635,7 @@ export const id = {
 	storage: storageId,
 	branches: branchesId,
 	storeSales: storeSalesId,
+	marketplace: marketplaceId,
 	receivables: receivablesId,
 	shipping: {
 		description: 'Layanan kurir ekspedisi yang ditawarkan di checkout, untuk semua cabang.',
@@ -2696,6 +2707,9 @@ export const id = {
 			order_refund: 'Refund Pesanan',
 			store_sale: 'Penjualan Offline',
 			store_sale_return: 'Retur Penjualan Offline',
+			marketplace_order: 'Pesanan Shopee',
+			marketplace_settlement: 'Pencairan Shopee',
+			marketplace_return: 'Retur Shopee',
 			receivable_payment: 'Pelunasan Piutang',
 			clearing_settlement: 'Pencairan',
 			purchase: 'Pembelian',
@@ -3199,6 +3213,9 @@ export const id = {
 			cash_transaction: 'Transaksi kas',
 			store_sale: 'Penjualan offline',
 			store_sale_return: 'Retur penjualan offline',
+			marketplace_order: 'Pesanan Shopee',
+			marketplace_return: 'Retur Shopee',
+			marketplace_settlement: 'Pencairan Shopee',
 			receivable_payment: 'Pelunasan kredit',
 			clearing_settlement: 'Pencairan',
 			order_refund: 'Refund pesanan',

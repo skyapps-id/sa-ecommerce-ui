@@ -25,6 +25,9 @@ describe('stock document lines', () => {
 			'/receivables?tab=payments&search=PP-1'
 		);
 		expect(docHref('purchase_return', 'r', 'RB')).toBe('/purchase-returns/r');
+		expect(docHref('marketplace_order', 'm', '2601')).toBe('/marketplace/orders/m');
+		expect(docHref('marketplace_settlement', 'm', '2601')).toBe('/marketplace/orders/m');
+		expect(docHref('marketplace_return', 'r', '2601')).toBe('/marketplace/orders?search=2601');
 		expect(docHref('cash_account', 'c', 'K')).toBeNull();
 	});
 

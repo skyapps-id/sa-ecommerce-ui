@@ -61,12 +61,16 @@ describe('sales channels', () => {
 	it('puts channels and store payments in words', () => {
 		expect(reportCell('channel', 'store_return', id, 'id')).toBe('Retur offline');
 		expect(reportCell('provider', 'store', id, 'id')).toBe('Offline');
+		expect(reportCell('provider', 'shopee', id, 'id')).toBe('Shopee');
+		expect(reportCell('method', 'shopee', id, 'id')).toBe('Shopee');
 		expect(reportCell('method', 'cash', id, 'id')).toBe('Tunai');
 		expect(reportCell('method', 'BCA Virtual Account', id, 'id')).toBe('BCA Virtual Account');
 	});
 
 	it('opens orders and store sales where they are', () => {
 		expect(saleHref('SA-1', 'online')).toBe('/orders/SA-1');
+		expect(saleHref('2601', 'shopee')).toBe('/marketplace/orders?search=2601');
+		expect(saleHref('2601', 'shopee_return')).toBe('/marketplace/orders?search=2601');
 		expect(saleHref('SA-1')).toBe('/orders/SA-1');
 		expect(saleHref('RO-1', 'store_return')).toBe('/store-sales?search=RO-1');
 	});

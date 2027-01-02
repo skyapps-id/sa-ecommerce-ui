@@ -7164,6 +7164,996 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/marketplace/app": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Shopee app
+         * @description The store's app at the Shopee Open Platform. Keys are never sent back.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceAppResponse"];
+                        };
+                    };
+                };
+            };
+        };
+        /**
+         * Save the Shopee app
+         * @description Another mode or partner disconnects the shops connected so far.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description App */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MarketplaceAppRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceAppResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start connecting a shop
+         * @description Gives the Shopee page where the shop's owner says yes, good for 15 minutes. Shopee then sends the browser back to the dashboard.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Where its goods come from and its money goes */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MarketplaceConnectRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceConnectResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Marketplace products
+         * @description One row per variation, of shops not disconnected.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description One shop */
+                    shop_id?: string;
+                    /** @description Only those that are, or are not, a product of the store */
+                    mapped?: boolean;
+                    /** @description Name, variation, SKU or item number */
+                    search?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceListingsResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/listings/{id}/variant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Map a marketplace product
+         * @description Orders that waited for it take their stock at once.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Listing ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Variant */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MarketplaceMapRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceListingResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Marketplace orders */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description One shop */
+                    shop_id?: string;
+                    /** @description Any of these, comma separated; empty for all */
+                    status?: ("unpaid" | "to_ship" | "packed" | "shipped" | "delivered" | "completed" | "cancelled")[];
+                    /** @description Only orders staff must act on */
+                    attention?: boolean;
+                    /** @description First day ordered, yyyy-mm-dd */
+                    from?: string;
+                    /** @description Last day ordered, yyyy-mm-dd */
+                    to?: string;
+                    /** @description Number, buyer, tracking number, product or SKU */
+                    search?: string;
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceOrdersResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Marketplace order */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceOrderResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/orders/{id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read a marketplace order again */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceOrderResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description MARKETPLACE_NOT_CONNECTED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description MARKETPLACE_REFUSED or MARKETPLACE_UNREACHABLE */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/orders/{id}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take back the goods of a marketplace order
+         * @description For an order whose money went back to the buyer. Fit to sell, they are in stock again; otherwise they are written off.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Order ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Goods */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MarketplaceReturnRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceOrderResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description MARKETPLACE_NO_RETURN */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/shops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Marketplace shops */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceShopResponse"][];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/shops/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change a marketplace shop
+         * @description Orders already here keep their warehouse and account.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Shop ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description Shop */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MarketplaceShopRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceShopResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/shops/{id}/disconnect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Disconnect a marketplace shop
+         * @description Forgets its tokens and lets go of the stock its orders hold. Its orders and products stay.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Shop ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceShopResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/shops/{id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link products to a shop
+         * @description Products without a Shopee link get the one of their listing. Real shops only.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Shop ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceLinksResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/shops/{id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read a shop's products and orders again
+         * @description Done in the background within seconds; syncing is true until then.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Shop ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceShopResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description MARKETPLACE_NOT_CONNECTED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Balance at the marketplace
+         * @description What moved the sellers' balances: payouts of orders, ads, adjustments and withdrawals. What is clear books itself as a cash transaction; the rest waits for staff. Voiding that transaction opens the entry again.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description One shop */
+                    shop_id?: string;
+                    /** @description One state */
+                    state?: "open" | "booked" | "matched" | "ignored";
+                    /** @description One kind */
+                    kind?: "order" | "ads" | "affiliate" | "adjustment" | "withdrawal" | "withdrawal_cancelled" | "other";
+                    /** @description Page (default 1) */
+                    page?: number;
+                    /** @description Rows per page (default 20, max 100) */
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceWalletResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/wallet/{id}/book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Book a change of the balance
+         * @description For one that is open or ignored.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Entry ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            /** @description What it was */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MarketplaceWalletBookRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceWalletEntryResponse"];
+                        };
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description MARKETPLACE_ENTRY_BOOKED, or the period is closed */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/marketplace/wallet/{id}/ignore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Leave a change of the balance out of the books */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Entry ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SuccessResponse"] & {
+                            data?: components["schemas"]["MarketplaceWalletEntryResponse"];
+                        };
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description MARKETPLACE_ENTRY_BOOKED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/my-trips": {
         parameters: {
             query?: never;
@@ -11231,8 +12221,8 @@ export interface paths {
                 query?: {
                     /** @description Period in days (default 7) */
                     days?: 7 | 30 | 90;
-                    /** @description Only this channel; empty for both */
-                    channel?: "online" | "store";
+                    /** @description Only this channel; empty for all */
+                    channel?: "online" | "store" | "shopee";
                 };
                 header?: never;
                 path?: never;
@@ -11331,8 +12321,8 @@ export interface paths {
                     to?: string;
                     /** @description Only for grouped reports */
                     group?: "day" | "week" | "month";
-                    /** @description Only for channeled reports: this channel; empty for both */
-                    channel?: "online" | "store";
+                    /** @description Only for channeled reports: this channel; empty for all */
+                    channel?: "online" | "store" | "shopee";
                     /** @description Page, from 1 */
                     page?: number;
                     /** @description Every row at once, for a file; has_more is true when there are over 50,000 */
@@ -18532,6 +19522,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/marketplace/shopee/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Shopee authorization callback
+         * @description Opened by the browser after the owner says yes at Shopee; goes on to the dashboard.
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description From the authorization link */
+                    state: string;
+                    /** @description One-time code */
+                    code: string;
+                    /** @description Shop */
+                    shop_id?: string;
+                    /** @description Main account, for several shops at once */
+                    main_account_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description See Other */
+                303: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{order_no}": {
         parameters: {
             query?: never;
@@ -19790,6 +20826,52 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhooks/shopee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Shopee push
+         * @description Messages of Shopee's push mechanism, signed with the push partner key. Only says which order changed; the order itself is then read from Shopee.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description empty body */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "*/*": components["schemas"]["ErrorResponse"];
                     };
                 };
             };
@@ -21504,7 +22586,7 @@ export interface components {
             reverses_id?: string;
             reverses_number?: string;
             /** @enum {string} */
-            source?: "manual" | "opening_balance" | "order_payment" | "order_stock" | "order_delivered" | "order_cancelled" | "order_refund" | "clearing_settlement" | "purchase" | "purchase_return" | "supplier_payment" | "cash_transaction" | "cash_opening" | "stock_adjustment" | "stock_opname" | "stock_transfer" | "store_sale" | "store_sale_return" | "receivable_payment" | "year_closing";
+            source?: "manual" | "opening_balance" | "order_payment" | "order_stock" | "order_delivered" | "order_cancelled" | "order_refund" | "clearing_settlement" | "purchase" | "purchase_return" | "supplier_payment" | "cash_transaction" | "cash_opening" | "stock_adjustment" | "stock_opname" | "stock_transfer" | "store_sale" | "store_sale_return" | "receivable_payment" | "marketplace_order" | "marketplace_settlement" | "marketplace_return" | "year_closing";
             /** @description SourceID and SourceNumber are the document's. */
             source_id?: string;
             source_number?: string;
@@ -21757,6 +22839,337 @@ export interface components {
             provider?: "sandbox" | "mailjet" | "smtp";
             /** @description ReplyTo is the store's own address; empty when it has none. */
             reply_to?: string;
+        };
+        MarketplaceAppRequest: {
+            /** @enum {string} */
+            mode: "simulator" | "sandbox" | "production";
+            partner_id?: string;
+            /** @description Keys left out stay as they are. */
+            partner_key?: string;
+            push_key?: string;
+        };
+        MarketplaceAppResponse: {
+            can_store?: boolean;
+            /** @description Configured: a shop can be connected. */
+            configured?: boolean;
+            /**
+             * @description Hints end like the key that is set; empty when there is none.
+             * @example ••••9f2c
+             */
+            key_hint?: string;
+            /** @enum {string} */
+            mode?: "simulator" | "sandbox" | "production";
+            /** @example 2001887 */
+            partner_id?: string;
+            push_key_hint?: string;
+            push_url?: string;
+            /** @description RedirectURL and PushURL are to be registered in the Shopee console. */
+            redirect_url?: string;
+            /** @description Simulator: that mode may be chosen (development only). */
+            simulator?: boolean;
+            /** @description Unreadable: saved with another SETTINGS_SECRET; fill the keys in again. */
+            unreadable?: boolean;
+        };
+        MarketplaceConnectRequest: {
+            /** @description CashAccountID holds the money until it is withdrawn; empty uses, or makes, Saldo Shopee. */
+            cash_account_id?: string;
+            warehouse_id: string;
+        };
+        MarketplaceConnectResponse: {
+            /** @description URL is the Shopee page where the shop's owner says yes. */
+            url?: string;
+        };
+        MarketplaceLinksResponse: {
+            /** @description Filled products got a link. */
+            filled?: number;
+        };
+        MarketplaceListingResponse: {
+            /** @description Available is what the shop may sell of it, Stock what the marketplace shows. */
+            available?: string;
+            id?: string;
+            image_url?: string;
+            item_id?: string;
+            name?: string;
+            /** @example 75000 */
+            price?: string;
+            product?: string;
+            product_id?: string;
+            shop?: string;
+            shop_id?: string;
+            sku?: string;
+            /** @enum {string} */
+            status?: "active" | "inactive" | "deleted";
+            stock?: number;
+            stock_error?: string;
+            /** @description VariantID is null while it is no product of the store. */
+            variant_id?: string;
+            variant_sku?: string;
+            variation?: string;
+            /** @description Waiting orders move once it is mapped. */
+            waiting?: number;
+        };
+        MarketplaceListingsResponse: {
+            has_more?: boolean;
+            items?: components["schemas"]["MarketplaceListingResponse"][];
+            limit?: number;
+            page?: number;
+            /** @description Unmapped counts those still to map, whatever the filter. */
+            unmapped?: number;
+        };
+        MarketplaceMapRequest: {
+            /** @description Automatic goes by the SKU again. */
+            automatic?: boolean;
+            /** @description VariantID null says that it is no product of the store. */
+            variant_id?: string;
+        };
+        MarketplaceOrderEventResponse: {
+            /** @description Admin is empty for what Shopee or the server did. */
+            admin?: string;
+            at?: string;
+            /** @enum {string} */
+            event?: "received" | "status" | "cancel_requested" | "return_requested" | "reserved" | "issued" | "released" | "hold" | "settled" | "goods_returned" | "goods_closed";
+            note?: string;
+        };
+        MarketplaceOrderLineResponse: {
+            id?: string;
+            image_url?: string;
+            line_amount?: string;
+            listing_id?: string;
+            name?: string;
+            product?: string;
+            product_id?: string;
+            qty?: number;
+            returned_qty?: number;
+            sku?: string;
+            unit_price?: string;
+            /** @description VariantID is null while its listing is not mapped. */
+            variant_id?: string;
+            variation?: string;
+        };
+        MarketplaceOrderResponse: {
+            booked_at?: string;
+            branch?: string;
+            buyer?: string;
+            cancel_reason?: string;
+            /** @description The buyer asks to cancel, or to send it back. */
+            cancel_requested?: boolean;
+            cancelled_at?: string;
+            carrier?: string;
+            cash_account?: string;
+            city?: string;
+            completed_at?: string;
+            discount?: string;
+            events?: components["schemas"]["MarketplaceOrderEventResponse"][];
+            fee?: string;
+            /** @description FeeDetails is Shopee's own split of the fee: commission, service, transaction, processing, campaign, protection, affiliate, ads, shipping, return_shipping. */
+            fee_details?: {
+                [key: string]: string;
+            };
+            /** @description Goods less Discount is the total; the total less Fee, Tax, Voucher and Refund is the payout. */
+            goods?: string;
+            /** @description GoodsOpen: the money went back, and staff must say where the goods are. */
+            goods_open?: boolean;
+            /**
+             * @description Hold is why it does not move stock: a product not mapped, too little stock, or sent from Shopee's own warehouse.
+             * @enum {string}
+             */
+            hold?: "" | "unmapped" | "stock" | "external";
+            hold_note?: string;
+            id?: string;
+            is_cod?: boolean;
+            lines?: components["schemas"]["MarketplaceOrderLineResponse"][];
+            /** @example 260102ABCD1234 */
+            number?: string;
+            ordered_at?: string;
+            paid_at?: string;
+            /** @description Payout is null until it is settled. */
+            payout?: string;
+            recipient?: string;
+            refund?: string;
+            return_requested?: boolean;
+            returns?: components["schemas"]["MarketplaceReturnResponse"][];
+            settled_at?: string;
+            shop?: string;
+            shop_id?: string;
+            /** @enum {string} */
+            status?: "unpaid" | "to_ship" | "packed" | "shipped" | "delivered" | "completed" | "cancelled";
+            /** @enum {string} */
+            stock_state?: "none" | "reserved" | "issued";
+            tax?: string;
+            total?: string;
+            tracking_no?: string;
+            voucher?: string;
+            warehouse?: string;
+        };
+        MarketplaceOrderSummaryResponse: {
+            buyer?: string;
+            /** @description The buyer asks to cancel, or to send it back. */
+            cancel_requested?: boolean;
+            /** @description GoodsOpen: the money went back, and staff must say where the goods are. */
+            goods_open?: boolean;
+            /**
+             * @description Hold is why it does not move stock: a product not mapped, too little stock, or sent from Shopee's own warehouse.
+             * @enum {string}
+             */
+            hold?: "" | "unmapped" | "stock" | "external";
+            hold_note?: string;
+            id?: string;
+            is_cod?: boolean;
+            lines?: components["schemas"]["MarketplaceOrderLineResponse"][];
+            /** @example 260102ABCD1234 */
+            number?: string;
+            ordered_at?: string;
+            /** @description Payout is null until it is settled. */
+            payout?: string;
+            return_requested?: boolean;
+            shop?: string;
+            shop_id?: string;
+            /** @enum {string} */
+            status?: "unpaid" | "to_ship" | "packed" | "shipped" | "delivered" | "completed" | "cancelled";
+            total?: string;
+        };
+        MarketplaceOrdersResponse: {
+            /** @description Attention counts the orders staff must act on, whatever the filter. */
+            attention?: number;
+            has_more?: boolean;
+            items?: components["schemas"]["MarketplaceOrderSummaryResponse"][];
+            limit?: number;
+            page?: number;
+        };
+        MarketplaceReturnLineRequest: {
+            line_id: string;
+            qty: number;
+            /** @description Restock: fit to sell. Otherwise it is written off. */
+            restock?: boolean;
+        };
+        MarketplaceReturnLineResponse: {
+            line_id?: string;
+            qty?: number;
+            restock?: boolean;
+        };
+        MarketplaceReturnRequest: {
+            /** @description ClientID makes a repeated request give one return. */
+            client_id: string;
+            /** @description Done: nothing else is coming back. Without lines: nothing came back at all. */
+            done?: boolean;
+            lines?: components["schemas"]["MarketplaceReturnLineRequest"][];
+            note?: string;
+        };
+        MarketplaceReturnResponse: {
+            created_at?: string;
+            created_name?: string;
+            id?: string;
+            lines?: components["schemas"]["MarketplaceReturnLineResponse"][];
+            note?: string;
+        };
+        MarketplaceShopRequest: {
+            /** @description BankAccountID books withdrawals as transfers to it; empty leaves them to staff. */
+            bank_account_id?: string;
+            cash_account_id: string;
+            push_stock?: boolean;
+            stock_buffer?: number;
+            warehouse_id: string;
+        };
+        MarketplaceShopResponse: {
+            bank_account?: string;
+            /** @description BankAccountID is where withdrawals arrive; null while they are booked by hand. */
+            bank_account_id?: string;
+            cash_account?: string;
+            cash_account_id?: string;
+            connected_at?: string;
+            /** @example 700001 */
+            external_id?: string;
+            /** @description Failing orders could not be read several times; FailingError is why. */
+            failing?: number;
+            failing_error?: string;
+            id?: string;
+            last_error?: string;
+            last_error_at?: string;
+            listings?: number;
+            /** @enum {string} */
+            mode?: "simulator" | "sandbox" | "production";
+            name?: string;
+            products_synced_at?: string;
+            /** @description PushStock: stock changes here are sent to the marketplace. */
+            push_stock?: boolean;
+            /** @enum {string} */
+            status?: "connected" | "expired" | "disconnected";
+            stock_buffer?: number;
+            /** @description SyncedAt is how far its orders, ProductsSyncedAt its products were read. */
+            synced_at?: string;
+            /** @description Syncing: asked for, and not done yet. */
+            syncing?: boolean;
+            unmapped?: number;
+            /** @description WalletError is why the balance at the marketplace could not be read. */
+            wallet_error?: string;
+            warehouse?: string;
+            warehouse_id?: string;
+        };
+        MarketplaceWalletAccountResponse: {
+            /** @description Balance is in the books, Theirs at the marketplace: null until it was read. */
+            balance?: string;
+            cash_account?: string;
+            cash_account_id?: string;
+            error?: string;
+            read_at?: string;
+            shops?: string[];
+            theirs?: string;
+        };
+        MarketplaceWalletBookRequest: {
+            /** @description CashAccountID is the other side of a transfer. */
+            cash_account_id?: string;
+            /** @description ExpenseCategoryID is for an expense. */
+            expense_category_id?: string;
+            /**
+             * @description Type is expense or transfer for money that left, other_income or transfer for money that came.
+             * @enum {string}
+             */
+            type: "expense" | "other_income" | "transfer";
+        };
+        MarketplaceWalletEntryResponse: {
+            /**
+             * @description Amount is below 0 for money that left.
+             * @example -50000
+             */
+            amount?: string;
+            booked_as?: string;
+            cash_number?: string;
+            /** @description The cash transaction it is booked as; BookedAs is its category or other account. */
+            cash_transaction_id?: string;
+            cash_type?: string;
+            id?: string;
+            /** @enum {string} */
+            kind?: "order" | "ads" | "affiliate" | "adjustment" | "withdrawal" | "withdrawal_cancelled" | "other";
+            note?: string;
+            occurred_at?: string;
+            /** @description OrderID is empty for an order that is not here. */
+            order_id?: string;
+            order_number?: string;
+            /** @description Problem is the error code that kept it from being booked by itself. */
+            problem?: string;
+            shop?: string;
+            shop_id?: string;
+            /**
+             * @description State: open waits for staff; matched needs no booking of its own.
+             * @enum {string}
+             */
+            state?: "open" | "booked" | "matched" | "ignored";
+            /**
+             * @description Type is the marketplace's own name for it.
+             * @example PAID_ADS_CHARGE
+             */
+            type?: string;
+            /** @description Voided: it waits because its cash transaction was voided. */
+            voided?: boolean;
+        };
+        MarketplaceWalletResponse: {
+            accounts?: components["schemas"]["MarketplaceWalletAccountResponse"][];
+            has_more?: boolean;
+            items?: components["schemas"]["MarketplaceWalletEntryResponse"][];
+            limit?: number;
+            /** @description Open counts what waits for staff, whatever the filter. */
+            open?: number;
+            page?: number;
         };
         MessageData: {
             message?: string;

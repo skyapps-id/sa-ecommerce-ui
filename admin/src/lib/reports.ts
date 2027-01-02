@@ -63,10 +63,11 @@ export function reportCell(
 		case 'status':
 			return m.orders.status[value as keyof Messages['orders']['status']] ?? value;
 		case 'provider':
-			return value === 'store' ? m.reports.channels.store : providerName(value);
+			return m.reports.channels[value] ?? providerName(value);
 		case 'method':
 			return (
 				m.storeSales.methods[value as StorePayment] ??
+				m.reports.channels[value] ??
 				m.purchasing.methods[value as keyof Messages['purchasing']['methods']] ??
 				value
 			);
@@ -88,11 +89,13 @@ export function reportCell(
 	}
 }
 
-/** Where a number in a sales report opens: an order, or the store sale it is of. */
+/** Where a number in a sales report opens: an order, or the store or Shopee sale it is of. */
 export const saleHref = (number: string, channel?: string): string =>
 	channel === 'store' || channel === 'store_return'
 		? `/store-sales?search=${encodeURIComponent(number)}`
-		: `/orders/${encodeURIComponent(number)}`;
+		: channel === 'shopee' || channel === 'shopee_return'
+			? `/marketplace/orders?search=${encodeURIComponent(number)}`
+			: `/orders/${encodeURIComponent(number)}`;
 
 /** 95 -> "1 jam 35 mnt", 3000 -> "2 hari 2 jam": the two biggest units. */
 export function formatMinutes(minutes: number, m: Messages): string {

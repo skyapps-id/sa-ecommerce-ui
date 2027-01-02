@@ -19,6 +19,11 @@ describe('searchMenu', () => {
 		['voucher', '/promotions'],
 		['ongkir', '/settings/shipping'],
 		['backup', '/settings/data'],
+		['pesanan shopee', '/marketplace/orders'],
+		['hubungkan shopee', '/settings/shopee'],
+		['pasangkan', '/marketplace/orders'],
+		['produk shopee', '/marketplace/orders'],
+		['saldo shopee', '/marketplace/wallet'],
 		['zzz', undefined],
 		['  ', undefined]
 	])('%s finds %s first', (query, want) => {

@@ -164,6 +164,7 @@
 					<option value="">{mr.allChannels}</option>
 					<option value="online">{mr.channels.online}</option>
 					<option value="store">{mr.channels.store}</option>
+					<option value="shopee">{mr.channels.shopee}</option>
 				</select>
 			</div>
 		{/if}

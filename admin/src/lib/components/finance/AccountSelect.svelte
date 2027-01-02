@@ -22,6 +22,8 @@
 		branch?: string;
 		required?: boolean;
 		invalid?: boolean;
+		/** What leaving it empty means. */
+		none?: string;
 	}
 
 	let {
@@ -33,7 +35,8 @@
 		prefer,
 		branch,
 		required = true,
-		invalid = false
+		invalid = false,
+		none
 	}: Props = $props();
 	const mf = $derived(t().finance);
 
@@ -65,12 +68,12 @@
 <div class="space-y-1.5">
 	<Label for={id}>{label}</Label>
 	<select {id} bind:value {required} class="{nativeSelect} w-full" aria-invalid={invalid}>
-		<option value="" disabled={required}>{mf.choose}</option>
+		<option value="" disabled={required}>{none ?? mf.choose}</option>
 		{#each options as a (a.id)}<option value={a.id}>
 				{accountLabel(a, all)}{!branch && branches.known && a.branch ? ` · ${a.branch}` : ''}
 			</option>{/each}
 	</select>
-	{#if accountsQ.data && !options.length}
+	{#if accountsQ.data && !options.length && !none}
 		<p class="text-xs text-destructive">{mf.noAccount}</p>
 	{/if}
 </div>

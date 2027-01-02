@@ -341,6 +341,7 @@
 						<option value="">{m.reports.allChannels}</option>
 						<option value="online">{m.reports.channels.online}</option>
 						<option value="store">{m.reports.channels.store}</option>
+						<option value="shopee">{m.reports.channels.shopee}</option>
 					</select>
 					{@render segmented(
 						md.periodLabel,

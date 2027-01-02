@@ -2,6 +2,7 @@ import type { Component } from 'svelte';
 import LayoutDashboardIcon from '@lucide/svelte/icons/layout-dashboard';
 import ChartIcon from '@lucide/svelte/icons/chart-column';
 import SettingsIcon from '@lucide/svelte/icons/settings';
+import ShoppingBasketIcon from '@lucide/svelte/icons/shopping-basket';
 import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
 import StoreIcon from '@lucide/svelte/icons/store';
 import RouteIcon from '@lucide/svelte/icons/route';
@@ -24,6 +25,7 @@ import Undo2Icon from '@lucide/svelte/icons/undo-2';
 import HourglassIcon from '@lucide/svelte/icons/hourglass';
 import HistoryIcon from '@lucide/svelte/icons/history';
 import WalletIcon from '@lucide/svelte/icons/wallet';
+import WalletCardsIcon from '@lucide/svelte/icons/wallet-cards';
 import ArrowDownUpIcon from '@lucide/svelte/icons/arrow-down-up';
 import BanknoteIcon from '@lucide/svelte/icons/banknote';
 import LandmarkIcon from '@lucide/svelte/icons/landmark';
@@ -93,6 +95,7 @@ export const navGroups: NavGroup[] = [
 		label: 'sales',
 		items: [
 			{ href: '/orders', label: 'orders', icon: ShoppingBagIcon },
+			{ href: '/marketplace/orders', label: 'shopeeOrders', icon: ShoppingBasketIcon },
 			{ href: '/refunds', label: 'refunds', icon: UndoDotIcon },
 			{ href: '/delivery-trips', label: 'deliveries', icon: RouteIcon },
 			{ href: '/store-sales', label: 'storeSales', icon: StoreIcon },
@@ -123,6 +126,7 @@ export const navGroups: NavGroup[] = [
 			{ href: '/cash-accounts', label: 'cashAccounts', icon: WalletIcon },
 			{ href: '/cash-transactions', label: 'cashTransactions', icon: ArrowDownUpIcon },
 			{ href: '/payouts', label: 'payouts', icon: BanknoteIcon },
+			{ href: '/marketplace/wallet', label: 'shopeeWallet', icon: WalletCardsIcon },
 			{ href: '/bank-reconciliations', label: 'reconciliations', icon: LandmarkIcon }
 		]
 	},

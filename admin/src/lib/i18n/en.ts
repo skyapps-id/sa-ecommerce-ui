@@ -6,6 +6,7 @@ import { storageEn } from './storage.en';
 import { branchesEn } from './branches.en';
 import { receivablesEn } from './receivables.en';
 import { storeSalesEn } from './storesales.en';
+import { marketplaceEn } from './marketplace.en';
 import { integrationsEn } from './integrations.en';
 import { en as shared } from '@sa-ecommerce/ui/i18n/en.js';
 import { deliveryEn } from './delivery.en';
@@ -47,6 +48,8 @@ export const en: Messages = {
 		storeSales: 'Offline Sales',
 		receivables: 'Customer Receivables',
 		customers: 'Customers',
+		shopeeOrders: 'Shopee Orders',
+		shopeeWallet: 'Shopee Balance',
 		refunds: 'Refunds',
 		deliveries: 'Deliveries',
 		drivers: 'Drivers',
@@ -124,11 +127,14 @@ export const en: Messages = {
 			tooMany: 'Too many rows for one file. Choose a shorter period and try again.'
 		},
 		channel: 'Channel',
-		allChannels: 'Online and offline',
-		channels: { online: 'Online', store: 'Offline', store_return: 'Offline return' } as Record<
-			string,
-			string
-		>,
+		allChannels: 'All channels',
+		channels: {
+			online: 'Online',
+			store: 'Offline',
+			store_return: 'Offline return',
+			shopee: 'Shopee',
+			shopee_return: 'Shopee return'
+		} as Record<string, string>,
 		payoutStates: { waiting: 'Waiting', paid_out: 'Paid out', direct: 'Direct' } as Record<
 			string,
 			string
@@ -984,6 +990,9 @@ export const en: Messages = {
 			order: 'Order',
 			store_sale: 'Offline sale',
 			store_sale_return: 'Offline sale return',
+			marketplace_order: 'Shopee order',
+			marketplace_return: 'Shopee return',
+			marketplace_settlement: 'Shopee payout',
 			receivable_payment: 'Credit payment',
 			stock_adjustment: 'Adjustment',
 			stock_opname: 'Stock opname',
@@ -1622,6 +1631,7 @@ export const en: Messages = {
 	storage: storageEn,
 	branches: branchesEn,
 	storeSales: storeSalesEn,
+	marketplace: marketplaceEn,
 	receivables: receivablesEn,
 	shipping: {
 		description: 'The carrier couriers checkout offers, for every branch.',
@@ -2687,6 +2697,9 @@ export const en: Messages = {
 			order_refund: 'Order Refund',
 			store_sale: 'Offline Sales',
 			store_sale_return: 'Offline Sale Return',
+			marketplace_order: 'Shopee Order',
+			marketplace_settlement: 'Shopee Payout',
+			marketplace_return: 'Shopee Return',
 			receivable_payment: 'Credit Payment',
 			clearing_settlement: 'Payout',
 			purchase: 'Purchase',
@@ -3185,6 +3198,9 @@ export const en: Messages = {
 			cash_transaction: 'Cash transaction',
 			store_sale: 'Offline sale',
 			store_sale_return: 'Offline sale return',
+			marketplace_order: 'Shopee order',
+			marketplace_return: 'Shopee return',
+			marketplace_settlement: 'Shopee payout',
 			receivable_payment: 'Credit payment',
 			clearing_settlement: 'Payout',
 			order_refund: 'Order refund',

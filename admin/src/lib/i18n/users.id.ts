@@ -118,6 +118,8 @@ export const usersId = {
 				'Kelola pelanggan & piutang',
 				'Mengubah pelanggan dan batas kreditnya, void pelunasan'
 			],
+			'marketplace.view': ['Lihat Shopee', 'Pesanan dan produk dari toko Shopee'],
+			'marketplace.manage': ['Kelola Shopee', 'Memasangkan produk dan mencatat barang kembali'],
 			'delivery.manage': ['Kelola pengantaran', 'Kurir, perjalanan, dan bertindak atas nama kurir'],
 			'delivery.drive': ['Tampilan kurir', 'Hanya perjalanan miliknya sendiri'],
 			'delivery.deposit': ['Terima setoran COD', 'Mencatat uang tunai yang diserahkan kurir'],
@@ -152,8 +154,8 @@ export const usersId = {
 			'report.purchase': ['Laporan pembelian', 'Pembelian dan umur hutang'],
 			'settings.manage': ['Ubah pengaturan toko', 'Profil, kirim, bayar, email, loyalty'],
 			'integration.manage': [
-				'Atur penyedia bayar & kirim',
-				'Kunci API dan ke mana uang serta paket diarahkan'
+				'Atur penyedia & Shopee',
+				'Kunci API, toko Shopee, dan ke mana uang serta paket diarahkan'
 			],
 			'user.manage': ['Kelola pengguna', 'Menambah orang dan mengganti password'],
 			'role.manage': ['Kelola role', 'Mengubah izin setiap role'],
@@ -199,6 +201,7 @@ export const usersId = {
 			review: 'Ulasan',
 			order: 'Pesanan',
 			store_sale: 'Penjualan offline',
+			marketplace: 'Toko Shopee',
 			customer: 'Pelanggan',
 			receivable_payment: 'Pelunasan piutang',
 			driver: 'Kurir',
@@ -253,6 +256,14 @@ export const usersId = {
 			cancel: 'Membatalkan',
 			void: 'Mem-void',
 			return: 'Menerima retur',
+			update_app: 'Mengubah kunci',
+			update_shop: 'Mengatur',
+			disconnect_shop: 'Memutuskan',
+			fill_links: 'Mengisi link produk dari',
+			map_product: 'Memasangkan produk di',
+			book_wallet: 'Mencatat mutasi saldo',
+			ignore_wallet: 'Mengabaikan mutasi saldo',
+			return_goods: 'Mencatat barang kembali di',
 			change_password: 'Mengganti password sendiri',
 			set_password: 'Memberi password baru ke',
 			set_shop_only: 'Mengubah tempat jual',

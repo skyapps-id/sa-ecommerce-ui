@@ -153,6 +153,11 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		ORDER_NOT_FOUND: 'Pesanan tidak ditemukan.',
 		ORDER_INVALID_TRANSITION: 'Status pesanan sudah berubah. Muat ulang halaman.',
 		COD_UNAVAILABLE: 'Pesanan ini tidak bisa dibayar di tempat. Pilih metode bayar lain.',
+		MARKETPLACE_NOT_CONNECTED: 'Toko ini tidak terhubung ke Shopee. Hubungkan lagi di Pengaturan.',
+		MARKETPLACE_REFUSED: 'Shopee menolak permintaan ini.',
+		MARKETPLACE_UNREACHABLE: 'Shopee tidak bisa dihubungi. Coba lagi sebentar lagi.',
+		MARKETPLACE_NO_RETURN: 'Tidak ada barang dari pesanan ini yang bisa dicatat kembali.',
+		MARKETPLACE_ENTRY_BOOKED: 'Mutasi ini sudah tercatat.',
 		TRANSFER_UNDER_REVIEW: 'Transfer pesanan ini sedang dicek toko. Tunggu hasilnya dulu.',
 		COD_UNPAID: 'Pesanan ini belum dibayar. Terima pembayarannya dulu.',
 		COD_PAID: 'Pesanan ini sudah lunas. Jangan terima uang tunai.',
@@ -350,6 +355,12 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		ORDER_NOT_FOUND: 'Order not found.',
 		ORDER_INVALID_TRANSITION: 'The order status has changed. Please reload the page.',
 		COD_UNAVAILABLE: 'This order cannot be paid on delivery. Choose another payment method.',
+		MARKETPLACE_NOT_CONNECTED:
+			'This shop is not connected to Shopee. Connect it again in Settings.',
+		MARKETPLACE_REFUSED: 'Shopee refused this request.',
+		MARKETPLACE_UNREACHABLE: 'Shopee cannot be reached. Try again in a moment.',
+		MARKETPLACE_NO_RETURN: 'This order has no goods that can be taken back.',
+		MARKETPLACE_ENTRY_BOOKED: 'This change is in the books already.',
 		TRANSFER_UNDER_REVIEW:
 			'The store is checking the transfer of this order. Wait for the result first.',
 		COD_UNPAID: 'This order has not been paid yet. Take the payment first.',
@@ -421,8 +432,10 @@ export class ApiError extends Error {
 export function errorMessage(e: unknown, locale: Locale = 'id'): string {
 	if (!(e instanceof ApiError)) return ERROR_MESSAGES[locale].UNKNOWN;
 	const text = codeMessage(e.code, locale);
-	// Only the courier service knows why, e.g. that its balance ran out.
-	return e.code === 'COURIER_REFUSED' && e.details?.reason ? `${text}: ${e.details.reason}` : text;
+	// Only the courier service or Shopee knows why, e.g. that a balance ran out.
+	return ['COURIER_REFUSED', 'MARKETPLACE_REFUSED'].includes(e.code) && e.details?.reason
+		? `${text.replace(/\.$/, '')}: ${e.details.reason}`
+		: text;
 }
 
 /** User-facing text for an error code, e.g. one a form action passed to its page. */

@@ -31,6 +31,9 @@ const WORDS: Record<string, string> = {
 	'/store-sales': 'so kasir toko grosir nota store cashier',
 	'/receivables':
 		'bon kredit hutang pelanggan pelunasan pembayaran tagihan pp debt payments credit',
+	'/marketplace/orders':
+		'order penjualan produk products mapping pasangkan sku link barang marketplace olshop online',
+	'/marketplace/wallet': 'mutasi iklan ads afiliasi penarikan tarik dana uang marketplace olshop',
 	'/purchases': 'beli po faktur buy',
 	'/purchase-returns': 'retur beli',
 	'/payables': 'utang bayar pembayaran pelunasan tempo bh debt supplier payments',
@@ -58,6 +61,7 @@ const WORDS: Record<string, string> = {
 	'/settings/storefront': 'katalog catalog olshop online shopee marketplace matikan pesanan order',
 	'/settings/shipping': 'ongkir kurir courier',
 	'/settings/payments': 'gateway midtrans doku xendit cod',
+	'/settings/shopee': 'marketplace olshop hubungkan connect api partner kunci',
 	'/settings/email': 'smtp surat',
 	'/settings/loyalty': 'poin points tier member',
 	'/settings/numbering': 'nomor dokumen prefix',

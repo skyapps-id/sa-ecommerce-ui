@@ -25,6 +25,12 @@ export function docHref(type: string, id: string, number: string): string | null
 		case 'store_sale_return':
 			// A return is on the page of its sale; the list finds it by number.
 			return `/store-sales?search=${encodeURIComponent(number)}`;
+		case 'marketplace_order':
+		case 'marketplace_settlement':
+			return `/marketplace/orders/${id}`;
+		case 'marketplace_return':
+			// A return is on the page of its order.
+			return `/marketplace/orders?search=${encodeURIComponent(number)}`;
 		case 'receivable_payment':
 			return `/receivables?tab=payments&search=${encodeURIComponent(number)}`;
 		case 'purchase':

@@ -1471,7 +1471,7 @@ export type TableReport = Omit<
 > & { period: ReportPeriod; columns: ReportColumn[]; pagination: Pagination };
 
 /** Where sales are made; '' is everywhere. */
-export type SalesChannel = '' | 'online' | 'store';
+export type SalesChannel = '' | 'online' | 'store' | 'shopee';
 
 // Sales in a store (server RFC 0029)
 
@@ -1709,3 +1709,105 @@ export type PurgePreview = Omit<Strict<Schemas['PurgePreviewResponse']>, 'counts
 	counts: PurgeCount[];
 	cash: Strict<Schemas['PurgeCashResponse']>[];
 };
+
+// Shops on a marketplace (server RFC 0031)
+
+export type MarketplaceMode = 'simulator' | 'sandbox' | 'production';
+export type MarketplaceApp = Omit<Strict<Schemas['MarketplaceAppResponse']>, 'mode'> & {
+	mode: MarketplaceMode;
+};
+export type MarketplaceAppInput = Schemas['MarketplaceAppRequest'];
+export type MarketplaceConnectInput = Schemas['MarketplaceConnectRequest'];
+export type MarketplaceShop = Omit<
+	Strict<
+		Schemas['MarketplaceShopResponse'],
+		'synced_at' | 'products_synced_at' | 'last_error_at' | 'bank_account_id'
+	>,
+	'mode' | 'status'
+> & { mode: MarketplaceMode; status: 'connected' | 'expired' | 'disconnected' };
+export type MarketplaceShopInput = Schemas['MarketplaceShopRequest'];
+
+export type MarketplaceListing = Omit<
+	Strict<Schemas['MarketplaceListingResponse'], 'variant_id' | 'stock'>,
+	'status'
+> & { status: 'active' | 'inactive' | 'deleted' };
+export type MarketplaceListings = Omit<Strict<Schemas['MarketplaceListingsResponse']>, 'items'> & {
+	items: MarketplaceListing[];
+};
+export interface MarketplaceListingQuery {
+	shop_id?: string;
+	mapped?: boolean;
+	search?: string;
+	page?: number;
+	limit?: number;
+}
+export type MarketplaceMapInput = { variant_id?: string | null; automatic?: boolean };
+
+export type MarketplaceOrderStatus =
+	'unpaid' | 'to_ship' | 'packed' | 'shipped' | 'delivered' | 'completed' | 'cancelled';
+/** Why an order does not move stock. */
+export type MarketplaceHold = '' | 'unmapped' | 'stock' | 'external';
+export type MarketplaceOrderLine = Strict<Schemas['MarketplaceOrderLineResponse'], 'variant_id'>;
+export type MarketplaceOrderSummary = Omit<
+	Strict<Schemas['MarketplaceOrderSummaryResponse'], 'payout'>,
+	'status' | 'hold' | 'lines'
+> & { status: MarketplaceOrderStatus; hold: MarketplaceHold; lines: MarketplaceOrderLine[] };
+export type MarketplaceOrders = Omit<Strict<Schemas['MarketplaceOrdersResponse']>, 'items'> & {
+	items: MarketplaceOrderSummary[];
+};
+export type MarketplaceOrderEvent = Strict<Schemas['MarketplaceOrderEventResponse']>;
+export type MarketplaceReturn = Omit<Strict<Schemas['MarketplaceReturnResponse']>, 'lines'> & {
+	lines: Strict<Schemas['MarketplaceReturnLineResponse']>[];
+};
+export type MarketplaceOrder = Omit<
+	Strict<
+		Schemas['MarketplaceOrderResponse'],
+		'payout' | 'paid_at' | 'completed_at' | 'cancelled_at' | 'booked_at' | 'settled_at'
+	>,
+	'status' | 'hold' | 'lines' | 'stock_state' | 'fee_details' | 'returns' | 'events'
+> & {
+	status: MarketplaceOrderStatus;
+	hold: MarketplaceHold;
+	lines: MarketplaceOrderLine[];
+	stock_state: 'none' | 'reserved' | 'issued';
+	fee_details: Record<string, string>;
+	returns: MarketplaceReturn[];
+	events: MarketplaceOrderEvent[];
+};
+export interface MarketplaceOrderQuery {
+	shop_id?: string;
+	status?: MarketplaceOrderStatus[];
+	attention?: boolean;
+	from?: string;
+	to?: string;
+	search?: string;
+	page?: number;
+	limit?: number;
+}
+export type MarketplaceReturnInput = Schemas['MarketplaceReturnRequest'];
+
+/** What moved the seller's balance at Shopee. */
+export type MarketplaceWalletKind =
+	'order' | 'ads' | 'affiliate' | 'adjustment' | 'withdrawal' | 'withdrawal_cancelled' | 'other';
+/** `open` waits for staff; `matched` needs no booking of its own. */
+export type MarketplaceWalletState = 'open' | 'booked' | 'matched' | 'ignored';
+export type MarketplaceWalletEntry = Omit<
+	Strict<Schemas['MarketplaceWalletEntryResponse'], 'cash_transaction_id'>,
+	'kind' | 'state'
+> & { kind: MarketplaceWalletKind; state: MarketplaceWalletState };
+export type MarketplaceWalletAccount = Strict<
+	Schemas['MarketplaceWalletAccountResponse'],
+	'theirs' | 'read_at'
+>;
+export type MarketplaceWallet = Omit<
+	Strict<Schemas['MarketplaceWalletResponse']>,
+	'accounts' | 'items'
+> & { accounts: MarketplaceWalletAccount[]; items: MarketplaceWalletEntry[] };
+export interface MarketplaceWalletQuery {
+	shop_id?: string;
+	state?: MarketplaceWalletState;
+	kind?: MarketplaceWalletKind;
+	page?: number;
+	limit?: number;
+}
+export type MarketplaceWalletBookInput = Schemas['MarketplaceWalletBookRequest'];

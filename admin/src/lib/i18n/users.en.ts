@@ -117,6 +117,8 @@ export const usersEn: typeof usersId = {
 				'Manage customers & receivables',
 				'Change customers and their limits, void payments'
 			],
+			'marketplace.view': ['View Shopee', 'Orders and products of the Shopee shops'],
+			'marketplace.manage': ['Manage Shopee', 'Match products and record returned goods'],
 			'delivery.manage': ['Manage deliveries', 'Drivers, trips, and acting for a driver'],
 			'delivery.drive': ['Driver view', 'Only their own trips'],
 			'delivery.deposit': ['Take COD deposits', 'Record the cash a driver hands over'],
@@ -151,8 +153,8 @@ export const usersEn: typeof usersId = {
 			'report.purchase': ['Purchase reports', 'Purchases and debt aging'],
 			'settings.manage': ['Change shop settings', 'Profile, shipping, payment, email, loyalty'],
 			'integration.manage': [
-				'Set up payment & shipping providers',
-				'API keys, and where money and parcels go'
+				'Set up providers & Shopee',
+				'API keys, Shopee shops, and where money and parcels go'
 			],
 			'user.manage': ['Manage users', 'Add people and set passwords'],
 			'role.manage': ['Manage roles', 'Change what each role may do'],
@@ -197,6 +199,7 @@ export const usersEn: typeof usersId = {
 			review: 'Review',
 			order: 'Order',
 			store_sale: 'Offline sale',
+			marketplace: 'Shopee shop',
 			customer: 'Customer',
 			receivable_payment: 'Credit payment',
 			driver: 'Driver',
@@ -251,6 +254,14 @@ export const usersEn: typeof usersId = {
 			cancel: 'Cancelled',
 			void: 'Voided',
 			return: 'Took back goods of',
+			update_app: 'Changed the keys of',
+			update_shop: 'Set up',
+			disconnect_shop: 'Disconnected',
+			fill_links: 'Filled in product links from',
+			map_product: 'Matched a product of',
+			book_wallet: 'Booked a balance change of',
+			ignore_wallet: 'Ignored a balance change of',
+			return_goods: 'Recorded returned goods of',
 			change_password: 'Changed their own password',
 			set_password: 'Set a new password for',
 			set_shop_only: 'Changed where to buy',
