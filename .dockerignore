@@ -1,6 +1,5 @@
 **/node_modules
 **/.svelte-kit
-**/.cloudflare
 **/.vitest
 **/build
 **/.env

@@ -1,0 +1,52 @@
+# The three apps on the VPS, each its own image, behind the VPS's nginx (deploy/nginx.example.conf).
+# Start the API's compose (server/) first: the shop joins its network.
+name: sa-ecommerce-ui
+
+services:
+  front:
+    image: sa-ecommerce-front
+    build:
+      context: .
+      target: front
+    environment:
+      # Inside the network, so the API trusts the shopper's address the shop passes on.
+      API_BASE_URL: http://server:8080
+      PUBLIC_SITE_URL: https://${FRONT_DOMAIN:?}
+      ORIGIN: https://${FRONT_DOMAIN:?}
+      ADDRESS_HEADER: X-Forwarded-For
+      # Above the API's 5 MB for a picture (proof of transfer); the default is 512K.
+      BODY_SIZE_LIMIT: 6M
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+    networks:
+      - ecommerce-net
+
+  admin:
+    image: sa-ecommerce-admin
+    build:
+      context: .
+      target: admin
+      args:
+        PUBLIC_API_BASE_URL: https://${API_DOMAIN:?}
+        PUBLIC_FRONT_URL: https://${FRONT_DOMAIN:?}
+        PUBLIC_DRIVER_URL: https://${DRIVER_DOMAIN:?}
+    ports:
+      - "127.0.0.1:3001:80"
+    restart: unless-stopped
+
+  driver:
+    image: sa-ecommerce-driver
+    build:
+      context: .
+      target: driver
+      args:
+        PUBLIC_API_BASE_URL: https://${API_DOMAIN:?}
+    ports:
+      - "127.0.0.1:3002:80"
+    restart: unless-stopped
+
+networks:
+  ecommerce-net:
+    name: sa-ecommerce_ecommerce-net
+    external: true

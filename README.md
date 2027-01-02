@@ -4,9 +4,9 @@ pnpm workspace berisi tiga aplikasi SvelteKit 3 (Svelte 5, Tailwind 4, shadcn-sv
 
 | Folder | Isi | Render | Port dev |
 |---|---|---|---|
-| [front/](front) | Toko untuk pembeli, butuh SEO | SSR di Cloudflare Workers | 5173 |
-| [admin/](admin) | Dashboard pengelola toko | SPA statis di Cloudflare Workers | 5174 |
-| [driver/](driver) | Aplikasi kurir di HP | SPA statis di Cloudflare Workers | 5175 |
+| [front/](front) | Toko untuk pembeli, butuh SEO | SSR (`adapter-node`) | 5173 |
+| [admin/](admin) | Dashboard pengelola toko | SPA statis (`adapter-static`) | 5174 |
+| [driver/](driver) | Aplikasi kurir di HP | SPA statis (`adapter-static`) | 5175 |
 | [packages/ui/](packages/ui) | Komponen, tema, peta, dan teks yang dipakai admin **dan** driver | — | — |
 | [packages/api/](packages/api) | API client bertipe + pesan error, dipakai semuanya | — | — |
 | [design-system/](design-system) | Token warna, tipografi, aturan komponen | — | — |
@@ -52,18 +52,25 @@ Variabel didefinisikan di `src/env.ts` masing-masing app (`defineEnvVars`, Svelt
 
 ## Deploy
 
-Ketiga aplikasi jalan di Cloudflare Workers, bukan di dalam container. [Dockerfile](Dockerfile) hanya alat untuk build dan upload.
+Ketiga aplikasi jalan di VPS dengan Docker, masing-masing dengan image dan container sendiri. nginx di VPS mengurus https dan meneruskan tiap alamat ke port lokalnya.
+
+| Image | Port di VPS | Isi |
+| --- | --- | --- |
+| `sa-ecommerce-front` | `127.0.0.1:3000` | Toko (Node) |
+| `sa-ecommerce-admin` | `127.0.0.1:3001` | File statis |
+| `sa-ecommerce-driver` | `127.0.0.1:3002` | File statis |
 
 ```bash
-cp .env.deploy.example .env.deploy     # isi token, account ID, dan empat alamat
-docker build -t sa-ecommerce-ui .
-docker run --rm --env-file .env.deploy sa-ecommerce-ui --dry-run   # cek tanpa upload
-docker run --rm --env-file .env.deploy sa-ecommerce-ui             # atau: front, admin, driver
+# API di ../server harus sudah jalan: toko masuk ke jaringannya
+cp .env.example .env                  # isi tiga alamat
+docker compose up -d --build          # semua
+docker compose up -d --build admin    # satu saja: front, admin, atau driver
 ```
 
-- API, toko, admin, dan kurir harus satu domain (`api.`, `www.`, `admin.`, `driver.`). Cookie login admin `SameSite=Strict`, jadi alamat `*.workers.dev` tidak bisa dipakai login.
-- Di server: `COOKIE_SECURE=true`, dan alamat admin serta kurir di `CORS_ALLOW_ORIGINS` dan `ADMIN_ORIGINS`.
-- Pengaturan tiap Worker ada di `cloudflare.config.ts` masing-masing app.
+- Contoh config nginx di VPS: [deploy/nginx.example.conf](deploy/nginx.example.conf).
+- Toko, admin, kurir, dan API harus satu domain (`www.`, `admin.`, `driver.`, `api.`). Cookie login admin `SameSite=Strict`.
+- Di server: `COOKIE_SECURE=true`, alamat toko di `FRONT_URL`, dan alamat admin serta kurir di `CORS_ALLOW_ORIGINS` dan `ADMIN_ORIGINS`.
+- Alamat ikut tertulis di file admin dan kurir saat build, jadi kalau berubah harus `--build` lagi.
 
 ## Catatan SvelteKit 3
 
