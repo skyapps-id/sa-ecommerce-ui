@@ -96,9 +96,9 @@ export const navGroups: NavGroup[] = [
 		items: [
 			{ href: '/orders', label: 'orders', icon: ShoppingBagIcon },
 			{ href: '/marketplace/orders', label: 'shopeeOrders', icon: ShoppingBasketIcon },
-			{ href: '/refunds', label: 'refunds', icon: UndoDotIcon },
-			{ href: '/delivery-trips', label: 'deliveries', icon: RouteIcon },
 			{ href: '/store-sales', label: 'storeSales', icon: StoreIcon },
+			{ href: '/delivery-trips', label: 'deliveries', icon: RouteIcon },
+			{ href: '/refunds', label: 'refunds', icon: UndoDotIcon },
 			{ href: '/receivables', label: 'receivables', icon: HourglassIcon }
 		]
 	},

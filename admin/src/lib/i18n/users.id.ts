@@ -106,10 +106,10 @@ export const usersId = {
 			'order.cancel': ['Batalkan pesanan', 'Termasuk menjawab permintaan batal'],
 			'order.payment': ['Cek transfer bank', 'Mencatat uang yang sudah masuk atau menolaknya'],
 			'order.refund': ['Kirim refund', 'Mengubah rekening tujuan dan mencatat transfer'],
-			'store_sale.view': ['Lihat penjualan offline', 'Daftar, rincian, dan cetak nota'],
-			'store_sale.manage': ['Jual di toko', 'Membuat dan memposting penjualan offline'],
+			'store_sale.view': ['Lihat pesanan offline', 'Daftar, rincian, dan cetak nota'],
+			'store_sale.manage': ['Jual di toko', 'Membuat dan memposting pesanan offline'],
 			'store_sale.void': [
-				'Void & retur penjualan offline',
+				'Void & retur pesanan offline',
 				'Mengeluarkan uang dan mengembalikan stok'
 			],
 			'receivable.view': ['Lihat piutang', 'Siapa yang beli kredit, sisa, dan pelunasannya'],
@@ -200,7 +200,7 @@ export const usersId = {
 			promotion: 'Promosi',
 			review: 'Ulasan',
 			order: 'Pesanan',
-			store_sale: 'Penjualan offline',
+			store_sale: 'Pesanan offline',
 			marketplace: 'Toko Shopee',
 			customer: 'Pelanggan',
 			receivable_payment: 'Pelunasan piutang',

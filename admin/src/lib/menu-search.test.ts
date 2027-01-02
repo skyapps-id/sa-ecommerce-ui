@@ -22,6 +22,8 @@ describe('searchMenu', () => {
 		['pesanan shopee', '/marketplace/orders'],
 		['hubungkan shopee', '/settings/shopee'],
 		['pasangkan', '/marketplace/orders'],
+		['pesanan offline', '/store-sales'],
+		['penjualan offline', '/store-sales'],
 		['produk shopee', '/marketplace/orders'],
 		['saldo shopee', '/marketplace/wallet'],
 		['zzz', undefined],

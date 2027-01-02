@@ -45,7 +45,7 @@ export const en: Messages = {
 		units: 'Units (UoM)',
 		sales: 'Sales',
 		orders: 'Orders',
-		storeSales: 'Offline Sales',
+		storeSales: 'Offline Orders',
 		receivables: 'Customer Receivables',
 		customers: 'Customers',
 		shopeeOrders: 'Shopee Orders',
@@ -146,7 +146,7 @@ export const en: Messages = {
 			},
 			'sales-transactions': {
 				title: 'Transactions',
-				description: 'Every paid order, offline sale and offline return.'
+				description: 'Every paid order, offline order and offline return.'
 			},
 			'sales-by-product': {
 				title: 'Sales by Product',
@@ -183,7 +183,7 @@ export const en: Messages = {
 			'sales-cancelled': {
 				title: 'Cancelled Orders',
 				description:
-					'Orders cancelled after payment and voided offline sales, why, and what was refunded.'
+					'Orders cancelled after payment and voided offline orders, why, and what was refunded.'
 			},
 			'top-customers': {
 				title: 'Top Customers',
@@ -264,7 +264,7 @@ export const en: Messages = {
 			},
 			'loyalty-points': {
 				title: 'Points Given',
-				description: 'Points from completed orders and paid offline sales, less their returns.'
+				description: 'Points from completed orders and paid offline orders, less their returns.'
 			},
 			'stock-as-of': {
 				title: 'Stock Value by Date',
@@ -275,20 +275,20 @@ export const en: Messages = {
 				description: 'Orders, sales, and gross profit of each branch.'
 			},
 			'sales-by-seller': {
-				title: 'Offline Sales by Cashier',
-				description: 'Offline sales each cashier posted, their returns, and gross profit.'
+				title: 'Offline Orders by Cashier',
+				description: 'Offline orders each cashier posted, their returns, and gross profit.'
 			},
 			'sales-by-buyer': {
-				title: 'Offline Sales by Customer',
+				title: 'Offline Orders by Customer',
 				description:
 					'What each customer spent in the stores and still owes. Sales without a customer share one row.'
 			},
 			'sales-discounts': {
 				title: 'Store Discounts',
-				description: 'Item and sale discounts given by cashiers on offline sales.'
+				description: 'Item and sale discounts given by cashiers on offline orders.'
 			},
 			'sales-returns': {
-				title: 'Offline Sale Returns',
+				title: 'Offline Order Returns',
 				description: 'What customers brought back, why, and the money or debt it took off.'
 			},
 			'deliveries-by-driver': {
@@ -480,9 +480,9 @@ export const en: Messages = {
 		} as Record<string, string>,
 		profit: {
 			title: 'Sales Profit',
-			card: 'Online and offline sales, cost and expenses, next to the period before.',
+			card: 'Online and offline orders, cost and expenses, next to the period before.',
 			description:
-				'Orders paid and offline sales in this period, less their cost and the expenses paid.',
+				'Orders paid and offline orders in this period, less their cost and the expenses paid.',
 			official:
 				'Counted by payment date and without depreciation. For the store’s official profit, use the Income Statement in Accounting.',
 			openOfficial: 'Open Income Statement',
@@ -658,7 +658,7 @@ export const en: Messages = {
 		ordersItems: (orders: number, items: number) =>
 			`${orders} ${orders === 1 ? 'order' : 'orders'} · ${items} ${items === 1 ? 'item' : 'items'}`,
 		salesTitle: 'Sales',
-		salesText: 'Paid online orders (shipping included) and offline sales, less their returns.',
+		salesText: 'Paid online orders (shipping included) and offline orders, less their returns.',
 		periodLabel: 'Period',
 		days: (n: number) => `${n} days`,
 		vsPrevious: (n: number) => `vs previous ${n} days`,
@@ -988,8 +988,8 @@ export const en: Messages = {
 		},
 		refs: {
 			order: 'Order',
-			store_sale: 'Offline sale',
-			store_sale_return: 'Offline sale return',
+			store_sale: 'Offline order',
+			store_sale_return: 'Offline order return',
 			marketplace_order: 'Shopee order',
 			marketplace_return: 'Shopee return',
 			marketplace_settlement: 'Shopee payout',
@@ -1767,7 +1767,7 @@ export const en: Messages = {
 		owes: (amount: string) => `owes ${amount}`,
 		limitOf: (amount: string) => `limit ${amount}`,
 		storeTitle: 'In the Stores',
-		storeSalesTitle: 'Offline Sales',
+		storeSalesTitle: 'Offline Orders',
 		noStoreSales: 'Nothing bought in a store yet.',
 		seeAll: 'See all',
 		owed: 'Owes',
@@ -1869,7 +1869,7 @@ export const en: Messages = {
 		catalogHelp: 'The website only shows products, without a cart or checkout.',
 		catalog: 'Turn on catalog mode',
 		catalogNote:
-			'New orders on the website are refused. Orders already placed can still be paid, shipped and refunded. Offline sales are not affected.',
+			'New orders on the website are refused. Orders already placed can still be paid, shipped and refunded. Offline orders are not affected.',
 		flashNote:
 			'A running flash sale still changes the prices in the catalog. End it first if it no longer applies.',
 		linksTitle: 'Online Shop Links',
@@ -2695,8 +2695,8 @@ export const en: Messages = {
 			order_delivered: 'Delivered Order',
 			order_cancelled: 'Cancelled Order',
 			order_refund: 'Order Refund',
-			store_sale: 'Offline Sales',
-			store_sale_return: 'Offline Sale Return',
+			store_sale: 'Offline Orders',
+			store_sale_return: 'Offline Order Return',
 			marketplace_order: 'Shopee Order',
 			marketplace_settlement: 'Shopee Payout',
 			marketplace_return: 'Shopee Return',
@@ -3196,8 +3196,8 @@ export const en: Messages = {
 			supplier_payment: 'Supplier payment',
 			cash_account: 'Cash account',
 			cash_transaction: 'Cash transaction',
-			store_sale: 'Offline sale',
-			store_sale_return: 'Offline sale return',
+			store_sale: 'Offline order',
+			store_sale_return: 'Offline order return',
 			marketplace_order: 'Shopee order',
 			marketplace_return: 'Shopee return',
 			marketplace_settlement: 'Shopee payout',

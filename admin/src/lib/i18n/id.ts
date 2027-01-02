@@ -44,7 +44,7 @@ export const id = {
 		units: 'Satuan (UoM)',
 		sales: 'Penjualan',
 		orders: 'Pesanan',
-		storeSales: 'Penjualan Offline',
+		storeSales: 'Pesanan Offline',
 		receivables: 'Piutang Customer',
 		customers: 'Pelanggan',
 		shopeeOrders: 'Pesanan Shopee',
@@ -146,7 +146,7 @@ export const id = {
 			'sales-transactions': {
 				title: 'Daftar Transaksi',
 				description:
-					'Setiap pesanan yang sudah dibayar, penjualan offline, pesanan Shopee, dan returnya.'
+					'Setiap pesanan yang sudah dibayar, pesanan offline, pesanan Shopee, dan returnya.'
 			},
 			'sales-by-product': {
 				title: 'Penjualan per Produk',
@@ -185,7 +185,7 @@ export const id = {
 			'sales-cancelled': {
 				title: 'Pesanan Dibatalkan',
 				description:
-					'Pesanan yang batal setelah dibayar dan penjualan offline yang di-void, alasannya, dan uang yang sudah dikembalikan.'
+					'Pesanan yang batal setelah dibayar dan pesanan offline yang di-void, alasannya, dan uang yang sudah dikembalikan.'
 			},
 			'top-customers': {
 				title: 'Pelanggan Teratas',
@@ -266,8 +266,7 @@ export const id = {
 			},
 			'loyalty-points': {
 				title: 'Poin Diberikan',
-				description:
-					'Poin dari pesanan selesai dan penjualan offline yang lunas, dikurangi returnya.'
+				description: 'Poin dari pesanan selesai dan pesanan offline yang lunas, dikurangi returnya.'
 			},
 			'stock-as-of': {
 				title: 'Nilai Stok per Tanggal',
@@ -278,20 +277,20 @@ export const id = {
 				description: 'Pesanan, omzet, dan laba kotor tiap cabang.'
 			},
 			'sales-by-seller': {
-				title: 'Penjualan Offline per Kasir',
-				description: 'Penjualan offline yang diposting tiap kasir, returnya, dan laba kotornya.'
+				title: 'Pesanan Offline per Kasir',
+				description: 'Pesanan offline yang diposting tiap kasir, returnya, dan laba kotornya.'
 			},
 			'sales-by-buyer': {
-				title: 'Penjualan Offline per Pelanggan',
+				title: 'Pesanan Offline per Pelanggan',
 				description:
 					'Belanja tiap pelanggan di toko dan sisa kreditnya. Penjualan tanpa pelanggan digabung di satu baris.'
 			},
 			'sales-discounts': {
 				title: 'Diskon Toko',
-				description: 'Diskon barang dan diskon nota yang diberikan kasir di penjualan offline.'
+				description: 'Diskon barang dan diskon nota yang diberikan kasir di pesanan offline.'
 			},
 			'sales-returns': {
-				title: 'Retur Penjualan Offline',
+				title: 'Retur Pesanan Offline',
 				description:
 					'Barang yang dikembalikan pembeli toko, alasannya, dan uang atau kredit yang dikurangi.'
 			},
@@ -487,7 +486,7 @@ export const id = {
 			title: 'Laba Penjualan',
 			card: 'Penjualan online dan offline, HPP, dan biaya, dibanding periode sebelumnya.',
 			description:
-				'Pesanan yang dibayar, penjualan offline, dan Shopee di periode ini, dikurangi HPP dan biaya yang dibayar.',
+				'Pesanan yang dibayar, pesanan offline, dan Shopee di periode ini, dikurangi HPP dan biaya yang dibayar.',
 			official:
 				'Dihitung dari tanggal bayar dan belum termasuk penyusutan. Untuk laba resmi toko, pakai Laba Rugi di Akuntansi.',
 			openOfficial: 'Buka Laba Rugi',
@@ -664,7 +663,7 @@ export const id = {
 		ordersItems: (orders: number, items: number) => `${orders} pesanan · ${items} barang`,
 		salesTitle: 'Penjualan',
 		salesText:
-			'Pesanan online yang sudah dibayar (termasuk ongkir) dan penjualan offline, dikurangi returnya.',
+			'Pesanan online yang sudah dibayar (termasuk ongkir) dan pesanan offline, dikurangi returnya.',
 		periodLabel: 'Periode',
 		days: (n: number) => `${n} hari`,
 		vsPrevious: (n: number) => `vs ${n} hari sebelumnya`,
@@ -994,8 +993,8 @@ export const id = {
 		},
 		refs: {
 			order: 'Pesanan',
-			store_sale: 'Penjualan offline',
-			store_sale_return: 'Retur penjualan offline',
+			store_sale: 'Pesanan offline',
+			store_sale_return: 'Retur pesanan offline',
 			marketplace_order: 'Pesanan Shopee',
 			marketplace_return: 'Retur Shopee',
 			marketplace_settlement: 'Pencairan Shopee',
@@ -1773,7 +1772,7 @@ export const id = {
 		owes: (amount: string) => `hutang ${amount}`,
 		limitOf: (amount: string) => `batas ${amount}`,
 		storeTitle: 'Di Toko',
-		storeSalesTitle: 'Penjualan Offline',
+		storeSalesTitle: 'Pesanan Offline',
 		noStoreSales: 'Belum pernah belanja di toko.',
 		seeAll: 'Lihat semua',
 		owed: 'Piutang',
@@ -1876,7 +1875,7 @@ export const id = {
 		catalogHelp: 'Website hanya menampilkan produk, tanpa keranjang dan checkout.',
 		catalog: 'Aktifkan mode katalog',
 		catalogNote:
-			'Pesanan baru lewat website ditolak. Pesanan yang sudah masuk tetap bisa dibayar, dikirim, dan di-refund. Penjualan Offline tidak terpengaruh.',
+			'Pesanan baru lewat website ditolak. Pesanan yang sudah masuk tetap bisa dibayar, dikirim, dan di-refund. Pesanan Offline tidak terpengaruh.',
 		flashNote:
 			'Flash sale yang masih berjalan tetap mengubah harga di katalog. Akhiri dulu kalau tidak dipakai.',
 		linksTitle: 'Link Olshop',
@@ -2705,8 +2704,8 @@ export const id = {
 			order_delivered: 'Pesanan Diterima',
 			order_cancelled: 'Pesanan Batal',
 			order_refund: 'Refund Pesanan',
-			store_sale: 'Penjualan Offline',
-			store_sale_return: 'Retur Penjualan Offline',
+			store_sale: 'Pesanan Offline',
+			store_sale_return: 'Retur Pesanan Offline',
 			marketplace_order: 'Pesanan Shopee',
 			marketplace_settlement: 'Pencairan Shopee',
 			marketplace_return: 'Retur Shopee',
@@ -3211,8 +3210,8 @@ export const id = {
 			supplier_payment: 'Pembayaran hutang',
 			cash_account: 'Akun kas',
 			cash_transaction: 'Transaksi kas',
-			store_sale: 'Penjualan offline',
-			store_sale_return: 'Retur penjualan offline',
+			store_sale: 'Pesanan offline',
+			store_sale_return: 'Retur pesanan offline',
 			marketplace_order: 'Pesanan Shopee',
 			marketplace_return: 'Retur Shopee',
 			marketplace_settlement: 'Pencairan Shopee',

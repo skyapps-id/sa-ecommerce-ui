@@ -28,7 +28,7 @@ const WORDS: Record<string, string> = {
 	'/orders': 'order penjualan online invoice resi',
 	'/refunds': 'pengembalian uang kembali money back',
 	'/delivery-trips': 'kirim kurir driver rute delivery',
-	'/store-sales': 'so kasir toko grosir nota store cashier',
+	'/store-sales': 'so penjualan offline kasir toko grosir nota store sales cashier',
 	'/receivables':
 		'bon kredit hutang pelanggan pelunasan pembayaran tagihan pp debt payments credit',
 	'/marketplace/orders':
