@@ -53,7 +53,8 @@
 	const ready = $derived(!!data[0] && (!source || !!loaded));
 
 	const isOwner = $derived(role?.code === 'owner');
-	const locked = $derived(isOwner || (!!role && !covers(session.admin, role)));
+	const isDemo = $derived(role?.code === 'demo');
+	const locked = $derived(isOwner || isDemo || (!!role && !covers(session.admin, role)));
 
 	// What is saved, or what a new role starts with.
 	const start = $derived({
@@ -167,7 +168,11 @@
 		{#if locked}
 			<p class="flex items-center gap-2 rounded-lg border bg-muted px-4 py-3 text-sm" role="status">
 				<LockIcon class="size-4 shrink-0" aria-hidden="true" />
-				{isOwner ? mr.ownerNote : errorMessage(new ApiError(403, 'PRIVILEGE_TOO_HIGH', ''))}
+				{isOwner
+					? mr.ownerNote
+					: isDemo
+						? mr.demoNote
+						: errorMessage(new ApiError(403, 'PRIVILEGE_TOO_HIGH', ''))}
 			</p>
 		{:else}
 			<section

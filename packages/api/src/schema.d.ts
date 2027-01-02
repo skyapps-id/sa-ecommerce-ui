@@ -25220,7 +25220,7 @@ export interface components {
              * @description Code is set for the built-in roles only; translate their name by it.
              * @enum {string}
              */
-            code?: "" | "owner" | "manager" | "orders" | "warehouse" | "finance" | "marketing" | "courier";
+            code?: "" | "owner" | "demo" | "manager" | "orders" | "warehouse" | "finance" | "marketing" | "courier";
             id?: string;
             name?: string;
             permissions?: string[];
@@ -26368,7 +26368,7 @@ export interface components {
              * @description Code is set for the built-in roles only; translate their name by it.
              * @enum {string}
              */
-            code?: "" | "owner" | "manager" | "orders" | "warehouse" | "finance" | "marketing" | "courier";
+            code?: "" | "owner" | "demo" | "manager" | "orders" | "warehouse" | "finance" | "marketing" | "courier";
             id?: string;
             name?: string;
         };

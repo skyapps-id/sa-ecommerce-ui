@@ -62,6 +62,7 @@ export const usersEn: typeof usersId = {
 		nameHelp: 'For example: Branch Admin, Cashier.',
 		nameLocked: 'A built-in role keeps its name; its permissions can change.',
 		ownerNote: 'Owner always has every permission and cannot be changed.',
+		demoNote: 'The Demo role cannot be changed: it sees everything, but can only add transactions.',
 		needsHelp: 'A permission to manage something includes the one to view it.',
 		tooHigh: 'You do not have this permission yourself.',
 		all: 'Select all',
@@ -75,6 +76,7 @@ export const usersEn: typeof usersId = {
 		deleted: 'Role deleted.',
 		names: {
 			owner: 'Owner',
+			demo: 'Demo',
 			manager: 'Manager',
 			orders: 'Order Staff',
 			warehouse: 'Warehouse Staff',
@@ -84,6 +86,7 @@ export const usersEn: typeof usersId = {
 		},
 		about: {
 			owner: 'Owns the shop. Can do everything.',
+			demo: 'For people trying it out. Sees everything, can only add transactions.',
 			manager: 'Runs the shop day to day, without managing users.',
 			orders: 'Processes orders and replies to reviews.',
 			warehouse: 'Packs orders and looks after stock.',

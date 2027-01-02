@@ -60,6 +60,8 @@ export const usersId = {
 		nameHelp: 'Misalnya: Admin Cabang, Kasir.',
 		nameLocked: 'Nama role bawaan tetap, izinnya boleh diubah.',
 		ownerNote: 'Owner selalu punya semua izin dan tidak bisa diubah.',
+		demoNote:
+			'Role Demo tidak bisa diubah: melihat semuanya, tetapi hanya bisa menambah transaksi.',
 		needsHelp: 'Izin mengelola otomatis menyertakan izin melihatnya.',
 		tooHigh: 'Anda sendiri tidak punya izin ini.',
 		all: 'Pilih semua',
@@ -73,6 +75,7 @@ export const usersId = {
 		deleted: 'Role dihapus.',
 		names: {
 			owner: 'Owner',
+			demo: 'Demo',
 			manager: 'Manajer',
 			orders: 'Staf Pesanan',
 			warehouse: 'Staf Gudang',
@@ -82,6 +85,7 @@ export const usersId = {
 		} as Record<string, string>,
 		about: {
 			owner: 'Pemilik toko. Bisa semuanya.',
+			demo: 'Untuk orang yang mencoba. Melihat semuanya, hanya bisa menambah transaksi.',
 			manager: 'Menjalankan toko sehari-hari, tanpa mengelola pengguna.',
 			orders: 'Memproses pesanan dan membalas ulasan.',
 			warehouse: 'Menyiapkan paket dan mengurus stok.',

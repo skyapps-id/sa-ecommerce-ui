@@ -207,7 +207,8 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		ROLE_LOCKED:
 			'Role bawaan tidak bisa dihapus atau diganti namanya, dan Owner tidak bisa diubah.',
 		OWN_ACCOUNT: 'Anda tidak bisa mengubah role atau menonaktifkan akun Anda sendiri.',
-		PRIVILEGE_TOO_HIGH: 'Anda tidak bisa memberi atau mengubah hak yang tidak Anda punya.'
+		PRIVILEGE_TOO_HIGH: 'Anda tidak bisa memberi atau mengubah hak yang tidak Anda punya.',
+		DEMO_ACCOUNT: 'Akun demo tidak bisa melakukan ini.'
 	},
 	en: {
 		INVALID_REQUEST: 'Invalid request.',
@@ -410,7 +411,8 @@ export const ERROR_MESSAGES: Record<Locale, Record<string, string>> = {
 		ROLE_IN_USE: 'Some users still have this role. Move them to another role first.',
 		ROLE_LOCKED: 'A built-in role cannot be deleted or renamed, and Owner cannot change.',
 		OWN_ACCOUNT: 'You cannot change your own role or deactivate your own account.',
-		PRIVILEGE_TOO_HIGH: 'You cannot grant or change access that you do not have yourself.'
+		PRIVILEGE_TOO_HIGH: 'You cannot grant or change access that you do not have yourself.',
+		DEMO_ACCOUNT: 'A demo account cannot do this.'
 	}
 };
 
