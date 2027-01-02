@@ -21,10 +21,11 @@
 	},
 	"devDependencies": {
 		"@lucide/svelte": "^1.96.0",
-		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/adapter-cloudflare": "^10.1.0",
 		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/vite": "^4.3.5",
+		"cf": "^1.4.0",
 		"mode-watcher": "^1.1.0",
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.1.1",

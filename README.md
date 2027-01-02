@@ -4,9 +4,9 @@ pnpm workspace berisi tiga aplikasi SvelteKit 3 (Svelte 5, Tailwind 4, shadcn-sv
 
 | Folder | Isi | Render | Port dev |
 |---|---|---|---|
-| [front/](front) | Toko untuk pembeli, butuh SEO | SSR (`adapter-node`) | 5173 |
-| [admin/](admin) | Dashboard pengelola toko | SPA statis (`adapter-static`) | 5174 |
-| [driver/](driver) | Aplikasi kurir di HP | SPA statis (`adapter-static`) | 5175 |
+| [front/](front) | Toko untuk pembeli, butuh SEO | SSR di Cloudflare Workers | 5173 |
+| [admin/](admin) | Dashboard pengelola toko | SPA statis di Cloudflare Workers | 5174 |
+| [driver/](driver) | Aplikasi kurir di HP | SPA statis di Cloudflare Workers | 5175 |
 | [packages/ui/](packages/ui) | Komponen, tema, peta, dan teks yang dipakai admin **dan** driver | — | — |
 | [packages/api/](packages/api) | API client bertipe + pesan error, dipakai semuanya | — | — |
 | [design-system/](design-system) | Token warna, tipografi, aturan komponen | — | — |
@@ -49,6 +49,21 @@ pnpm dev:driver    # http://localhost:5175
 | driver | `PUBLIC_DEMO_GPS` | `true` hanya untuk demo: posisi kurir disimulasikan |
 
 Variabel didefinisikan di `src/env.ts` masing-masing app (`defineEnvVars`, SvelteKit 3), lalu diimpor dari `$app/env/private` atau `$app/env/public`.
+
+## Deploy
+
+Ketiga aplikasi jalan di Cloudflare Workers, bukan di dalam container. [Dockerfile](Dockerfile) hanya alat untuk build dan upload.
+
+```bash
+cp .env.deploy.example .env.deploy     # isi token, account ID, dan empat alamat
+docker build -t sa-ecommerce-ui .
+docker run --rm --env-file .env.deploy sa-ecommerce-ui --dry-run   # cek tanpa upload
+docker run --rm --env-file .env.deploy sa-ecommerce-ui             # atau: front, admin, driver
+```
+
+- API, toko, admin, dan kurir harus satu domain (`api.`, `www.`, `admin.`, `driver.`). Cookie login admin `SameSite=Strict`, jadi alamat `*.workers.dev` tidak bisa dipakai login.
+- Di server: `COOKIE_SECURE=true`, dan alamat admin serta kurir di `CORS_ALLOW_ORIGINS` dan `ADMIN_ORIGINS`.
+- Pengaturan tiap Worker ada di `cloudflare.config.ts` masing-masing app.
 
 ## Catatan SvelteKit 3
 

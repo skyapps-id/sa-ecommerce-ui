@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import tailwindcss from '@tailwindcss/vite';
-import adapter from '@sveltejs/adapter-static';
+import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
@@ -15,8 +15,8 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			// SPA: every route falls back to index.html, served by nginx.
-			adapter: adapter({ fallback: 'index.html' })
+			// SPA: files only, no Worker code; cloudflare.config.ts sends every route to index.html.
+			adapter: adapter({ worker: false })
 		})
 	],
 	test: {
